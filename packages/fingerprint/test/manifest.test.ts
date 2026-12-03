@@ -84,3 +84,38 @@ describe("parseManifest returns null on any deviation (fail-frozen)", () => {
     expect(splice(good, 71, "00")).toHaveLength(204);
   });
 });
+
+describe("P21 / reviewer S finding S-8: a zero hash makes the manifest malformed", () => {
+  const Z = "0".repeat(64);
+  const h = (V.cases[1]?.expected.swapHash as string).slice(2);
+  const mk = (a: string, b: string, c: string): string => `bw1:0x${a}:0x${b}:0x${c}`;
+
+  it.each([
+    ["zero swapHash", mk(Z, h, h)],
+    ["zero tripHash", mk(h, Z, h)],
+    ["zero specHash", mk(h, h, Z)],
+    ["all three zero", mk(Z, Z, Z)],
+  ])("parseManifest rejects %s", (_label, s) => {
+    expect(s).toHaveLength(MANIFEST_LENGTH);
+    expect(parseManifest(s)).toBeNull();
+  });
+
+  it("positive control: one non-zero digit in the 'zero' hash is accepted", () => {
+    const nearZero = `${"0".repeat(63)}1`;
+    expect(parseManifest(mk(nearZero, h, h))).toEqual({ swapHash: `0x${nearZero}`, tripHash: `0x${h}`, specHash: `0x${h}` });
+  });
+
+  it("formatManifest refuses to produce a manifest with a zero hash", () => {
+    const zero = `0x${Z}` as Hex;
+    const good = `0x${h}` as Hex;
+    expect(() => formatManifest(zero, good, good)).toThrow(/must not be zero/);
+    expect(() => formatManifest(good, zero, good)).toThrow(/must not be zero/);
+    expect(() => formatManifest(good, good, zero)).toThrow(/must not be zero/);
+  });
+
+  it("no golden vector carries a zero hash, so the vectors are unaffected", () => {
+    for (const c of V.cases) {
+      for (const k of ["swapHash", "tripHash", "specHash"] as const) expect(c.expected[k]).not.toBe(`0x${Z}`);
+    }
+  });
+});
