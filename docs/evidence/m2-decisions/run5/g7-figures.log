@@ -1,0 +1,460 @@
+Thu Dec  3 21:45:57 UTC 2026
+Compiling 7 files with Solc 0.8.26
+Solc 0.8.26 finished in 6.70s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/G3HookMiner.t.sol:173:5:
+    |
+173 |     function _mineLogged(string memory label, uint160 flags, bytes memory creationCode)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/G7StrictRead.t.sol:G7StrictReadTest
+[PASS] test_P22_positiveControl_contractTargetStillReads() (gas: 177017)
+[PASS] test_P22_strictCallOnCodelessTargetIsUnreadable() (gas: 17463)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 26.39ms (9.96ms CPU time)
+
+Ran 7 tests for test/G7Gas.t.sol:G7GasTest
+[PASS] test_G7_f7WriteChangesTheBucketSlot() (gas: 463749)
+Logs:
+  G7|U-1|bucket unchanged by a same-block swap (pre-review method) 1
+  G7|U-1|bucket changed by a later-block swap (revised method) 1
+
+[PASS] test_G7_mvpWithAfterSwap_report() (gas: 635227)
+Logs:
+  G7|MVP_4FLAG|twin cold swap gas (repeat) 146951
+  G7|MVP_4FLAG|twin cold swap gas 146965
+  G7|MVP_4FLAG|hooked cold swap gas 208641
+  G7|MVP_4FLAG|OVERHEAD vs twin 61676
+
+[PASS] test_G7_mvp_within105k() (gas: 636428)
+Logs:
+  G7|MVP|twin cold swap gas (repeat) 146951
+  G7|MVP|twin cold swap gas 146965
+  G7|MVP|hooked cold swap gas 206415
+  G7|MVP|OVERHEAD vs twin 59450
+  G7|MVP|target 105000
+
+[PASS] test_G7_noopAfterSwapIncrement() (gas: 1161958)
+Logs:
+  G7|NOOP_3FLAG|twin cold swap gas (repeat) 146951
+  G7|NOOP_3FLAG|twin cold swap gas 146965
+  G7|NOOP_3FLAG|hooked cold swap gas 151666
+  G7|NOOP_3FLAG|OVERHEAD vs twin 4701
+  G7|NOOP_4FLAG|twin cold swap gas (repeat) 146955
+  G7|NOOP_4FLAG|twin cold swap gas 146972
+  G7|NOOP_4FLAG|hooked cold swap gas 153894
+  G7|NOOP_4FLAG|OVERHEAD vs twin 6922
+  G7|afterSwap-noop increment (4 flags - 3 flags) 2221
+
+[PASS] test_G7_noopHookOverhead() (gas: 578307)
+Logs:
+  G7|NOOP|twin cold swap gas (repeat) 146951
+  G7|NOOP|twin cold swap gas 146965
+  G7|NOOP|hooked cold swap gas 151666
+  G7|NOOP|OVERHEAD vs twin 4701
+
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+Logs:
+  G7|TA_FULL|twin cold swap gas (repeat) 146951
+  G7|TA_FULL|twin cold swap gas 146965
+  G7|TA_FULL|hooked cold swap gas 288122
+  G7|TA_FULL|OVERHEAD vs twin 141157
+  G7|TA_FULL|target 135000
+
+[PASS] test_G7_taWithoutF3F9_within105k() (gas: 664543)
+Logs:
+  G7|TA_NO_F3_F9|twin cold swap gas (repeat) 146951
+  G7|TA_NO_F3_F9|twin cold swap gas 146965
+  G7|TA_NO_F3_F9|hooked cold swap gas 234555
+  G7|TA_NO_F3_F9|OVERHEAD vs twin 87590
+  G7|TA_NO_F3_F9|target 105000
+
+Suite result: FAILED. 6 passed; 1 failed; 0 skipped; finished in 49.74ms (22.57ms CPU time)
+
+Ran 14 tests for test/G7ReviewerS.t.sol:G7ReviewerSTest
+[PASS] test_G7_f7WriteChangesTheBucketSlot() (gas: 463749)
+Logs:
+  G7|U-1|bucket unchanged by a same-block swap (pre-review method) 1
+  G7|U-1|bucket changed by a later-block swap (revised method) 1
+
+[PASS] test_G7_mvpWithAfterSwap_report() (gas: 635249)
+Logs:
+  G7|MVP_4FLAG|twin cold swap gas (repeat) 146951
+  G7|MVP_4FLAG|twin cold swap gas 146965
+  G7|MVP_4FLAG|hooked cold swap gas 208641
+  G7|MVP_4FLAG|OVERHEAD vs twin 61676
+
+[PASS] test_G7_mvp_within105k() (gas: 636428)
+Logs:
+  G7|MVP|twin cold swap gas (repeat) 146951
+  G7|MVP|twin cold swap gas 146965
+  G7|MVP|hooked cold swap gas 206415
+  G7|MVP|OVERHEAD vs twin 59450
+  G7|MVP|target 105000
+
+[PASS] test_G7_noopAfterSwapIncrement() (gas: 1161915)
+Logs:
+  G7|NOOP_3FLAG|twin cold swap gas (repeat) 146951
+  G7|NOOP_3FLAG|twin cold swap gas 146965
+  G7|NOOP_3FLAG|hooked cold swap gas 151666
+  G7|NOOP_3FLAG|OVERHEAD vs twin 4701
+  G7|NOOP_4FLAG|twin cold swap gas (repeat) 146955
+  G7|NOOP_4FLAG|twin cold swap gas 146972
+  G7|NOOP_4FLAG|hooked cold swap gas 153894
+  G7|NOOP_4FLAG|OVERHEAD vs twin 6922
+  G7|afterSwap-noop increment (4 flags - 3 flags) 2221
+
+[PASS] test_G7_noopHookOverhead() (gas: 578285)
+Logs:
+  G7|NOOP|twin cold swap gas (repeat) 146951
+  G7|NOOP|twin cold swap gas 146965
+  G7|NOOP|hooked cold swap gas 151666
+  G7|NOOP|OVERHEAD vs twin 4701
+
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+Logs:
+  G7|TA_FULL|twin cold swap gas (repeat) 146951
+  G7|TA_FULL|twin cold swap gas 146965
+  G7|TA_FULL|hooked cold swap gas 288122
+  G7|TA_FULL|OVERHEAD vs twin 141157
+  G7|TA_FULL|target 135000
+
+[PASS] test_G7_taWithoutF3F9_within105k() (gas: 664610)
+Logs:
+  G7|TA_NO_F3_F9|twin cold swap gas (repeat) 146951
+  G7|TA_NO_F3_F9|twin cold swap gas 146965
+  G7|TA_NO_F3_F9|hooked cold swap gas 234555
+  G7|TA_NO_F3_F9|OVERHEAD vs twin 87590
+  G7|TA_NO_F3_F9|target 105000
+
+[PASS] test_S3_OPEN_f7_overCapMintBlocksSwapsForever() (gas: 481120)
+Logs:
+  0x90bfb8650000000000000000000000007003000000000000000000000000000000002880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b5494500000000000000000000000000000000000000000000d3c21bcecceda100000100000000000000000000000000000000000000000000d3c21bcecceda1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+  S3 swap ok one year later? false
+
+[PASS] test_S3_P23_f7Tripped_swapsRevertVelocityExceeded_removalStillWorks() (gas: 572509)
+Logs:
+  P23: removal succeeded while F7 is tripped
+
+[PASS] test_S4_FIXED_evenTimestamp_secondSwapSameBlockOk() (gas: 403599)
+Logs:
+  S-4 even ts: swaps ok true true
+
+[PASS] test_S4_FIXED_supplyAbove127BitsIsUnreadable() (gas: 427047)
+[PASS] test_S4_oddTimestamp_control_secondSwapSameBlockOk() (gas: 395696)
+Logs:
+  S-4 odd ts: swaps ok true true
+
+[PASS] test_S5_OPEN_singleMinterRenounce_pausesSwaps() (gas: 380150)
+Logs:
+  S5 swap after minter 0x111 renounced: ok? false
+  0x90bfb8650000000000000000000000007003000000000000000000000000000000002880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f858000000000000000000000000000000000000000000000000000000000000000ff2196c08abf1e2479a326e9fad3881ee1f4d09563853e0a5525794e1088f33ec4468444def7f39c3f57e52d68bbf9b60411bcf54db8162547291e3f607484a587000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+
+[PASS] test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks() (gas: 1338999)
+Logs:
+  LP-exit: swap with 1+10 members reverted; data:
+  0x90bfb8650000000000000000000000007003000000000000000000000000000000002880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000024c8db95680000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+  LP-exit: removal (-1e17) and zero-delta succeeded with 1+10 members
+
+Suite result: FAILED. 13 passed; 1 failed; 0 skipped; finished in 114.26ms (88.45ms CPU time)
+
+Ran 8 tests for test/G7RoleCap.t.sol:G7RoleCapTest
+[PASS] test_Cap_11MembersRefusedAtDeploy() (gas: 4497081)
+[PASS] test_Cap_1plus9Accepted() (gas: 2910309)
+[PASS] test_Cap_9and10MembersAccepted_swapsSucceed() (gas: 869312)
+[PASS] test_Cap_R2_4_elevenAdminsRefusedWithF1() (gas: 2186420)
+[PASS] test_Cap_R2_singleRoleBoundaries() (gas: 8920952)
+[PASS] test_Cap_grownTo11_swapsRevert_removalStillWorks() (gas: 459708)
+Logs:
+  G7 cap: removal succeeded at 11 members
+
+[PASS] test_G7R_matrix() (gas: 18291911)
+Logs:
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|twin 146930
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|hooked 206332
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 59402
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|twin 146936
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|hooked 234475
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 87539
+  G7R|members=1+2|tokenInPool=0|TA_FULL|twin 146942
+  G7R|members=1+2|tokenInPool=0|TA_FULL|hooked 288177
+  G7R|members=1+2|tokenInPool=0|TA_FULL|OVERHEAD 141235
+  G7R|members=1+2|tokenInPool=0|MVP_U0|twin 146949
+  G7R|members=1+2|tokenInPool=0|MVP_U0|hooked 186083
+  G7R|members=1+2|tokenInPool=0|MVP_U0|OVERHEAD 39134
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|twin 155232
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|hooked 205621
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 50389
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|twin 155239
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|hooked 233764
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 78525
+  G7R|members=1+2|tokenInPool=1|TA_FULL|twin 155245
+  G7R|members=1+2|tokenInPool=1|TA_FULL|hooked 287466
+  G7R|members=1+2|tokenInPool=1|TA_FULL|OVERHEAD 132221
+  G7R|members=1+2|tokenInPool=1|MVP_U0|twin 145774
+  G7R|members=1+2|tokenInPool=1|MVP_U0|hooked 182394
+  G7R|members=1+2|tokenInPool=1|MVP_U0|OVERHEAD 36620
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|twin 146982
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|hooked 234367
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 87385
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|twin 146989
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|hooked 262525
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 115536
+  G7R|members=1+8|tokenInPool=0|TA_FULL|twin 146995
+  G7R|members=1+8|tokenInPool=0|TA_FULL|hooked 316244
+  G7R|members=1+8|tokenInPool=0|TA_FULL|OVERHEAD 169249
+  G7R|members=1+8|tokenInPool=0|MVP_U0|twin 147001
+  G7R|members=1+8|tokenInPool=0|MVP_U0|hooked 210530
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63529
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|twin 155285
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|hooked 233656
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 78371
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|twin 155291
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|hooked 261814
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 106523
+  G7R|members=1+8|tokenInPool=1|TA_FULL|twin 155298
+  G7R|members=1+8|tokenInPool=1|TA_FULL|hooked 315533
+  G7R|members=1+8|tokenInPool=1|TA_FULL|OVERHEAD 160235
+  G7R|members=1+8|tokenInPool=1|MVP_U0|twin 145826
+  G7R|members=1+8|tokenInPool=1|MVP_U0|hooked 206841
+  G7R|members=1+8|tokenInPool=1|MVP_U0|OVERHEAD 61015
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|twin 147034
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|hooked 239059
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 92025
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|twin 147040
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|hooked 267221
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 120181
+  G7R|members=2+8|tokenInPool=0|TA_FULL|twin 147047
+  G7R|members=2+8|tokenInPool=0|TA_FULL|hooked 320943
+  G7R|members=2+8|tokenInPool=0|TA_FULL|OVERHEAD 173896
+  G7R|members=2+8|tokenInPool=0|MVP_U0|twin 147053
+  G7R|members=2+8|tokenInPool=0|MVP_U0|hooked 214625
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67572
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|twin 156672
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|hooked 239685
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 83013
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|twin 156680
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|hooked 267845
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 111165
+  G7R|members=2+8|tokenInPool=1|TA_FULL|twin 156686
+  G7R|members=2+8|tokenInPool=1|TA_FULL|hooked 321567
+  G7R|members=2+8|tokenInPool=1|TA_FULL|OVERHEAD 164881
+  G7R|members=2+8|tokenInPool=1|MVP_U0|twin 145879
+  G7R|members=2+8|tokenInPool=1|MVP_U0|hooked 210935
+  G7R|members=2+8|tokenInPool=1|MVP_U0|OVERHEAD 65056
+  G7R|members=1+2|config#1|not-in-pool minus in-pool 9013
+  G7R|members=1+2|config#2|not-in-pool minus in-pool 9014
+  G7R|members=1+2|config#3|not-in-pool minus in-pool 9014
+  G7R|members=1+8|config#1|not-in-pool minus in-pool 9014
+  G7R|members=1+8|config#2|not-in-pool minus in-pool 9013
+  G7R|members=1+8|config#3|not-in-pool minus in-pool 9014
+  G7R|members=2+8|config#1|not-in-pool minus in-pool 9012
+  G7R|members=2+8|config#2|not-in-pool minus in-pool 9016
+  G7R|members=2+8|config#3|not-in-pool minus in-pool 9015
+  G7R|tokenInPool=0|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=0|config#2|gas per extra member (1+2 -> 2+8) 4663
+  G7R|tokenInPool=0|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7R|tokenInPool=0|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+  G7R|tokenInPool=1|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=1|config#2|gas per extra member (1+2 -> 2+8) 4662
+  G7R|tokenInPool=1|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7R|tokenInPool=1|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+
+[PASS] test_G7R_u0MvpAtCap_within105k() (gas: 2895579)
+Logs:
+  G7R|members=1+8|tokenInPool=0|MVP_U0|twin 146927
+  G7R|members=1+8|tokenInPool=0|MVP_U0|hooked 210497
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63570
+  G7R|members=1+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=2+8|tokenInPool=0|MVP_U0|twin 146935
+  G7R|members=2+8|tokenInPool=0|MVP_U0|hooked 214572
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67637
+  G7R|members=2+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|twin 146942
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|hooked 234450
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|OVERHEAD 87508
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|twin 146948
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|hooked 234452
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|OVERHEAD 87504
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|target 105000
+
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 148.13ms (92.86ms CPU time)
+
+Ran 2 tests for test/G7GasRevised.t.sol:G7GasRevisedTest
+[PASS] test_G7R_matrix() (gas: 18291933)
+Logs:
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|twin 146930
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|hooked 206332
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 59402
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|twin 146936
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|hooked 234475
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 87539
+  G7R|members=1+2|tokenInPool=0|TA_FULL|twin 146942
+  G7R|members=1+2|tokenInPool=0|TA_FULL|hooked 288177
+  G7R|members=1+2|tokenInPool=0|TA_FULL|OVERHEAD 141235
+  G7R|members=1+2|tokenInPool=0|MVP_U0|twin 146949
+  G7R|members=1+2|tokenInPool=0|MVP_U0|hooked 186083
+  G7R|members=1+2|tokenInPool=0|MVP_U0|OVERHEAD 39134
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|twin 155232
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|hooked 205621
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 50389
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|twin 155239
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|hooked 233764
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 78525
+  G7R|members=1+2|tokenInPool=1|TA_FULL|twin 155245
+  G7R|members=1+2|tokenInPool=1|TA_FULL|hooked 287466
+  G7R|members=1+2|tokenInPool=1|TA_FULL|OVERHEAD 132221
+  G7R|members=1+2|tokenInPool=1|MVP_U0|twin 145774
+  G7R|members=1+2|tokenInPool=1|MVP_U0|hooked 182394
+  G7R|members=1+2|tokenInPool=1|MVP_U0|OVERHEAD 36620
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|twin 146982
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|hooked 234367
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 87385
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|twin 146989
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|hooked 262525
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 115536
+  G7R|members=1+8|tokenInPool=0|TA_FULL|twin 146995
+  G7R|members=1+8|tokenInPool=0|TA_FULL|hooked 316244
+  G7R|members=1+8|tokenInPool=0|TA_FULL|OVERHEAD 169249
+  G7R|members=1+8|tokenInPool=0|MVP_U0|twin 147001
+  G7R|members=1+8|tokenInPool=0|MVP_U0|hooked 210530
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63529
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|twin 155285
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|hooked 233656
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 78371
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|twin 155291
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|hooked 261814
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 106523
+  G7R|members=1+8|tokenInPool=1|TA_FULL|twin 155298
+  G7R|members=1+8|tokenInPool=1|TA_FULL|hooked 315533
+  G7R|members=1+8|tokenInPool=1|TA_FULL|OVERHEAD 160235
+  G7R|members=1+8|tokenInPool=1|MVP_U0|twin 145826
+  G7R|members=1+8|tokenInPool=1|MVP_U0|hooked 206841
+  G7R|members=1+8|tokenInPool=1|MVP_U0|OVERHEAD 61015
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|twin 147034
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|hooked 239059
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 92025
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|twin 147040
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|hooked 267221
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 120181
+  G7R|members=2+8|tokenInPool=0|TA_FULL|twin 147047
+  G7R|members=2+8|tokenInPool=0|TA_FULL|hooked 320943
+  G7R|members=2+8|tokenInPool=0|TA_FULL|OVERHEAD 173896
+  G7R|members=2+8|tokenInPool=0|MVP_U0|twin 147053
+  G7R|members=2+8|tokenInPool=0|MVP_U0|hooked 214625
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67572
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|twin 156672
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|hooked 239685
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 83013
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|twin 156680
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|hooked 267845
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 111165
+  G7R|members=2+8|tokenInPool=1|TA_FULL|twin 156686
+  G7R|members=2+8|tokenInPool=1|TA_FULL|hooked 321567
+  G7R|members=2+8|tokenInPool=1|TA_FULL|OVERHEAD 164881
+  G7R|members=2+8|tokenInPool=1|MVP_U0|twin 145879
+  G7R|members=2+8|tokenInPool=1|MVP_U0|hooked 210935
+  G7R|members=2+8|tokenInPool=1|MVP_U0|OVERHEAD 65056
+  G7R|members=1+2|config#1|not-in-pool minus in-pool 9013
+  G7R|members=1+2|config#2|not-in-pool minus in-pool 9014
+  G7R|members=1+2|config#3|not-in-pool minus in-pool 9014
+  G7R|members=1+8|config#1|not-in-pool minus in-pool 9014
+  G7R|members=1+8|config#2|not-in-pool minus in-pool 9013
+  G7R|members=1+8|config#3|not-in-pool minus in-pool 9014
+  G7R|members=2+8|config#1|not-in-pool minus in-pool 9012
+  G7R|members=2+8|config#2|not-in-pool minus in-pool 9016
+  G7R|members=2+8|config#3|not-in-pool minus in-pool 9015
+  G7R|tokenInPool=0|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=0|config#2|gas per extra member (1+2 -> 2+8) 4663
+  G7R|tokenInPool=0|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7R|tokenInPool=0|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+  G7R|tokenInPool=1|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=1|config#2|gas per extra member (1+2 -> 2+8) 4662
+  G7R|tokenInPool=1|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7R|tokenInPool=1|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+
+[PASS] test_G7R_u0MvpAtCap_within105k() (gas: 2895535)
+Logs:
+  G7R|members=1+8|tokenInPool=0|MVP_U0|twin 146927
+  G7R|members=1+8|tokenInPool=0|MVP_U0|hooked 210497
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63570
+  G7R|members=1+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=2+8|tokenInPool=0|MVP_U0|twin 146935
+  G7R|members=2+8|tokenInPool=0|MVP_U0|hooked 214572
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67637
+  G7R|members=2+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|twin 146942
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|hooked 234450
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|OVERHEAD 87508
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|twin 146948
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|hooked 234452
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|OVERHEAD 87504
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|target 105000
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 152.93ms (72.34ms CPU time)
+
+Ran 11 tests for test/G3HookMiner.t.sol:G3HookMinerTest
+[PASS] testFuzz_G3_constructionSucceedsIffExactFlags(uint160,uint16,bool,bool) (runs: 1000, μ: 40169, ~: 41054)
+[PASS] test_G3_canonicalCreate2DeployerPresentInTestEvm() (gas: 16690)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+
+[PASS] test_G3_canonicalDeployerRejects3FlagCodeAt4FlagAddress() (gas: 3244478)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|reject-at-deployer|probe=G3ProbeHook3|flags=FLAGS4|salt= 2456
+
+[PASS] test_G3_everySingleBitDeviationRejected_bothProbes() (gas: 1214262)
+[PASS] test_G3_flags3_mineDeployViaCanonicalDeployerAndSmoke() (gas: 208701757)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|FLAGS3|flags= 10368
+  G3|FLAGS3|salt= 69008
+  G3|FLAGS3|candidatesTried(salt+1)= 69009
+  G3|FLAGS3|predicted= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+  G3|FLAGS3|minerWallMs(vm.unixTime)= 452
+  G3|FLAGS3|minerGas= 206475853
+  G3|FLAGS3|poolManagerArg= 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+  G3|FLAGS3|initcodeHash= 0x8ee1eb6bf3944eba229ad12ec5a70ca7a4cb261bca5d88e66219fe61f3eb86e3
+  G3|FLAGS3|deployerEtched= false
+  G3|FLAGS3|deployed= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+  G3|smoke|ok|hook= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+
+[PASS] test_G3_flags4_mineDeployViaCanonicalDeployerAndSmoke() (gas: 58652622)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|FLAGS4|flags= 10432
+  G3|FLAGS4|salt= 28845
+  G3|FLAGS4|candidatesTried(salt+1)= 28846
+  G3|FLAGS4|predicted= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+  G3|FLAGS4|minerWallMs(vm.unixTime)= 241
+  G3|FLAGS4|minerGas= 56584591
+  G3|FLAGS4|poolManagerArg= 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+  G3|FLAGS4|initcodeHash= 0x59a25f55f99999d4086c9a5bbd0d288256f105db8b3d188244bee8546b7bb70d
+  G3|FLAGS4|deployerEtched= false
+  G3|FLAGS4|deployed= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+  G3|smoke|ok|hook= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+
+[PASS] test_G3_probe3_rejectsExtraAfterSwap() (gas: 34144)
+[PASS] test_G3_probe3_rejectsExtraBeforeRemoveLiquidity() (gas: 33978)
+[PASS] test_G3_probe3_rejectsMissingBeforeSwap() (gas: 34061)
+[PASS] test_G3_probe4_rejectsExtraBeforeRemoveLiquidity() (gas: 34114)
+[PASS] test_G3_probe4_rejectsMissingBeforeSwap() (gas: 34173)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 486.17ms (858.73ms CPU time)
+
+Ran 6 test suites in 497.33ms (977.63ms CPU time): 42 tests passed, 2 failed, 0 skipped (44 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/G7Gas.t.sol:G7GasTest
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+
+Encountered 1 failing test in test/G7ReviewerS.t.sol:G7ReviewerSTest
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+
+Encountered a total of 2 failing tests, 42 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 2 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

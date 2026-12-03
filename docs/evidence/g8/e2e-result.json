@@ -2,8 +2,8 @@
   "gate": "G8",
   "title": "Fingerprint end to end: Solidity (on-chain reads + FingerprintEncoding.sol) vs TypeScript (viem reads + packages/fingerprint)",
   "result": "PASS",
-  "startedAt": "2026-12-03T21:24:24.143Z",
-  "finishedAt": "2026-12-03T21:24:24.439Z",
+  "startedAt": "2026-12-03T21:45:05.384Z",
+  "finishedAt": "2026-12-03T21:45:05.703Z",
   "command": "npx tsx gates/ts/scripts/g8-e2e.ts",
   "tools": {
     "anvil": "anvil Version: 1.9.0-Homebrew",
