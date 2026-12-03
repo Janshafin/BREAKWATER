@@ -1,0 +1,1311 @@
+{
+  "gate": "G8",
+  "title": "Fingerprint end to end: Solidity (on-chain reads + FingerprintEncoding.sol) vs TypeScript (viem reads + packages/fingerprint)",
+  "result": "PASS",
+  "startedAt": "2026-12-03T18:41:35.086Z",
+  "finishedAt": "2026-12-03T18:41:35.514Z",
+  "command": "npx tsx gates/ts/scripts/g8-e2e.ts",
+  "tools": {
+    "anvil": "anvil Version: 1.9.0-Homebrew",
+    "forge": "forge Version: 1.9.0-Homebrew",
+    "node": "v22.19.0",
+    "viem": "2.58.4 (repo-root node_modules)"
+  },
+  "chain": {
+    "kind": "local anvil (silent; output discarded)",
+    "rpc": "http://127.0.0.1:8548",
+    "chainId": 31337,
+    "deployBlock": "8",
+    "finalBlock": "15"
+  },
+  "labels": {
+    "mocks": "MockENSRegistry and MockTextResolver are MOCKs (not ENS); MOCK results never count toward a live gate"
+  },
+  "addresses": {
+    "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "admins": [
+      "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+    ],
+    "minters": [
+      "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+      "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+      "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae"
+    ],
+    "extraMinter": "0x191c0e1f2d3c734738100687f4274a74b6863569",
+    "newOwner": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+    "implV1": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "implV2": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "token": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+    "registry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+    "resolver": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+    "g8OnchainFingerprint": "0xa513e6e4b8f2a923d98304ec87f64353c4d5c853"
+  },
+  "ens": {
+    "name": "g8token.issuer.eth",
+    "dnsName": "0x076738746f6b656e066973737565720365746800",
+    "nodeViem": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+    "nodeSolidity": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0"
+  },
+  "grantOrder": {
+    "admins": [
+      "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+    ],
+    "minters": [
+      "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+      "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+      "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae"
+    ]
+  },
+  "states": [
+    {
+      "label": "initial",
+      "block": "8",
+      "ts": {
+        "read": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "implementation": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "proxyAdminCodehash": "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+        "raw": {
+          "f1": {
+            "admins": [
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+            ]
+          },
+          "f2": {
+            "minters": [
+              "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+              "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+              "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae"
+            ]
+          },
+          "f4": {
+            "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "implementation": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+            "proxyAdminOfToken": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "proxyAdminOwner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          }
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+          "token": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": "0",
+          "upgradeClass": "2",
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": "0",
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": "3000",
+          "reopenFeeStartPips": "0",
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": "4"
+        },
+        "specRuleViolations": [],
+        "consistency": [],
+        "mvpDeployable": true,
+        "expected": {
+          "fh": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+            "0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "th": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "swapHash": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "manifest": "bw1:0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        }
+      },
+      "sol": {
+        "raw": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "implementation": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+          "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": 0,
+          "upgradeClass": 2,
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": 0,
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": 3000,
+          "reopenFeeStartPips": 0,
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": 4
+        }
+      },
+      "rawEqual": {
+        "admins": true,
+        "minters": true,
+        "tokenCodehash": true,
+        "proxyAdmin": true,
+        "implementation": true,
+        "proxyAdminOfToken": true,
+        "proxyAdminOwner": true
+      },
+      "rows": [
+        {
+          "key": "fh0",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh1",
+          "ts": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "sol": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "equal": true
+        },
+        {
+          "key": "fh2",
+          "ts": "0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7",
+          "sol": "0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7",
+          "equal": true
+        },
+        {
+          "key": "fh3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh4",
+          "ts": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "sol": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "equal": true
+        },
+        {
+          "key": "fh5",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh6",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th1",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th2",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "swapHash",
+          "ts": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+          "sol": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+          "equal": true
+        },
+        {
+          "key": "tripHash",
+          "ts": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "sol": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "equal": true
+        },
+        {
+          "key": "specHash",
+          "ts": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "sol": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "equal": true
+        }
+      ],
+      "allEqual": true
+    },
+    {
+      "label": "after-grant-one-more-minter",
+      "block": "10",
+      "ts": {
+        "read": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "implementation": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "proxyAdminCodehash": "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+        "raw": {
+          "f1": {
+            "admins": [
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+            ]
+          },
+          "f2": {
+            "minters": [
+              "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+              "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+              "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae",
+              "0x191c0e1f2d3c734738100687f4274a74b6863569"
+            ]
+          },
+          "f4": {
+            "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "implementation": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+            "proxyAdminOfToken": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "proxyAdminOwner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          }
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+          "token": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": "0",
+          "upgradeClass": "2",
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": "0",
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": "3000",
+          "reopenFeeStartPips": "0",
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": "4"
+        },
+        "specRuleViolations": [],
+        "consistency": [],
+        "mvpDeployable": true,
+        "expected": {
+          "fh": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+            "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "th": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "swapHash": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "manifest": "bw1:0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        }
+      },
+      "sol": {
+        "raw": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "implementation": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+          "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": 0,
+          "upgradeClass": 2,
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": 0,
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": 3000,
+          "reopenFeeStartPips": 0,
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": 4
+        }
+      },
+      "rawEqual": {
+        "admins": true,
+        "minters": true,
+        "tokenCodehash": true,
+        "proxyAdmin": true,
+        "implementation": true,
+        "proxyAdminOfToken": true,
+        "proxyAdminOwner": true
+      },
+      "rows": [
+        {
+          "key": "fh0",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh1",
+          "ts": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "sol": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "equal": true
+        },
+        {
+          "key": "fh2",
+          "ts": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "sol": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "equal": true
+        },
+        {
+          "key": "fh3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh4",
+          "ts": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "sol": "0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb",
+          "equal": true
+        },
+        {
+          "key": "fh5",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh6",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th1",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th2",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "swapHash",
+          "ts": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+          "sol": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+          "equal": true
+        },
+        {
+          "key": "tripHash",
+          "ts": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "sol": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "equal": true
+        },
+        {
+          "key": "specHash",
+          "ts": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "sol": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "equal": true
+        }
+      ],
+      "allEqual": true
+    },
+    {
+      "label": "after-upgrade-implementation-via-proxyadmin",
+      "block": "12",
+      "ts": {
+        "read": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "implementation": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "proxyAdminCodehash": "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+        "raw": {
+          "f1": {
+            "admins": [
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+            ]
+          },
+          "f2": {
+            "minters": [
+              "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+              "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+              "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae",
+              "0x191c0e1f2d3c734738100687f4274a74b6863569"
+            ]
+          },
+          "f4": {
+            "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "implementation": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "proxyAdminOfToken": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "proxyAdminOwner": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+          }
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+          "token": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": "0",
+          "upgradeClass": "2",
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": "0",
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": "3000",
+          "reopenFeeStartPips": "0",
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": "4"
+        },
+        "specRuleViolations": [],
+        "consistency": [],
+        "mvpDeployable": true,
+        "expected": {
+          "fh": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+            "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "th": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "swapHash": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "manifest": "bw1:0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        }
+      },
+      "sol": {
+        "raw": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "implementation": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+          "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": 0,
+          "upgradeClass": 2,
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": 0,
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": 3000,
+          "reopenFeeStartPips": 0,
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": 4
+        }
+      },
+      "rawEqual": {
+        "admins": true,
+        "minters": true,
+        "tokenCodehash": true,
+        "proxyAdmin": true,
+        "implementation": true,
+        "proxyAdminOfToken": true,
+        "proxyAdminOwner": true
+      },
+      "rows": [
+        {
+          "key": "fh0",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh1",
+          "ts": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "sol": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "equal": true
+        },
+        {
+          "key": "fh2",
+          "ts": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "sol": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "equal": true
+        },
+        {
+          "key": "fh3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh4",
+          "ts": "0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7",
+          "sol": "0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7",
+          "equal": true
+        },
+        {
+          "key": "fh5",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh6",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th1",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th2",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "swapHash",
+          "ts": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+          "sol": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+          "equal": true
+        },
+        {
+          "key": "tripHash",
+          "ts": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "sol": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "equal": true
+        },
+        {
+          "key": "specHash",
+          "ts": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "sol": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "equal": true
+        }
+      ],
+      "allEqual": true
+    },
+    {
+      "label": "after-change-proxyadmin-owner",
+      "block": "14",
+      "ts": {
+        "read": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "implementation": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+        },
+        "proxyAdminCodehash": "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+        "raw": {
+          "f1": {
+            "admins": [
+              "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+            ]
+          },
+          "f2": {
+            "minters": [
+              "0xbbd4343aadb92c24b782100733e297f1ca51f80a",
+              "0x3304bf125ac9e661d46be5144f7bea1a92f5a556",
+              "0x4509f6ae0e9ffe1c96674c2cb07ffeebe61e6dae",
+              "0x191c0e1f2d3c734738100687f4274a74b6863569"
+            ]
+          },
+          "f4": {
+            "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "proxyAdmin": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "implementation": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+            "proxyAdminOfToken": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+            "proxyAdminOwner": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc"
+          }
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+          "token": "0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": "0",
+          "upgradeClass": "2",
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": "0",
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": "3000",
+          "reopenFeeStartPips": "0",
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": "4"
+        },
+        "specRuleViolations": [],
+        "consistency": [],
+        "mvpDeployable": true,
+        "expected": {
+          "fh": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+            "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "th": [
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "swapHash": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "manifest": "bw1:0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        }
+      },
+      "sol": {
+        "raw": {
+          "admins": [
+            "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+          ],
+          "minters": [
+            "0xbbD4343AadB92c24b782100733E297f1Ca51F80a",
+            "0x3304bF125aC9e661D46BE5144f7beA1a92F5a556",
+            "0x4509f6ae0e9fFe1C96674C2cB07fFEebe61e6DaE",
+            "0x191C0E1f2D3c734738100687F4274a74B6863569"
+          ],
+          "tokenCodehash": "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+          "proxyAdmin": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "implementation": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "proxyAdminOfToken": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "proxyAdminOwner": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+        },
+        "hashes": {
+          "fh0": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh1": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "fh2": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "fh3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh4": "0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999",
+          "fh5": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "fh6": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th1": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th2": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "th3": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "swapHash": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+          "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+        },
+        "spec": {
+          "chainId": "31337",
+          "rootRegistry": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+          "token": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+          "oapp": "0x0000000000000000000000000000000000000000",
+          "endpoint": "0x0000000000000000000000000000000000000000",
+          "eids": [],
+          "safe": "0x0000000000000000000000000000000000000000",
+          "aux": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+          "T": "300",
+          "Q": "720",
+          "P": "150",
+          "mode": 0,
+          "upgradeClass": 2,
+          "pinnedCodehashes": [
+            "0x720f1351ae8c8131cb777900e1025a8615c4eb1217627e6e4a150cc3e22487af",
+            "0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5",
+            "0x0000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "custody": [],
+          "custodyCaps": [],
+          "custodyWindow": "0",
+          "velocityCap": "1000000000000000000000000",
+          "velocityWindow": "3600",
+          "maxDropTicks": 0,
+          "bandWindow": "0",
+          "G": "300",
+          "baseFeePips": 3000,
+          "reopenFeeStartPips": 0,
+          "reopenDecaySecs": "0",
+          "ensNode": "0xf7f8efb0a1015bfea663b95a7f2c90c70d02577591c2eab4d5070fd6f2e325c0",
+          "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+          "fpVersion": "2",
+          "fieldMask": 4
+        }
+      },
+      "rawEqual": {
+        "admins": true,
+        "minters": true,
+        "tokenCodehash": true,
+        "proxyAdmin": true,
+        "implementation": true,
+        "proxyAdminOfToken": true,
+        "proxyAdminOwner": true
+      },
+      "rows": [
+        {
+          "key": "fh0",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh1",
+          "ts": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "sol": "0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0",
+          "equal": true
+        },
+        {
+          "key": "fh2",
+          "ts": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "sol": "0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9",
+          "equal": true
+        },
+        {
+          "key": "fh3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh4",
+          "ts": "0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999",
+          "sol": "0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999",
+          "equal": true
+        },
+        {
+          "key": "fh5",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "fh6",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th1",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th2",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "th3",
+          "ts": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sol": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "equal": true
+        },
+        {
+          "key": "swapHash",
+          "ts": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+          "sol": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+          "equal": true
+        },
+        {
+          "key": "tripHash",
+          "ts": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "sol": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+          "equal": true
+        },
+        {
+          "key": "specHash",
+          "ts": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "sol": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+          "equal": true
+        }
+      ],
+      "allEqual": true
+    }
+  ],
+  "mutations": [
+    {
+      "expected": [
+        "fh2",
+        "swapHash"
+      ],
+      "tsChanged": [
+        "fh2",
+        "swapHash"
+      ],
+      "solChanged": [
+        "fh2",
+        "swapHash"
+      ],
+      "pass": true,
+      "reasons": [],
+      "name": "grant-one-more-minter",
+      "txBlock": "10",
+      "chainStateMoved": true
+    },
+    {
+      "expected": [
+        "fh4",
+        "swapHash"
+      ],
+      "tsChanged": [
+        "fh4",
+        "swapHash"
+      ],
+      "solChanged": [
+        "fh4",
+        "swapHash"
+      ],
+      "pass": true,
+      "reasons": [],
+      "name": "upgrade-implementation-via-proxyadmin",
+      "txBlock": "12",
+      "chainStateMoved": true
+    },
+    {
+      "expected": [
+        "fh4",
+        "swapHash"
+      ],
+      "tsChanged": [
+        "fh4",
+        "swapHash"
+      ],
+      "solChanged": [
+        "fh4",
+        "swapHash"
+      ],
+      "pass": true,
+      "reasons": [],
+      "name": "change-proxyadmin-owner",
+      "txBlock": "14",
+      "chainStateMoved": true
+    }
+  ],
+  "manifestRoundTrips": [
+    {
+      "manifest": "bw1:0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "writeBlock": "9",
+      "resolveInnerBytes": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cc6277313a3078386235303738633838666139643739616331393034343532626635333032623935643733666131376463653534396361656266663835373930323966393536303a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a3078386465303461363436326238343161383030633631636537633766306338653661346261343166613830313737373565343763383535383230303731353564640000000000000000000000000000000000000000",
+      "tsRead": "bw1:0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "solReadBytes": "0x6277313a3078386235303738633838666139643739616331393034343532626635333032623935643733666131376463653534396361656266663835373930323966393536303a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a307838646530346136343632623834316138303063363163653763376630633865366134626134316661383031373737356534376338353538323030373135356464",
+      "solRead": "bw1:0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "parsed": {
+        "swapHash": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      },
+      "onchainHashes": {
+        "swapHash": "0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      }
+    },
+    {
+      "manifest": "bw1:0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "writeBlock": "11",
+      "resolveInnerBytes": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cc6277313a3078393532656438323532313335653832333530313339643765396164356630323736353331336161663533326334373839356134363064313966373139396562303a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a3078386465303461363436326238343161383030633631636537633766306338653661346261343166613830313737373565343763383535383230303731353564640000000000000000000000000000000000000000",
+      "tsRead": "bw1:0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "solReadBytes": "0x6277313a3078393532656438323532313335653832333530313339643765396164356630323736353331336161663533326334373839356134363064313966373139396562303a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a307838646530346136343632623834316138303063363163653763376630633865366134626134316661383031373737356534376338353538323030373135356464",
+      "solRead": "bw1:0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "parsed": {
+        "swapHash": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      },
+      "onchainHashes": {
+        "swapHash": "0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      }
+    },
+    {
+      "manifest": "bw1:0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "writeBlock": "13",
+      "resolveInnerBytes": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cc6277313a3078643535313535356366383665353232663864316562313263636666613736333963373530323732616438323631333865393430316138306464316332386231393a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a3078386465303461363436326238343161383030633631636537633766306338653661346261343166613830313737373565343763383535383230303731353564640000000000000000000000000000000000000000",
+      "tsRead": "bw1:0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "solReadBytes": "0x6277313a3078643535313535356366383665353232663864316562313263636666613736333963373530323732616438323631333865393430316138306464316332386231393a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a307838646530346136343632623834316138303063363163653763376630633865366134626134316661383031373737356534376338353538323030373135356464",
+      "solRead": "bw1:0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "parsed": {
+        "swapHash": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      },
+      "onchainHashes": {
+        "swapHash": "0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      }
+    },
+    {
+      "manifest": "bw1:0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "writeBlock": "15",
+      "resolveInnerBytes": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cc6277313a3078643634393663303139643062393263623865643863663238643437366537653862656233356466353764613566393433303736363764616231333432323231643a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a3078386465303461363436326238343161383030633631636537633766306338653661346261343166613830313737373565343763383535383230303731353564640000000000000000000000000000000000000000",
+      "tsRead": "bw1:0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "solReadBytes": "0x6277313a3078643634393663303139643062393263623865643863663238643437366537653862656233356466353764613566393433303736363764616231333432323231643a3078363461613330623139373763376663336232636366353730346235616438383031393763633839343165633634376538373939353232633837343563346462663a307838646530346136343632623834316138303063363163653763376630633865366134626134316661383031373737356534376338353538323030373135356464",
+      "solRead": "bw1:0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd",
+      "parsed": {
+        "swapHash": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      },
+      "onchainHashes": {
+        "swapHash": "0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd"
+      }
+    }
+  ],
+  "failures": []
+}
