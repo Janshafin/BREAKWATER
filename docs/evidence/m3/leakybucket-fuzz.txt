@@ -1,0 +1,19 @@
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 918.46ms
+Compiler run successful!
+
+Ran 11 tests for test/m3/LeakyBucket.t.sol:LeakyBucketTest
+[PASS] testFuzz_acceptedIncreaseIsRateBounded(uint256,uint256,uint256[6]) (runs: 1000, μ: 59065, ~: 59098)
+[PASS] testFuzz_burnLowersCheckpointOnly(uint256,uint256,uint256,uint256) (runs: 1000, μ: 21278, ~: 21109)
+[PASS] testFuzz_capAtOrAboveTwoPow96IsInvalidSpec(uint256) (runs: 1000, μ: 12455, ~: 12762)
+[PASS] testFuzz_freshBucketAcceptsExactlyCapAtAnyTime(uint256,uint256,uint256,uint256,uint32,uint32) (runs: 1000, μ: 16270, ~: 16417)
+[PASS] testFuzz_fullBucketDrainsInOneWindow(uint256,uint256) (runs: 1000, μ: 10150, ~: 10146)
+[PASS] testFuzz_initPacksCheckpointAndEmptyLevel(uint256,uint32) (runs: 1000, μ: 4446, ~: 4230)
+[PASS] testFuzz_noMovementOnEmptyBucketKeepsTheWord(uint256,uint256,uint256,uint32) (runs: 1000, μ: 12167, ~: 11987)
+[PASS] testFuzz_partialLeakIsLinear(uint256,uint256,uint256,uint32) (runs: 1000, μ: 13235, ~: 13447)
+[PASS] testFuzz_supplyAtOrAboveTwoPow127IsFieldUnreadable7(uint256,uint256,uint256) (runs: 1000, μ: 29507, ~: 29386)
+[PASS] test_timestampWrapAcross2Pow32() (gas: 1812)
+[PASS] test_zeroCapRefusesAnyMint() (gas: 1234)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 107.43ms (614.92ms CPU time)
+
+Ran 1 test suite in 116.00ms (107.43ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
