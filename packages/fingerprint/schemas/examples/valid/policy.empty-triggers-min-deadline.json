@@ -1,0 +1,10 @@
+{
+  "format": "breakwater.policy/1",
+  "triggers": [],
+  "dvnAllowlist": [],
+  "maxPriceImpactBps": 0,
+  "slippageBps": 10000,
+  "maxSellAmount": "0",
+  "deadlineSecs": 1,
+  "dryRun": true
+}
