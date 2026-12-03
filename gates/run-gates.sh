@@ -41,10 +41,12 @@ run "G3       HookMiner (3- and 4-flag sets)" forge test --match-contract G3Hook
 run "G7       gas: NOOP, afterSwap, MVP, TA without F3/F9" forge test --match-contract G7GasTest --no-match-test test_G7_taFull_within135k
 # The needle pins the EXACT measured figure on purpose (review J-6): a loosened needle hid the +32 gas drift from
 # the S-4 fix (2026-12-03 18:4xZ, outside the sessions). Any change to the figure must be re-recorded in docs/gates.md.
-expect_fail "G7       gas: TA full <= 135k (token not in pool, 1+2 members)" "overhead exceeds the TA target (target NOT tuned): 140651 > 135000" \
+# 140651 -> 140881 (+230): the P13 total-cap check and the F4 U2 read moved into _f4U2() (docs/evidence/g7/g7-cap-u0.log).
+expect_fail "G7       gas: TA full <= 135k (token not in pool, 1+2 members)" "overhead exceeds the TA target (target NOT tuned): 140881 > 135000" \
   forge test --match-contract G7GasTest --match-test test_G7_taFull_within135k
-run "G7R      revised matrix: token placement x role members (report-only)" forge test --match-contract G7GasRevisedTest
-run "G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 9 minters" forge test --match-contract G7ReviewerSTest --match-test test_S
+run "G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k" forge test --match-contract G7GasRevisedTest
+run "G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit" forge test --match-contract G7RoleCapTest --match-test test_Cap
+run "G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members" forge test --match-contract G7ReviewerSTest --match-test test_S
 
 cd "$ROOT/gates/g5" || exit 1
 run "G5       upgrade path, refusals, Q4, T12 (local EVM)" forge test

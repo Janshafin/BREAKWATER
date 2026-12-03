@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 // Ported from reviewer S (docs/evidence/reviewer-s/poc/ReviewerS_G7.t.sol). Inherits G7GasTest for its fixtures only:
 // ALWAYS run with `--match-test test_S` (gates/run-gates.sh does), or the inherited recorded FAIL runs again here.
 // Finding map (reviewer-internal test id -> public finding id): S2 -> S-4 (FIXED), S3 -> S-3 (OPEN),
-// S4 -> LP-exit claim (verified), S5 -> S-5 (OPEN). OPEN tests PASS because the gap EXISTS.
+// S4 -> LP-exit claim (verified; now at 11 members after P13), S5 -> S-5 (OPEN). OPEN tests PASS because the gap EXISTS.
 
 import {console2, stdStorage, StdStorage} from "forge-std/Test.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
@@ -85,20 +85,23 @@ contract G7ReviewerSTest is G7GasTest {
         assertFalse(ok);
     }
 
-    /// Liveness + LP-exit: 9 minters -> every swap reverts; removal and zero-delta still succeed (hook not called).
-    function test_S_LPexit_nineMinters_swapsRevert_removalStillWorks() public {
+    /// Liveness + LP-exit: above the member cap every swap reverts; removal and zero-delta still succeed (hook not called).
+    /// Updated for decision P13 (total cap 10): 1 admin + 10 minters = 11 members. Before P13 the stub's per-role cap
+    /// was 8, so 9 minters sufficed (reviewer S's original test).
+    function test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks() public {
         PoolKey memory k = _k();
         vm.startPrank(address(0xAD));
-        for (uint160 i = 1; i <= 7; ++i) IAC(tokenProxy).grantRole(MINTER, address(0x9000 + i));
+        for (uint160 i = 1; i <= 8; ++i) IAC(tokenProxy).grantRole(MINTER, address(0x9000 + i));
         vm.stopPrank();
         vm.warp(block.timestamp + 13);
         (bool ok, bytes memory e) = _trySwap(k);
         assertFalse(ok);
-        console2.log("S4 swap with 9 minters reverted; data:");
+        console2.log("LP-exit: swap with 1+10 members reverted; data:");
+        assertTrue(_contains(e, abi.encodeWithSignature("FieldUnreadable(uint8)", uint8(2))), "FieldUnreadable(2)");
         console2.logBytes(e);
         modifyLiquidityRouter.modifyLiquidity(k, ModifyLiquidityParams({tickLower: -120, tickUpper: 120, liquidityDelta: -1e17, salt: 0}), ZERO_BYTES);
         modifyLiquidityRouter.modifyLiquidity(k, ModifyLiquidityParams({tickLower: -120, tickUpper: 120, liquidityDelta: 0, salt: 0}), ZERO_BYTES);
-        console2.log("S4 removal (-1e17) and zero-delta succeeded with 9 minters");
+        console2.log("LP-exit: removal (-1e17) and zero-delta succeeded with 1+10 members");
     }
 
     /// A single (low-privilege) minter can pause the pool by renouncing its own role.

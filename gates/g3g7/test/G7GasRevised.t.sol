@@ -77,8 +77,11 @@ contract G7GasRevisedTest is Deployers {
         Hooks.BEFORE_INITIALIZE_FLAG | Hooks.BEFORE_ADD_LIQUIDITY_FLAG | Hooks.BEFORE_SWAP_FLAG;
 
     uint256 internal constant NM = 3; // member settings
-    uint256[NM] internal ADMINS = [uint256(1), 3, 8];
-    uint256[NM] internal MINTERS = [uint256(2), 4, 8];
+    // Settings after decision P13 (jan 2026-12-03: at most 10 members in total): 3, 9 and 10 members.
+    // (The pre-decision settings 3+4 and 8+8 are in docs/evidence/g7/g7-post-s4.log; 8+8 = 16 is now refused.)
+    uint256[NM] internal ADMINS = [uint256(1), 1, 2];
+    uint256[NM] internal MINTERS = [uint256(2), 8, 8];
+    uint256 internal constant TARGET_MVP = 105_000; // TA §4, unchanged (not tuned)
 
     address internal tokenImpl;
     ProxyAdmin internal pa;
@@ -88,6 +91,8 @@ contract G7GasRevisedTest is Deployers {
     address[NM] internal tokens;
     PoolKey internal twinOut; // (currency0, currency1), no hook: shared by every not-in-pool case
     PoolKey[NM] internal twinIn; // (token_m, currency1), no hook
+    address[NM] internal tokensU0; // the same token deployed WITHOUT a proxy (U0), for Config.MVP_U0
+    PoolKey[NM] internal twinInU0; // (tokenU0_m, currency1), no hook
     address[] internal coolList;
 
     mapping(bytes32 => PoolKey) internal pools;
@@ -144,6 +149,17 @@ contract G7GasRevisedTest is Deployers {
                 _setupHook(m, false, G7StubHook.Config(c));
                 _setupHook(m, true, G7StubHook.Config(c));
             }
+            // U0: a non-proxy token with the same roles and balances.
+            G7MockTokenERC20 u0 = new G7MockTokenERC20();
+            u0.init(admins, minters, address(this), address(0xC1), address(0xC2));
+            tokensU0[m] = address(u0);
+            coolList.push(address(u0));
+            u0.approve(address(swapRouter), type(uint256).max);
+            u0.approve(address(modifyLiquidityRouter), type(uint256).max);
+            (Currency a0, Currency b0) = _sorted(address(u0), Currency.unwrap(currency1));
+            (twinInU0[m],) = initPoolAndAddLiquidity(a0, b0, IHooks(address(0)), 3000, SQRT_PRICE_1_1);
+            _setupHook(m, false, G7StubHook.Config.MVP_U0);
+            _setupHook(m, true, G7StubHook.Config.MVP_U0);
         }
     }
 
@@ -155,23 +171,29 @@ contract G7GasRevisedTest is Deployers {
         return keccak256(abi.encode(m, inPool, c));
     }
 
+    function _tok(uint256 m, G7StubHook.Config c) internal view returns (address) {
+        return c == G7StubHook.Config.MVP_U0 ? tokensU0[m] : tokens[m];
+    }
+
     function _setupHook(uint256 m, bool inPool, G7StubHook.Config c) internal {
         salt += 1;
         address at = address((salt << 144) | FLAGS3);
         bytes memory args = abi.encode(
-            manager, c, tokens[m], address(pa), address(safe), address(ep), address(0xC1), address(0xC2), 30101, 30184
+            manager, c, _tok(m, c), address(pa), address(safe), address(ep), address(0xC1), address(0xC2), 30101, 30184
         );
         deployCodeTo("G7StubHook.sol:G7StubHook", args, at);
         G7StubHook(at).pin();
         (Currency a, Currency b) =
-            inPool ? _sorted(tokens[m], Currency.unwrap(currency1)) : (currency0, currency1);
+            inPool ? _sorted(_tok(m, c), Currency.unwrap(currency1)) : (currency0, currency1);
         (PoolKey memory k,) = initPoolAndAddLiquidity(a, b, IHooks(at), 3000, SQRT_PRICE_1_1);
         pools[_id(m, inPool, c)] = k;
         hooks[_id(m, inPool, c)] = at;
     }
 
     function _label(uint256 m, bool inPool, G7StubHook.Config c) internal view returns (string memory) {
-        string memory cfg = c == G7StubHook.Config.MVP ? "MVP" : c == G7StubHook.Config.TA_NO_F3_F9 ? "TA_NO_F3_F9" : "TA_FULL";
+        string memory cfg = c == G7StubHook.Config.MVP
+            ? "MVP_U2(refused class, record)"
+            : c == G7StubHook.Config.TA_NO_F3_F9 ? "TA_NO_F3_F9" : c == G7StubHook.Config.TA_FULL ? "TA_FULL" : "MVP_U0";
         return string.concat(
             "G7R|members=",
             vm.toString(ADMINS[m]),
@@ -197,7 +219,7 @@ contract G7GasRevisedTest is Deployers {
     function _measure(uint256 m, bool inPool, G7StubHook.Config c) internal returns (uint256 overhead) {
         PoolKey memory k = pools[_id(m, inPool, c)];
         address hook = hooks[_id(m, inPool, c)];
-        PoolKey memory tw = inPool ? twinIn[m] : twinOut;
+        PoolKey memory tw = inPool ? (c == G7StubHook.Config.MVP_U0 ? twinInU0[m] : twinIn[m]) : twinOut;
         uint256 before = G7StubHook(hook).bucket();
         uint256 snap = vm.snapshotState();
         uint256 gTwin = _coldSwap(tw, hook);
@@ -218,11 +240,13 @@ contract G7GasRevisedTest is Deployers {
     function test_G7R_matrix() public {
         vm.warp(block.timestamp + 12); // U-1: measured swaps are in a later block than pin()
         uint256[3][2][NM] memory o; // [member setting][inPool][config-1]
+        uint256[2][NM] memory u0; // [member setting][inPool], Config.MVP_U0
         for (uint256 m; m < NM; ++m) {
             for (uint256 p; p < 2; ++p) {
                 for (uint8 c = 1; c <= 3; ++c) {
                     o[m][p][c - 1] = _measure(m, p == 1, G7StubHook.Config(c));
                 }
+                u0[m][p] = _measure(m, p == 1, G7StubHook.Config.MVP_U0);
             }
         }
         for (uint256 m; m < NM; ++m) {
@@ -236,14 +260,31 @@ contract G7GasRevisedTest is Deployers {
         }
         for (uint256 p; p < 2; ++p) {
             for (uint256 c; c < 3; ++c) {
-                assertGt(o[1][p][c], o[0][p][c], "more members cost more (3+4 > 1+2)");
-                assertGt(o[2][p][c], o[1][p][c], "more members cost more (8+8 > 3+4)");
+                assertGt(o[1][p][c], o[0][p][c], "more members cost more (1+8 > 1+2)");
+                assertGt(o[2][p][c], o[1][p][c], "more members cost more (2+8 > 1+8)");
                 uint256 extra = (ADMINS[2] + MINTERS[2]) - (ADMINS[0] + MINTERS[0]);
                 console2.log(
-                    string.concat("G7R|tokenInPool=", p == 1 ? "1" : "0", "|config#", vm.toString(c + 1), "|gas per extra member (1+2 -> 8+8)"),
+                    string.concat("G7R|tokenInPool=", p == 1 ? "1" : "0", "|config#", vm.toString(c + 1), "|gas per extra member (1+2 -> 2+8)"),
                     (o[2][p][c] - o[0][p][c]) / extra
                 );
             }
+            assertGt(u0[2][p], u0[0][p], "MVP_U0: more members cost more");
+            assertLt(u0[0][p], o[0][p][0], "MVP_U0 is cheaper than the U2 MVP (no ProxyAdmin reads, no proxy hop)");
+            console2.log(
+                string.concat("G7R|tokenInPool=", p == 1 ? "1" : "0", "|MVP_U0|gas per extra member (1+2 -> 2+8)"),
+                (u0[2][p] - u0[0][p]) / ((ADMINS[2] + MINTERS[2]) - (ADMINS[0] + MINTERS[0]))
+            );
+        }
+    }
+
+    /// @notice The asserted MVP gate after decisions U2-a and P13: Config.MVP_U0 at 9 and at 10 members (the cap),
+    ///         on the conservative path (token NOT a pool currency), against the unchanged 105k target.
+    function test_G7R_u0MvpAtCap_within105k() public {
+        vm.warp(block.timestamp + 12); // U-1
+        for (uint256 m = 1; m < NM; ++m) {
+            uint256 ov = _measure(m, false, G7StubHook.Config.MVP_U0);
+            console2.log(string.concat(_label(m, false, G7StubHook.Config.MVP_U0), "|target"), TARGET_MVP);
+            assertLe(ov, TARGET_MVP, "MVP_U0 overhead exceeds the 105k target (target NOT tuned)");
         }
     }
 }
