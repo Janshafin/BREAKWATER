@@ -1,0 +1,54 @@
+# G3 run 2026-12-03T13:57:33Z
+$ cd gates/g3g7 && forge test --match-contract G3HookMinerTest -vv
+No files changed, compilation skipped
+
+Ran 11 tests for test/G3HookMiner.t.sol:G3HookMinerTest
+[PASS] testFuzz_G3_constructionSucceedsIffExactFlags(uint160,uint16,bool,bool) (runs: 1000, μ: 40170, ~: 41054)
+[PASS] test_G3_canonicalCreate2DeployerPresentInTestEvm() (gas: 16690)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+
+[PASS] test_G3_canonicalDeployerRejects3FlagCodeAt4FlagAddress() (gas: 3244478)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|reject-at-deployer|probe=G3ProbeHook3|flags=FLAGS4|salt= 2456
+
+[PASS] test_G3_everySingleBitDeviationRejected_bothProbes() (gas: 1214262)
+[PASS] test_G3_flags3_mineDeployViaCanonicalDeployerAndSmoke() (gas: 208701757)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|FLAGS3|flags= 10368
+  G3|FLAGS3|salt= 69008
+  G3|FLAGS3|candidatesTried(salt+1)= 69009
+  G3|FLAGS3|predicted= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+  G3|FLAGS3|minerWallMs(vm.unixTime)= 388
+  G3|FLAGS3|minerGas= 206475853
+  G3|FLAGS3|poolManagerArg= 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+  G3|FLAGS3|initcodeHash= 0x8ee1eb6bf3944eba229ad12ec5a70ca7a4cb261bca5d88e66219fe61f3eb86e3
+  G3|FLAGS3|deployerEtched= false
+  G3|FLAGS3|deployed= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+  G3|smoke|ok|hook= 0xdECb564f4dd91c8A26c4bfAdde1dA1FAc71Ae880
+
+[PASS] test_G3_flags4_mineDeployViaCanonicalDeployerAndSmoke() (gas: 58652622)
+Logs:
+  G3|create2-deployer|PRESENT (not etched)|codeLength= 69
+  G3|FLAGS4|flags= 10432
+  G3|FLAGS4|salt= 28845
+  G3|FLAGS4|candidatesTried(salt+1)= 28846
+  G3|FLAGS4|predicted= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+  G3|FLAGS4|minerWallMs(vm.unixTime)= 171
+  G3|FLAGS4|minerGas= 56584591
+  G3|FLAGS4|poolManagerArg= 0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f
+  G3|FLAGS4|initcodeHash= 0x59a25f55f99999d4086c9a5bbd0d288256f105db8b3d188244bee8546b7bb70d
+  G3|FLAGS4|deployerEtched= false
+  G3|FLAGS4|deployed= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+  G3|smoke|ok|hook= 0xAA7e404a45DAF3a0EFcD6d4f365Ec75CC80768c0
+
+[PASS] test_G3_probe3_rejectsExtraAfterSwap() (gas: 34144)
+[PASS] test_G3_probe3_rejectsExtraBeforeRemoveLiquidity() (gas: 33978)
+[PASS] test_G3_probe3_rejectsMissingBeforeSwap() (gas: 34061)
+[PASS] test_G3_probe4_rejectsExtraBeforeRemoveLiquidity() (gas: 34114)
+[PASS] test_G3_probe4_rejectsMissingBeforeSwap() (gas: 34173)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 391.85ms (606.12ms CPU time)
+
+Ran 1 test suite in 392.32ms (391.85ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
