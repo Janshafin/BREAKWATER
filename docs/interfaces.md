@@ -15,7 +15,8 @@
 >
 > **Applied 2026-12-04 (G-8), by jan's decisions** (register: `docs/m2-decisions-needed.md` §0; proposals: `docs/m2-proposed-interface-changes.md`). The team approval above is still pending.
 > - **Applied:** P3, P4, P5, P6 (with S-2 and R2-1), P7, P9 (with the `labels` binding), P10, P11, P13, P15, P17 + F7-c + P23, P18 (conditional on M3 gas), P19 (deferred note only), P20, P21 and P22.
-> - **Withdrawn:** P12, P16. **Not applied:** P1, P2 (not decided).
+> - **Applied later on 2026-12-04 (jan, second set):** P1 and P2 (§9; Q1's live part and Q2 closed); P24 option (a), as a known limit noted under C1.
+> - **Withdrawn:** P12, P16.
 > - **No encoding or ABI change.** Regenerating the vectors changes no hash, specHash or manifest. Only six `mvpDeployable` flags (the U2 cases, P15) and the boundaries case's description text change (corrected after 91c78bf, which wrongly said "except one description string"). The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
 
 **Sources, in order of precedence:**
@@ -111,6 +112,7 @@ Bits 6–15 must be 0.
 
 **Constructor checks that need chain reads or constructor inputs** (M3; not in `validateSpec`, which sees only the spec). They run after V1–V14:
 - **C1 (P6 with S-2 and R2-1; closes Q4).** For U0 the token must have code, must not be an EIP-7702 delegation designator (`0xef0100 ‖ address`), and its runtime code must contain no `DELEGATECALL` or `CALLCODE` (an opcode walk that skips PUSH data). Otherwise `UnreadableUpgradePath()`. Measured worst case about 3.0M gas once (G5). It falsely refuses some tokens (for example OZ `ERC20 + Multicall`).
+  - Known limit (P24 option (a), R29): the walk may refuse an honest token whose metadata trailer contains a DELEGATECALL byte (estimated ~9.5%); see README "Known limits".
 - **C2 (P15).** `upgradeClass ≠ U0` gives `UnreadableUpgradePath()`.
 - **C3 (P13).** `DEFAULT_ADMIN_ROLE` members + `MINTER_ROLE` members `≤ MAX_ROLE_MEMBERS` (10 in total), else `UnsupportedToken()`. At swap time a count above the cap is `FieldUnreadable(1)` or `FieldUnreadable(2)` (§11).
 - **C4 (P20, F2 mask guard).** If F2 is masked (`!HAS_MINTERS`) on an AccessControl token, `getRoleMemberCount(MINTER_ROLE)` must be 0, else `UnsupportedToken()` (the error is a choice made here; P20 names none).
@@ -421,6 +423,10 @@ A local configuration file. It is never published to ENS.
 - **Never in `.env` or in the repo:** private keys or mnemonics.
 - **Secret names that exist only in Vercel Production** (and the Worker or GitHub secret store): `KEEPER_PK`, `LP_AGENT_PK`, `CRON_SECRET`, `UNISWAP_API_KEY`.
 - `scripts/check-secrets.sh` enforces this rule.
+- **Public Sepolia ENSv2 addresses (P1; configuration constants, not secrets):**
+  - RootRegistry `0xb458d6a3a77919449d03e7a6903c26827c1ec43f`;
+  - ETHRegistry `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`.
+  - Their deployed bytecode equals `ensdomains/contracts-v2@07e55a0` with the immutables masked (P2). Evidence: `docs/evidence/g2/live-bytecode-vs-07e55a0.txt`, `ens-docs-deployments-extract.txt`.
 
 ## 10. Deviations and open questions (for team approval)
 
@@ -471,8 +477,8 @@ A local configuration file. It is never published to ENS.
 - **Q1. Resolved at source level (M1).** ENSv2 `getSubregistry(string)` and `getResolver(string)` take a `string` label.
   - Source: `ensdomains/contracts-v2@07e55a0` `IRegistry.sol` L11/L16.
   - Detail: `docs/upstream-interfaces.md`.
-  - Still open at M2 (G2, X11): whether the **deployed** Sepolia contracts match this source.
-- **Q2.** The Sepolia RootRegistry full address is not yet confirmed (BUILD_PLAN G2). The vectors use synthetic addresses only. (M2 found it, proposal P1, but P1 is not decided, so Q2 stays open.)
+  - Still open at M2 (G2, X11): whether the **deployed** Sepolia contracts match this source. **CLOSED by P2 (2026-12-04):** they match, with the immutables masked (`docs/evidence/g2/live-bytecode-vs-07e55a0.txt`).
+- **Q2. CLOSED by P1 (2026-12-04).** The Sepolia RootRegistry is `0xb458d6a3a77919449d03e7a6903c26827c1ec43f` (§9). The vectors still use synthetic addresses only.
 - **Q3.** The keeper may need an explicit `quarantineField` in `Status`. Today it reads it from the `Quarantined` event.
 - **Q4. CLOSED by P6 (C1 in §2).** UUPS proxy declared as U0 (from the tests-first review, A-U4). U0 pins only `EXTCODEHASH(token)`, and a UUPS proxy's codehash never changes when it is upgraded. Decide whether U0 must also require empty ERC-1967 implementation and admin slots at deploy. Without that check, a UUPS token could pass as "immutable".
 - **Q5. CLOSED by P3 (§11): field hashes always.** Payload of `ControlDrift(F4)`. The pending tests assume:
