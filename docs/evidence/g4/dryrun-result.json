@@ -1,0 +1,206 @@
+{
+  "mode": "DRY RUN (no network call, no API key, no environment variable read)",
+  "wouldSend": [
+    {
+      "method": "POST",
+      "url": "https://trade-api.gateway.uniswap.org/v1/check_approval",
+      "headers": {
+        "x-api-key": "<user-named env var, M2b only>"
+      },
+      "body": {
+        "walletAddress": "0x0000000000000000000000000000000000000B0B",
+        "token": "0x000000000000000000000000000000000000bEEF",
+        "amount": "1000000000000000000",
+        "chainId": 11155111
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://trade-api.gateway.uniswap.org/v1/quote",
+      "headers": {
+        "x-api-key": "<user-named env var, M2b only>"
+      },
+      "body": {
+        "type": "EXACT_INPUT",
+        "amount": "1000000000000000000",
+        "tokenInChainId": 11155111,
+        "tokenOutChainId": 11155111,
+        "tokenIn": "0x000000000000000000000000000000000000bEEF",
+        "tokenOut": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+        "swapper": "0x0000000000000000000000000000000000000B0B",
+        "protocols": [
+          "V4"
+        ],
+        "hooksOptions": "V4_HOOKS_INCLUSIVE",
+        "routingPreference": "BEST_PRICE"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "ok": true,
+      "what": "base URL https://trade-api.gateway.uniswap.org/v1"
+    },
+    {
+      "ok": true,
+      "what": "auth is header x-api-key"
+    },
+    {
+      "ok": true,
+      "what": "ChainId enum contains 11155111 (Sepolia)"
+    },
+    {
+      "ok": true,
+      "what": "POST /check_approval exists"
+    },
+    {
+      "ok": true,
+      "what": "POST /quote exists"
+    },
+    {
+      "ok": true,
+      "what": "POST /swap exists"
+    },
+    {
+      "ok": true,
+      "what": "schema ApprovalRequest exists"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: required field \"walletAddress\" present"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: required field \"token\" present"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: required field \"amount\" present"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: required field \"chainId\" present"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: field \"walletAddress\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: field \"token\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: field \"amount\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest: field \"chainId\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "ApprovalRequest.chainId = 11155111 is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "schema QuoteRequest exists"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"type\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"amount\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"tokenInChainId\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"tokenOutChainId\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"tokenIn\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"tokenOut\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: required field \"swapper\" present"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"type\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.type = \"EXACT_INPUT\" is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"amount\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"tokenInChainId\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.tokenInChainId = 11155111 is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"tokenOutChainId\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.tokenOutChainId = 11155111 is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"tokenIn\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"tokenOut\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"swapper\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"protocols\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.protocols[] \"V4\" is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"hooksOptions\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.hooksOptions = \"V4_HOOKS_INCLUSIVE\" is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest: field \"routingPreference\" exists in the spec"
+    },
+    {
+      "ok": true,
+      "what": "QuoteRequest.routingPreference = \"BEST_PRICE\" is a legal enum value"
+    },
+    {
+      "ok": true,
+      "what": "HooksOptions enum = [\"V4_HOOKS_INCLUSIVE\",\"V4_HOOKS_ONLY\",\"V4_NO_HOOKS\"]"
+    }
+  ],
+  "failed": 0
+}
