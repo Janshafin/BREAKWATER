@@ -8,7 +8,7 @@ import {IBreakwaterHook} from "bw/interfaces/IBreakwaterHook.sol";
 ///         - `tryRead` NEVER reverts: `ok = success && returndatasize <= maxRet`.
 ///         - The size is checked BEFORE anything is copied (the call writes 0 bytes of output; copying is explicit).
 ///         - Codeless target: the STATICCALL succeeds with 0 bytes, so `tryRead` returns `(true, "")` (A-B2); the
-///           strict helpers then reject the 0-byte return.
+///           strict helpers then reject the 0-byte return (`read` too, since review fix S-9).
 ///         - Strict helpers revert `IBreakwaterHook.FieldUnreadable(fieldId)` and nothing else.
 library G2BoundedCall {
     /// @notice Bounded STATICCALL that never reverts.
@@ -70,7 +70,9 @@ library G2BoundedCall {
     {
         bool ok;
         (ok, ret) = tryRead(target, callData, gasCap, maxRet);
-        if (!ok) revert IBreakwaterHook.FieldUnreadable(fieldId);
+        // Review fix S-9: a codeless target "succeeds" with 0 bytes; the strict helper must reject it, as the header
+        // says. Every ABI-encoded return value is at least 32 bytes, so an empty return is never a valid read.
+        if (!ok || ret.length == 0) revert IBreakwaterHook.FieldUnreadable(fieldId);
     }
 
     /// @notice Exactly 32 bytes of returndata, else `FieldUnreadable(fieldId)` (A-B3: no `maxRet` parameter).
