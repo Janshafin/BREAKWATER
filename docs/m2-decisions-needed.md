@@ -1,163 +1,224 @@
 # M2: decisions needed from the user (NOTHING here is applied)
 
-**Status:** DRAFT for the user. No option in this file has been applied to code, to `docs/interfaces.md` or to the README.
+**Status:** DRAFT for the user. Revised after reviewer S, 2026-12-03. No option in this file has been applied to code, to `docs/interfaces.md` or to the README.
 
-Numbers come from the post-review evidence:
-- `docs/evidence/g7/g7-postreview.log`;
-- `docs/evidence/g5/g5-local.log`;
-- the final full run in `docs/gates.md`.
+**Labels:**
+- **MEASURED:** printed by a command whose raw output is saved.
+- **DERIVED:** computed from measured numbers; the arithmetic is shown.
+- **ESTIMATE:** my or a reviewer's judgement, not measured.
+- **THEORETICAL:** analysis, no test.
 
-Labels:
-- **MEASURED**: a number printed by a command whose raw output is saved.
-- **DERIVED**: computed from measured numbers; the arithmetic is shown.
-- **ESTIMATE**: a reviewer's or my judgement, not measured.
+**Current evidence:**
+- `docs/evidence/g7/g7-post-s4.log` (G7, after the S-4 fix);
+- `docs/evidence/g5/g5-local-post-s.log`;
+- `docs/evidence/g2/g2-offline-post-s.log`;
+- `docs/evidence/reviewer-s/`;
+- the final full run (`docs/evidence/m2-final/`).
 
-Teammate roles come from Plan v3's milestone table:
+**Teammate roles** (Plan v3's milestone table):
 - **D1:** hook and contracts.
 - **D2:** replays, the deployer, mocks, and the LP position scripts.
-- **D3:** ENS names, ENSIP-28, the keeper and the LP agent.
-- **D4:** the repo, MCP, the web app and the submission, including the README.
+- **D3:** ENS, ENSIP-28, the keeper and the LP agent.
+- **D4:** repo, MCP, web, README and submission.
+
+**Decisions, in the order they block M3:**
+1. **§2.0** U2 viability (S-1, CRITICAL). New.
+2. **§2.1–2.3** T12(c) / P5 flags and Q4.
+3. **§1** G7 role cap.
+4. **§2.4** F7 recovery (S-3). New.
+5. **§3** P3–P20.
 
 ---
 
 ## 1. G7: swap-path gas versus role size
 
-### 1.1 What was measured (MEASURED, `g7-postreview.log`)
+### 1.1 What was measured (MEASURED, `g7-post-s4.log`; STUB hook, real local v4 PoolManager)
+
+The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-NOOP cell compared with `g7-postreview.log`.
 
 | Members (admins + minters) | Token | MVP (F1, F2, F4-U2, F7) | TA without F3/F9 | TA full |
 |---|---|---|---|---|
-| 1 + 2 | not in pool | 59,091 (asserted gate) / 59,046 (matrix) | 87,160 / 87,110 | **140,619 / 140,697** |
-| 1 + 2 | in pool | 50,035 | 78,100 | 131,688 |
-| 3 + 4 | not in pool | 77,649 | **105,725** | 159,325 |
-| 8 + 8 | not in pool | **119,554** | 147,650 | 201,275 |
-| 8 + 8 | in pool | **110,542** | 138,638 | 192,263 |
+| 1 + 2 | not in pool | **59,123** (asserted gate) / 59,078 (matrix) | 87,192 / 87,142 | **140,651** / 140,729 |
+| 1 + 2 | in pool | 50,067 | 78,132 | 131,720 |
+| 3 + 4 | not in pool | 77,681 | **105,757** | 159,357 |
+| 8 + 8 | not in pool | **119,586** | 147,682 | 201,307 |
+| 8 + 8 | in pool | **110,574** | 138,670 | 192,295 |
 
-Other measured costs:
-- Each extra role member costs **4,654–4,659 gas**.
-- "In pool" is **9,009–9,012 gas cheaper** than "not in pool".
-- The targets are unchanged: **105k** for the MVP and the no-F3/F9 configuration, **135k** for TA full.
+**Other measured figures:**
+- Each extra role member costs **+4,654–4,659 gas**.
+- "In pool" is **9,009–9,011 gas cheaper**.
+- A NOOP hook costs 4,701; a no-op `afterSwap` costs +2,221.
+- The targets are unchanged: **105k** for the MVP and no-F3/F9, **135k** for TA full.
 
 **Two separate problems:**
-- **(a) Budget:**
-  - The MVP passes only at small member counts.
-  - TA full fails on the conservative settlement path.
-  - TA full passes on the direct ERC-20 path, against a MOCK Safe.
-- **(b) Liveness:** a role larger than the hook accepts makes **every** swap revert (`FieldUnreadable`), permanently, even after notice. Only the token's own role admin can grow a role. Reviewer S's view is in `docs/m2-review-findings.md` §S.
+- **(a) Budget:** the MVP passes only at small member counts. TA full fails on the conservative path, and on the direct ERC-20 path it passes only against a MOCK Safe.
+- **(b) Liveness:** a role set larger than the hook accepts makes **every** swap revert (`FieldUnreadable`), permanently.
+  - Only the token's own role admin can grow a role. Reviewer S confirmed a non-issuer cannot, but **any member can shrink it** (S-5 / P18).
+  - LP removal still works with 9 minters (`test_S_LPexit_nineMinters_swapsRevert_removalStillWorks`).
 
-### 1.2 Member count the MVP can afford (DERIVED)
+### 1.2 Member count the MVP can afford (DERIVED from 59,123 at 3 members, not in pool)
 
-Start from the MVP at 1+2 = 3 members, not in pool: 59,091.
-
-| Margin assumed | Headroom | Extra members (÷ 4,656) | Max total members |
+| Margin assumed | Headroom | Extra members (÷ 4,656) | Max total |
 |---|---|---|---|
-| none | 105,000 − 59,091 = 45,909 | 9.86 | **12** |
-| U-4 PENDING path (+4,200, ESTIMATE) | 41,709 | 8.96 | **11** |
-| U-4 + U-5 (+4,200 + 2×2,100 for 2 eids; U-5 applies only if F6 is in) | 37,509 | 8.06 | 11 (MVP has no F6, so U-5 does not apply) |
-| U-4 + a 9k safety margin for M3 code (ESTIMATE) | 32,709 | 7.03 | **10** |
+| none | 105,000 − 59,123 = 45,877 | 9.85 | **12** |
+| U-4 PENDING path (+4,200, ESTIMATE) | 41,677 | 8.95 | **11** |
+| U-4 + a 9k safety margin for M3 code (ESTIMATE) | 32,677 | 7.02 | **10** |
 
 **Check of the 10-member line:**
-- 59,091 + 7 × 4,656 = 91,683.
-- Adding U-4's +4,200 gives 95,883.
-- That is under 105k with about **9.1k** of headroom.
+- 59,123 + 7 × 4,656 = 91,715.
+- Adding U-4's +4,200 gives 95,915.
+- That leaves about **9.1k** under 105k.
+- **If P19 (the sell cap) or P18 (the subset check) is adopted, its gas comes out of this margin.** Both are unmeasured.
 
-### 1.3 Options for G7
+### 1.3 Options
 
-| # | Option | What changes | Cost | Security effect |
-|---|---|---|---|---|
-| G7-A | **Cap role members in the constructor (P13)** at a total of N (recommend **N = 10**, for example ≤ 2 admins and ≤ 8 minters). Add a validity rule V13: `adminCount + minterCount ≤ N` at deploy. At swap time, a count above the cap is `FieldUnreadable`, which is fail-closed | One new validity rule in `interfaces.md` §5 and one constant. The README "at most 8 per set" becomes "at most 10 in total" | About 20 lines for D1. Refuses larger tokens at deploy. The MVP's gas is bounded at about 92–96k (DERIVED) | Detection is unchanged. The liveness failure is pushed to "the token's own admin grew a role past the cap". That is fail-closed, LP removal still works, and it is the same actor who could already rug |
-| G7-B | **Move member hashing off the swap path (P13 alternative):** `poke()` stores the member hash; the swap path checks only `getRoleMemberCount` and a stored hash | `beforeSwap` reads two counts instead of n members. New state | Swap overhead becomes roughly flat (count reads only, ESTIMATE about 63k at any size). More storage, more `poke()` logic, more tests | **Weaker:** a same-count **substitution** (revoke A, grant B) is invisible on the swap path until the next `poke()`. That breaks the "atomic grant + mint + swap" claim for substitutions. **Not recommended** as the only measure |
-| G7-C | **Raise the 105k target** | Only the target number | Zero code. Users pay more gas per swap | No security change. 105k is a TA target, not a protocol limit. Honest only if stated as a change |
-| G7-D | **TA full:** keep F3 (Safe) and F9 (custody) **out** of the swap path. Plan v3 already cuts them from the MVP. Optionally move F3 to `poke()` | Nothing for the MVP (already cut) | Zero for the MVP. TA full stays a documented FAIL / INDETERMINATE | A Safe or custody drift is detected at `poke()`, not at swap time |
-| G7-E | **P14:** let the gate use the cheaper in-pool path, and/or vendor Safe 1.4.1 to measure a real Safe | Test fixture and dependency | Vendoring a new dependency needs approval and time. Only matters if F3 returns | None |
+| # | Option | Cost | Security effect |
+|---|---|---|---|
+| G7-A | **A constructor cap on role members (P13), N = 10 total** (for example ≤ 2 admins, ≤ 8 minters). A count above the cap at swap time is `FieldUnreadable` (fail-closed) | About 20 lines for D1. Refuses larger tokens. The README's "≤ 8 per set" becomes "≤ 10 total" | Detection unchanged. Liveness is in the hands of the token's own role admin, who could already rug |
+| G7-B | Hash the members off the swap path at `poke()`; check only the counts on the swap path | Roughly flat swap gas (ESTIMATE) plus more state and tests | **Weaker:** a same-count substitution (revoke A, grant B) is invisible until the next `poke()`. Not recommended as the only measure |
+| G7-C | Raise the 105k target | Zero code; users pay more gas | None. Honest only if announced |
+| G7-D | Keep F3 (Safe) and F9 (custody) out of the MVP swap path; optionally move F3 to `poke()` | Zero (Plan v3 already cuts them) | Safe and custody drift is seen at `poke()`, not at swap time |
+| G7-E | P14: gate on the in-pool path, or vendor Safe 1.4.1 | A new dependency (needs approval) | None |
 
 **Recommendation (not applied):**
-- **G7-A with N = 10**, plus **G7-D** (F3 and F9 stay out of the MVP), and **keep the conservative path** as the gate (P14: no new Safe dependency now).
-- **Reject G7-B** as the only mechanism.
-- **G7-C** only if the team prefers supporting larger role sets over the 105k number. Say so publicly if chosen.
-- M3's gas CI must measure **at the cap**, on both paths, including the U-4 reads (already in the M3 prompt).
+- **G7-A with N = 10**, plus **G7-D**.
+- Keep the conservative (not-in-pool) path as the gate (P14). Add no Safe dependency now.
+- Reject G7-B as the only mechanism.
+- M3's gas CI measures **at the cap**, on both paths, including the U-4 reads, and any P18/P19 logic.
 
 ---
 
-## 2. G5: the unbounded restore-before-swap case, and the Q4 gap
+## 2. G5: upgrade path
 
-### 2.1 What was measured (MEASURED, `g5-local.log`; STUB swap guard, not a real hook)
+### 2.0 NEW, decide first: can U2 be supported at all? (S-1, CRITICAL, CONFIRMED against the spike)
+
+**Measured** (`gates/g5/test/G5ReviewerS_OpenS1.t.sol`; reviewer log and my re-run in `docs/evidence/reviewer-s/`):
+- The **ProxyAdmin owner alone**, in one transaction, calls `upgrade(proxy, Evil)` then `changeProxyAdmin(proxy, EOA)`.
+- From then on, ProxyAdmin's getter staticcalls reach `Evil` (the TUP only intercepts calls from its current admin). `Evil` returns the original implementation and admin.
+- fh4, both codehashes and the deploy-time `assertReadable` all match the pin. `Evil` also controls `totalSupply` and the role getters.
+- A 1e30 stealth credit passes the swap check, and **still passes a day later**.
+- S-1′ (`G5ReviewerS_OpenS1prime.t.sol`) adds two deploy-time routes: a fake `aux`, and a UUPS proxy that lies about its implementation.
+
+**What this means:**
+- F4-U2 cannot verify on chain against the very key it was meant to watch.
+- **Breakwater's Ankr story** (upgrade + mint + dump) is **not blocked** for U2 tokens: the attacker adds one `changeProxyAdmin` call.
+
+| # | Option | Cost | Effect on claims |
+|---|---|---|---|
+| U2-a | **Refuse U2 in the MVP** (only U0 tokens, with the P6 walk) | Small: delete code paths. The ANKR and DOT replays need U0 fixtures, or are relabelled as "detected because U0", not "U2". D1 plus D2 rework the replay fixtures (ESTIMATE 2–4 h) | Honest and simple. The Ankr replay no longer shows a proxy upgrade |
+| U2-b | **Accept U2 only if `ProxyAdmin.owner()` is a TimelockController**, with its codehash and `minDelay ≥ T` pinned, plus the **P16** allowlist (canonical TUP and ProxyAdmin codehashes) | Medium: a timelock interface, a pinned codehash and delay, fixtures, tests (ESTIMATE 0.5 day for D1) | An upgrade + `changeProxyAdmin` must be **scheduled publicly ≥ T in advance**, so it cannot be atomic. **The hook still cannot see it after execution.** Detection moves to the keeper or LP agent watching `CallScheduled`. The claim becomes "U2 upgrades cannot happen without ≥ T public notice", not "the swap reverts" |
+| U2-c | **Storage proofs of the ERC-1967 slots in `poke()`** against a block hash (EIP-2935 / BLOCKHASH) | High: MPT/RLP proof verification, an off-chain prover in the keeper (ESTIMATE 1–2 days; proof gas ESTIMATE 200–400k per `poke`) | Restores a true on-chain read at `poke()` time (not at swap time). Plan v2 dropped storage proofs earlier for this cost |
+
+**Recommendation (not applied):** **U2-a for the hackathon MVP** (refuse U2), with U2-b as the stated roadmap.
+- **Reasons:**
+  - It is the only option that keeps every on-chain claim true without new machinery.
+  - U2-b's benefit is real, but it needs the keeper's watch to be a claim, and that is M7 work.
+- **The Ankr replay** becomes a U0 demonstration, or is labelled "U2 out of scope; see S-1".
+- **If you choose U2-b,** P16 is mandatory and the README must use U2-b's wording.
+
+### 2.1 T12 measured (MEASURED, `g5-local-post-s.log`; STUB swap guard)
 
 | Case | One transaction | Outcome |
 |---|---|---|
-| T12(a) | upgrade → mint → swap | **BLOCKED** by F4 |
-| T12(a′) | upgrade → mint → downgrade → swap | **BOUNDED** by the F7 cap only |
-| T12(b) | grant minter → mint → revoke → swap | **BOUNDED** by the F7 cap only |
-| T12(c) | upgrade to an implementation that credits a balance without touching `totalSupply` and restores the slot itself → swap | **UNBOUNDED**: 1e30 credited (10^12 × CAP), every pin unchanged, and the check passes |
-| Q4 | a UUPS proxy declared U0 | **accepted**; its upgrade is invisible to F4 |
+| T12(a) | upgrade → mint → swap | BLOCKED by F4, **for an honest implementation only**: S-1 bypasses it with one extra call |
+| T12(a′) | upgrade → mint → downgrade → swap | BOUNDED by the F7 cap only |
+| T12(b) | grant minter → mint → revoke → swap | BOUNDED by the F7 cap only |
+| T12(c) | stealth credit (`totalSupply` unchanged) and self-restore → swap | **UNBOUNDED** (1e30) |
 
-Q4 candidate fix (`G5BytecodeWalker`, MEASURED):
-- **2,982,332 gas** worst case at deploy (24,576 bytes of one-byte opcodes);
-- 98,781 gas for PUSH32 chains;
-- **falsely refuses** a plain OZ 5.5 `ERC20 + Multicall` token (scan 141,775 gas).
+**S-10 (THEORETICAL):** this is not only a same-transaction problem.
+- Any drift restored between two observations is invisible.
+- (a′) and (b) repeat every F7 window, so the total is unbounded too.
+- The worst case is the pool's **whole paired-asset liquidity**.
 
-**Who can do T12(c):** only an attacker who holds the **upgrade key** (the ProxyAdmin owner) for a U2 token. T12(a′) and (b) also need the token admin key. All of these are insider or key-compromise attacks, which is exactly the Hyperbridge or Ankr class Breakwater claims to address.
-
-### 2.2 Options for T12(c)
-
-| # | Option | What changes | Cost | Effect |
-|---|---|---|---|---|
-| T12-1 | **Wording only (P7):** never say "bounded" for restore-before-swap. Use the pitch rule already in `gates.md` §G5 | README, pitch, RISK_REGISTER | Zero code. About 30 minutes for D4 | Honest. Coverage is unchanged: same-transaction stealth upgrades that restore themselves are out of scope |
-| T12-2 | **F8: an `afterSwap` output bound (P5 4-flag set, C1)** | A fourth permission flag; a per-block or per-window output bucket in `afterSwap`; a new hook address (re-mine; G3 shows about 16k expected tries) | +2,221 gas no-op (MEASURED) plus real F8 logic (ESTIMATE +5–10k, at least one SSTORE). That eats about 1.5–2.5 members of the G7 budget. Adds about 1 day of D1 work, plus new tests and a changed permission set in the pending tests | Bounds the **swap output** per window, not the credit. The attacker extracts at most the F8 cap per window through **this** pool. It does nothing for other venues |
-| T12-3 | Only accept U2 tokens whose ProxyAdmin owner is a timelock with delay ≥ T | A constructor check (owner code type or delay) | Medium. Needs a timelock interface and fixtures | Turns T12(c) into "needs a notice-period-long wait", which the keeper sees. Narrows the supported tokens |
-
-### 2.3 Options for Q4
+### 2.2 Options for T12
 
 | # | Option | Cost | Effect |
 |---|---|---|---|
-| Q4-1 | **Opcode walk at deploy (P6):** U0 refuses runtime code that contains DELEGATECALL or CALLCODE | Up to 2,982,332 gas once per deploy (MEASURED). Refuses `ERC20 + Multicall`-style tokens (fail-safe). About 60 lines for D1 from the reviewed spike | Closes the "UUPS declared U0" gap on-chain |
-| Q4-2 | Off-chain check only (the CLI or keeper reads the ERC-1967 slots before deploy) | Zero on-chain gas | Not enforced. A careless or malicious deployer can still declare U0 |
-| Q4-3 | Accept and document ("U0 means the deployer asserts a non-proxy") | Zero | The gap stays. The README must not say "UUPS excluded" (J-2) |
+| T12-1 | **Wording only (P7):** never "bounded". Say "detects drift that persists to an observation (a swap or a `poke`)" | About 30 minutes (D4) | Honest. Coverage unchanged |
+| T12-2 | **F8: an `afterSwap` output bound (P5, 4 flags)** | +2,221 gas no-op (MEASURED) plus logic (ESTIMATE +5–10k), a new salt, changed permission tests, about 1 day for D1 | Bounds output per window through this pool |
+| T12-3 | A timelock-owned ProxyAdmin (same as U2-b) | See §2.0 | Upgrades become non-atomic |
+| **T12-4** | **A per-window sell-volume cap in `beforeSwap` (P19, from S-10):** cap token-in for exact-input and paired-out for exact-output, from `amountSpecified`, in the F7 word | Gas **unmeasured** (ESTIMATE one extra read-modify of an already-written word, a few hundred gas). It throttles large honest sells. About 0.5 day for D1 | **Rate-bounds** extraction whatever the token does, **without `afterSwap`**. It does nothing for other venues |
 
 **Recommendation (not applied):**
-- **T12(c): T12-1 now (wording), and keep the Plan v3 three flags (P5 = 3 flags).**
-  - T12-2 (F8) remains a separate hook variant, after M8, only if time allows.
-  - Reason: it costs gas from the already-tight G7 budget and changes the permission set, the salt and the tests.
-  - Even then it only bounds output through this one pool.
-- **Q4: Q4-1 (the opcode walk), plus Q4-2 in the CLI as a second check.**
-  - The 3.0M is a one-time cost, about 18% of the EIP-7825 2^24 per-transaction cap (DERIVED: 2,982,332 / 16,777,216). The activation status must be checked at M3.
-  - The Multicall false refusal is acceptable for an MVP whose demo tokens are our own.
+- **T12-1 now, and keep the three flags (P5 = 3).**
+- **T12-4 is the better mitigation than F8** if the team wants a bound: it needs no fourth flag. Adopt it only after measuring its gas at the G7 cap in M3.
+- S-10 removes the old argument that a bound needs `afterSwap`, so **"3 flags" now follows more strongly**.
+
+### 2.3 Q4 (UUPS or other code declared U0)
+
+**P6 opcode walk, MEASURED:**
+- 2,982,332 gas worst case, unchanged by S-2;
+- 98,781 gas for PUSH32 chains;
+- falsely refuses an `ERC20 + Multicall` token.
+
+**S-2 (FIXED in the candidate code):** an EIP-7702-delegated account declared U0 passed the walk. `refusesU0` now also rejects the 23-byte delegation designator (`test_S2_FIXED_refusesU0RejectsDelegationDesignator`, under the Prague EVM).
+
+**S-12 (documented):** the walk does not catch a facade that CALLs an owner-settable ledger.
+
+| # | Option | Cost | Effect |
+|---|---|---|---|
+| Q4-1 | **P6 + the S-2 designator check at deploy** | ≤ 3.0M gas once, about 17.8% of the 2^24 EIP-7825 cap (DERIVED: 2,982,332 / 16,777,216). Refuses Multicall-style tokens | Closes the DELEGATECALL and 7702 routes |
+| Q4-2 | Off-chain check only (CLI / keeper) | 0 | Not enforced |
+| Q4-3 | Document only | 0 | The gap stays; the README must not say "UUPS excluded" |
+
+**Recommendation (not applied):** **Q4-1, plus Q4-2 in the CLI.** Under U2-a this is the only upgrade-path check, so it matters more.
+
+### 2.4 NEW: F7 recovery (S-3, CONFIRMED against the stub)
+
+A mint above the cap blocks swaps **forever** (`test_S3_OPEN_f7_overCapMintBlocksSwapsForever`: still blocked a year later). The spec's reopen rules don't cover a pure supply event.
+
+| # | Option | Cost |
+|---|---|---|
+| F7-a | `poke()` quarantines with field 7; reopen accepts pending == active when the quarantine field is F7 (the issuer re-confirms the same control plane) | Spec change to R1/R4; pending tests R6/S5a change; about 2–3 h for D1 |
+| F7-b | The checkpoint advances after an announced supply delta (a new manifest field) | Encoding change; vectors regenerate. Larger |
+| F7-c | Refuse tokens with permissionless mint paths (OFT, wrappers, LSTs), or require HAS_EPOCH for them | A V-rule; narrows the supported tokens |
+
+**Recommendation (not applied):** **F7-a plus F7-c**, and the width V-rules from S-4 (P17). The GALA replay (S3) must then show the exit path as well.
 
 ---
 
-## 3. Proposals P3–P14
+## 3. Proposals P3–P22
 
-**Owner key:**
-- **D1:** hook and contracts.
-- **D2:** replays, deployer, mocks, position scripts.
-- **D3:** ENS, ENSIP-28, keeper, LP agent.
-- **D4:** repo, MCP, web, README, submission.
-
-**Who must review:** every proposal changes `docs/interfaces.md`, which freezes only with all four approvals. The column below names who is **most affected**, so they must read it closely.
+**Who must review:** every proposal changes `docs/interfaces.md`, which freezes only with all four approvals. The last column names who is **most affected** and must read the proposal closely.
 
 | # | What it changes | Who it affects | Recommend | Must review closely |
 |---|---|---|---|---|
-| P3 | `ControlDrift(field, expected, live)` always carries field hashes (`fh_i`), never raw codehashes. Pending test A-U1 expects fh4 | The hook's error ABI; the keeper and MCP decoding errors; UI messages | **Accept.** One encoding everywhere; the keeper can compare against the manifest directly | D1, D3, D4 |
-| P4 | Constructor floor: T ≥ 3,600 s and P ≥ 600 s, except on chains 11155111 and 31337 (T ≥ 60) | Validity rules; demo timing; replays | **Accept.** A short T on mainnet would make the notice meaningless. The Sepolia exception keeps the demo inside 72 hours | D1, D2, D3 |
-| P5 | Hook permissions: 3 flags (Plan v3) vs 4 (+`afterSwap`, needed for F8) | Hook address and salt; the pending permission tests; gas (+2,221); T12(c) | **3 flags** (see §2.2). F8 stays a separate variant | D1, D2 |
-| P6 | U0 refuses code containing DELEGATECALL or CALLCODE (opcode walk) → `UnreadableUpgradePath` | Deploy gas (up to 3.0M); which tokens are accepted | **Accept** (see §2.3) | D1, D2 |
-| P7 | T12 restore-before-swap wording and/or mitigation | README, pitch, RISK_REGISTER; F8 decision | **Accept the wording now**; the mitigation is decided by P5 | D4, D1 |
-| P8 | Record that `hooksOptions = V4_NO_HOOKS` excludes **all** hooked pools, Breakwater's included (doc only) | The LP agent's Trading API route; J-5 | **Accept** (a fact). Also plan the LP agent's exit route without the paused pool (J-5 / A8) | D3 |
-| P9 | The constructor requires `namehash(dnsName) == ensNode`, and/or the DNS name becomes a hashed spec parameter (the live resolver keys by name and ignores node) | Validity rules; specHash; the CLI; vectors if a parameter is added | **Accept the constructor check** (no encoding change). Adding a spec parameter would regenerate the vectors, so only if the team wants both | D1, D3 |
-| P10 | A-MR3's 600k bound holds for ≤ 3 labels only: cap the labels at 3, or restate the bound as `(n+1)·(ENS_GAS + ~8k)` | Which issuer names are allowed; the `poke()` gas bound | **Accept the cap at 3 labels** (our issuer names are 2–3 labels) | D1, D3 |
-| P11 | Keep ENS_GAS = 120,000 (a live cold `resolve()` is 19,784) | Nothing if kept | **Accept "no change"** (resolvers are upgradeable, so keep the headroom) | D1 |
-| P12 | A ProxyAdmin codehash drift at read time → `ControlDrift(4, pinned[1], live)` (name an error for A-U5) | Hook error ABI; keeper decoding | **Accept** (mirrors A-U1; with P3 the payload is a field hash) | D1, D3 |
-| P13 | A role-member cap derived from the gas budget, or hashing off the swap path | Supported tokens; validity rules; the README's supported-token text; the gas CI | **Accept the cap, N = 10 total** (G7-A). **Reject** hashing off the swap path as the only measure (G7-B) | D1, D2, D4 |
-| P14 | Which settlement path defines the G7 gate; vendor a real Safe 1.4.1 to measure | The gas CI fixture; a new dependency | **Keep the conservative (not-in-pool) path. Reject the new Safe dependency for the MVP** (F3 is not in the MVP) | D1 |
+| P3 | `ControlDrift` always carries field hashes; A-U1 expects fh4 | Hook error ABI; keeper/MCP decoding; UI | **Accept** | D1, D3, D4 |
+| P4 | T ≥ 3,600 s and P ≥ 600 s, except chains 11155111/31337 (T ≥ 60) | Validity rules; demo timing; replays | **Accept** | D1, D2, D3 |
+| P5 | Permissions: 3 flags vs 4 (+`afterSwap`) | Address and salt; permission tests; gas | **3 flags** (§2.2; reinforced by S-10) | D1, D2 |
+| P6 | U0 refuses DELEGATECALL/CALLCODE code **and an EIP-7702 designator** (S-2) | Deploy gas (≤ 3.0M); accepted tokens | **Accept, with the S-2 amendment** | D1, D2 |
+| P7 | T12 wording and/or mitigation | README, pitch, RISK_REGISTER | **Accept the wording now** ("drift that persists to an observation") | D4, D1 |
+| P8 | `V4_NO_HOOKS` excludes all hooked pools (doc only) | LP agent route; J-5 | **Accept**, and plan the LP exit route without the paused pool | D3 |
+| P9 | `namehash(dnsName) == ensNode`, **and bind `labels`** (S-6): derive `dnsName` and `node` from `labels` on chain | Validity rules; reader signature; CLI | **Accept** (constructor derivation; no encoding change) | D1, D3 |
+| P10 | Cap issuer-name labels at 3 (A-MR3 bound) | Allowed names; `poke()` bound | **Accept** | D1, D3 |
+| P11 | Keep ENS_GAS = 120,000 | Nothing | **Accept "no change"** | D1 |
+| P12 | Name the A-U5 error: `ControlDrift(4, pinned[1], live)` | Error ABI; keeper | **Accept** (moot for U2 under U2-a) | D1, D3 |
+| P13 | Role-member cap from the gas budget | Supported tokens; README; gas CI | **Accept N = 10 total**; reject G7-B alone | D1, D2, D4 |
+| P14 | Which path defines the G7 gate; real-Safe dependency | Gas CI; dependencies | **Conservative path; no Safe dependency** | D1 |
+| P15 | **U2 vs the ProxyAdmin owner (S-1):** refuse U2 / timelock owner / storage proofs | Supported tokens; replays; README; the pitch | **U2-a: refuse U2 in the MVP** (§2.0) | **All four** (it changes the demo story); D1, D2 first |
+| P16 | U2 deploy-time codehash allowlist (S-1′) | U2 acceptance | **Only if U2-b is chosen** (then mandatory) | D1 |
+| P17 | F7 failure semantics and width V-rules (S-3, S-4) | Reopen rules; pending tests R6/S5a; GALA replay | **Accept F7-a + F7-c + width rules** | D1, D2 |
+| P18 | F2: a strict subset of the pinned set is not drift (S-5) | F2 compare; gas | **Accept**, if its gas at the cap fits §1.2 (measure in M3); else document | D1 |
+| P19 | Per-window sell-volume cap in `beforeSwap` (S-10) | Swap path; honest large sells; gas | **Defer to M3 measurement**; adopt if gas fits | D1, D3 (LP agent's exit sizes) |
+| P21 | A manifest with any zero hash is malformed (S-8), in the spike, the M1 TS parser and §3.5 | Spec §3.5; M1 `packages/fingerprint` parser; keeper | **Accept** | D1, D3 |
+| P22 | Strict `read` rejects an empty return; `tryRead` keeps A-B2 (S-9) | A-B2 text; BoundedCall | **Accept** | D1 |
+| P20 | Trust-root and coverage notes (S-7, S-11, S-12, S-13); the F2 mask guard; walk the U2 implementation | Docs; agents and UI read from the hook; V-rule | **Accept** the docs and the F2 mask guard; implementation walk is moot under U2-a | D3, D4, D1 |
 
-S-series proposals, if reviewer S adds any, are listed in `docs/m2-review-findings.md` §S and in `docs/m2-proposed-interface-changes.md` as P15 onwards.
+P1/P2 (DOC-ONLY facts) are not listed. They need only the normal `interfaces.md` approval.
 
 ---
 
-## 4. J-2: corrections to the README security claims (draft)
+## 4. J-2 corrections to the README security claims (draft; extended by S-1)
 
-- **"Excluded: … UUPS proxies"** → "**Not supported:** UUPS proxies. **Known gap (G5 Q4):** a UUPS proxy declared U0 is currently accepted, and its upgrades are invisible. The proposed fix is P6 (a deploy-time opcode walk)."
-- **Ankr row** ("A swap reverts on an atomic upgrade + mint + swap"): add "**Limit:** an upgrade that is undone in the same transaction before the swap is bounded only by the F7 cap; a stealth upgrade that credits balances without changing `totalSupply` and restores itself is **not bounded** in the MVP (G5 T12(c))."
-- **F7 row:** add "F7 caps the `totalSupply` increase. It does not see balance credits that leave `totalSupply` unchanged."
+- **"Excluded: … UUPS proxies"** → "**Not supported:** UUPS proxies. **Known gap (G5 Q4):** a UUPS proxy declared U0 is currently accepted, and its upgrades are invisible. The proposed fix is P6 (a deploy-time opcode walk that also refuses EIP-7702 accounts)."
+- **Supported upgrade path "U2: OZ 4.9.x TransparentUpgradeableProxy"** → depends on P15:
+  - **U2-a:** remove it; MVP tokens are U0 only.
+  - **U2-b:** "U2 only when the ProxyAdmin is owned by a pinned timelock with delay ≥ T. Breakwater cannot see a U2 upgrade on chain after it executes (S-1); the timelock makes it public in advance."
+- **Ankr row** ("A swap reverts on an atomic upgrade + mint + swap") → depends on P15:
+  - **Under U2-a, the upgrade half of this claim is withdrawn.** A U0 token cannot be upgraded, and U2 tokens are refused. The row becomes: "A swap reverts when a mint above the F7 cap, or a minter added without notice, reaches the pool (F2/F7)." The ANKR replay then shows only the mint half.
+  - **Under U2-b:** "For U2 tokens, an upgrade must be queued publicly in a timelock for ≥ T. Breakwater cannot see it on chain after it executes (S-1)."
+  - **In both cases, add:** "Drift undone before the next observation is not detected. F7 rate-limits `totalSupply` mints only; a stealth balance credit is **not bounded** in the MVP (G5 T12(c))."
+- **F7 row:** add "F7 caps the `totalSupply` increase. It does not see balance credits that leave `totalSupply` unchanged. A cap breach currently has no recovery path (S-3, P17)."
 - **Supported tokens:** "admin and minter sets of at most 8" → whatever P13 decides (recommended: "at most 10 members in total").
 
 ---

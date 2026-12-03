@@ -64,12 +64,85 @@ No finding is closed without evidence.
 
 ---
 
-## S: Security auditor
+## Status update for J and U after reviewer S (2026-12-03)
 
-*(pending: section filled when the reviewer reports)*
+The rows above are unchanged. This table records where each item that was not closed now stands.
+
+| # | Now | Evidence / where |
+|---|---|---|
+| J-2 | **OPEN, NEEDS-APPROVAL.** Corrections drafted, **extended by S-1** (the U2 Ankr row is no longer "blocked" against the ProxyAdmin owner) | `docs/m2-decisions-needed.md` §4 |
+| J-3 | **OPEN (M3)**, unchanged. First M3 deliverable | `docs/m3-prompt-recommended.md` |
+| J-4 | **OPEN (M2b)**, unchanged. M2b was not run (directive) | — |
+| J-5 | **OPEN, design.** Recommendation recorded with P8 | `docs/m2-decisions-needed.md` §3, P8 |
+| J-6 | **FIXED** by the final full run from clean | §"Final full run" below |
+| J-10 | `FEEDBACK.md` is still **OPEN (M4/M5)** | — |
+| U-1, U-3 | **Superseded figures:** the S-4 fix adds +32 gas to every non-NOOP cell (MVP 59,123; no-F3/F9 87,192; TA full 140,651; 8+8 MVP 119,586). The +4,654–4,659 per member and the 9,009–9,011 in-pool delta are unchanged | `docs/evidence/g7/g7-post-s4.log` |
+| U-2 | **OPEN (P14)**: TA full is 131,720 in pool and 140,729 not in pool (post-S-4) | same |
+| U-4, U-5 | **DOCUMENTED**, unchanged | — |
+| U-9 | **OPEN (P13).** The LP-exit half is now verified by `test_S_LPexit_nineMinters_swapsRevert_removalStillWorks` | `gates/g3g7/test/G7ReviewerS.t.sol` |
+
+---
+
+## S: Security auditor (completed 2026-12-03 about 17:10–17:35 UTC)
+
+**Method:**
+- S ran as a separate subagent that wrote none of the code.
+- It worked read-only on the repo and wrote proofs of concept (PoCs) in a scratch copy of each gate.
+- Its report, logs and PoC sources are saved in `docs/evidence/reviewer-s/` (`REPORT.md`, `*-reviewerS.log`, `poc/`).
+
+**Verification:**
+- I re-ran every PoC myself: **14/14 PASS**, in `docs/evidence/reviewer-s/orchestrator-rerun.log`.
+- I then ported the PoCs into the gate projects, so `gates/run-gates.sh` exercises them:
+  - `gates/g5/test/G5ReviewerS_*.t.sol`;
+  - `gates/g3g7/test/G7ReviewerS.t.sol`;
+  - `gates/g2/test/G2ReviewerS.t.sol`.
+
+**ID note:** S's PoC test names use internal numbers, which do not match the finding IDs. Each ported file has a header comment that maps them.
+
+**Test naming:**
+- `_OPEN_` tests **pass because the gap exists**. They are recorded negative results, like the existing Q4 test.
+- `_FIXED_` tests prove a fix.
+
+**Scope:** every CONFIRMED finding is confirmed against the **spike/stub** code (`G5UpgradePathLib`, `G5StubSwapGuard`, `G7StubHook`, `G2ManifestReader`), not against a hook; M3 doesn't exist.
+
+| # | Sev. | Finding | Status | Evidence / action |
+|---|---|---|---|---|
+| S-1 | **CRITICAL** | **U2 F4 can be bypassed permanently with only the ProxyAdmin-owner key.** In one transaction: `ProxyAdmin.upgrade(proxy, Evil)` → `changeProxyAdmin(proxy, EOA)`. ProxyAdmin is then no longer the proxy's admin, so its `getProxyImplementation` / `getProxyAdmin` staticcalls reach `Evil`, which returns the **original** values. fh4, both codehashes and `assertReadable` still match. `Evil` then also controls `totalSupply` and role reads (F1, F2, F7). A 1e30 stealth credit passes `checkSwap()` and still passes a day later. Variant S-1b lies only to ProxyAdmin, which defeats a direct `implementation()` probe. **This breaks** gates.md's A-U2 claim ("changeProxyAdmin → FieldUnreadable"; true only for honest implementations), T12(a) "BLOCKED by F4", and the README's Ankr row | **OPEN, NEEDS-APPROVAL (spec), proposal P15** | `G5ReviewerS_OpenS1.t.sol`: `test_S1_OPEN_…`, `test_S1b_OPEN_…` (PASS = gap exists). This cannot be fixed in spike code: U2 is not verifiable on chain against the ProxyAdmin owner. Options are in `docs/m2-decisions-needed.md` §2.0 (refuse U2; require a pinned timelock owner with `minDelay ≥ T`; storage proofs in `poke`). gates.md §G5 is amended (DOCUMENTED) |
+| S-1′ | **CRITICAL** (same root) | **Two deploy-time routes into U2:** (i) a fake `aux` that returns constants is accepted, and a later real upgrade is invisible; (ii) a UUPS proxy whose implementation answers `implementation()`/`admin()` is accepted as U2 with a real ProxyAdmin. So gates.md's "direct-admin UUPS declared U2 → refused" holds only for honest implementations | **OPEN, NEEDS-APPROVAL, proposal P16** | `G5ReviewerS_OpenS1prime.t.sol` (`test_S11_OPEN_…`, `test_S12_OPEN_…`). The candidate fix is a deploy-time allowlist of canonical OZ 4.9.6 TUP and ProxyAdmin codehashes, which is a new validity rule. **Not prototyped:** it closes only the deploy-time routes, and S-1 still stands |
+| S-2 | MAJOR | **An EIP-7702-delegated EOA declared U0 passes the P6 opcode walk:** EXTCODECOPY returns only the 23-byte designator, and the delegate's code DELEGATECALLs a storage pointer. EXTCODEHASH and fh4 stay pinned while behaviour changes | **FIXED (candidate P6 code) + P6 amendment** | `G5BytecodeWalker.isDelegationDesignator` / `refusesU0` (`gates/g5/src/G5UpgradePathLib.sol`). Tests in `G5ReviewerS_S2.t.sol`: `test_S2_scanAloneMissesA7702Account_recordedGap` (the gap in `scan` alone) and `test_S2_FIXED_refusesU0RejectsDelegationDesignator`, which checks the 7702 account is refused, DELEGATECALL code is refused, and plain code is accepted. Runs under `vm.setEvmVersion("prague")`; the gate project stays **cancun**. `scan` is unchanged, so its cost (2,982,332 worst case) still holds (`g5-local-post-s.log`) |
+| S-3 | MAJOR | **F7 has no recovery path.** A mint above the cap blocks swaps **forever**, because the checkpoint advances only on a successful swap, and the spec's reopen rules (R1/R4/R6, S5a) don't fit a pure supply event. If the token has a permissionless mint path (OFT inbound, wrappers, LSTs), a non-issuer can trigger it; if M3's `poke()` quarantines on F7, a flash loan may do it (PLAUSIBLE, depends on M3) | **OPEN, NEEDS-APPROVAL (spec/M3), proposal P17** | `G7ReviewerS.t.sol` `test_S3_OPEN_f7_overCapMintBlocksSwapsForever` (blocked one year later). Options: define F7 failure as a state transition with a defined exit; refuse tokens with permissionless mint paths, or require HAS_EPOCH for them. Affects the GALA replay (S3) |
+| S-4 | MINOR | **The stub's F7 bucket `\| 1` underflows:** the stored timestamp is forced odd, so a second swap in the same block at an **even** timestamp panics (0x11). All 118/118 Sepolia timestamps in our evidence are even. Also, the packing silently truncated wide values | **FIXED** | `gates/g3g7/src/G7StubHook.sol`: the marker moves to bit 255, and supply must be < 2^127, else `FieldUnreadable(7)`, checked right after the read. Tests: `test_S4_FIXED_evenTimestamp_secondSwapSameBlockOk`, `test_S4_FIXED_supplyAbove127BitsIsUnreadable`, and the odd-timestamp control. **The fix costs +32 gas in every G7 cell** (MVP 59,091 → 59,123; no-F3/F9 87,160 → 87,192; TA full 140,619 → 140,651), in `docs/evidence/g7/g7-post-s4.log`. All quoted figures are updated. Width V-rules for M3 (`velocityCap < 2^96`) go into P17 |
+| S-5 | MINOR | **Any single role member can pause swaps by calling `renounceRole`** (shrinking the set is drift). A low-privilege minter (an ops key or a bridge) can force an outage of at least T. Non-issuers cannot **grow** a set | **OPEN, NEEDS-APPROVAL (spec F2 semantics), proposal P18** | `test_S5_OPEN_singleMinterRenounce_pausesSwaps`. Option: treat a strict subset of the pinned set as non-drift for F2 (removal only reduces power) |
+| S-6 | MINOR | **`labels`, `dnsName` and `node` are independent reader inputs.** With a DNS-keyed resolver (like the live one), the reader walks the canonical name but returns a **shadow** name's manifest with `ok = true`. This extends P9 | **OPEN, NEEDS-APPROVAL, P9 extended** | `G2ReviewerS.t.sol` `test_S6_OPEN_labelsAndDnsNameAreNotBound`. Fix: take `labels` only, and derive `dnsName` and `node` on chain in the constructor. That changes the reader's signature, so it is **not applied** in M2 |
+| S-7 | INFO | **The ENS-sourced notice can diverge from the hook's view:** a resolver may answer per caller, and a removal and re-add between pokes is not visible as a cancellation | **DOCUMENTED** | M3/M4 rule: LP agents, MCP and the UI take the notice from the hook's `ManifestPending` / `status()`, never from ENS. Added to the M3 prompt |
+| S-8 | MINOR | **`parseManifest` accepted all-zero hashes**, which collide with the "none" sentinel | **FIXED in the spike + spec proposal P21** (the M1 TS parser still accepts them; no pending test conflicts) | `gates/g2/src/G2ManifestReader.sol`: any zero hash → `ok = false`. Test: `test_S8_FIXED_zeroHashManifestIsMalformed` (4 cases plus a positive control). **Expectation changes (reason S-8):** the reference parser `G2Ref.refParse` mirrors the rule, and `testFuzz_G2M_parseRoundTripsAnyHashes` now expects `ok = false` when any hash is zero; its first run after the fix failed on exactly that counterexample. G2 offline: 55/55 (`docs/evidence/g2/g2-offline-post-s.log`) |
+| S-9 | MINOR | **The strict `G2BoundedCall.read` returned 0 bytes without reverting** for a codeless target, which contradicts its own header | **FIXED in the spike + spec proposal P22** (amends A-B2; no pending test conflicts) | `read` now reverts `FieldUnreadable` on an empty return. Test: `test_S9_FIXED_strictReadOnCodelessTargetIsUnreadable` |
+| S-10 | MAJOR | **T12 is not a same-transaction problem:** any drift restored between two observations is invisible. (a′) and (b) repeat every window, so the total is unbounded. The worst case for T12(c) and S-1 is the pool's whole paired-asset liquidity. **A cheap bound needs no `afterSwap`:** a per-window sell-volume cap in `beforeSwap` (from `amountSpecified`), reusing the F7 word. This undercuts the "a bound needs F8" link (C1/P5) | **OPEN, NEEDS-APPROVAL (THEORETICAL; gas unmeasured), proposal P19** | Analysis only. Added as option T12-4 in `docs/m2-decisions-needed.md` §2.2. Pitch wording: "detects drift that persists to an observation" |
+| S-11 | MINOR | **Whoever controls the ENS name controls liveness:** repeated REPLACED cycles keep the pool PENDING and pause adds; after a quarantine, the same party decides whether reopen is possible. A squatter alone cannot legitimise drift | **OPEN (spec/M3) + DOCUMENTED** | Trust root to be documented: name expiry, parent owner and subregistry. Option: bound consecutive REPLACED cycles. Listed under P20 |
+| S-12 | INFO | **Coverage gaps beyond DELEGATECALL:** a facade token that CALLs an owner-settable ledger; the U2 implementation's code is never walked; role members and the ProxyAdmin owner can be contracts whose internals change | **DOCUMENTED** | Listed as "not claimed" in gates.md §G5. Option for M3: also walk the U2 implementation at deploy (P20) |
+| S-13 | INFO | **`fieldMask` can mask F2 on an AccessControl token**, and mint authority under another role id is invisible except through F7. The stub's F3 truncates dirty Safe address words (F3 is cut) | **OPEN, NEEDS-APPROVAL (V-rule), P20** | Option: the constructor probes `getRoleMemberCount(MINTER_ROLE)` and refuses to mask F2 when the count is > 0 |
+
+**Claims S tried to break and could not** (from S's report; the ones that are also in ported tests were re-checked by me):
+- **Returndata bombs:** in all three spikes, the copy happens only after a `returndatasize ≤ maxRet` check in assembly.
+- **Caller-gas starvation (63/64):** no silent `ok = false`. 3,366 starved budgets all reverted in the caller. Ported as `test_S_claim_callerStarvationNeverYieldsSilentNotOk`. M3 should still add a `gasleft()` guard.
+- **Malformed or short ABI data and dirty address bits:** fail-closed.
+- **Codeless registries, resolvers and getters:** not ok, or `FieldUnreadable`.
+- **LP exit:** with 9 minters every swap reverts, yet removal and zero-delta `modifyLiquidity` succeed. Ported as `test_S_LPexit_nineMinters_swapsRevert_removalStillWorks`.
+- **Non-issuer growth of an AccessControl role set:** impossible.
+- **Metamorphic CREATE2 contracts:** blocked by EIP-6780. This is by reasoning.
+- **A text record written in the same block as a swap:** no effect; swaps never read ENS.
+- **Backdating `firstSeen` by flip-flopping:** not possible.
+- **Reentrancy:** STATICCALL only, and the single SSTORE comes after all reads.
 
 ---
 
 ## Final full run
 
-*(filled in after security-reviewer fixes, from one `gates/run-gates.sh` run)*
+**When and how:** 2026-12-03, after all reviewer-S fixes, from clean (`rm -rf contracts/out* contracts/cache*`). One run of each script, one after the other.
+
+| Script | Exit | Result | Log |
+|---|---|---|---|
+| `scripts/m1-verify.sh` | **0** | 10/10 gates PASS; 53 Solidity, 373 TS; 119 pending, failure reasons identical to phase 0 | `docs/evidence/m2-final/m1-verify-post-s.log`, `pending-failure-reasons-post-s.txt` |
+| `gates/run-gates.sh` | **0** | every line PASS, except G7 TA full = FAIL-AS-RECORDED (`140651 > 135000`). G1 dry run passed on the first attempt | `docs/evidence/m2-final/run-gates-post-s.log` |
+
+The details are in `docs/gates.md`, section "Final full run after reviewer S". **J-6 is closed by this run.**

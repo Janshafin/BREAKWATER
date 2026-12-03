@@ -42,6 +42,7 @@ run "G7       gas: NOOP, afterSwap, MVP, TA without F3/F9" forge test --match-co
 expect_fail "G7       gas: TA full <= 135k (token not in pool, 1+2 members)" "overhead exceeds the TA target (target NOT tuned):" \
   forge test --match-contract G7GasTest --match-test test_G7_taFull_within135k
 run "G7R      revised matrix: token placement x role members (report-only)" forge test --match-contract G7GasRevisedTest
+run "G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 9 minters" forge test --match-contract G7ReviewerSTest --match-test test_S
 
 cd "$ROOT/gates/g5" || exit 1
 run "G5       upgrade path, refusals, Q4, T12 (local EVM)" forge test
