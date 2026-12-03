@@ -116,7 +116,7 @@ contract FieldIdsTest is Test {
         assertEq(FieldIds.ENS_GAS, 120_000);
         assertEq(FieldIds.MAX_RET, 1024);
         assertEq(FieldIds.MAX_RET_LZ_CONFIG, 2048);
-        assertEq(FieldIds.MAX_ROLE_MEMBERS, 8);
+        assertEq(FieldIds.MAX_ROLE_MEMBERS, 10); // expectation change (P13, 2026-12-04): was 8 per set
         assertEq(FieldIds.MAX_SAFE_OWNERS, 10);
         assertEq(FieldIds.MAX_MODULES, 10);
         assertEq(FieldIds.MAX_EIDS, 2);

@@ -577,7 +577,10 @@ export function buildVectors(): VectorsFile {
     assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.name), `${c.name}: kebab-case`);
     assert(!cases.some((x) => x.name === c.name), `${c.name}: unique name`);
     const failed = validateSpec(c.spec);
-    assert(failed.length === 0, `${c.name}: spec passes V1-V12 (failed: ${failed.join(",")})`);
+    // Expectation change (P17, 2026-12-04): the width case keeps velocityCap = 2^256-1 to prove max-width encoding,
+    // so it fails exactly V14 (velocityCap < 2^96). Every other case passes V1-V14.
+    const wantFailed = c.name === "boundaries-max-widths" ? ["V14"] : [];
+    assert(failed.join(",") === wantFailed.join(","), `${c.name}: spec fails exactly [${wantFailed.join(",")}] (failed: ${failed.join(",")})`);
     assertRawMatchesSpec(c.name, c.spec, c.raw);
     const expected = computeExpected(c.spec, c.raw);
     const twin = cases.find((x) => diffExpected(x.expected, expected).length === 0);
@@ -612,7 +615,8 @@ export function buildVectors(): VectorsFile {
   for (const h of c1.expected.th) assert(h === ZERO_HASH, "case 1 th masked");
 
   // Case 2: MVP shape, sorted inputs.
-  assert(c2.mvpDeployable, "case 2 is MVP-deployable");
+  // Expectation change (P15, 2026-12-04): U2 is refused in the MVP, so the ANKR U2 shape is no longer MVP-deployable.
+  assert(!c2.mvpDeployable, "case 2 (U2) is not MVP-deployable (P15)");
   assert(c2.raw.f1 !== undefined && "admins" in c2.raw.f1 && isSortedAddresses(c2.raw.f1.admins), "case 2 admins sorted");
   assert(c2.raw.f2 !== undefined && isSortedAddresses(c2.raw.f2.minters), "case 2 minters sorted");
   assert(c2.raw.f1.admins.length >= 2 && c2.raw.f2.minters.length >= 2, "case 2 has >= 2 admins and minters");
@@ -677,7 +681,7 @@ export function buildVectors(): VectorsFile {
   assertDiff(diffPaths(c2.spec, c15.spec, "spec"), ["spec.ensNode", "spec.mode", "spec.rootRegistry"], "case 15 spec diff");
   assertDiff(diffPaths(c2.raw, c15.raw, "raw"), [], "case 15 raw == case 2 raw");
   assertDiff(diffExpected(c2.expected, c15.expected), ["specHash", "manifest"], "case 15 hash diff");
-  assert(c15.mvpDeployable, "case 15 is MVP-deployable");
+  assert(!c15.mvpDeployable, "case 15 (U2) is not MVP-deployable (P15)");
 
   // MVP tripHash constant: identical in every case without HAS_OAPP.
   const mvpTrip = c1.expected.tripHash;

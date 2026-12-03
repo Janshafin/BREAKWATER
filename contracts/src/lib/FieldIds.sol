@@ -97,8 +97,9 @@ library FieldIds {
     uint256 internal constant MAX_RET = 1024;
     /// @notice Max returndata for LayerZero `getConfig` (trip tier, P3).
     uint256 internal constant MAX_RET_LZ_CONFIG = 2048;
-    /// @notice Max members read from a role set; more reverts FieldUnreadable.
-    uint256 internal constant MAX_ROLE_MEMBERS = 8;
+    /// @notice Max role members, admins + minters in total (P13, decided 2026-12-04; was 8 per set). More is
+    ///         UnsupportedToken() at deploy and FieldUnreadable(1 or 2) at swap time (docs/interfaces.md §2 C3, §11).
+    uint256 internal constant MAX_ROLE_MEMBERS = 10;
     /// @notice Max Safe owners read (P3).
     uint256 internal constant MAX_SAFE_OWNERS = 10;
     /// @notice Max Safe modules read via getModulesPaginated (P3).
