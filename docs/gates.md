@@ -13,7 +13,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
 | G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
-| G7 gas feasibility | **PARTIAL** (post-S-4 figures, `docs/evidence/g7/g7-post-s4.log`): at 1+2 role members, MVP **59,123** and no-F3/F9 **87,192** PASS (≤105k), but the **MVP FAILs at 8+8 members** (119,586). **TA full 140,651 FAILs** on the claims/middle-hop path; on the direct ERC-20 path it is 131,720, so TA full is **INDETERMINATE** (MOCK Safe) | `docs/evidence/g7/g7-post-s4.log` |
+| G7 gas feasibility | **PARTIAL.** After the decisions (P13: at most 10 members; U2-a: U0 only), the **asserted MVP gate is the U0 configuration at the cap, PASS**: 63,572 at 9 members and **67,639 at 10** (≤ 105k, token not in pool). TA full (a U2-based record) is **141,157, FAIL as recorded**; 132,220 in pool, so it stays **INDETERMINATE** (MOCK Safe). The U2-based MVP and TA configurations remain as records of a refused class | `docs/evidence/m2-decisions/g7-figures.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
 | G4 Trading API quote (M2b) | **BLOCKED** (needs "APPROVE M2b" + API key + Terms, which return HTTP 403 to us). Offline dry run: **PASS** | `docs/evidence/g4/`, `docs/evidence/g4-research/` |
@@ -23,6 +23,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 > - **G5:** the U2 rows of this file hold **only for honest implementations**. S-1 (CRITICAL) shows that the ProxyAdmin owner can make every U2 read return the pinned values. **Since 2026-12-04 (decision P15 = U2-a), the deploy check refuses U2**, so S-1 can no longer fool deploy: `gates/g5/test/G5U0Only.t.sol`, `G5ReviewerS_S1*.t.sol` (renamed from `G5ReviewerS_OpenS1*.t.sol`).
 > - **G7:** every non-NOOP figure is **+32 gas** after the S-4 stub fix: MVP **59,123**, no-F3/F9 **87,192**, TA full **140,651** (`docs/evidence/g7/g7-post-s4.log`). The figures quoted in the G7 section below are the pre-S-4 ones. Use the log and `docs/m2-decisions-needed.md` §1.1 for the current numbers.
 > - **Final full run:** see "Final full run after reviewer S" at the end of this file.
+> - **Superseded 2026-12-04:** the G7 figures in this callout. The current figures are in "Run after jan's decisions" at the end of this file.
 
 ---
 
@@ -287,6 +288,13 @@ This replaces the earlier pitch rule "never say bounded". Restore-before-swap is
 ---
 
 ## G7: Swap-path gas feasibility — PARTIAL (revised after review U-1 to U-3)
+
+> **Amended 2026-12-04 (decisions P13 and U2-a; P22). MEASURED in `docs/evidence/m2-decisions/g7-figures.log`, from a clean tree.**
+> - **Cap (P13):** `G7StubHook` refuses more than 10 admins + minters in total with `FieldUnreadable(2)`. `G7RoleCapTest`: 9 and 10 members are accepted and swap on both paths; 1 + 9 is accepted; 2 + 9 and 1 + 10 are refused at deploy (`pin()`); a set grown to 11 after deploy makes swaps revert `FieldUnreadable(2)` while LP removal succeeds.
+> - **New configuration `MVP_U0`** (F1, F2, F4-U0 = EXTCODEHASH of a non-proxy token, F7). This is the asserted MVP gate now, `test_G7R_u0MvpAtCap_within105k`, token not in pool: **63,572 at 9 members, 67,639 at 10, PASS ≤ 105,000** (target not tuned). Matrix: 39,134 / 63,529 / 67,572 not in pool and 36,620 / 61,015 / 65,056 in pool at 3 / 9 / 10 members; **+4,062 gas per member**.
+> - **U2-based configurations (records of a refused class):** MVP 59,450 at 1 + 2 (asserted test) and 92,027 at 10 members; TA without F3/F9 87,590 at 1 + 2 and **120,181 at 10 (over 105k)**; TA full **141,157 (FAIL as recorded)**, 141,235 / 132,220 matrix, 173,896 at 10. A U0 variant of the TA configurations was not measured. U2 slope: +4,660–4,665 per member.
+> - **Drift of the recorded figure:** 140,651 → 140,881 (+230: the total-cap check and `_f4U2` refactor) → **141,157** (+276: P22's empty-return check on every strict read). The runner's needle pins 141157.
+> - `test_S_LPexit_…` now uses 1 + 10 members (`elevenMembers`), because 9 minters are within the cap.
 
 > **Amended after reviewer S:**
 > - **S-4 fixed in `G7StubHook._f7`:** the marker bit moved to 255, and supply ≥ 2^127 gives `FieldUnreadable(7)`. This adds **+32 gas** to every non-NOOP cell (log `docs/evidence/g7/g7-post-s4.log`).
@@ -712,3 +720,126 @@ END 2026-12-03T19:15:42Z
 | G1 / G4 dry runs | 19 / 41 checks |
 
 **No coverage claim:** the coverage tool was not run.
+
+---
+
+## Run after jan's decisions (2026-12-04, from clean)
+
+**What changed since the reviewer-S run:** U2 refused at deploy (U2-a), the 10-member cap (P13) with a U0 MVP configuration in G7, P21 in the M1 TS parser, P22 in the G7 strict read, and the P23 F7-trip removal test. Before the run, `forge clean` was run in `contracts` and every gate directory, and `contracts/{out,cache}*` were removed.
+
+**Logs:** `docs/evidence/m2-decisions/m1-verify.log`, `docs/evidence/m2-decisions/run-gates.log`, `docs/evidence/m2-decisions/g7-figures.log` (G7 with `-vv`, same tree, after the runner), `docs/evidence/m2-decisions/pending-failure-reasons.txt`.
+
+**Result:**
+- M1 holds with no regression: **53 Solidity / 380 TS (373 + 7 new P21 tests) / 119 pending failing**.
+- The pending failure histogram is **identical** to phase 0 (`diff docs/evidence/phase0/pending-failure-reasons.txt docs/evidence/m2-decisions/pending-failure-reasons.txt` printed nothing).
+- `run-gates.sh` exits 0. TA full fails **as recorded**, at exactly 141157 > 135000.
+
+### Verbatim output (extracted with `sed`/`grep` from the logs, not retyped)
+
+`sed -n '/=== SUMMARY/,$p' docs/evidence/m2-decisions/m1-verify.log` and the count lines:
+
+```
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+EXIT 0
+Ran 7 test suites in 3.10s (9.03s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+      Tests  380 passed (380)
+Ran 10 test suites in 48.49ms (243.16ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+```
+
+`cat docs/evidence/m2-decisions/pending-failure-reasons.txt`:
+
+```
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+1 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+44 [FAIL: M3: BreakwaterHook not implemented
+24 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found
+27 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found
+15 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found
+```
+
+`sed -n '/M2 gate summary/,$p' docs/evidence/m2-decisions/run-gates.log` and the recorded failure:
+
+```
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   PASS
+G5       on a fresh anvil node                                         PASS
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 0
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+```
+
+G7 figures (`grep -E 'G7\|[A-Z_0-9]+\|OVERHEAD|G7R\|.*(OVERHEAD|per extra)' docs/evidence/m2-decisions/g7-figures.log | sort -u`):
+
+```
+  G7R|members=1+2|tokenInPool=0|MVP_U0|OVERHEAD 39134
+  G7R|members=1+2|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 59404
+  G7R|members=1+2|tokenInPool=0|TA_FULL|OVERHEAD 141235
+  G7R|members=1+2|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 87540
+  G7R|members=1+2|tokenInPool=1|MVP_U0|OVERHEAD 36620
+  G7R|members=1+2|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 50389
+  G7R|members=1+2|tokenInPool=1|TA_FULL|OVERHEAD 132220
+  G7R|members=1+2|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 78525
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63529
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63572
+  G7R|members=1+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 87387
+  G7R|members=1+8|tokenInPool=0|TA_FULL|OVERHEAD 169250
+  G7R|members=1+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 115538
+  G7R|members=1+8|tokenInPool=1|MVP_U0|OVERHEAD 61015
+  G7R|members=1+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 78371
+  G7R|members=1+8|tokenInPool=1|TA_FULL|OVERHEAD 160237
+  G7R|members=1+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 106523
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67572
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67639
+  G7R|members=2+8|tokenInPool=0|MVP_U2(refused class, record)|OVERHEAD 92027
+  G7R|members=2+8|tokenInPool=0|TA_FULL|OVERHEAD 173896
+  G7R|members=2+8|tokenInPool=0|TA_NO_F3_F9|OVERHEAD 120181
+  G7R|members=2+8|tokenInPool=1|MVP_U0|OVERHEAD 65056
+  G7R|members=2+8|tokenInPool=1|MVP_U2(refused class, record)|OVERHEAD 83013
+  G7R|members=2+8|tokenInPool=1|TA_FULL|OVERHEAD 164881
+  G7R|members=2+8|tokenInPool=1|TA_NO_F3_F9|OVERHEAD 111166
+  G7R|tokenInPool=0|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+  G7R|tokenInPool=0|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=0|config#2|gas per extra member (1+2 -> 2+8) 4663
+  G7R|tokenInPool=0|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7R|tokenInPool=1|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+  G7R|tokenInPool=1|config#1|gas per extra member (1+2 -> 2+8) 4660
+  G7R|tokenInPool=1|config#2|gas per extra member (1+2 -> 2+8) 4663
+  G7R|tokenInPool=1|config#3|gas per extra member (1+2 -> 2+8) 4665
+  G7|MVP_4FLAG|OVERHEAD vs twin 61676
+  G7|MVP|OVERHEAD vs twin 59450
+  G7|NOOP_3FLAG|OVERHEAD vs twin 4701
+  G7|NOOP_4FLAG|OVERHEAD vs twin 6922
+  G7|NOOP|OVERHEAD vs twin 4701
+  G7|TA_FULL|OVERHEAD vs twin 141157
+  G7|TA_NO_F3_F9|OVERHEAD vs twin 87590
+```
