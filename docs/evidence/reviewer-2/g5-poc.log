@@ -1,0 +1,44 @@
+Thu Dec  3 20:14:39 UTC 2026
+## forge test --match-contract G5Reviewer2 -vv
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.48s
+Compiler run successful with warnings:
+Warning (5159): "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+  --> test/G5Reviewer2.t.sol:64:9:
+   |
+64 |         selfdestruct(payable(msg.sender));
+   |         ^^^^^^^^^^^^
+
+Warning (5159): "selfdestruct" has been deprecated. Note that, starting from the Cancun hard fork, the underlying opcode no longer deletes the code and data associated with an account and only transfers its Ether to the beneficiary, unless executed in the same transaction in which the contract was created (see EIP-6780). Any use in newly deployed contracts is strongly discouraged even if the new behavior is taken into account. Future changes to the EVM might further reduce the functionality of the opcode.
+  --> test/G5Reviewer2.t.sol:81:9:
+   |
+81 |         selfdestruct(payable(msg.sender));
+   |         ^^^^^^^^^^^^
+
+
+Ran 5 tests for test/G5Reviewer2.t.sol:G5Reviewer2
+[PASS] test_R2_1_codelessAndPrecompileAcceptedAsU0() (gas: 46314)
+Logs:
+  R2-1: never-touched, funded EOA and precompile 0x02 all accepted as U0
+
+[PASS] test_R2_2_facadeAcceptedAsU0_thenLedgerSwapStealthCredit() (gas: 1364501)
+[PASS] test_R2_3_walkAcceptsSelfdestructCode() (gas: 180072)
+[SKIP] test_R2_3b_metamorphicSameRuntimeDifferentStorage_isolateOnly() (gas: 0)
+[PASS] test_R2_HOLDS_nonU0ClassesRefused_pinsIgnoredForU0() (gas: 1247528)
+Suite result: ok. 4 passed; 0 failed; 1 skipped; finished in 11.81ms (17.07ms CPU time)
+
+Ran 1 test suite in 19.97ms (11.81ms CPU time): 4 tests passed, 0 failed, 1 skipped (5 total tests)
+## forge test --isolate --match-test test_R2_3b -vv
+No files changed, compilation skipped
+
+Ran 1 test for test/G5Reviewer2.t.sol:G5Reviewer2
+[SKIP] test_R2_3b_metamorphicSameRuntimeDifferentStorage_isolateOnly() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 532.29µs (184.42µs CPU time)
+
+Ran 1 test suite in 5.67ms (532.29µs CPU time): 0 tests passed, 0 failed, 1 skipped (1 total tests)
+[PASS] test_R2_1_codelessAndPrecompileAcceptedAsU0() (gas: 46314)
+[PASS] test_R2_2_facadeAcceptedAsU0_thenLedgerSwapStealthCredit() (gas: 1364501)
+[PASS] test_R2_3_walkAcceptsSelfdestructCode() (gas: 180072)
+[SKIP] test_R2_3b_metamorphicSameRuntimeDifferentStorage_isolateOnly() (gas: 0)
+[PASS] test_R2_HOLDS_nonU0ClassesRefused_pinsIgnoredForU0() (gas: 1247528)
+Ran 7 test suites in 59.98ms (163.41ms CPU time): 38 tests passed, 0 failed, 1 skipped (39 total tests)

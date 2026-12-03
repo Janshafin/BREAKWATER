@@ -93,6 +93,10 @@ contract G7GasRevisedTest is Deployers {
     PoolKey[NM] internal twinIn; // (token_m, currency1), no hook
     address[NM] internal tokensU0; // the same token deployed WITHOUT a proxy (U0), for Config.MVP_U0
     PoolKey[NM] internal twinInU0; // (tokenU0_m, currency1), no hook
+    // Reviewer 2 finding R2-3: the fixtures above list members in ASCENDING address order, the best case for the
+    // F1/F2 insertion sort. Worst case at the cap: 10 members of ONE role inserted in DESCENDING order.
+    PoolKey[2] internal poolsWorst; // [0] = 0+10 descending, [1] = 10+0 descending; MVP_U0, token not in pool
+    address[2] internal hooksWorst;
     address[] internal coolList;
 
     mapping(bytes32 => PoolKey) internal pools;
@@ -161,6 +165,29 @@ contract G7GasRevisedTest is Deployers {
             _setupHook(m, false, G7StubHook.Config.MVP_U0);
             _setupHook(m, true, G7StubHook.Config.MVP_U0);
         }
+        for (uint256 w; w < 2; ++w) {
+            address[] memory none = new address[](0);
+            address[] memory desc = new address[](10);
+            for (uint256 i; i < 10; ++i) {
+                desc[i] = address(uint160(0xD000 + 0x100 * w + 10 - i));
+            }
+            G7MockTokenERC20 tw = new G7MockTokenERC20();
+            tw.init(w == 0 ? none : desc, w == 0 ? desc : none, address(this), address(0xC1), address(0xC2));
+            coolList.push(address(tw));
+            salt += 1;
+            address at = address((salt << 144) | FLAGS3);
+            deployCodeTo(
+                "G7StubHook.sol:G7StubHook",
+                abi.encode(
+                    manager, G7StubHook.Config.MVP_U0, address(tw), address(pa), address(safe), address(ep),
+                    address(0xC1), address(0xC2), 30101, 30184
+                ),
+                at
+            );
+            G7StubHook(at).pin();
+            (poolsWorst[w],) = initPoolAndAddLiquidity(currency0, currency1, IHooks(at), 3000, SQRT_PRICE_1_1);
+            hooksWorst[w] = at;
+        }
     }
 
     function _sorted(address x, address y) internal pure returns (Currency, Currency) {
@@ -217,9 +244,14 @@ contract G7GasRevisedTest is Deployers {
     }
 
     function _measure(uint256 m, bool inPool, G7StubHook.Config c) internal returns (uint256 overhead) {
-        PoolKey memory k = pools[_id(m, inPool, c)];
-        address hook = hooks[_id(m, inPool, c)];
         PoolKey memory tw = inPool ? (c == G7StubHook.Config.MVP_U0 ? twinInU0[m] : twinIn[m]) : twinOut;
+        overhead = _measureRaw(pools[_id(m, inPool, c)], hooks[_id(m, inPool, c)], tw, _label(m, inPool, c));
+    }
+
+    function _measureRaw(PoolKey memory k, address hook, PoolKey memory tw, string memory l)
+        internal
+        returns (uint256 overhead)
+    {
         uint256 before = G7StubHook(hook).bucket();
         uint256 snap = vm.snapshotState();
         uint256 gTwin = _coldSwap(tw, hook);
@@ -231,7 +263,6 @@ contract G7GasRevisedTest is Deployers {
         vm.revertToState(snap);
         assertApproxEqAbs(gTwin, gTwin2, 100, "twin measurement is reproducible from the snapshot");
         overhead = gHook - gTwin;
-        string memory l = _label(m, inPool, c);
         console2.log(string.concat(l, "|twin"), gTwin);
         console2.log(string.concat(l, "|hooked"), gHook);
         console2.log(string.concat(l, "|OVERHEAD"), overhead);
@@ -285,6 +316,13 @@ contract G7GasRevisedTest is Deployers {
             uint256 ov = _measure(m, false, G7StubHook.Config.MVP_U0);
             console2.log(string.concat(_label(m, false, G7StubHook.Config.MVP_U0), "|target"), TARGET_MVP);
             assertLe(ov, TARGET_MVP, "MVP_U0 overhead exceeds the 105k target (target NOT tuned)");
+        }
+        // R2-3: the worst-case insertion order at the cap (10 members of one role, descending addresses).
+        string[2] memory wl = ["G7R|members=0+10 descending|tokenInPool=0|MVP_U0", "G7R|members=10+0 descending|tokenInPool=0|MVP_U0"];
+        for (uint256 w; w < 2; ++w) {
+            uint256 ov = _measureRaw(poolsWorst[w], hooksWorst[w], twinOut, wl[w]);
+            console2.log(string.concat(wl[w], "|target"), TARGET_MVP);
+            assertLe(ov, TARGET_MVP, "MVP_U0 worst-case overhead exceeds the 105k target (target NOT tuned)");
         }
     }
 }

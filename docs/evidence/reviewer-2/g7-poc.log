@@ -1,0 +1,30 @@
+Thu Dec  3 20:27:23 UTC 2026
+## forge test --match-contract G7Reviewer2Test --match-test test_R2 -vv
+Compiling 4 files with Solc 0.8.26
+Solc 0.8.26 finished in 11.97s
+Compiler run successful!
+
+Ran 3 tests for test/G7Reviewer2.t.sol:G7Reviewer2Test
+[PASS] test_R2_4_elevenAdminsRefusedWithF1NotF2() (gas: 2186375)
+[PASS] test_R2_5_worstCaseSortOrderAtCap() (gas: 12505218)
+Logs:
+  R2-5|2+8 ascending|twin 146869
+  R2-5|2+8 ascending|hooked 214542
+  R2-5|2+8 ascending|OVERHEAD 67673
+  R2-5|2+8 descending|twin 146869
+  R2-5|2+8 descending|hooked 226991
+  R2-5|2+8 descending|OVERHEAD 80122
+  R2-5|0+10 descending|twin 146869
+  R2-5|0+10 descending|hooked 234417
+  R2-5|0+10 descending|OVERHEAD 87548
+  R2-5|10+0 descending|twin 146869
+  R2-5|10+0 descending|hooked 234417
+  R2-5|10+0 descending|OVERHEAD 87548
+  R2-5|delta 2+8 desc - asc 12449
+  R2-5|delta 0+10 desc - 2+8 asc 19875
+  R2-5|delta 10+0 desc - 2+8 asc 19875
+
+[PASS] test_R2_HOLDS_capBoundaries() (gas: 8920997)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 89.45ms (16.80ms CPU time)
+
+Ran 1 test suite in 100.10ms (89.45ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)

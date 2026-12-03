@@ -1,0 +1,21 @@
+Thu Dec  3 20:28:38 UTC 2026
+## contracts: forge test (M1 gate)
+Ran 7 test suites in 3.68s (8.30s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+## packages/fingerprint: vitest + typecheck
+TYPECHECK-OK
+ Test Files  6 passed (6)
+      Tests  380 passed (380)
+## contracts: pending profile
+Ran 10 test suites in 41.36ms (227.98ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+8 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+88 [FAIL: M3: BreakwaterHook not implemented
+44 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/BoundedCallHarness.sol/BoundedCallHarness.json is not allowed to be accessed for read operations
+2 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/BoundedCallHarness.sol/BoundedCallHarness.json is not allowed to be accessed for read operations; counterexample: calldata=0xd402c083000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001ec0000000000000000000000000000000000000000000000000000000000000025086c3ba050c0839bf14ce9eb8efafbb97cde75c0dc8bd0936ff7b6647c9ae129a9d35bcfe9000000000000000000000000000000000000000000000000000000 args=[0x086c3ba050c0839bf14ce9eb8efafbb97cde75c0dc8bd0936ff7b6647c9ae129a9d35bcfe9, 492
+2 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/BoundedCallHarness.sol/BoundedCallHarness.json is not allowed to be accessed for read operations; counterexample: calldata=0xe6b8211e0000000000000000000000000000000000000000000000000000000000000040 args=[64
+50 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/ManifestReaderHarness.sol/ManifestReaderHarness.json is not allowed to be accessed for read operations
+2 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/ManifestReaderHarness.sol/ManifestReaderHarness.json is not allowed to be accessed for read operations; counterexample: calldata=0x36143dbb00000000000000000000000000000000000000000000000000000000000000404c00000000000000000000000000000000000000000000000000000000000000 args=[64, 0x4c
+2 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/ManifestReaderHarness.sol/ManifestReaderHarness.json is not allowed to be accessed for read operations; counterexample: calldata=0xc17f3b2200000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000025086c3ba050c0839bf14ce9eb8efafbb97cde75c0dc8bd0936ff7b6647c9ae129a9d35bcfe9000000000000000000000000000000000000000000000000000000 args=[0x086c3ba050c0839bf14ce9eb8efafbb97cde75c0dc8bd0936ff7b6647c9ae129a9d35bcfe9
+30 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found/deployable - add it under test/pending/harness/ (see test/pending/README.md). cause: vm.getCode: the path out-pending/UpgradePathHarness.sol/UpgradePathHarness.json is not allowed to be accessed for read operations

@@ -95,6 +95,9 @@ contract G5Reader {
     ///           declared U0 instead (Q4).
     function assertReadable(uint8 cls, address token, address aux, bytes32[3] calldata pinned) external view {
         if (cls != FieldIds.U0) revert IBreakwaterHook.UnreadableUpgradePath();
+        // Reviewer 2 finding R2-1: an address with no code (never touched, an EOA, a precompile) passes the walk
+        // trivially (0 bytes scanned), so U0 also requires code.
+        if (token.code.length == 0) revert IBreakwaterHook.UnreadableUpgradePath();
         try this.read(cls, token, aux, pinned) returns (bytes32) {}
         catch {
             revert IBreakwaterHook.UnreadableUpgradePath();

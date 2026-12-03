@@ -1,0 +1,13 @@
+## scratch copy of HEAD, manifest.ts restored to ef0841c (pre-P21), HEAD tests
+     × parseManifest rejects zero swapHash 3ms
+     × parseManifest rejects zero tripHash 0ms
+     × parseManifest rejects zero specHash 0ms
+     × parseManifest rejects all three zero 0ms
+     × formatManifest refuses to produce a manifest with a zero hash 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/manifest.test.ts > P21 / reviewer S finding S-8: a zero hash makes the manifest malformed > parseManifest rejects zero swapHash
+ FAIL  test/manifest.test.ts > P21 / reviewer S finding S-8: a zero hash makes the manifest malformed > parseManifest rejects zero tripHash
+ FAIL  test/manifest.test.ts > P21 / reviewer S finding S-8: a zero hash makes the manifest malformed > parseManifest rejects zero specHash
+ FAIL  test/manifest.test.ts > P21 / reviewer S finding S-8: a zero hash makes the manifest malformed > parseManifest rejects all three zero
+ FAIL  test/manifest.test.ts > P21 / reviewer S finding S-8: a zero hash makes the manifest malformed > formatManifest refuses to produce a manifest with a zero hash
+      Tests  5 failed | 45 passed (50)
