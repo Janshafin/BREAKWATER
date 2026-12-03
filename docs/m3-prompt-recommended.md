@@ -2,25 +2,29 @@
 
 > **M3 must not start until the user explicitly approves it.** Fill in the bracketed choices before using it.
 
-## GATE: decisions required before this prompt may be run
+## GATE: M3 starts only when no row below is OPEN
 
-M3 is **blocked** until each row below has a recorded decision from the user. Record the decision, its date and the user's words in the "Decision" column. Options and recommendations are in `docs/m2-decisions-needed.md`.
+Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the source of truth. A row is **DECIDED** (source quoted there), **OPEN** (needs jan) or **BLOCKED** (waits on someone else). **If any row is OPEN, stop and ask jan. Do not choose a default.** A BLOCKED row does not stop M3 when its "M3 impact" says so.
 
-| # | Decision | Where it is argued | Decision (fill in) |
-|---|---|---|---|
-| G-3 | G7: the role-member cap N (P13) and the gas target (105k kept or changed); which settlement path defines the gate (P14) | §1.3, §3 | _pending_ |
-| G-4 | G5 T12(c): wording only, or F8 (`afterSwap`). This also decides the hook permissions (P5) | §2.2, §3 | _pending_ |
-| G-5 | G5 Q4: opcode walk (P6), off-chain check, or document only | §2.3, §3 | _pending_ |
-| G-6 | P3, P4, P9, P10, P11, P12, P20, P21, P22 accepted or rejected, each by number. P21/P22 also change M1's TS parser and the A-B2 text | §3 | _pending_ |
-| G-7 | Reviewer S findings marked OPEN and NEEDS-APPROVAL in `docs/m2-review-findings.md` §S: each accepted or rejected | `m2-review-findings.md` | _pending_ |
-| G-8 | D1–D4 have reviewed `docs/interfaces.md` and every proposal accepted in G-3 to G-7. The approved proposals have been applied to `interfaces.md`, with the vectors regenerated and all three implementations green | `interfaces.md` header | _pending_ |
-| G-9 | J-2 README security-claim corrections applied (drafted in §4.3, extended by S-1) | §4.3 | _pending_ |
-| G-10 | **U2 viability (S-1, CRITICAL; P15):** U2-a refuse U2 / U2-b timelock owner + P16 allowlist / U2-c storage proofs. This decides the F4 scope, the replay fixtures (ANKR, DOT) and the pitch | §2.0 | _pending_ |
-| G-11 | **F7 recovery (S-3; P17):** F7-a / F7-b / F7-c and the width V-rules. This decides the reopen rules R1/R4/R6 and the GALA replay | §2.4 | _pending_ |
-| G-12 | P18 (F2 subset is not drift) and P19 (per-window sell cap): accept, defer to M3 measurement, or reject | §3 | _pending_ |
-| G-13 | `docs/interfaces.md` was modified on disk at 2026-12-03 18:47 UTC outside the M2 session, with no baseline checksum to diff against (its sha256 at 19:15 UTC is `2c8e01e5…94c`). Confirm that change is intended before treating the file as the base for G-8 | `docs/gates.md` final run | _pending_ |
-
-If any row is still _pending_, stop and ask the user. Do not choose a default.
+| # | Decision | Register | Status (2026-12-04) | M3 impact |
+|---|---|---|---|---|
+| G-3a | G7: role cap N = 10 total; the 105k / 135k targets unchanged | R4, R5 | **DECIDED** ([D]) | Gas CI at 10 members |
+| G-3b | G7: which settlement path defines the gate; a real-Safe dependency (P14) | R12 | **OPEN** | Blocks M3 |
+| G-4 | T12 wording "bounded, not blocked"; three flags (P7, P5) | R7, R8 | **DECIDED** ([D]) | Three flags; no F8 |
+| G-5 | Q4: the opcode walk with the 7702 check (P6) | R6 | **DECIDED** ([D]) | Constructor runs `refusesU0` |
+| G-6a | P21 / P22 in code | R9 | **DECIDED** ([T]) | Port to `ManifestReader` / `BoundedCall` |
+| G-6b | P3, P4, P9 (+S-6), P10, P11, P20; P21 / P22 spec text | R10, R15, R16 | **OPEN** | Blocks M3 |
+| G-7 | Reviewer S findings still OPEN: S-3 (P17/P23), S-5 (P18), S-6 (P9), S-10 mitigation (P19), S-11, S-13 (P20) | R11, R13–R16 | **OPEN** | Blocks M3 |
+| G-7b | P12 and P16 (moot under U2-a): withdraw or keep | R17 | **OPEN** | Blocks M3 (cheap) |
+| G-8 | D1–D4 review `docs/interfaces.md`; the approved proposals are applied, the vectors regenerated, all three implementations green | R22 | **OPEN** | Blocks M3 |
+| G-9 | J-2 README corrections. The R7 wording, Ankr, U2 and cap rows are applied; the rest is pending | R3 | **OPEN** (partly applied) | Blocks M3 |
+| G-10 | U2 viability: U2-a, U0 only; U1/U3/U4 refused | R1, R2, R3 | **DECIDED** ([D], [Q]) | See "Upgrade classes" below |
+| G-11 | F7 recovery: P17 + P23 | R11 | **OPEN** | Blocks M3 |
+| G-12 | P18 and P19 | R13, R14 | **OPEN** | Blocks M3 |
+| G-13 | `docs/interfaces.md` external change: whitespace only (`docs/evidence/external-changes/external-changes.txt`) | R21 | **OPEN** (acknowledgement only) | Blocks M3 (cheap) |
+| G-14 | RISK_REGISTER and the Plan file (outside the repo): apply the R7 wording, U2-a and the cap | R23 | **OPEN** | Blocks M3 |
+| G-15 | Reviewer 2 findings on the decision fixes | R25 | see the register | Any OPEN row blocks M3 |
+| G-16 | M2b live gates (G1, G4) | R24 | **BLOCKED** ("APPROVE M2b") | Does not block M3 |
 
 ---
 
@@ -32,8 +36,9 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
 2. `docs/interfaces.md` changes only through the approved proposals: [list the approved P-numbers — from gate rows G-3 to G-7]. Any other change is filed as a new proposal.
 3. Never fabricate. Every result comes from a command whose raw output is saved under `docs/evidence/m3/`. A MOCK is labelled MOCK. Hook behaviour uses the N6 labels: PLANNED, then TESTED (LOCAL), then DEMONSTRATED (SEPOLIA).
 4. Preserve M1 and M2.
-   - M1 suites stay at 53 Solidity and 373 TS.
+   - M1 suites stay at 53 Solidity and 380 TS (373 + 7 P21 tests, 2026-12-04).
    - The 119 pending tests must move from red to green **only** by implementing the designed behaviour. Any expectation change must be one of the approved proposals (for example P3/A-U1), listed with its reason.
+   - **Expectation changes already approved (reason U2-a, decision R1):** the U2-dependent pending tests listed in `docs/m2-review-findings.md` S-1 (`unit/UpgradePath.t.sol` `test_M3_U2_*` and the U2 `assertReadable` tests, `hook/HookConstructor.t.sol` CT02/CT07/CT08/CT09, `hook/HookSwapPath.t.sol` `test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4`, the fixture's `TokenKind.U2_PROXY`) must expect `UnreadableUpgradePath` at deploy, or move to a U0 token.
    - `gates/` stays spike code and is never imported by `contracts/src`.
 
 ## BUILD (Plan v3 §F + BUILD_PLAN Steps 8–14, as amended)
@@ -41,23 +46,23 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
 - **Libraries in `contracts/src/lib/`:** `BoundedCall`, `ManifestReader`, `UpgradePath`, LeakyBucket (F7).
   - Start from the reviewed G2/G5 spikes, but rewrite them as production code with NatSpec. Do not copy test scaffolding.
 - **`BreakwaterHook`:**
-  - Permissions: [3 flags (Plan v3) | 4 flags with afterSwap (P5) — from gate row G-4].
-  - Upgrade classes: [U0 only (U2-a) | U0 + timelock-owned U2 with the P16 allowlist (U2-b) — from gate row G-10]. Port the reviewer-S tests in `gates/g5/test/G5ReviewerS_*.t.sol` against the real hook. They must FAIL (attack refused) under the chosen option, or stay documented as out of scope.
+  - Permissions: **3 flags** (DECIDED, G-4).
+  - Upgrade classes: **U0 only** (DECIDED, G-10); U1, U2, U3 and U4 revert `UnreadableUpgradePath` at deploy. Port `gates/g5/test/G5U0Only.t.sol` and `G5ReviewerS_*.t.sol` against the real hook; the attack must be refused at deploy.
   - The constructor runs validity rules V1–V12 plus the approved additions:
     - [P4: the T/P floor outside chains 11155111/31337];
-    - [P6: the U0 opcode walk — only if gate row G-5 chose it];
+    - P6: the U0 opcode walk with the 7702 check (DECIDED, G-5);
     - [P9: `namehash(dnsName) == ensNode`];
     - [P10: the label cap];
-    - [P13: the role-member cap N from gate row G-3 (recommended N = 10 total)].
-  - `beforeSwap`: F1, F2, F4 [class from G-10], F7 [semantics from G-11; plus P19 only if G-12 adopted it]. No ENS read.
+    - P13: at most 10 role members in total (DECIDED, G-3a); a set that grows past it after deploy fails closed (`FieldUnreadable`) and removal still works (port `G7RoleCapTest`).
+  - `beforeSwap`: F1, F2, F4 (U0: EXTCODEHASH), F7 [semantics from G-11; plus P19 only if G-12 adopted it]. No ENS read.
   - `poke()`: promotion with the bounded ENS read (G2 bounds).
   - `reopen()` with the Q-deadline check [plus the F7 exit from G-11].
   - S-7 rule: agents, MCP and the UI read the notice from the hook (`ManifestPending`, `status()`), never directly from ENS.
   - Removal never calls the hook.
 - **Mine the REAL CREATE2 salt** against the final init code and the Sepolia PoolManager (G3 method). Record it.
 - **Gas CI** using the G7 method: pools in setUp, **the measured swap in a later block than pin/poke** (U-1), `vm.snapshotState` per swap, every account cooled, the hookless twin.
-  - Measure at the **maximum** role-member count the hook accepts [P13 cap N, from G-3], on both settlement paths (token in pool, and claims or middle hop).
-  - Fail CI if the MVP overhead exceeds [105k, or the target recorded in G-3] at that cap.
+  - Measure at the **maximum** role-member count the hook accepts (10), on both settlement paths (token in pool, and claims or middle hop). The stub baseline is MVP_U0 67,639 at 10 members, not in pool (`docs/evidence/m2-decisions/g7-figures.log`).
+  - Fail CI if the MVP overhead exceeds 105k at that cap (target DECIDED unchanged).
   - Include the real pool-state SLOADs the stub skipped (U-4).
   - Report the TA-full number honestly. Do not change targets.
 
