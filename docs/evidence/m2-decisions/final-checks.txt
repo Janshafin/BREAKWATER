@@ -1,0 +1,30 @@
+Thu Dec  3 20:44:07 UTC 2026
+$ git diff --stat 134e5b3..HEAD -- docs/interfaces.md
+$ git diff --stat ef0841c..HEAD -- docs/interfaces.md
+$ git log --format=%h ef0841c..HEAD | wc -l
+      18
+$ push ledger (sha added-lines subject)
+cce232f 96 Fix reviewer S findings S-8 and S-9 in G2 spike code, with tests
+e29ad57 416 Add post-reviewer-S gate logs for G2, G5 and G7
+c29479c 647 Add final M2 gate-run log after reviewer S
+4c6d674 211 Add final M1 verification log and regenerated dry-run results
+9cac887 450 Record reviewer S findings, decision memo, proposals and final M2 run
+ef0841c 52 Record external changes and restore the exact G7 expected-failure figure
+86467b7 296 Refuse U2 at deploy in the G5 gate (decision U2-a): fixes S-1 and S-1', with tests
+a9e341c 457 Apply the 10-member role cap and add the U0 MVP gas configuration in G7, with tests
+ba58b04 326 Apply P21 to the M1 TS manifest parser and P22 to the G7 strict read, with tests
+43b54ca 26 Record jan's decisions in the proposals and add P23 (F7-trip exit), with an F7-trip LP-removal test
+314ab69 11 Update reviewer S finding statuses after the U2-a, P13, P21 and P22 changes; record P5 as decided
+91ba130 26 gates.md G5: record U0-only, and the scoped 'bounded, not blocked' T12 wording
+04cb0f7 4 README: withdraw the Ankr upgrade claim, refuse U2, cap roles at 10, and say restore-before-swap is bounded, not blocked
+7b6ff8f 5 m2-assessment: amendment callout for U2-a, the T12 wording and the role cap
+d1a7b7a 413 Clean re-run after the decisions: M1 verify 53/380/119, identical pending histogram, G7 figures
+6640acf 684 Clean re-run after the decisions: full run-gates log (exit 0, TA full fails as recorded at 141157)
+6f3a74a 132 gates.md: G7 after the cap and U0 config, and the verbatim clean run after jan's decisions
+6fbb035 76 Decisions memo: register every item as DECIDED (with source), OPEN or BLOCKED; post-decision G7 table
+c2602ee 35 M3 prompt: gate on the decision register (no OPEN row), fill in the decided choices
+b007d3d 753 Reviewer 2: fix R2-1 (U0 needs code) and R2-3 (worst-case sort order in the asserted gas gate), port the cap boundary tests, save the report
+4488e3b 26 Apply reviewer 2's doc corrections (facade scope, net F7 bound, U-9 status, worst-case gas) and add the R2 rows to the register and the M3 gate
+32ac741 419 Second clean run after reviewer 2's fixes: M1 verify, pending histogram, G7 figures
+9c3e13d 688 Second clean run after reviewer 2's fixes: full run-gates log
+b4e50ee 71 gates.md: paste the verbatim second clean run after reviewer 2's fixes
