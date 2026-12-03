@@ -1,0 +1,23 @@
+Thu Dec  3 21:20:59 UTC 2026
+# P6 walk (same algorithm as G5BytecodeWalker.scan: skip PUSH1-32 data, flag 0xf4 DELEGATECALL / 0xf2 CALLCODE) on G5MockTokenV2.
+# NEW = built from HEAD 0f4e8a1 (FieldIds.sol MAX_ROLE_MEMBERS 8 -> 10). OLD = reviewer S copy, built before that edit.
+# NEW:
+artifact: contracts/out-gates-g5/G5Fixtures.sol/G5MockTokenV2.json
+  runtime length 4046; CBOR metadata trailer starts at 3993 (length 51+2)
+  opcode-aligned 0xf4/0xf2 offsets (PUSH data skipped): [4003]; in trailer: [4003]
+  trailer hex: a2646970667358221220f471461287a7a0c7978c5788c759b34dcba6c9796d70df510b0a6c904ca9e40e64736f6c634300081a0033
+  metadata sources include FieldIds.sol: True
+# OLD: built from FieldIds.sol as of 91c78bf (MAX_ROLE_MEMBERS = 8) into a scratch out dir, then the file was restored to HEAD (git status clean):
+artifact: <scratch>/g5-old-out/G5Fixtures.sol/G5MockTokenV2.json
+  runtime length 4046; CBOR metadata trailer starts at 3993 (length 51+2)
+  opcode-aligned 0xf4/0xf2 offsets (PUSH data skipped): []; in trailer: []
+  trailer hex: a26469706673582212202e58074af0232acac8d8a79c5b20f8d511a182b101332d2cb8f5e04d2a99f5f664736f6c634300081a0033
+  metadata sources include FieldIds.sol: True
+# forge test -vvvv excerpt (run 3 tree):
+[FAIL: UnreadableUpgradePath()] test_U0Only_plainTokenAccepted() (gas: 2627044)
+    ├─ [229266] G5Reader::refusesU0(G5MockTokenV1: [0xa0Cb889707d426A7A386870A03bc70d1b0697598]) [staticcall]
+    ├─ [233690] G5Reader::assertReadable(0, G5MockTokenV1: [0xa0Cb889707d426A7A386870A03bc70d1b0697598], 0x0000000000000000000000000000000000000000, [0x9f6c30134ad2cd9653e44fe0b79a5ca3d3788f5c5d66661b
+    ├─ [231485] G5Reader::assertReadable(0, G5MockTokenV2: [0x1d1499e622D69689cdf9004d05Ec547d650Ff211], 0x0000000000000000000000000000000000000000, [0x593e85275115c0b903a9cffff74fa62aedba4e113dee64ed
+    │   └─ ← [Revert] UnreadableUpgradePath()
+    └─ ← [Revert] UnreadableUpgradePath()
+[FAIL: UnreadableUpgradePath()] test_U0Only_plainTokenAccepted() (gas: 2627044)
