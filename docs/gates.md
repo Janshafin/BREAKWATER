@@ -12,7 +12,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 |---|---|---|
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
-| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **T12(c) UNBOUNDED in MVP** · Q4 gap confirmed · **U2 bypassable by the ProxyAdmin owner (S-1, OPEN)** | `docs/evidence/g5/` |
+| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
 | G7 gas feasibility | **PARTIAL** (post-S-4 figures, `docs/evidence/g7/g7-post-s4.log`): at 1+2 role members, MVP **59,123** and no-F3/F9 **87,192** PASS (≤105k), but the **MVP FAILs at 8+8 members** (119,586). **TA full 140,651 FAILs** on the claims/middle-hop path; on the direct ERC-20 path it is 131,720, so TA full is **INDETERMINATE** (MOCK Safe) | `docs/evidence/g7/g7-post-s4.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
@@ -20,7 +20,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 | G6 LayerZero OFT hop | **NOT RUN** (out of scope per directive) | none |
 
 > **After reviewer S (2026-12-03).** Reviewer S's findings are in `docs/m2-review-findings.md` §S.
-> - **G5:** the U2 rows of this file hold **only for honest implementations**. S-1 (CRITICAL) shows that the ProxyAdmin owner can make every U2 read return the pinned values. This is recorded as an OPEN negative result in `gates/g5/test/G5ReviewerS_OpenS1*.t.sol`, and the decision is P15.
+> - **G5:** the U2 rows of this file hold **only for honest implementations**. S-1 (CRITICAL) shows that the ProxyAdmin owner can make every U2 read return the pinned values. **Since 2026-12-04 (decision P15 = U2-a), the deploy check refuses U2**, so S-1 can no longer fool deploy: `gates/g5/test/G5U0Only.t.sol`, `G5ReviewerS_S1*.t.sol` (renamed from `G5ReviewerS_OpenS1*.t.sol`).
 > - **G7:** every non-NOOP figure is **+32 gas** after the S-4 stub fix: MVP **59,123**, no-F3/F9 **87,192**, TA full **140,651** (`docs/evidence/g7/g7-post-s4.log`). The figures quoted in the G7 section below are the pre-S-4 ones. Use the log and `docs/m2-decisions-needed.md` §1.1 for the current numbers.
 > - **Final full run:** see "Final full run after reviewer S" at the end of this file.
 
@@ -180,10 +180,16 @@ G2 has two halves, and they are reported separately because they prove different
 
 ## G5: Upgrade path and T12 — PASS for the gate; two design findings for approval
 
+> **Decided and applied 2026-12-04 (jan's directive of 2026-12-03; in-session answer "U0 only").**
+> - `G5Reader.assertReadable` (what the constructor would run) accepts **U0 only**, through the P6 walk with the S-2 7702 check. U2 is refused with the designed error `UnreadableUpgradePath`; U1, U3 and U4 are refused exactly as before.
+> - Tests (`gates/g5/test/G5U0Only.t.sol`): a U2 proxy is refused; the same proxy declared U0 is refused; after S-1 (`upgrade(Evil)` + `changeProxyAdmin(outsideWallet)`) no class 0–4 and no U0 declaration is accepted; a plain token is accepted; a wrong pin is refused; U1/U3/U4 are unchanged.
+> - Expectation changes, each with the reason U2-a: `test_G5_U2_realSetupIsRefusedAtDeploy` (was `…assertReadableAcceptsTheRealSetup`) and `test_G5_Q4_uupsDeclaredU0IsRefusedAndItsUpgradeWouldBeInvisible` (was `…IsAccepted…`). The S-1/S-1′ tests are now `test_S1_FIXED_…`, `test_S1b_FIXED_…`, `test_S11_FIXED_…`, `test_S12_FIXED_…`.
+> - Run: **34 passed, 0 failed** (`docs/evidence/g5/g5-u0-only.log`). The U2 library-level rows below remain as MEASURED records of a refused class.
+
 > **Amended after reviewer S (DOCUMENTED, not fixed):**
 > - "`changeProxyAdmin` makes the read `FieldUnreadable(4)` (A-U2)" and the refusal row "direct-admin UUPS declared U2 → refused" hold **only when the implementation is honest**.
 > - An implementation that answers `implementation()`/`admin()` itself defeats both (S-1, S-1′). So T12(a) "BLOCKED by F4" also holds only for honest implementations.
-> - Recorded as passing negative tests: `test_S1_OPEN_…`, `test_S1b_OPEN_…`, `test_S11_OPEN_…`, `test_S12_OPEN_…`.
+> - Recorded as passing negative tests: `test_S1_OPEN_…`, `test_S1b_OPEN_…`, `test_S11_OPEN_…`, `test_S12_OPEN_…` (since 2026-12-04 these are the `_FIXED_` deploy-refusal tests above).
 > - The Q4 candidate now also refuses EIP-7702 accounts (S-2, FIXED, `test_S2_FIXED_…`). `scan`'s cost is unchanged.
 > - Not claimed (S-12): facade tokens that CALL an owner-settable ledger; the U2 implementation's own code; contract role members whose internals change.
 > - Current log: `docs/evidence/g5/g5-local-post-s.log`, **28 passed** (22 original + 6 reviewer-S).
@@ -248,30 +254,35 @@ Also covered:
   - **The m2-assessment hypothesis of ≤ 1.5M is REFUTED.** About 3.0M is a one-time constructor cost, under 1/4 of the EIP-7825 per-transaction cap of 2^24 (the activation date is still to be verified at M3).
 - **False refusal:** a plain OZ 5.5 `ERC20 + Multicall` token is refused (its DELEGATECALL is at offset 2343 of 3369 bytes; scan gas 141,775). That is fail-safe, but it reduces coverage.
 
-### T12 restore-before-swap: blocked vs bounded vs unbounded (measured against the STUB swap check `G5StubSwapGuard.checkSwap()`, not a v4 swap through a real hook; one transaction each)
+### T12 restore-before-swap: measured outcomes (measured against the STUB swap check `G5StubSwapGuard.checkSwap()`, not a v4 swap through a real hook; one transaction each)
 
 The attacker holds **both** keys: the ProxyAdmin owner and the token's `DEFAULT_ADMIN_ROLE`. CAP = 1,000e18.
 
 | Case | Sequence in one tx | Outcome | Test |
 |---|---|---|---|
-| (a) | upgrade → mint → swap | **BLOCKED** by F4: `ControlDrift(4, pinnedFh4, liveFh4(evil))` | `test_G5_T12a_upgradeMintSwap_isBlockedByF4` |
+| (a) | upgrade → mint → swap | **Swap reverts** on F4 for an honest implementation: `ControlDrift(4, pinnedFh4, liveFh4(evil))`. S-1 defeats it with one extra call. Not reachable for an accepted token under U2-a | `test_G5_T12a_upgradeMintSwap_isBlockedByF4` |
 | (a′) | upgrade → mint → downgrade → swap | **BOUNDED by F7 only**: CAP passes; CAP+1 gives `VelocityExceeded(CAP+1, CAP)` | `…T12a2_…` (2 tests) |
 | (b) | grant minter → mint → revoke → swap | **BOUNDED by F7 only**: the same CAP / CAP+1 split; F2 is restored | `…T12b_…` (2 tests) |
-| (c) | upgrade to an implementation that credits a balance **without touching `totalSupply`** and rewrites the ERC-1967 slot itself → swap | **UNBOUNDED**: the attacker holds 1e30 (10^12 × CAP), `totalSupply` is unchanged, the implementation is restored, F4 and F2 equal their pins, and the swap check passes | `test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp` |
+| (c) | upgrade to an implementation that credits a balance **without touching `totalSupply`** and rewrites the ERC-1967 slot itself → swap | **UNBOUNDED**: the attacker holds 1e30 (10^12 × CAP), `totalSupply` is unchanged, the implementation is restored, F4 and F2 equal their pins, and the swap check passes. Not reachable for an accepted token under U2-a; this result is why U2 is refused | `test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp` |
 
-**Conclusion:**
-- T12(c) confirms Plan v3 §H ("no bounded claims without F8").
-- It contradicts RISK_REGISTER T12's "bounded for legacy tokens" for the v3 MVP.
-- **Pitch rule:** never say "bounded" for restore-before-swap. Say "detects upgrades and role changes that persist to the swap; a same-transaction stealth upgrade that restores itself is out of scope without F8."
-- F8 (an `afterSwap` output bound) would bound the **swap output**, not the credit. That is why conflict C1 (3 vs 4 flags) is linked here.
+**Conclusion (MEASURED, kept):** T12(c) confirmed Plan v3 §H for U2 tokens, and contradicted RISK_REGISTER T12's "bounded for legacy tokens".
+
+### T12 wording (DECIDED, P7: jan, 2026-12-03, "describe it as bounded, not blocked, in every doc")
+
+This replaces the earlier pitch rule "never say bounded". Restore-before-swap is **bounded, not blocked**, scoped as follows:
+- **Mint and role-change path (T12(b), MEASURED):** on an accepted (U0) token, a minter that is granted, used and revoked between two observations is not detected. What it mints is **rate-bounded by the F7 cap per window, and repeatable each window** (S-10), so the total over many windows is not bounded. Never say "blocked".
+- **Upgrade paths (T12(a), (a′), (c)):** these need an upgradeable token. The MVP accepts U0 only and refuses every other class at deploy (U2-a; the P6 walk with the S-2 check), so they are not reachable for an accepted token. The measured (c) result stands for U2.
+- **Not bounded:** balance credits that leave `totalSupply` unchanged. F7 sees only `totalSupply`. On a U0 token this needs a facade whose pinned code reads an owner-settable ledger (S-12, not claimed) or code that is a backdoor itself.
+- **Pitch line:** "Breakwater detects control-plane drift that persists to an observation (a swap or a `poke`). Drift undone before then is not detected; minting through it is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that do not change `totalSupply` are not bounded."
+- No mitigation is approved: three flags are kept (P5 DECIDED), so no F8; the per-window sell cap (P19) stays OPEN.
 
 ### G5 findings for approval
 
-- **F-G5-1 (T12(c) unbounded in the MVP):** wording change in the pitch and RISK_REGISTER, and/or reinstating F8 (needs `afterSwap`, which is C1). **NEEDS-APPROVAL** (P7).
-- **F-G5-2 (Q4 gap is real):** adopt the opcode walk (about 3.0M at deploy worst case; refuses Multicall tokens) and/or the off-chain ERC-1967 slot check. **NEEDS-APPROVAL** (P6).
-- **F-G5-3:** A-U5 (ProxyAdmin codehash drift at read time) is implemented in the spike as `ControlDrift(4, pinned[1], live)`, mirroring A-U1. The spec names no error for it. **NEEDS-APPROVAL** (it is part of Q5).
+- **F-G5-1 (T12(c) unbounded in the MVP):** wording change in the pitch and RISK_REGISTER, and/or reinstating F8 (needs `afterSwap`, which is C1). **DECIDED: wording, three flags** (P7, P5; above). RISK_REGISTER is outside this repository: jan must apply the wording there.
+- **F-G5-2 (Q4 gap is real):** adopt the opcode walk (about 3.0M at deploy worst case; refuses Multicall tokens) and/or the off-chain ERC-1967 slot check. **DECIDED: the walk with the S-2 check** (P6).
+- **F-G5-3:** A-U5 (ProxyAdmin codehash drift at read time) is implemented in the spike as `ControlDrift(4, pinned[1], live)`, mirroring A-U1. The spec names no error for it. **Moot under U2-a; not ruled on (OPEN, P12).**
 
-**Fallback status:** "refuse U2" (BUILD_PLAN G5 fallback) was **not** adopted. No fallback is needed for the gate itself.
+**Fallback status:** "refuse U2" (BUILD_PLAN G5 fallback) was not adopted in M2. **It is adopted since 2026-12-04 by decision P15 = U2-a.**
 
 ---
 
