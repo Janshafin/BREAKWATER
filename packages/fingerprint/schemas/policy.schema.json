@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:breakwater:schema:policy:1",
+  "title": "breakwater.policy/1",
+  "description": "LP-agent policy (docs/interfaces.md §7). A local configuration file, never published to ENS. All keys are required; no additional keys are allowed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "triggers", "dvnAllowlist", "maxPriceImpactBps", "slippageBps", "maxSellAmount", "deadlineSecs", "dryRun"],
+  "properties": {
+    "format": { "const": "breakwater.policy/1" },
+    "triggers": {
+      "description": "MVP triggers (Plan v3 §G): newAdmin, newMinter, implementationChanged, unverifiableDiff. The others belong to cut fields.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["newAdmin", "newMinter", "implementationChanged", "unverifiableDiff", "delegateBecomesEOA", "thresholdLowered", "unknownDVN", "newPeer"]
+      }
+    },
+    "dvnAllowlist": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^0x[0-9a-f]{40}$" }
+    },
+    "maxPriceImpactBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "slippageBps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+    "maxSellAmount": {
+      "description": "uint256 as a decimal string (at most 78 digits; the uint256 range itself is checked by consumers).",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$",
+      "maxLength": 78
+    },
+    "deadlineSecs": { "type": "integer", "minimum": 1, "maximum": 3600 },
+    "dryRun": { "type": "boolean" }
+  }
+}
