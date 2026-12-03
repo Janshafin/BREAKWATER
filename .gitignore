@@ -1,0 +1,20 @@
+# deps (Solidity deps are vendored by scripts/vendor-deps.sh from contracts/deps.lock; never commit them)
+node_modules/
+contracts/lib/
+# build output
+contracts/out/
+contracts/out-*/
+contracts/cache/
+contracts/cache-*/
+contracts/broadcast/*/31337/
+# secrets: never commit (Plan v3 N7: no private keys anywhere in the repo)
+.env
+.env.*
+!.env.example
+*.keystore
+# Foundry keystores have no extension; never keep one inside the repo
+keystores/
+keystore/
+# misc
+.DS_Store
+coverage/
