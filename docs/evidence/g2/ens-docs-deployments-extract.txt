@@ -1,0 +1,8 @@
+Source: https://docs.ens.domains/learn/deployments/ (fetched 2026-12-03, HTTP 200)
+Section start: Sepolia (ENSv2) Sepolia runs the ENSv2 contracts: the Universal Resolver and the ENS apps for Sepolia resolve through this deployment. Interact with it via the ENS App and the ENS Explorer . Contract Address BatchRegistrar ABI Source 0x4a4c8b7cdab6b19dc2cdb417
+
+RootRegistry ABI Source 0xb458d6a3a77919449d03e7a6903c26827c1ec43f Standa
+ETHRegistry ABI Source 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 ETHRen
+ETHRegistrar ABI Source 0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3 ETHReg
+PermissionedResolverImpl ABI Source 0x115eb53f0c60696633855f90b138178f
+UniversalResolverV2 ABI Source 0x24e1d8e068620b647ca097f961a61055f4f4
