@@ -1,0 +1,713 @@
+Thu Dec  3 21:43:51 UTC 2026
+30426e49c5dada72f2c34680bc6755f75925f592
+=== G2-MOCK  forge (bounded call, reader, fuzz, invariant)
+Compiling 37 files with Solc 0.8.26
+Solc 0.8.26 finished in 2.09s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/G2ManifestReader.t.sol:213:5:
+    |
+213 |     function test_G2M_emptyLabelsOrZeroRootIsNotOk() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 18 tests for test/G2BoundedCall.t.sol:G2BoundedCallTest
+[PASS] test_G2B_gasCapIsTheParameter() (gas: 117555)
+[PASS] test_G2B_loopAtEnsGasCostsAboutEnsGas() (gas: 160863)
+[PASS] test_G2B_loopAtGetterGasKeeps63of64() (gas: 45272)
+[PASS] test_G2B_oneMegabyteReturnBombIsNotCopied() (gas: 2211090)
+[PASS] test_G2B_oneMegabyteRevertBombIsNotCopied() (gas: 2211033)
+[PASS] test_G2B_readAddressDecodesCleanWord() (gas: 12597)
+[PASS] test_G2B_readAddressOnCodelessTargetIsFieldUnreadable() (gas: 13764)
+[PASS] test_G2B_readAddressRejectsDirtyBit160() (gas: 15689)
+[PASS] test_G2B_readAddressRejectsDirtyTopByte() (gas: 15667)
+[PASS] test_G2B_readRevertsFieldUnreadableOnLoop() (gas: 46523)
+[PASS] test_G2B_readRevertsFieldUnreadableOnOversize() (gas: 139657)
+[PASS] test_G2B_readWordRequiresExactly32Bytes() (gas: 77103)
+[PASS] test_G2B_returnOfExactlyMaxRetIsOk() (gas: 139289)
+[PASS] test_G2B_returnOfMaxRetPlusOneIsNotOk() (gas: 135113)
+[PASS] test_G2B_stateWritingGetterIsNotOk() (gas: 131942)
+[PASS] test_G2B_tryReadOnCodelessTargetIsOkAndEmpty() (gas: 13791)
+[PASS] test_G2B_tryReadReturnsExactlyTheReturndata() (gas: 16500)
+[PASS] test_G2B_tryReadRevertIsNotOk() (gas: 12283)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 155.50ms (7.29ms CPU time)
+
+Ran 32 tests for test/G2ManifestReader.t.sol:G2ManifestReaderTest
+[PASS] testFuzz_G2M_arbitraryResolverOutputNeverRevertsOkImpliesValid(bytes) (runs: 1000, μ: 203605, ~: 192030)
+[PASS] testFuzz_G2M_decodeEquivalentToSolidityAbiDecode(bytes) (runs: 1000, μ: 13833, ~: 13867)
+[PASS] testFuzz_G2M_decodeWellFormedRoundTrip(string) (runs: 1000, μ: 15969, ~: 15937)
+[PASS] testFuzz_G2M_parseArbitraryBytesNeverRevertsAndMatchesReference(bytes) (runs: 1000, μ: 7327, ~: 7317)
+[PASS] testFuzz_G2M_parseMatchesReferenceOnSingleMutation(uint256,bytes1) (runs: 1000, μ: 132865, ~: 133460)
+[PASS] testFuzz_G2M_parseRoundTripsAnyHashes(bytes32,bytes32,bytes32) (runs: 1000, μ: 91421, ~: 92468)
+[PASS] test_G2M_codelessRegistryOrResolverIsNotOk() (gas: 203226)
+[PASS] test_G2M_emptyLabelsOrZeroRootIsNotOk() (gas: 37061)
+[PASS] test_G2M_emptyRecordIsNotOk() (gas: 221374)
+[PASS] test_G2M_emptyReturnIsNotOk() (gas: 119793)
+[PASS] test_G2M_everyFixedPositionMutationIsNotOk() (gas: 2016544)
+[PASS] test_G2M_expiredOrMissingNamesAreNotOk() (gas: 347835)
+[PASS] test_G2M_gasGriefingResolverIsNotOkAndBounded() (gas: 426710)
+[PASS] test_G2M_harnessSignatureMatchesPendingInterface() (gas: 339)
+[PASS] test_G2M_hostileRegistryAtEveryLevelIsNotOk() (gas: 3387164)
+[PASS] test_G2M_innerLengthOverflowIsNotOk() (gas: 459244)
+[PASS] test_G2M_offchainLookupResolverIsNotOk() (gas: 120516)
+[PASS] test_G2M_oneMegabyteReturnBombIsNotOkAndBounded() (gas: 470686)
+[PASS] test_G2M_oneMegabyteRevertBombIsNotOkAndBounded() (gas: 470685)
+[PASS] test_G2M_outerOffsetOutOfRangeIsNotOk() (gas: 457813)
+[PASS] test_G2M_oversizedRecordAboveMaxRetIsNotOk() (gas: 256273)
+[PASS] test_G2M_oversizedRecordWithinMaxRetIsNotOk() (gas: 171877)
+[PASS] test_G2M_resolverJustUnderCapIsOk_justOverIsNot() (gas: 585271)
+[PASS] test_G2M_revertingResolverIsNotOk() (gas: 119341)
+[PASS] test_G2M_success() (gas: 184214)
+[PASS] test_G2M_unwrappedEncodingIsNotOk() (gas: 145072)
+[PASS] test_G2M_uppercaseHexIsNotOk() (gas: 225172)
+[PASS] test_G2M_validPrefixPaddedAboveMaxRetIsNotOk() (gas: 191211)
+[PASS] test_G2M_validPrefixPaddedWithinMaxRetIsOk() (gas: 279540)
+[PASS] test_G2M_worstFailingThreeLabelReadWithinAMR3() (gas: 761017)
+[PASS] test_G2M_worstHonestThreeLabelReadWithinAMR3() (gas: 881460)
+[PASS] test_G2M_wrongVersionPrefixIsNotOk() (gas: 169648)
+Suite result: ok. 32 passed; 0 failed; 0 skipped; finished in 155.85ms (638.07ms CPU time)
+
+Ran 4 tests for test/G2ReviewerS.t.sol:G2ReviewerSTest
+[PASS] test_S6_OPEN_labelsAndDnsNameAreNotBound() (gas: 1198197)
+[PASS] test_S8_FIXED_zeroHashManifestIsMalformed() (gas: 455176)
+[PASS] test_S9_FIXED_strictReadOnCodelessTargetIsUnreadable() (gas: 15845)
+[PASS] test_S_claim_callerStarvationNeverYieldsSilentNotOk() (gas: 603490628)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 725.31ms (728.67ms CPU time)
+
+Ran 1 test for test/G2Invariant.t.sol:G2InvariantTest
+[PASS] invariant_G2_readIsFailClosed() (runs: 256, calls: 16384, reverts: 0)
+
+╭-----------+--------------------+-------+---------+----------╮
+| Contract  | Selector           | Calls | Reverts | Discards |
++=============================================================+
+| G2Handler | setArbitraryRecord | 4070  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setMode            | 4152  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setMutatedRecord   | 3978  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setValidRecord     | 4184  | 0       | 0        |
+╰-----------+--------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 4.74s (4.74s CPU time)
+
+Ran 4 test suites in 4.74s (5.78s CPU time): 55 tests passed, 0 failed, 0 skipped (55 total tests)
+=== G2-LIVE  read-only Sepolia fork
+Compiling 33 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.33s
+Compiler run successful!
+
+Ran 7 tests for test/fork/G2Fork.t.sol:G2ForkTest
+[PASS] test_G2F_chainAndRootRegistryWiring() (gas: 9219)
+[PASS] test_G2F_coldGasOfLiveCallsAgainstEnsGas() (gas: 148948)
+[PASS] test_G2F_liveResolverIgnoresNodeInsideData() (gas: 99485)
+[PASS] test_G2F_missingManifestIsFailFrozenLive() (gas: 95755)
+[PASS] test_G2F_threeLevelReadThroughSpikeReader() (gas: 116059)
+[PASS] test_G2F_twoLevelReadThroughSpikeReader() (gas: 56253)
+[PASS] test_G2F_unregisteredNameIsNotOkLive() (gas: 50099)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 4.22s (12.45s CPU time)
+
+Ran 1 test suite in 4.22s (4.22s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+=== G3       HookMiner (3- and 4-flag sets)
+Compiling 99 files with Solc 0.8.26
+Solc 0.8.26 finished in 6.56s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/G3HookMiner.t.sol:173:5:
+    |
+173 |     function _mineLogged(string memory label, uint160 flags, bytes memory creationCode)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 11 tests for test/G3HookMiner.t.sol:G3HookMinerTest
+[PASS] testFuzz_G3_constructionSucceedsIffExactFlags(uint160,uint16,bool,bool) (runs: 1000, μ: 40138, ~: 39802)
+[PASS] test_G3_canonicalCreate2DeployerPresentInTestEvm() (gas: 16690)
+[PASS] test_G3_canonicalDeployerRejects3FlagCodeAt4FlagAddress() (gas: 3244478)
+[PASS] test_G3_everySingleBitDeviationRejected_bothProbes() (gas: 1214262)
+[PASS] test_G3_flags3_mineDeployViaCanonicalDeployerAndSmoke() (gas: 208701757)
+[PASS] test_G3_flags4_mineDeployViaCanonicalDeployerAndSmoke() (gas: 58652622)
+[PASS] test_G3_probe3_rejectsExtraAfterSwap() (gas: 34144)
+[PASS] test_G3_probe3_rejectsExtraBeforeRemoveLiquidity() (gas: 33978)
+[PASS] test_G3_probe3_rejectsMissingBeforeSwap() (gas: 34061)
+[PASS] test_G3_probe4_rejectsExtraBeforeRemoveLiquidity() (gas: 34114)
+[PASS] test_G3_probe4_rejectsMissingBeforeSwap() (gas: 34173)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 476.34ms (742.06ms CPU time)
+
+Ran 1 test suite in 486.14ms (476.34ms CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+=== G7       gas: NOOP, afterSwap, MVP, TA without F3/F9
+Compiling 122 files with Solc 0.8.26
+Solc 0.8.26 finished in 8.47s
+Compiler run successful!
+
+Ran 6 tests for test/G7Gas.t.sol:G7GasTest
+[PASS] test_G7_f7WriteChangesTheBucketSlot() (gas: 463749)
+[PASS] test_G7_mvpWithAfterSwap_report() (gas: 635227)
+[PASS] test_G7_mvp_within105k() (gas: 636428)
+[PASS] test_G7_noopAfterSwapIncrement() (gas: 1161958)
+[PASS] test_G7_noopHookOverhead() (gas: 578307)
+[PASS] test_G7_taWithoutF3F9_within105k() (gas: 664543)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 30.85ms (27.25ms CPU time)
+
+Ran 1 test suite in 39.87ms (30.85ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+=== G7       gas: TA full <= 135k (token not in pool, 1+2 members) (expected FAIL, recorded in docs/gates.md; must contain: overhead exceeds the TA target (target NOT tuned): 141157 > 135000)
+No files changed, compilation skipped
+
+Ran 1 test for test/G7Gas.t.sol:G7GasTest
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 6.69ms (1.49ms CPU time)
+
+Ran 1 test suite in 7.10ms (6.69ms CPU time): 0 tests passed, 1 failed, 0 skipped (1 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/G7Gas.t.sol:G7GasTest
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+
+Encountered a total of 1 failing tests, 0 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
+=== G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 5.47s
+Compiler run successful!
+
+Ran 2 tests for test/G7GasRevised.t.sol:G7GasRevisedTest
+[PASS] test_G7R_matrix() (gas: 18291933)
+[PASS] test_G7R_u0MvpAtCap_within105k() (gas: 2895535)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 74.05ms (34.88ms CPU time)
+
+Ran 1 test suite in 82.84ms (74.05ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+=== G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit
+Compiling 4 files with Solc 0.8.26
+Solc 0.8.26 finished in 5.78s
+Compiler run successful!
+
+Ran 6 tests for test/G7RoleCap.t.sol:G7RoleCapTest
+[PASS] test_Cap_11MembersRefusedAtDeploy() (gas: 4497081)
+[PASS] test_Cap_1plus9Accepted() (gas: 2910309)
+[PASS] test_Cap_9and10MembersAccepted_swapsSucceed() (gas: 869312)
+[PASS] test_Cap_R2_4_elevenAdminsRefusedWithF1() (gas: 2186420)
+[PASS] test_Cap_R2_singleRoleBoundaries() (gas: 8920952)
+[PASS] test_Cap_grownTo11_swapsRevert_removalStillWorks() (gas: 459708)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 39.08ms (14.81ms CPU time)
+
+Ran 1 test suite in 47.66ms (39.08ms CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
+=== G7-P22   strict read: codeless target is FieldUnreadable
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.35s
+Compiler run successful!
+
+Ran 2 tests for test/G7StrictRead.t.sol:G7StrictReadTest
+[PASS] test_P22_positiveControl_contractTargetStillReads() (gas: 177017)
+[PASS] test_P22_strictCallOnCodelessTargetIsUnreadable() (gas: 17463)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 519.67µs (309.50µs CPU time)
+
+Ran 1 test suite in 6.40ms (519.67µs CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+=== G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 5.16s
+Compiler run successful!
+
+Ran 7 tests for test/G7ReviewerS.t.sol:G7ReviewerSTest
+[PASS] test_S3_OPEN_f7_overCapMintBlocksSwapsForever() (gas: 481120)
+[PASS] test_S3_P23_f7Tripped_swapsRevertVelocityExceeded_removalStillWorks() (gas: 572509)
+[PASS] test_S4_FIXED_evenTimestamp_secondSwapSameBlockOk() (gas: 403599)
+[PASS] test_S4_FIXED_supplyAbove127BitsIsUnreadable() (gas: 427047)
+[PASS] test_S4_oddTimestamp_control_secondSwapSameBlockOk() (gas: 395696)
+[PASS] test_S5_OPEN_singleMinterRenounce_pausesSwaps() (gas: 380150)
+[PASS] test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks() (gas: 1338999)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 7.54ms (14.45ms CPU time)
+
+Ran 1 test suite in 8.55ms (7.54ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+=== G5       upgrade path, refusals, Q4, T12 (local EVM)
+Compiling 77 files with Solc 0.8.26
+Solc 0.8.26 finished in 2.90s
+Compiler run successful with warnings:
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+  --> test/G5ReviewerS_S2.t.sol:15:1:
+   |
+15 | contract DispatcherTarget {
+   | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/G5ReviewerS_S2.t.sol:22:5:
+   |
+22 |     fallback() external payable {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/G5KnownLimitTrailer.t.sol:50:5:
+   |
+50 |     function test_KnownLimit_fixtureIsTheRecordedHonestToken() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/G5Oz5.t.sol:G5Oz5Test
+[PASS] test_G5_Q4_multicallTokenIsAFalseRefusal() (gas: 1237226)
+[PASS] test_G5_refuse_oz5TransparentDeclaredU2() (gas: 1887593)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.91ms (1.79ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S1.t.sol:G5ReviewerS_S1
+[PASS] test_S1_FIXED_attackPathCannotFoolDeploy_U2Refused() (gas: 1855041)
+[PASS] test_S1b_FIXED_selectiveLiar_deployStillRefused() (gas: 1499422)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.77ms (1.54ms CPU time)
+
+Ran 7 tests for test/G5U0Only.t.sol:G5U0OnlyTest
+[PASS] test_U0Only_R2_1_codelessAndPrecompileRefused() (gas: 38194)
+[PASS] test_U0Only_S1UpgradeThenAdminHandoffCannotFoolDeploy() (gas: 1367617)
+[PASS] test_U0Only_U1U3U4StillRefusedUnchanged() (gas: 1034102)
+[PASS] test_U0Only_U2ProxyDeclaredU0IsRefused() (gas: 139024)
+[PASS] test_U0Only_U2ProxyIsRefused() (gas: 18778)
+[PASS] test_U0Only_plainTokenAccepted() (gas: 2605334)
+[PASS] test_U0Only_wrongPinIsRefused() (gas: 961312)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 4.00ms (2.93ms CPU time)
+
+Ran 3 tests for test/G5KnownLimitTrailer.t.sol:G5KnownLimitTrailerTest
+[PASS] test_KnownLimit_fixtureIsTheRecordedHonestToken() (gas: 8233)
+[PASS] test_KnownLimit_honestTokenWithF4InTrailerIsRefused() (gas: 711127)
+[PASS] test_KnownLimit_sameCodeWithAnotherTrailerHashIsAccepted() (gas: 721493)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 5.18ms (3.90ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S2.t.sol:G5ReviewerS_S2
+[PASS] test_S2_FIXED_refusesU0RejectsDelegationDesignator() (gas: 1092692)
+[PASS] test_S2_scanAloneMissesA7702Account_recordedGap() (gas: 1308452)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 7.57ms (13.70ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S1prime.t.sol:G5ReviewerS_S1prime
+[PASS] test_S11_FIXED_fakeAuxRefusedAtDeploy() (gas: 4397211)
+[PASS] test_S12_FIXED_lyingUupsRefusedAtDeployUnderU2AndU0() (gas: 6085217)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 29.40ms (958.42µs CPU time)
+
+Ran 20 tests for test/G5UpgradePath.t.sol:G5UpgradePathTest
+[PASS] testFuzz_G5_Q4_walkerMatchesReference(bytes) (runs: 1000, μ: 21631, ~: 21858)
+[PASS] test_G5_Q4_uupsDeclaredU0IsRefusedAndItsUpgradeWouldBeInvisible() (gas: 3631237)
+[PASS] test_G5_Q4_walkerFindsDelegatecallInEveryProxyKind() (gas: 1984943)
+[PASS] test_G5_Q4_walkerGasOnMaxSizeCode() (gas: 14085903)
+[PASS] test_G5_Q4_walkerOnPlainImplementations() (gas: 637864)
+[PASS] test_G5_T12a2_aboveCapIsBlockedByF7() (gas: 140062)
+[PASS] test_G5_T12a2_upgradeMintRestoreSwap_isBoundedByF7() (gas: 146088)
+[PASS] test_G5_T12a_upgradeMintSwap_isBlockedByF4() (gas: 138528)
+[PASS] test_G5_T12b_aboveCapIsBlockedByF7() (gas: 223473)
+[PASS] test_G5_T12b_grantMintRevokeSwap_isBoundedByF7() (gas: 216242)
+[PASS] test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp() (gas: 291709)
+[PASS] test_G5_U2_changeProxyAdminMakesReadUnreadable() (gas: 623172)
+[PASS] test_G5_U2_foreignProxyAdminIsRefused() (gas: 575109)
+[PASS] test_G5_U2_ownershipTransferChangesFh4() (gas: 88260)
+[PASS] test_G5_U2_pinnedReadAndTokenCodehashCheckedFirst() (gas: 77542)
+[PASS] test_G5_U2_readsMatchIndependentSources() (gas: 88183)
+[PASS] test_G5_U2_realSetupIsRefusedAtDeploy() (gas: 47459)
+[PASS] test_G5_U2_upgradeChangesReadInSameTransaction() (gas: 111977)
+[PASS] test_G5_refuse_directAdminUupsDeclaredU2() (gas: 1944964)
+[PASS] test_G5_refuse_nonMvpClasses() (gas: 93519)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 29.35ms (55.81ms CPU time)
+
+Ran 7 test suites in 29.96ms (80.18ms CPU time): 38 tests passed, 0 failed, 0 skipped (38 total tests)
+=== G5       on a fresh anvil node
+Compiling 77 files with Solc 0.8.26
+Solc 0.8.26 finished in 3.07s
+Compiler run successful with warnings:
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+  --> test/G5ReviewerS_S2.t.sol:15:1:
+   |
+15 | contract DispatcherTarget {
+   | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/G5ReviewerS_S2.t.sol:22:5:
+   |
+22 |     fallback() external payable {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/G5KnownLimitTrailer.t.sol:50:5:
+   |
+50 |     function test_KnownLimit_fixtureIsTheRecordedHonestToken() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/G5ReviewerS_S2.t.sol:G5ReviewerS_S2
+[PASS] test_S2_FIXED_refusesU0RejectsDelegationDesignator() (gas: 1092692)
+[PASS] test_S2_scanAloneMissesA7702Account_recordedGap() (gas: 1308452)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 11.71ms (7.29ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S1.t.sol:G5ReviewerS_S1
+[PASS] test_S1_FIXED_attackPathCannotFoolDeploy_U2Refused() (gas: 1855041)
+[PASS] test_S1b_FIXED_selectiveLiar_deployStillRefused() (gas: 1499422)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 11.67ms (4.30ms CPU time)
+
+Ran 2 tests for test/G5Oz5.t.sol:G5Oz5Test
+[PASS] test_G5_Q4_multicallTokenIsAFalseRefusal() (gas: 1237226)
+[PASS] test_G5_refuse_oz5TransparentDeclaredU2() (gas: 1887593)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 12.04ms (3.61ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S1prime.t.sol:G5ReviewerS_S1prime
+[PASS] test_S11_FIXED_fakeAuxRefusedAtDeploy() (gas: 4397211)
+[PASS] test_S12_FIXED_lyingUupsRefusedAtDeployUnderU2AndU0() (gas: 6085217)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 14.22ms (7.65ms CPU time)
+
+Ran 3 tests for test/G5KnownLimitTrailer.t.sol:G5KnownLimitTrailerTest
+[PASS] test_KnownLimit_fixtureIsTheRecordedHonestToken() (gas: 8233)
+[PASS] test_KnownLimit_honestTokenWithF4InTrailerIsRefused() (gas: 711127)
+[PASS] test_KnownLimit_sameCodeWithAnotherTrailerHashIsAccepted() (gas: 721493)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 36.15ms (6.65ms CPU time)
+
+Ran 7 tests for test/G5U0Only.t.sol:G5U0OnlyTest
+[PASS] test_U0Only_R2_1_codelessAndPrecompileRefused() (gas: 38194)
+[PASS] test_U0Only_S1UpgradeThenAdminHandoffCannotFoolDeploy() (gas: 1367617)
+[PASS] test_U0Only_U1U3U4StillRefusedUnchanged() (gas: 1034102)
+[PASS] test_U0Only_U2ProxyDeclaredU0IsRefused() (gas: 139024)
+[PASS] test_U0Only_U2ProxyIsRefused() (gas: 18778)
+[PASS] test_U0Only_plainTokenAccepted() (gas: 2605334)
+[PASS] test_U0Only_wrongPinIsRefused() (gas: 961312)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 44.13ms (8.99ms CPU time)
+
+Ran 20 tests for test/G5UpgradePath.t.sol:G5UpgradePathTest
+[PASS] testFuzz_G5_Q4_walkerMatchesReference(bytes) (runs: 1000, μ: 21468, ~: 21561)
+[PASS] test_G5_Q4_uupsDeclaredU0IsRefusedAndItsUpgradeWouldBeInvisible() (gas: 3631237)
+[PASS] test_G5_Q4_walkerFindsDelegatecallInEveryProxyKind() (gas: 1984943)
+[PASS] test_G5_Q4_walkerGasOnMaxSizeCode() (gas: 14085903)
+[PASS] test_G5_Q4_walkerOnPlainImplementations() (gas: 637864)
+[PASS] test_G5_T12a2_aboveCapIsBlockedByF7() (gas: 140062)
+[PASS] test_G5_T12a2_upgradeMintRestoreSwap_isBoundedByF7() (gas: 146088)
+[PASS] test_G5_T12a_upgradeMintSwap_isBlockedByF4() (gas: 138528)
+[PASS] test_G5_T12b_aboveCapIsBlockedByF7() (gas: 223473)
+[PASS] test_G5_T12b_grantMintRevokeSwap_isBoundedByF7() (gas: 216242)
+[PASS] test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp() (gas: 291709)
+[PASS] test_G5_U2_changeProxyAdminMakesReadUnreadable() (gas: 623172)
+[PASS] test_G5_U2_foreignProxyAdminIsRefused() (gas: 575109)
+[PASS] test_G5_U2_ownershipTransferChangesFh4() (gas: 88260)
+[PASS] test_G5_U2_pinnedReadAndTokenCodehashCheckedFirst() (gas: 77542)
+[PASS] test_G5_U2_readsMatchIndependentSources() (gas: 88183)
+[PASS] test_G5_U2_realSetupIsRefusedAtDeploy() (gas: 47459)
+[PASS] test_G5_U2_upgradeChangesReadInSameTransaction() (gas: 111977)
+[PASS] test_G5_refuse_directAdminUupsDeclaredU2() (gas: 1944964)
+[PASS] test_G5_refuse_nonMvpClasses() (gas: 93519)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 48.48ms (79.91ms CPU time)
+
+Ran 7 test suites in 49.18ms (178.40ms CPU time): 38 tests passed, 0 failed, 0 skipped (38 total tests)
+=== G8       on-chain fingerprint (forge)
+Compiling 54 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.81s
+Compiler run successful!
+
+Ran 15 tests for test/G8OnchainFingerprint.t.sol:G8OnchainFingerprintTest
+[PASS] testFuzz_GrantOrderDoesNotChangeHashes(uint256) (runs: 1000, μ: 3056035, ~: 3055964)
+[PASS] test_EnsNodeIsNamehash() (gas: 23720)
+[PASS] test_HashesMatchIndependentEncoding() (gas: 149764)
+[PASS] test_ManifestRoundTrip() (gas: 335348)
+[PASS] test_MockResolverRejectsNodeMismatchAndOtherSelectors() (gas: 34473)
+[PASS] test_MockResolverReturnsDoubleEncodedString() (gas: 85367)
+[PASS] test_MockWritesAreOwnerOnly() (gas: 37299)
+[PASS] test_Mutation_GrantMinter_ChangesOnlyFh2AndSwapHash() (gas: 274984)
+[PASS] test_Mutation_ProxyAdminOwnerChange_ChangesOnlyFh4AndSwapHash() (gas: 215784)
+[PASS] test_Mutation_UpgradeImplementation_ChangesOnlyFh4AndSwapHash() (gas: 232416)
+[PASS] test_NamehashRejectsMalformedDnsNames() (gas: 397300)
+[PASS] test_RawReadsMatchFixture_AndEnumerationIsUnsorted() (gas: 78992)
+[PASS] test_RevertWhen_MoreThanMaxRoleMembers() (gas: 941757)
+[PASS] test_RevertWhen_NoResolver() (gas: 1729593)
+[PASS] test_SpecBuiltFromOwnReads() (gas: 92630)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 93.61ms (93.61ms CPU time)
+
+Ran 1 test suite in 93.94ms (93.61ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
+=== G8       golden vectors (Solidity)
+No files changed, compilation skipped
+
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+[PASS] test_goldenVectors() (gas: 25383378)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 428.34ms (428.01ms CPU time)
+
+Ran 1 test suite in 428.71ms (428.34ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+=== G8       golden vectors (TypeScript)
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/breakwater/packages/fingerprint
+
+
+ Test Files  1 passed (1)
+      Tests  135 passed (135)
+   Start at  03:14:55
+   Duration  516ms (transform 76ms, setup 0ms, import 368ms, tests 55ms, environment 0ms)
+
+=== G8       golden vectors (cast cross-check)
+cast-check: /Users/janshafin/Desktop/breakwater/packages/fingerprint/vectors.json
+case                             fh       th       entries  swap     trip     spec     tuple    manifest  result
+(constants)                      manifestKeyHash=ok  minterRole=ok  emptyAddressArrayHash=ok  PASS
+all-masked-accesscontrol-u0      7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-u2-minters              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-unsorted-inputs         7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+empty-minter-set                 7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+ownable-snapshot-u0              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+all-optional-two-eids-u1         7/7      3/3      6        ok       ok       ok       ok       ok        PASS
+oapp-one-eid-u3                  7/7      3/3      3        ok       ok       ok       ok       ok        PASS
+beacon-u1-minimal                7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+glass-u3-minimal                 7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+timelock-u4-minimal              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+boundaries-max-widths            7/7      3/3      6        ok       ok       ok       ok       ok        PASS
+mvp-ankr-extra-minter            7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+all-masked-epoch-ignored         7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-implementation-swapped  7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-snapshot                7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+
+cast-check: 15/15 cases match, constants match (253 cast invocations, 4.6s, cast Version: 1.9.0-Homebrew)
+=== G8       TS vs Solidity end to end (silent anvil)
+$ (cd gates/g8 && forge build) -> exit 0
+anvil (silent, output discarded) on http://127.0.0.1:8548
+  ok   anvil chainId 31337 == 31337
+  ok   eth_accounts returned 10 unlocked dev accounts (addresses only)
+  ok   grant order of admins and minters is unsorted
+  ok   tx deploy G8FixtureToken (impl v1) status success (block 1)
+  ok   tx deploy G8FixtureToken (impl v2, upgrade target) status success (block 2)
+  ok   tx deploy OZ 4.9.6 ProxyAdmin status success (block 3)
+  ok   tx deploy OZ 4.9.6 TransparentUpgradeableProxy (token) status success (block 4)
+  ok   tx deploy MockENSRegistry (MOCK) status success (block 5)
+  ok   tx deploy MockTextResolver (MOCK) status success (block 6)
+  ok   tx MockENSRegistry.setResolver status success (block 7)
+  ok   tx deploy G8OnchainFingerprint status success (block 8)
+  ok   ensNode: Solidity G8DnsNamehash(0x076738746f6b656e066973737565720365746800) == viem namehash("g8token.issuer.eth")
+
+[state initial] block 8
+  ok   TS spec passes validateSpec V1-V14 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   on-chain admin enumeration order is NOT sorted
+  ok   on-chain minter enumeration order is NOT sorted
+  ok   2 admins and 3 minters on chain
+  ok   TS spec is valid V1-V14 but NOT MVP-deployable (U2 refused, P15)
+[manifest initial]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 9)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 9)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 9)
+  ok   parsed manifest specHash == on-chain computed specHash (block 9)
+
+[mutation grant-one-more-minter]
+  ok   tx token.grantRole(MINTER_ROLE, extra) from an admin status success (block 10)
+
+[state after-grant-one-more-minter] block 10
+  ok   TS spec passes validateSpec V1-V14 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   grant-one-more-minter: chain state really moved
+  ok   grant-one-more-minter: TS changed [fh2,swapHash], Solidity changed [fh2,swapHash], expected [fh2,swapHash]
+[manifest after-grant-one-more-minter]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 11)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 11)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 11)
+  ok   parsed manifest specHash == on-chain computed specHash (block 11)
+
+[mutation upgrade-implementation-via-proxyadmin]
+  ok   tx ProxyAdmin.upgrade(token, implV2) status success (block 12)
+
+[state after-upgrade-implementation-via-proxyadmin] block 12
+  ok   TS spec passes validateSpec V1-V14 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   upgrade-implementation-via-proxyadmin: chain state really moved
+  ok   upgrade-implementation-via-proxyadmin: TS changed [fh4,swapHash], Solidity changed [fh4,swapHash], expected [fh4,swapHash]
+[manifest after-upgrade-implementation-via-proxyadmin]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 13)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 13)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 13)
+  ok   parsed manifest specHash == on-chain computed specHash (block 13)
+
+[mutation change-proxyadmin-owner]
+  ok   tx ProxyAdmin.transferOwnership(newOwner) status success (block 14)
+
+[state after-change-proxyadmin-owner] block 14
+  ok   TS spec passes validateSpec V1-V14 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   change-proxyadmin-owner: chain state really moved
+  ok   change-proxyadmin-owner: TS changed [fh4,swapHash], Solidity changed [fh4,swapHash], expected [fh4,swapHash]
+[manifest after-change-proxyadmin-owner]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 15)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 15)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 15)
+  ok   parsed manifest specHash == on-chain computed specHash (block 15)
+
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g8/e2e-result.json
+G8 RESULT: PASS (0 failed checks)
+anvil stopped
+=== gates/ts typecheck (strict)
+=== G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)
+anvil fork of Sepolia at block 12265503 (silent, output discarded) on http://127.0.0.1:8549
+  ok   bw-m2-dryrun-7aw4f isAvailable
+  ok   MockUSDC.mint (open mint): status success (fork block 12265504, gasUsed 140601)
+  ok   MockUSDC.approve(ETHRegistrar): status success (fork block 12265505, gasUsed 128622)
+  ok   VerifiableFactory.deployProxy(PermissionedResolverImpl): status success (fork block 12265506, gasUsed 791010)
+  ok   resolver proxy has code at predicted 0x61070532ecf7a7cc0c29af884a136efc2dc83b99
+  ok   ETHRegistrar.commit: status success (fork block 12265507, gasUsed 127458)
+  ok   ETHRegistrar.register (MIN_COMMITMENT_AGE=60s, paid in MockUSDC): status success (fork block 12265509, gasUsed 671296)
+  ok   registration charged MockUSDC: 8000021 base units
+  ok   ETHRegistry.getResolver(label) == our resolver
+  ok   manifest length 204
+  ok   resolver.setText(dnsName, breakwater.manifest, manifest): status success (fork block 12265510, gasUsed 1147946)
+  ok   receipt carries TextUpdated(uint256,string,string,string) topic0 0x14cf...4015
+  ok   receipt does NOT carry TextChanged(bytes32,string,string,string)
+  ok   RootRegistry.getSubregistry(eth) == ETHRegistry
+  ok   read-back through RootRegistry walk === written manifest
+  ok   read-back through UniversalResolverV2.resolve === written manifest
+  ok   UniversalResolverV2 reports our resolver
+  info resolve(text, 204-char manifest) eth_estimateGas = 50485 (includes 21k intrinsic + calldata; warm after the write)
+  ok   SECOND resolver.setText (overwrite, same length): status success (fork block 12265511, gasUsed 133904)
+  info setText gasUsed: first 1147946 (2 logs), second 133904 (1 logs)
+  ok   setText from an address with no role reverts EACUnauthorizedAccountRoles (data 0x4b27a133)
+anvil stopped
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g1/dryrun-result.json
+G1 DRY RUN: PASS (0 failed checks)
+=== G4 DRY RUN (offline, OpenAPI validation)
+G4 DRY RUN (no network, no key, no env read)
+  ok   base URL https://trade-api.gateway.uniswap.org/v1
+  ok   auth is header x-api-key
+  ok   ChainId enum contains 11155111 (Sepolia)
+  ok   POST /check_approval exists
+  ok   POST /quote exists
+  ok   POST /swap exists
+  ok   schema ApprovalRequest exists
+  ok   ApprovalRequest: required field "walletAddress" present
+  ok   ApprovalRequest: required field "token" present
+  ok   ApprovalRequest: required field "amount" present
+  ok   ApprovalRequest: required field "chainId" present
+  ok   ApprovalRequest: field "walletAddress" exists in the spec
+  ok   ApprovalRequest: field "token" exists in the spec
+  ok   ApprovalRequest: field "amount" exists in the spec
+  ok   ApprovalRequest: field "chainId" exists in the spec
+  ok   ApprovalRequest.chainId = 11155111 is a legal enum value
+  ok   schema QuoteRequest exists
+  ok   QuoteRequest: required field "type" present
+  ok   QuoteRequest: required field "amount" present
+  ok   QuoteRequest: required field "tokenInChainId" present
+  ok   QuoteRequest: required field "tokenOutChainId" present
+  ok   QuoteRequest: required field "tokenIn" present
+  ok   QuoteRequest: required field "tokenOut" present
+  ok   QuoteRequest: required field "swapper" present
+  ok   QuoteRequest: field "type" exists in the spec
+  ok   QuoteRequest.type = "EXACT_INPUT" is a legal enum value
+  ok   QuoteRequest: field "amount" exists in the spec
+  ok   QuoteRequest: field "tokenInChainId" exists in the spec
+  ok   QuoteRequest.tokenInChainId = 11155111 is a legal enum value
+  ok   QuoteRequest: field "tokenOutChainId" exists in the spec
+  ok   QuoteRequest.tokenOutChainId = 11155111 is a legal enum value
+  ok   QuoteRequest: field "tokenIn" exists in the spec
+  ok   QuoteRequest: field "tokenOut" exists in the spec
+  ok   QuoteRequest: field "swapper" exists in the spec
+  ok   QuoteRequest: field "protocols" exists in the spec
+  ok   QuoteRequest.protocols[] "V4" is a legal enum value
+  ok   QuoteRequest: field "hooksOptions" exists in the spec
+  ok   QuoteRequest.hooksOptions = "V4_HOOKS_INCLUSIVE" is a legal enum value
+  ok   QuoteRequest: field "routingPreference" exists in the spec
+  ok   QuoteRequest.routingPreference = "BEST_PRICE" is a legal enum value
+  ok   HooksOptions enum = ["V4_HOOKS_INCLUSIVE","V4_HOOKS_ONLY","V4_NO_HOOKS"]
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g4/dryrun-result.json
+G4 DRY RUN: PASS (0 failed checks)
+
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   PASS
+G5       on a fresh anvil node                                         PASS
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 0
