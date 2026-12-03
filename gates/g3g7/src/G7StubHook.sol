@@ -74,7 +74,8 @@ contract G7StubHook is BaseHook {
     }
 
     /// @dev DECIDED (jan 2026-12-03, P13): admins + minters <= 10 in total. Above it, pin() (deploy) and every swap
-    ///      revert FieldUnreadable(F2): fail-closed; LP removal never calls the hook.
+    ///      revert FieldUnreadable(F2), or FieldUnreadable(F1) when the admin role alone exceeds 10 (the per-role
+    ///      bound trips first; reviewer 2 finding R2-4): fail-closed either way; LP removal never calls the hook.
     uint256 internal constant MAX_ROLE_MEMBERS_TOTAL = 10;
 
     bytes32 internal constant MINTER_ROLE = keccak256("MINTER_ROLE");

@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+// REVIEWER 2 PoCs (adversarial review of ef0841c..HEAD). Inherits G7RoleCapTest for its fixtures only:
+// ALWAYS run with `--match-contract G7Reviewer2Test --match-test test_R2`.
+
+import {console2} from "forge-std/Test.sol";
+import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
+import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {IBreakwaterHook} from "bw/interfaces/IBreakwaterHook.sol";
+import {G7StubHook} from "../src/G7StubHook.sol";
+import {G7MockTokenERC20} from "./G7GasRevised.t.sol";
+import {G7RoleCapTest} from "./G7RoleCap.t.sol";
+
+contract G7Reviewer2Test is G7RoleCapTest {
+    /// R2-4: 11 admins + 0 minters is refused with FieldUnreadable(1), not FieldUnreadable(2) as the code comment,
+    ///       gates.md and the decision text say: the per-role bound in G7Read.roleMembers fires before the total cap.
+    function test_R2_4_elevenAdminsRefusedWithF1NotF2() public {
+        (G7StubHook h,) = _freshU0Hook(11, 0, 7);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(1)));
+        h.pin();
+    }
+
+    /// Boundaries (HOLDS): 10+0 and 0+10 accepted; 10+1 and 0+11 refused with FieldUnreadable(2).
+    function test_R2_HOLDS_capBoundaries() public {
+        (G7StubHook a,) = _freshU0Hook(10, 0, 8);
+        a.pin();
+        (G7StubHook b,) = _freshU0Hook(0, 10, 9);
+        b.pin();
+        (G7StubHook c,) = _freshU0Hook(10, 1, 10);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(2)));
+        c.pin();
+        (G7StubHook d,) = _freshU0Hook(0, 11, 11);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(2)));
+        d.pin();
+    }
+
+    /// R2-5: the asserted MVP_U0 figure at the cap uses members in ASCENDING address order (insertion sort best case).
+    ///       Same method as _measure (cooled accounts, later block than pin, snapshot/revert, hookless twin = twinOut),
+    ///       with 2+8 and 0+10 members inserted in DESCENDING order (worst case for FingerprintEncoding.sortAddresses).
+    function _measureCustom(address[] memory adm, address[] memory mnt, string memory label)
+        internal
+        returns (uint256 overhead)
+    {
+        G7MockTokenERC20 t = new G7MockTokenERC20();
+        t.init(adm, mnt, address(this), address(0xC1), address(0xC2));
+        coolList.push(address(t));
+        salt += 1;
+        address at = address((salt << 144) | FLAGS3);
+        deployCodeTo(
+            "G7StubHook.sol:G7StubHook",
+            abi.encode(
+                manager, G7StubHook.Config.MVP_U0, address(t), address(pa), address(safe), address(ep), address(0xC1),
+                address(0xC2), 30101, 30184
+            ),
+            at
+        );
+        G7StubHook(at).pin();
+        (PoolKey memory k,) = initPoolAndAddLiquidity(currency0, currency1, IHooks(at), 3000, SQRT_PRICE_1_1);
+        vm.warp(block.timestamp + 12); // later block than pin
+        uint256 snap = vm.snapshotState();
+        uint256 gTwin = _coldSwap(twinOut, at);
+        vm.revertToState(snap);
+        uint256 gHook = _coldSwap(k, at);
+        vm.revertToState(snap);
+        overhead = gHook - gTwin;
+        console2.log(string.concat("R2-5|", label, "|twin"), gTwin);
+        console2.log(string.concat("R2-5|", label, "|hooked"), gHook);
+        console2.log(string.concat("R2-5|", label, "|OVERHEAD"), overhead);
+    }
+
+    function _desc(uint256 n, uint160 base) internal pure returns (address[] memory a) {
+        a = new address[](n);
+        for (uint256 i; i < n; ++i) {
+            a[i] = address(base + uint160(n - i));
+        }
+    }
+
+    function _asc(uint256 n, uint160 base) internal pure returns (address[] memory a) {
+        a = new address[](n);
+        for (uint256 i; i < n; ++i) {
+            a[i] = address(base + uint160(i + 1));
+        }
+    }
+
+    function test_R2_5_worstCaseSortOrderAtCap() public {
+        uint256 asc28 = _measureCustom(_asc(2, 0xA700), _asc(8, 0xB700), "2+8 ascending");
+        uint256 desc28 = _measureCustom(_desc(2, 0xA800), _desc(8, 0xB800), "2+8 descending");
+        uint256 desc010 = _measureCustom(new address[](0), _desc(10, 0xB900), "0+10 descending");
+        uint256 desc100 = _measureCustom(_desc(10, 0xA900), new address[](0), "10+0 descending");
+        console2.log("R2-5|delta 2+8 desc - asc", desc28 - asc28);
+        console2.log("R2-5|delta 0+10 desc - 2+8 asc", desc010 > asc28 ? desc010 - asc28 : 0);
+        console2.log("R2-5|delta 10+0 desc - 2+8 asc", desc100 > asc28 ? desc100 - asc28 : 0);
+        assertGt(desc28, asc28, "descending insertion order costs more than the measured fixture order");
+        assertLe(desc010, TARGET_MVP);
+        assertLe(desc100, TARGET_MVP);
+    }
+}

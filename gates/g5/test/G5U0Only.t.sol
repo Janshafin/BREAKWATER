@@ -130,4 +130,19 @@ contract G5U0OnlyTest is Test {
             reader.assertReadable(cls[i], proxy, address(admin), _u2Pins());
         }
     }
+
+    /// (4) Reviewer 2 finding R2-1: an address with no code is refused as U0: never touched (codehash 0), a funded
+    ///     EOA (codehash keccak("")) and the SHA-256 precompile. Before the fix all three were accepted.
+    function test_U0Only_R2_1_codelessAndPrecompileRefused() public {
+        address never = makeAddr("neverTouched");
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+        reader.assertReadable(FieldIds.U0, never, address(0), _u0Pins(never));
+        address eoa = makeAddr("fundedEoa");
+        vm.deal(eoa, 1 ether);
+        assertEq(eoa.codehash, keccak256(""));
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+        reader.assertReadable(FieldIds.U0, eoa, address(0), _u0Pins(eoa));
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+        reader.assertReadable(FieldIds.U0, address(2), address(0), _u0Pins(address(2)));
+    }
 }

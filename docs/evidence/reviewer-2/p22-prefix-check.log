@@ -1,0 +1,24 @@
+## scratch copy of HEAD with ONLY the P22 line reverted
+Compiling 51 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.75s
+Compiler run successful!
+
+Ran 2 tests for test/G7StrictRead.t.sol:G7StrictReadTest
+[PASS] test_P22_positiveControl_contractTargetStillReads() (gas: 177005)
+[FAIL: next call did not revert as expected] test_P22_strictCallOnCodelessTargetIsUnreadable() (gas: 15575)
+Suite result: FAILED. 1 passed; 1 failed; 0 skipped; finished in 18.24ms (10.28ms CPU time)
+
+Ran 1 test suite in 34.61ms (18.24ms CPU time): 1 tests passed, 1 failed, 0 skipped (2 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/G7StrictRead.t.sol:G7StrictReadTest
+[FAIL: next call did not revert as expected] test_P22_strictCallOnCodelessTargetIsUnreadable() (gas: 15575)
+
+Encountered a total of 1 failing tests, 1 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
+## same copy: TA full figure without P22
+[FAIL: overhead exceeds the TA target (target NOT tuned): 140881 > 135000] test_G7_taFull_within135k() (gas: 720891)
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 29.51ms (6.39ms CPU time)
+[FAIL: overhead exceeds the TA target (target NOT tuned): 140881 > 135000] test_G7_taFull_within135k() (gas: 720891)

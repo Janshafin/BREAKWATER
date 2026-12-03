@@ -137,4 +137,27 @@ contract G7RoleCapTest is G7GasRevisedTest {
         );
         console2.log("G7 cap: removal succeeded at 11 members");
     }
+
+    /// Reviewer 2 (ported): boundaries per role. 10+0 and 0+10 are accepted; 10+1 and 0+11 are refused with F2.
+    function test_Cap_R2_singleRoleBoundaries() public {
+        (G7StubHook a,) = _freshU0Hook(10, 0, 8);
+        a.pin();
+        (G7StubHook b,) = _freshU0Hook(0, 10, 9);
+        b.pin();
+        (G7StubHook c,) = _freshU0Hook(10, 1, 10);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(2)));
+        c.pin();
+        (G7StubHook d,) = _freshU0Hook(0, 11, 11);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(2)));
+        d.pin();
+    }
+
+    /// Reviewer 2 finding R2-4 (documented, not changed): 11 ADMINS are refused with FieldUnreadable(1), because the
+    /// per-role bound in G7Read.roleMembers trips on F1 before the total check. Above the cap the error is therefore
+    /// FieldUnreadable(1) or (2); both fail closed.
+    function test_Cap_R2_4_elevenAdminsRefusedWithF1() public {
+        (G7StubHook h,) = _freshU0Hook(11, 0, 7);
+        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(1)));
+        h.pin();
+    }
 }
