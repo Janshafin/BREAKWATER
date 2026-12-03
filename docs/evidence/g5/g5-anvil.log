@@ -1,0 +1,59 @@
+# G5 against a fresh local anvil node 2026-12-03 (anvil --port 8547 --silent, stdout discarded; no keys captured)
+$ cd gates/g5 && forge test --fork-url http://127.0.0.1:8547 -vv
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.53s
+Compiler run successful!
+
+Ran 2 tests for test/G5Oz5.t.sol:G5Oz5Test
+[PASS] test_G5_Q4_multicallTokenIsAFalseRefusal() (gas: 1246107)
+Logs:
+  G5 Q4 Multicall token: code size 3369
+  G5 Q4 Multicall token: scan found at offset 2343
+  G5 Q4 Multicall token: scan gas 141775
+
+[PASS] test_G5_refuse_oz5TransparentDeclaredU2() (gas: 1924126)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 15.87ms (5.49ms CPU time)
+
+Ran 20 tests for test/G5UpgradePath.t.sol:G5UpgradePathTest
+[PASS] testFuzz_G5_Q4_walkerMatchesReference(bytes) (runs: 1000, μ: 21762, ~: 21842)
+[PASS] test_G5_Q4_uupsDeclaredU0IsAcceptedAndItsUpgradeIsInvisible() (gas: 3645867)
+[PASS] test_G5_Q4_walkerFindsDelegatecallInEveryProxyKind() (gas: 2002659)
+[PASS] test_G5_Q4_walkerGasOnMaxSizeCode() (gas: 14085849)
+Logs:
+  G5 Q4 scan gas, 24,576 x JUMPDEST 2982332
+  G5 Q4 scanLive gas, 24,576 x JUMPDEST 4850113
+  G5 Q4 scan gas, 24,576 bytes of PUSH32 98781
+
+[PASS] test_G5_Q4_walkerOnPlainImplementations() (gas: 640254)
+Logs:
+  G5 Q4 scan(G5MockTokenV1 impl): found false offset 4046
+  G5 Q4 scanLive(G5MockTokenV1 impl): found false
+
+[PASS] test_G5_T12a2_aboveCapIsBlockedByF7() (gas: 140011)
+[PASS] test_G5_T12a2_upgradeMintRestoreSwap_isBoundedByF7() (gas: 146059)
+[PASS] test_G5_T12a_upgradeMintSwap_isBlockedByF4() (gas: 138499)
+[PASS] test_G5_T12b_aboveCapIsBlockedByF7() (gas: 223444)
+[PASS] test_G5_T12b_grantMintRevokeSwap_isBoundedByF7() (gas: 216218)
+[PASS] test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp() (gas: 291626)
+Logs:
+  G5 T12(c): attacker balance credited without bound 1000000000000000000000000000000
+
+[PASS] test_G5_U2_assertReadableAcceptsTheRealSetup() (gas: 43591)
+[PASS] test_G5_U2_changeProxyAdminMakesReadUnreadable() (gas: 631951)
+[PASS] test_G5_U2_foreignProxyAdminIsRefused() (gas: 601586)
+[PASS] test_G5_U2_ownershipTransferChangesFh4() (gas: 88202)
+[PASS] test_G5_U2_pinnedReadAndTokenCodehashCheckedFirst() (gas: 77458)
+[PASS] test_G5_U2_readsMatchIndependentSources() (gas: 88158)
+Logs:
+  G5 U2 raw: implementation 0x2e234DAe75C793f67A35089C9d99245E1C58470b
+  G5 U2 raw: proxyAdmin 0xa0Cb889707d426A7A386870A03bc70d1b0697598
+  G5 U2 raw: proxyAdminOwner 0xc7183455a4C133Ae270771860664b6B7ec320bB1
+  0x5e8beaf8aada49c1b50c913360d7ec1722b99723a8225256588ff30d6cc11b28
+  0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5
+
+[PASS] test_G5_U2_upgradeChangesReadInSameTransaction() (gas: 111901)
+[PASS] test_G5_refuse_directAdminUupsDeclaredU2() (gas: 2000447)
+[PASS] test_G5_refuse_nonMvpClasses() (gas: 93974)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 41.06ms (69.79ms CPU time)
+
+Ran 2 test suites in 46.24ms (56.93ms CPU time): 22 tests passed, 0 failed, 0 skipped (22 total tests)
