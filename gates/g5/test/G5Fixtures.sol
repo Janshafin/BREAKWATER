@@ -87,20 +87,19 @@ contract G5Reader {
         return G5UpgradePathLib.read(cls, token, aux, pinned);
     }
 
-    /// @notice Deploy-time semantics (A-U2): ANY failure to read the declared class is `UnreadableUpgradePath()`.
-    ///         Only U0 and U2 are MVP classes; everything else is refused.
+    /// @notice Deploy-time semantics (what the hook constructor would run): ANY failure is `UnreadableUpgradePath()`.
+    /// @dev    DECIDED (jan, 2026-12-03; P15 option U2-a): the MVP accepts **U0 only**.
+    ///         - U2 is refused: the ProxyAdmin owner can make every U2 read return the pinned values (S-1, S-1').
+    ///         - U1, U3 and U4 stay refused, unchanged (jan: "U0 only").
+    ///         - U0 must pass the P6 opcode walk plus the S-2 EIP-7702 check (`refusesU0`), so a proxy cannot be
+    ///           declared U0 instead (Q4).
     function assertReadable(uint8 cls, address token, address aux, bytes32[3] calldata pinned) external view {
-        if (cls != FieldIds.U0 && cls != FieldIds.U2) revert IBreakwaterHook.UnreadableUpgradePath();
+        if (cls != FieldIds.U0) revert IBreakwaterHook.UnreadableUpgradePath();
         try this.read(cls, token, aux, pinned) returns (bytes32) {}
         catch {
             revert IBreakwaterHook.UnreadableUpgradePath();
         }
-        if (cls == FieldIds.U2) {
-            // The ProxyAdmin must administer THIS token.
-            if (G5UpgradePathLib.readU2Raw(token, aux).proxyAdminOfToken != aux) {
-                revert IBreakwaterHook.UnreadableUpgradePath();
-            }
-        }
+        if (G5BytecodeWalker.refusesU0(token)) revert IBreakwaterHook.UnreadableUpgradePath();
     }
 
     /// @notice Q4 candidate: the U0 opcode walk, with its gas.
