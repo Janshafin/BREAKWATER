@@ -251,7 +251,11 @@ contract G8OnchainFingerprintTest is Test {
             vm.prank(admins[0]);
             G8FixtureToken(token).grantRole(role, _addr(string.concat("g8.flood.", vm.toString(i))));
         }
-        vm.expectRevert(abi.encodeWithSelector(G8OnchainFingerprint.G8TooManyRoleMembers.selector, role, 9));
+        // Expectation change (P13, 2026-12-04): MAX_ROLE_MEMBERS moved from 8 to 10, so the first refused count is 11
+        // (was the literal 9). This spike bounds each set; the hook's total cap is docs/interfaces.md §2 C3.
+        vm.expectRevert(
+            abi.encodeWithSelector(G8OnchainFingerprint.G8TooManyRoleMembers.selector, role, FieldIds.MAX_ROLE_MEMBERS + 1)
+        );
         fp.readRaw();
     }
 

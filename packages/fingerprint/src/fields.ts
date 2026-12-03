@@ -63,7 +63,8 @@ export const GETTER_GAS = 30_000;
 export const ENS_GAS = 120_000;
 export const MAX_RET = 1024;
 export const MAX_RET_LZ_CONFIG = 2048;
-export const MAX_ROLE_MEMBERS = 8;
+/** Admins + minters in total (P13, decided 2026-12-04; was 8 per set). Enforced by the hook, not the encoders. */
+export const MAX_ROLE_MEMBERS = 10;
 export const MAX_SAFE_OWNERS = 10;
 export const MAX_MODULES = 10;
 export const MAX_EIDS = 2;

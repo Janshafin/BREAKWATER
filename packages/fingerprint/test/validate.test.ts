@@ -19,8 +19,10 @@ const patch = (p: Partial<Record<keyof SpecJson, unknown>>, from: SpecJson = bas
 const full = (): SpecJson => clone(at(6).spec);
 
 describe("validateSpec: valid specs", () => {
-  it.each(V.cases.map((c) => [c.name, c] as const))("vector case %s passes V1-V12", (_n, c) => {
-    expect(validateSpec(c.spec)).toEqual([]);
+  // Expectation change (P17, 2026-12-04): boundaries-max-widths keeps velocityCap = 2^256-1 (an encoding-width case),
+  // so it fails exactly V14; every other vector passes V1-V14.
+  it.each(V.cases.map((c) => [c.name, c] as const))("vector case %s passes V1-V14 (boundaries: V14 only)", (_n, c) => {
+    expect(validateSpec(c.spec)).toEqual(c.name === "boundaries-max-widths" ? ["V14"] : []);
   });
 });
 
@@ -66,9 +68,16 @@ describe("validateSpec: each rule fails on its own", () => {
     ["V10 wrong manifestKeyHash", patch({ manifestKeyHash: H1 }), ["V10"]],
     ["V10 fpVersion 1", patch({ fpVersion: "1" }), ["V10"]],
     // V11 (liveness): T > 0 and P > 0
-    ["V11 T = 0", patch({ T: "0" }), ["V11"]],
+    // Expectation change (P4, 2026-12-04): T = 0 on Sepolia also breaks V13 (T >= 60 on testnets).
+    ["V11 T = 0", patch({ T: "0" }), ["V11", "V13"]],
     ["V11 P = 0", patch({ P: "0" }), ["V11"]],
-    ["V11 T = P = Q = G = 0 (zero notice)", patch({ T: "0", P: "0", Q: "0", G: "0" }), ["V11"]],
+    ["V11 T = P = Q = G = 0 (zero notice)", patch({ T: "0", P: "0", Q: "0", G: "0" }), ["V11", "V13"]],
+    // V13 (P4): T >= 3600 and P >= 600, except on chains 11155111 / 31337 (T >= 60)
+    ["V13 Sepolia T = 59", patch({ T: "59" }), ["V13"]],
+    ["V13 chain 1, demo T = 300", patch({ chainId: "1" }), ["V13"]],
+    ["V13 chain 1, T = 3600 but P = 599", patch({ chainId: "1", T: "3600", P: "599", Q: "7200" }), ["V13"]],
+    // V14 (P17): velocityCap < 2^96
+    ["V14 velocityCap = 2^96", patch({ velocityCap: (1n << 96n).toString() }), ["V14"]],
     // V12 (non-zero bindings)
     ["V12 U2 with aux = 0", patch({ aux: ZERO_ADDRESS }), ["V12"]],
     ["V12 U2 with pinned[1] = 0", patch({ pinnedCodehashes: [base().pinnedCodehashes[0], ZERO_HASH, ZERO_HASH] }), ["V12"]],
@@ -79,6 +88,16 @@ describe("validateSpec: each rule fails on its own", () => {
   ] as const)("%s", (_label, spec, want) => {
     expect(validateSpec(spec)).toEqual(want);
     expect(isMvpDeployable(spec)).toBe(false);
+  });
+
+  it("V13 boundaries pass: Sepolia T = 60, local 31337 T = 60, chain 1 T = 3600 and P = 600", () => {
+    expect(validateSpec(patch({ T: "60" }))).toEqual([]);
+    expect(validateSpec(patch({ chainId: "31337", T: "60" }))).toEqual([]);
+    expect(validateSpec(patch({ chainId: "1", T: "3600", P: "600", Q: "4800" }))).toEqual([]);
+  });
+
+  it("V14 boundary: velocityCap = 2^96 - 1 passes", () => {
+    expect(validateSpec(patch({ velocityCap: ((1n << 96n) - 1n).toString() }))).toEqual([]);
   });
 
   it("V9 boundary: Q == T + 2P passes", () => {
@@ -99,22 +118,27 @@ describe("validateSpec: each rule fails on its own", () => {
 describe("isMvpDeployable", () => {
   it("matches the generated mvpDeployable flags", () => {
     expect(V.cases.map((c) => [c.name, isMvpDeployable(c.spec)])).toEqual(V.cases.map((c) => [c.name, c.mvpDeployable]));
+    // Expectation change (P15, 2026-12-04): the six U2 cases are no longer MVP-deployable.
     expect(V.cases.filter((c) => c.mvpDeployable).map((c) => c.name)).toEqual([
       "all-masked-accesscontrol-u0",
-      "mvp-ankr-u2-minters",
-      "mvp-ankr-unsorted-inputs",
-      "empty-minter-set",
       "ownable-snapshot-u0",
-      "mvp-ankr-extra-minter",
       "all-masked-epoch-ignored",
-      "mvp-ankr-implementation-swapped",
-      "mvp-ankr-snapshot",
     ]);
   });
 
-  it("accepts HAS_EPOCH, ADMIN_OWNABLE and HAS_MINTERS combinations", () => {
-    expect(isMvpDeployable(patch({ fieldMask: String(0x01 | 0x04) }))).toBe(true);
-    expect(isMvpDeployable(patch({ fieldMask: String(0x01 | 0x02) }))).toBe(true);
+  // Expectation change (P15, 2026-12-04): the base (case 2) is U2, so the combinations are checked on its U0 twin.
+  const u0 = (p: Partial<Record<keyof SpecJson, unknown>> = {}): Spec =>
+    patch({ upgradeClass: "0", aux: ZERO_ADDRESS, pinnedCodehashes: [base().pinnedCodehashes[0], ZERO_HASH, ZERO_HASH], ...p });
+
+  it("accepts HAS_EPOCH, ADMIN_OWNABLE and HAS_MINTERS combinations (U0)", () => {
+    expect(isMvpDeployable(u0({ fieldMask: String(0x01 | 0x04) }))).toBe(true);
+    expect(isMvpDeployable(u0({ fieldMask: String(0x01 | 0x02) }))).toBe(true);
+  });
+
+  it("P15: a valid U2 spec is not MVP-deployable, its U0 twin is", () => {
+    expect(validateSpec(base())).toEqual([]);
+    expect(isMvpDeployable(base())).toBe(false);
+    expect(isMvpDeployable(u0())).toBe(true);
   });
 
   it.each([

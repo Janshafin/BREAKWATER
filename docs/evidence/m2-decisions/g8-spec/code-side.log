@@ -1,0 +1,37 @@
+Thu Dec  3 21:11:38 UTC 2026
+$ git diff -U0 HEAD -- packages/fingerprint/vectors.json (after npx tsx scripts/gen-vectors.ts)
+diff --git a/packages/fingerprint/vectors.json b/packages/fingerprint/vectors.json
+index ab33f2e..cf0ee10 100644
+--- a/packages/fingerprint/vectors.json
++++ b/packages/fingerprint/vectors.json
+@@ -87 +87 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+@@ -171 +171 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+@@ -255 +255 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+@@ -1086 +1086 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+@@ -1246 +1246 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+@@ -1330 +1330 @@
+-      "mvpDeployable": true,
++      "mvpDeployable": false,
+$ git status --short packages/fingerprint/schemas (examples regenerated)
+(empty = byte-identical)
+$ npx vitest run (packages/fingerprint)
+ Test Files  6 passed (6)
+      Tests  387 passed (387)
+   Start at  02:41:39
+   Duration  689ms (transform 360ms, setup 0ms, import 2.37s, tests 225ms, environment 0ms)
+
+$ npm run -s check:cast
+cast-check: 15/15 cases match, constants match (253 cast invocations, 3.7s, cast Version: 1.9.0-Homebrew)
+$ forge test --match-path 'test/m1/*' (contracts)
+Ran 7 test suites in 3.15s (8.71s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+$ forge test (gates/g8)

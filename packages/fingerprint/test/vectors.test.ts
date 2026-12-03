@@ -111,7 +111,8 @@ describe("constants (mirror FieldIds.sol)", () => {
     expect(F.MANIFEST_LENGTH).toBe(204);
     expect(F.DEFAULT_ADMIN_ROLE).toBe(ZERO_HASH);
     expect([F.GETTER_GAS, F.ENS_GAS, F.MAX_RET, F.MAX_RET_LZ_CONFIG]).toEqual([30_000, 120_000, 1024, 2048]);
-    expect([F.MAX_ROLE_MEMBERS, F.MAX_SAFE_OWNERS, F.MAX_MODULES, F.MAX_EIDS, F.MAX_CUSTODY]).toEqual([8, 10, 10, 2, 2]);
+    // Expectation change (P13, 2026-12-04): MAX_ROLE_MEMBERS is 10 in total (was 8 per set).
+    expect([F.MAX_ROLE_MEMBERS, F.MAX_SAFE_OWNERS, F.MAX_MODULES, F.MAX_EIDS, F.MAX_CUSTODY]).toEqual([10, 10, 10, 2, 2]);
   });
 
   it("AUTHORITATIVE_FIELDS (0x0C78) agrees with the §6 label table and isAuthoritative", () => {
@@ -154,9 +155,9 @@ describe.each(V.cases.map((c, i) => [i + 1, c.name, c] as const))("case %i %s", 
     expect(computeExpected(toBig(c.spec) as Spec, toBig(c.raw) as Raw)).toEqual(c.expected);
   });
 
-  it("has the declared mvpDeployable flag, passes V1-V12 and keeps spec keys in §4 order", () => {
+  it("has the declared mvpDeployable flag, passes V1-V14 (boundaries: V14 only, P17) and keeps spec keys in §4 order", () => {
     expect(isMvpDeployable(c.spec)).toBe(c.mvpDeployable);
-    expect(validateSpec(c.spec)).toEqual([]);
+    expect(validateSpec(c.spec)).toEqual(c.name === "boundaries-max-widths" ? ["V14"] : []);
     expect(Object.keys(c.spec)).toEqual(SPEC_KEYS);
     expect(Object.keys(c.expected)).toEqual(["fh", "th", "swapHash", "tripHash", "specHash", "manifest"]);
   });

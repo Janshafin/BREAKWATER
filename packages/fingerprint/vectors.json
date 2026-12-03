@@ -84,7 +84,7 @@
     {
       "name": "mvp-ankr-u2-minters",
       "description": "MVP ANKR shape: U2 TRANSPARENT_V4 (aux = ProxyAdmin), AccessControl admins (3), HAS_MINTERS (3 minters), MANAGED, ensNode = namehash(\"ankr.issuer.eth\"); admin and minter inputs given already sorted.",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "",
       "spec": {
         "chainId": "11155111",
@@ -168,7 +168,7 @@
     {
       "name": "mvp-ankr-unsorted-inputs",
       "description": "Case mvp-ankr-u2-minters with the admin and minter inputs permuted out of order; the encoder sorts address sets, so every hash equals that case.",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "mvp-ankr-u2-minters",
       "spec": {
         "chainId": "11155111",
@@ -252,7 +252,7 @@
     {
       "name": "empty-minter-set",
       "description": "ANKR spec (HAS_MINTERS on) with minters = []: fh2 = keccak256(abi.encode(address[]([]))) = constants.emptyAddressArrayHash, non-zero and distinct from a masked field.",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "",
       "spec": {
         "chainId": "11155111",
@@ -1083,7 +1083,7 @@
     {
       "name": "mvp-ankr-extra-minter",
       "description": "Mutation of mvp-ankr-u2-minters: one extra minter granted. Only fh2, swapHash and the manifest change.",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "",
       "spec": {
         "chainId": "11155111",
@@ -1243,7 +1243,7 @@
     {
       "name": "mvp-ankr-implementation-swapped",
       "description": "ANKR attack: mutation of mvp-ankr-u2-minters with the U2 implementation changed behind the same proxy. Only fh4 changes among the field hashes (so swapHash and the manifest change too).",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "",
       "spec": {
         "chainId": "11155111",
@@ -1327,7 +1327,7 @@
     {
       "name": "mvp-ankr-snapshot",
       "description": "mvp-ankr-u2-minters in SNAPSHOT mode (mode = 1, ensNode = 0, rootRegistry = 0). Only specHash (and so the manifest) changes.",
-      "mvpDeployable": true,
+      "mvpDeployable": false,
       "sameHashesAs": "",
       "spec": {
         "chainId": "11155111",

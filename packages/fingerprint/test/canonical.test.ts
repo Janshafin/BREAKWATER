@@ -134,10 +134,12 @@ describe("verifyFields", () => {
     expect(verifyFields(example(f), at(n).expected.manifest)).toEqual({ ok: true, mismatches: [] });
   });
 
-  it("accepts every vector case built into a record", () => {
+  // Expectation change (P17, 2026-12-04): boundaries-max-widths fails exactly V14, so verifyFields reports that rule.
+  it("accepts every vector case built into a record (boundaries: only V14 reported)", () => {
     for (const c of V.cases) {
       const r = verifyFields(canonicalFieldsJson(buildFieldsRecord({ spec: c.spec, raw: c.raw })), c.expected.manifest);
-      expect(r, c.name).toEqual({ ok: true, mismatches: [] });
+      const want = c.name === "boundaries-max-widths" ? ["spec: validity rule V14 fails (docs/interfaces.md §2)"] : [];
+      expect(r, c.name).toEqual({ ok: want.length === 0, mismatches: want });
     }
   });
 
@@ -164,7 +166,8 @@ describe("verifyFields", () => {
     const spec = { ...at(2).spec, T: "0", P: "0", Q: "0", G: "0" };
     const rec = buildFieldsRecord({ spec, raw: at(2).raw });
     const manifest = `bw1:${rec.hashes.swapHash}:${rec.hashes.tripHash}:${rec.hashes.specHash}`;
-    expect(reasons(canonicalFieldsJson(rec), manifest)).toEqual(["spec: validity rule V11 fails (docs/interfaces.md §2)"]);
+    // Expectation change (P4, 2026-12-04): T = 0 on Sepolia also breaks V13.
+    expect(reasons(canonicalFieldsJson(rec), manifest)).toEqual(["spec: validity rule V11 fails (docs/interfaces.md §2)", "spec: validity rule V13 fails (docs/interfaces.md §2)"]);
   });
 
   describe("canonical form (key order, whitespace, duplicate keys)", () => {

@@ -1,5 +1,5 @@
 /**
- * Spec validity rules V1–V12 and the Plan v3 MVP-deployable predicate (docs/interfaces.md §2),
+ * Spec validity rules V1–V14 and the Plan v3 MVP-deployable predicate (docs/interfaces.md §2),
  * plus the spec/raw consistency rule C-F4 (§5 "Raw-value rules").
  *
  * These mirror the hook constructor's `InvalidSpec()` checks. The encoders never enforce them.
@@ -27,13 +27,17 @@ import {
 import { parseSpec, ZERO_ADDRESS, ZERO_HASH } from "./encode.ts";
 import type { Raw, Spec } from "./types.ts";
 
-export const RULE_IDS = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12"] as const;
+export const RULE_IDS = ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12", "V13", "V14"] as const;
 export type RuleId = (typeof RULE_IDS)[number];
 
 const MODE_MANAGED = 0n;
 const MODE_SNAPSHOT = 1n;
+/** V13 (P4): chains where the short demo notice is allowed (Sepolia, local). */
+const TESTNET_CHAIN_IDS: readonly bigint[] = [11155111n, 31337n];
+/** V14 (P17): the F7 bucket's packed width. */
+const VELOCITY_CAP_LIMIT = 1n << 96n;
 
-/** Returns the ids of the V1–V12 rules that `spec` fails, in rule order ([] = valid). Throws if malformed. */
+/** Returns the ids of the V1–V14 rules that `spec` fails, in rule order ([] = valid). Throws if malformed. */
 export function validateSpec(spec: Spec): RuleId[] {
   const s = parseSpec(spec);
   const mask = s.fieldMask;
@@ -99,12 +103,23 @@ export function validateSpec(spec: Spec): RuleId[] {
   if (has(HAS_OAPP) && (s.oapp === ZERO_ADDRESS || s.endpoint === ZERO_ADDRESS)) fail.add("V12");
   if (has(HAS_CUSTODY) && (s.custodyWindow === 0n || s.custody.some((a) => a === ZERO_ADDRESS))) fail.add("V12");
 
+  // V13 (P4, decided 2026-12-04): T >= 3600 and P >= 600, except on chains 11155111 and 31337, where T >= 60
+  //     (V11 still requires P > 0 there).
+  if (TESTNET_CHAIN_IDS.includes(s.chainId)) {
+    if (s.T < 60n) fail.add("V13");
+  } else if (s.T < 3600n || s.P < 600n) {
+    fail.add("V13");
+  }
+
+  // V14 (P17, decided 2026-12-04): velocityCap < 2^96, so the F7 bucket fits its packed word.
+  if (s.velocityCap >= VELOCITY_CAP_LIMIT) fail.add("V14");
+
   return RULE_IDS.filter((r) => fail.has(r));
 }
 
 /**
- * Plan v3 MVP-deployable: V1–V12 all pass, and additionally fieldMask ⊆ {HAS_EPOCH, ADMIN_OWNABLE,
- * HAS_MINTERS}, upgradeClass ∈ {U0, U2}, maxDropTicks == bandWindow == 0, baseFeePips == 3000 and
+ * Plan v3 MVP-deployable: V1–V14 all pass, and additionally fieldMask ⊆ {HAS_EPOCH, ADMIN_OWNABLE,
+ * HAS_MINTERS}, upgradeClass == U0 (P15, decided 2026-12-04; was {U0, U2}), maxDropTicks == bandWindow == 0, baseFeePips == 3000 and
  * reopenFeeStartPips == reopenDecaySecs == 0.
  */
 export function isMvpDeployable(spec: Spec): boolean {
@@ -112,7 +127,7 @@ export function isMvpDeployable(spec: Spec): boolean {
   const s = parseSpec(spec);
   return (
     (s.fieldMask & ~BigInt(FIELD_MASK_MVP)) === 0n &&
-    (s.upgradeClass === BigInt(U0) || s.upgradeClass === BigInt(U2)) &&
+    s.upgradeClass === BigInt(U0) &&
     s.maxDropTicks === 0n &&
     s.bandWindow === 0n &&
     s.baseFeePips === 3000n &&
