@@ -10,6 +10,7 @@ import {console2, stdStorage, StdStorage} from "forge-std/Test.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {SwapParams, ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
+import {IBreakwaterHook} from "bw/interfaces/IBreakwaterHook.sol";
 import {G7StubHook} from "../src/G7StubHook.sol";
 import {G7GasTest} from "./G7Gas.t.sol";
 
@@ -88,6 +89,20 @@ contract G7ReviewerSTest is G7GasTest {
     /// Liveness + LP-exit: above the member cap every swap reverts; removal and zero-delta still succeed (hook not called).
     /// Updated for decision P13 (total cap 10): 1 admin + 10 minters = 11 members. Before P13 the stub's per-role cap
     /// was 8, so 9 minters sufficed (reviewer S's original test).
+    /// Proposal P23 (F7-trip exit), the part that holds today: while F7 is tripped, swaps revert VelocityExceeded and
+    /// LP removal still succeeds, because the three-flag hook has no remove-liquidity callback.
+    function test_S3_P23_f7Tripped_swapsRevertVelocityExceeded_removalStillWorks() public {
+        PoolKey memory k = _k();
+        uint256 s = stdstore.target(tokenProxy).sig("totalSupply()").read_uint();
+        stdstore.target(tokenProxy).sig("totalSupply()").checked_write(s + 1_000_000e18 + 1);
+        vm.warp(block.timestamp + 13);
+        (bool ok, bytes memory e) = _trySwap(k);
+        assertFalse(ok, "swap reverts while F7 is tripped");
+        assertTrue(_contains(e, abi.encodePacked(IBreakwaterHook.VelocityExceeded.selector)), "VelocityExceeded");
+        modifyLiquidityRouter.modifyLiquidity(k, ModifyLiquidityParams({tickLower: -120, tickUpper: 120, liquidityDelta: -1e17, salt: 0}), ZERO_BYTES);
+        console2.log("P23: removal succeeded while F7 is tripped");
+    }
+
     function test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks() public {
         PoolKey memory k = _k();
         vm.startPrank(address(0xAD));
