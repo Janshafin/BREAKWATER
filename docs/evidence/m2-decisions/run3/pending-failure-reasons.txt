@@ -1,0 +1,8 @@
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+1 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+44 [FAIL: M3: BreakwaterHook not implemented
+24 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found
+27 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found
+15 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found

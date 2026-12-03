@@ -1,0 +1,3 @@
+Thu Dec  3 21:21:22 UTC 2026
+ESTIMATE (Monte Carlo, seed 20261204, N=200000): fraction of uniformly random 32-byte IPFS hashes for which the P6 walk flags 0xf4/0xf2 inside a standard solc 0.8.26 CBOR trailer, entered at its first byte: 0.0951 (19015/200000)
+Assumption: the walk reaches the trailer opcode-aligned at 0xa2 (true for G5MockTokenV2 above). Code before the trailer can shift alignment; this is not modelled. Label: ESTIMATE.
