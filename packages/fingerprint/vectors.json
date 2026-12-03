@@ -1,0 +1,1412 @@
+{
+  "format": "breakwater.vectors/1",
+  "fpVersion": "2",
+  "generatedBy": "packages/fingerprint/scripts/gen-vectors.ts",
+  "constants": {
+    "manifestKey": "breakwater.manifest",
+    "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+    "minterRole": "0x9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a6",
+    "emptyAddressArrayHash": "0x569e75fc77c1a856f6daaf9e69d8a9566ca34aa47f9133711ce065a571af0cfd"
+  },
+  "cases": [
+    {
+      "name": "all-masked-accesscontrol-u0",
+      "description": "fieldMask = 0: every optional field masked (F0, F2, F3, F5, F6, T1-T3 hash to bytes32(0)); F1 = AccessControl admin set; F4 = U0 (tokenCodehash); MANAGED; eids = [] so tripHash is the MVP constant.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x8e30bd7f0ecf77dbd967894e304f3ef427525536",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x0000000000000000000000000000000000000000",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "0",
+        "pinnedCodehashes": [
+          "0x7ec330052dc2bc3df3d008448af90a31be6742041634d142a9c9aeed34207c84",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0xa14e56afee8e016d3940d84c56ba3bcf8784ef5e1177dc1258ccf3b27f2d14bb",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "0"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x18a0d11961b87f5d4f8bef666313226e1e0b26ae",
+            "0x52eaa22adcbe2a81d0d33033868dee1a6e551cf5"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0x7ec330052dc2bc3df3d008448af90a31be6742041634d142a9c9aeed34207c84"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x3785eaa355b710abde79a22ecd7022948c3dd2584addb39389e4fb699fbbb7bc",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x5a16d6b89ae5d2031e4c839f060d1d35ca55a3dc9abef564c82dc9603e36ff0e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x712cbedec7802fb67f6ea6340c7f8fd8cc7d15d6c4dd88dca0744eeeb69e7da6",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x15c3ffe24b506aa70b808bbae8f5f4b125083f0ecc07be748efbaf2c03e0c9de",
+        "manifest": "bw1:0x712cbedec7802fb67f6ea6340c7f8fd8cc7d15d6c4dd88dca0744eeeb69e7da6:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x15c3ffe24b506aa70b808bbae8f5f4b125083f0ecc07be748efbaf2c03e0c9de"
+      }
+    },
+    {
+      "name": "mvp-ankr-u2-minters",
+      "description": "MVP ANKR shape: U2 TRANSPARENT_V4 (aux = ProxyAdmin), AccessControl admins (3), HAS_MINTERS (3 minters), MANAGED, ensNode = namehash(\"ankr.issuer.eth\"); admin and minter inputs given already sorted.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x48a02176e3a58759a48c2a0ffe66d05053f576c860259425454d8f963f884f05",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e",
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0x04e88c60b7ffc7e1e238bd8c20c7f6cd0885c57c",
+            "0x90ef338ef60b27f2467f554c3cf387eedee7d3dd",
+            "0x996e5c7893ae1b43009dfd1b2dbccfbb8e9c63b3"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0xe0f587625cc1f4b7680c73e5d47e117bcee16548",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0x8039c32049657abb7c797fd31323b1004369830a4fa6727d1a7645d0a2653fc2",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xdffbca7fca5d02f8047eafdc48ec2e5fd567541d1187e89a477fe755849ea67e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86",
+        "manifest": "bw1:0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86"
+      }
+    },
+    {
+      "name": "mvp-ankr-unsorted-inputs",
+      "description": "Case mvp-ankr-u2-minters with the admin and minter inputs permuted out of order; the encoder sorts address sets, so every hash equals that case.",
+      "mvpDeployable": true,
+      "sameHashesAs": "mvp-ankr-u2-minters",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x48a02176e3a58759a48c2a0ffe66d05053f576c860259425454d8f963f884f05",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b",
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0x996e5c7893ae1b43009dfd1b2dbccfbb8e9c63b3",
+            "0x04e88c60b7ffc7e1e238bd8c20c7f6cd0885c57c",
+            "0x90ef338ef60b27f2467f554c3cf387eedee7d3dd"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0xe0f587625cc1f4b7680c73e5d47e117bcee16548",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0x8039c32049657abb7c797fd31323b1004369830a4fa6727d1a7645d0a2653fc2",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xdffbca7fca5d02f8047eafdc48ec2e5fd567541d1187e89a477fe755849ea67e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86",
+        "manifest": "bw1:0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86"
+      }
+    },
+    {
+      "name": "empty-minter-set",
+      "description": "ANKR spec (HAS_MINTERS on) with minters = []: fh2 = keccak256(abi.encode(address[]([]))) = constants.emptyAddressArrayHash, non-zero and distinct from a masked field.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x48a02176e3a58759a48c2a0ffe66d05053f576c860259425454d8f963f884f05",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e",
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b"
+          ]
+        },
+        "f2": {
+          "minters": []
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0xe0f587625cc1f4b7680c73e5d47e117bcee16548",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0x569e75fc77c1a856f6daaf9e69d8a9566ca34aa47f9133711ce065a571af0cfd",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xdffbca7fca5d02f8047eafdc48ec2e5fd567541d1187e89a477fe755849ea67e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0xd6739e6c8f37b043fba1a9665f77e4a5d6b0e9ac07c4d81b3ec721a4d30c3796",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86",
+        "manifest": "bw1:0xd6739e6c8f37b043fba1a9665f77e4a5d6b0e9ac07c4d81b3ec721a4d30c3796:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86"
+      }
+    },
+    {
+      "name": "ownable-snapshot-u0",
+      "description": "ADMIN_OWNABLE: F1 = (address owner); SNAPSHOT mode (mode = 1, ensNode = 0, rootRegistry = 0); U0.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x0000000000000000000000000000000000000000",
+        "token": "0x121d006ff2ace111ba0f67c977647837dda103d8",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x0000000000000000000000000000000000000000",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "1",
+        "upgradeClass": "0",
+        "pinnedCodehashes": [
+          "0x65050556559a80114be4a01dbee8a61a0a3c0a4def531f0f2fec923053adc772",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "2"
+      },
+      "raw": {
+        "f1": {
+          "owner": "0xc0d298f7e81e46047c281b88eb0db36d4be35e31"
+        },
+        "f4": {
+          "tokenCodehash": "0x65050556559a80114be4a01dbee8a61a0a3c0a4def531f0f2fec923053adc772"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x97cd2bd7b1f55403f54b6de39dca3b743d89554a8af42da5a185092b63d527b2",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x9e3086746d86f23451c21f1dadf77dfbe06cbd2f37a2d4320e8ecf09c7392ef3",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0xe84768bef85f02bd80725b8daa2dc1572e317f50c5fa251f0cc7fd851f547198",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x9b0b91e0804c2253cf9b00e393445580f56a8995f7888377f4f5190b2c574e5c",
+        "manifest": "bw1:0xe84768bef85f02bd80725b8daa2dc1572e317f50c5fa251f0cc7fd851f547198:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x9b0b91e0804c2253cf9b00e393445580f56a8995f7888377f4f5190b2c574e5c"
+      }
+    },
+    {
+      "name": "all-optional-two-eids-u1",
+      "description": "fieldMask = HAS_EPOCH|HAS_MINTERS|HAS_SAFE|HAS_OAPP|HAS_CUSTODY (61): every hashed field present; 2 eids (30101, 30184); U1 beacon; custody buckets; Safe owners and modules given unsorted. Not MVP.",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x6c2df2ec2659de362a8e3b4990a045fe007cce1b",
+        "oapp": "0x3065b9317d92bb8336a9fe4d2558e7662e0940e5",
+        "endpoint": "0xf52ccdfce354820850d03ff4c32e57d66feb09e7",
+        "eids": [
+          "30101",
+          "30184"
+        ],
+        "safe": "0x9c5dc4693c3782a75c6085451b3dff9924ea3ac1",
+        "aux": "0xd2b35e38268ac2ff37a67c99221109783597baf7",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "1",
+        "pinnedCodehashes": [
+          "0xdd6ddea39c9ad7d8b74da79831dab97b1c90fe8c0886186b7af454db44b1055e",
+          "0x4b60b76af732c76481132d0b384ad04d9cbe27493f0973696af65c5d720aa698",
+          "0x40803c03387d6af0d58532ff35435bfadd8ddbb30d1bbfc6bd603b7ee9c0d12e"
+        ],
+        "custody": [
+          "0x4845afb9cea83a19a06fdc726a5bced2a6aeb521",
+          "0x7f90630656c18990755dace9350822d21ebdaf43"
+        ],
+        "custodyCaps": [
+          "500000000000000000000000",
+          "250000000000000000000000"
+        ],
+        "custodyWindow": "86400",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x7fe42b6997b4ba068946bda34dffebf2a194df6800ce84f5aaa77cf15c773d89",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "61"
+      },
+      "raw": {
+        "f0": {
+          "epoch": "7"
+        },
+        "f1": {
+          "admins": [
+            "0xf737311303d6a696d630f4abbaf131d24fbcbbc6",
+            "0x7966d14a8ce54c263d229d216a171daa5fc665f4"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0xf1b9228016f8870ce4202eaab6047b3b53acea70",
+            "0x418bc01348c859cefeed10f4b3288743317cd448"
+          ]
+        },
+        "f3": {
+          "singletonCodehash": "0x40803c03387d6af0d58532ff35435bfadd8ddbb30d1bbfc6bd603b7ee9c0d12e",
+          "owners": [
+            "0xf3c7f805f6e6aea623333acee4a51f9b1c4064d5",
+            "0x5e24bceb2a3284553a0434ffbe953dca6f2bedc5",
+            "0x78c9b97aa90fc8f579803cf7e69987b0110f753f"
+          ],
+          "threshold": "2",
+          "modules": [
+            "0x2dfe420d2878ceb9bd11839a24846f3d861e80b4",
+            "0xc3cca8213d742326dd41ede6725d67885ef10a8c"
+          ],
+          "guard": "0x0c6c39321ac34bf8953b1b510b8b4421e1b16d91",
+          "fallbackHandler": "0x4b959fcc7bd57f0253df2e56360e93c9a6d435c8",
+          "moduleGuard": "0x0000000000000000000000000000000000000000"
+        },
+        "f4": {
+          "tokenCodehash": "0xdd6ddea39c9ad7d8b74da79831dab97b1c90fe8c0886186b7af454db44b1055e",
+          "beacon": "0xd2b35e38268ac2ff37a67c99221109783597baf7",
+          "implementation": "0x2f646a10f557e656ba4f860850c15c8a2305f285",
+          "beaconOwner": "0x96f718d7514ee468b0222350b1880d9b1f54e682"
+        },
+        "f5": {
+          "delegate": "0x32623424206392279654f820b05eb7e30a2435b9"
+        },
+        "f6": {
+          "recvLib": [
+            "0x8e57800334e0d5c729587283e198d59c07a0c727",
+            "0x3048cec1e04714cbef576f5beb5fe6cb3b9dc5cc"
+          ],
+          "isDefault": [
+            true,
+            false
+          ],
+          "timeoutLib": [
+            "0x0000000000000000000000000000000000000000",
+            "0xf09fb9abf45ba2dddcae5ce7082c37ec68d276d9"
+          ],
+          "expiry": [
+            "0",
+            "1798761600"
+          ]
+        },
+        "t1": {
+          "sendLib": [
+            "0x70eec029b068dad7fe7e109a46ae730ec113f4a8",
+            "0x76a5acf7726cd6fb6319c9f0847b30863ecd7ef4"
+          ],
+          "sendUln": [
+            "0xee6c6cd66b75ca4b711aa86a1c4887c5cb89a2842b7cc1b4a79888c170f3b20e120541bd8f64a26adb1b27edc8e089a602076017ae538005319db130148c6d1e4cceaa7551e821326561c05cb917185b6cfaf314ef9f419bd80ad67558ef5a136ea111e4683ee5c7bcf885fca49bb209946627d60a9a6c2b57da6e7843f5e9758eb499b8ca345ba02fdc6de97b7f1fd85dfe5de9052eced95b82deb73de87b9ce174bf2e10ba9fed6ffc18ed72ac2bda7ae3f6817afec61c6224753aa6bfe9b4",
+            "0x071bba81a327d616ee3b7cbb0f4ccc0486f1381b0ff8528beb85c3b0ec7c4a69abe99a16a40e662573aacd40a41f606c220695e0416fc022ab8c54100977609f35b06f6e2ea3850478a6672efcf581bb4a57e8a6404010353feb3b0ce5c7639c40d58bfacb41856fa25a714b56047e5d146dea984df01365f22191bad8bb8d119889458691c56183e2ea06a47c7408bce12dc5ad4c123d5a80fb1dae14cb6ef897faf4689f38f444828fb85f510f9d0ee2347c1ab8366ee7e935f9049056ee23"
+          ],
+          "recvLib": [
+            "0x8e57800334e0d5c729587283e198d59c07a0c727",
+            "0x3048cec1e04714cbef576f5beb5fe6cb3b9dc5cc"
+          ],
+          "recvUln": [
+            "0xa6b0d8cca75f6334e51b9c855a9fe996d71e52a581bee625a2881336f1b6e11cc667365f0201538a98958a69aae60a19b63b03087b52b30f2b2ba40e612bb41281905d74157d4953f9ff76c6909312c2cd6535412dac7a8ed2c0d325339d206fdcaa3a7c04258642c816e3b5dbf95efc0c4ed2652645630bb4e3472652f34617b331fc3bde11e9f64c4eabb0b374f81aeeb515c4347a97bbd79d86eaf3544990137474c2347057583fbea945eafc31e814f1dada1db90c56796cf49ce8a8f0f2",
+            "0xd870e688373cc4c605d1896c63bd910b2eac2c81d404d6d014a888079c3049c83bd33c2f53b599e0746291e5b6414b0437a7729a76979dcb87c4a4e4e71a16196b41cbcbcb0184f9ca29f8dc22701e576602a6ec37eaf1174711e241d6bdde38dfb119dd98bf68f01b97d8b18464b5fd2a7096850915423d5caf732d825ab13d14962609dedaa78e4e85200f775c526d566116efa95d6fd6736a32fbb470fd6e3029042a83c7afc2f4d512192a084e0ae11665732ddbf2703dd4d86b03ebbd9d"
+          ]
+        },
+        "t2": {
+          "executorCfg": [
+            "0x4b960fc5e3bc49e65286f438e1a6a03ae31a0fd3dde477460dbe374c90811d3c5837341c7b72ef926b655731a5e60573d21a75eaeaaff49111986fe956fa6eca",
+            "0xea1af143177d41f30090cc2de17397223ce87adbe93e5994b177b483ca19b8ca20724246c99997cd0a3635cb22df3e166120a1ccf054045fb431d5efc63ec3db"
+          ]
+        },
+        "t3": {
+          "peer": [
+            "0x0000000000000000000000003b835db8b401aafe95a7acf1773f36230b65f6b8",
+            "0x0000000000000000000000008156406c4518c980389580f70cd03d01bf5084ca"
+          ]
+        }
+      },
+      "expected": {
+        "fh": [
+          "0xa66cc928b5edb82af9bd49922954155ab7b0942694bea4ce44661d9a8736c688",
+          "0xe8738f24803fa25027e5e6f7cf1007ce15f424c28e09369459a6fda517abb60d",
+          "0x94456ab3ff8bac4de71a8504f0b33bfcb3836e466ac4c91f12eb9f2c285a4f75",
+          "0x25afda975468d0dbd0698644bae32e352ec1dd29a9e18a8f52dfabe71e820ed6",
+          "0x9da17ded2ec71a2a36d0a2050972fc74cede9fac1019bbb01ca98d97f3be9043",
+          "0x184e0e19a0b7385dbcf9b254d141f0c06f3c2ceaca7df7bad457624af1843a05",
+          "0x03a4978bc60487f3fac93b2569a119a26df3fb935ffb480eb6ea4716eb83b655"
+        ],
+        "th": [
+          "0xe2d6b6ae1756b86357ee0c661a14cfa4eab70e6764ca4d17cb083938bc481060",
+          "0x9d5b1abd6033446c136f5ade62e27f0b9c46e7af3387b6eda57e9b0b7c286293",
+          "0xff9285176f23a5f5150170df99d4c94a3e6b744d945bda61656c00cec5535aab"
+        ],
+        "swapHash": "0x492859d3e5a4dfa70ba11f403c92bc9576adf97be0f3fac764644e62c67486d9",
+        "tripHash": "0x9a175dac0eceb43f74062899c323e2bebf011c4b86aea46708c8942403f0d27c",
+        "specHash": "0x4ddfd64d8fd75a0d73fa739d0df5ec2a1c478cd4cbea3162d392d1cf68ff34c0",
+        "manifest": "bw1:0x492859d3e5a4dfa70ba11f403c92bc9576adf97be0f3fac764644e62c67486d9:0x9a175dac0eceb43f74062899c323e2bebf011c4b86aea46708c8942403f0d27c:0x4ddfd64d8fd75a0d73fa739d0df5ec2a1c478cd4cbea3162d392d1cf68ff34c0"
+      }
+    },
+    {
+      "name": "oapp-one-eid-u3",
+      "description": "fieldMask = HAS_OAPP (16) with a single eid (30184): F5, F6, T1, T2, T3 present; U3 GLASS (aux = 0, pinnedCodehashes[1] = 0). Not MVP.",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x6546c57fe88049a56b6cf8eb1c547c876a9ca71b",
+        "oapp": "0x6d8e5331d14c445bc4f61afb389be82abed11e35",
+        "endpoint": "0x373b75dfdd3b7e76da309405773819c50fb439d8",
+        "eids": [
+          "30184"
+        ],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x0000000000000000000000000000000000000000",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "3",
+        "pinnedCodehashes": [
+          "0xfabb2a63240e301173e253ede909c0f7c242776292f7e7f4fbeb68bca5b03bb8",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0xcef83f3722cd83b4816bd36297ae77f10d742a5dac7ee5a281696b24ff9fb06c",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "16"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x5f7a465a4697b0fd9e374c68f783f8e11e480fd5"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xfabb2a63240e301173e253ede909c0f7c242776292f7e7f4fbeb68bca5b03bb8",
+          "implementation": "0x86a7b0c6d2a0d354d1968c91c6cee68444327da3",
+          "upgradeCount": "2"
+        },
+        "f5": {
+          "delegate": "0x106fdadd2627d7e119a7aeef003ae4c2fbd89a4a"
+        },
+        "f6": {
+          "recvLib": [
+            "0x2c483ae61a6456d58b4f554d420cd32f467be660"
+          ],
+          "isDefault": [
+            true
+          ],
+          "timeoutLib": [
+            "0x0000000000000000000000000000000000000000"
+          ],
+          "expiry": [
+            "0"
+          ]
+        },
+        "t1": {
+          "sendLib": [
+            "0x8fe9a4b6187d1791622ea24dfd7a637110bc4aea"
+          ],
+          "sendUln": [
+            "0xa2c99fa2541ca40646887d56d00a9e663138663614a0fec653cca0f04500252c10b5ae9f5424bdac0cec7506b7fe053a3f191265962f85b8212c3152527fdd6d5af99f1d5f3e12cd6cabebc62bf41400b90bfe492c6ec7112a98995ee0ea253f189ee9fb0e732fb167800cb109e6ee79e5161f4a5bc6b185dafe7f42c304e90488a22b00a46d28b83c4bffa8f11f3057d3e18a94b55620e936094862c130276cf73fbd1d7c7369145e1e24346a294056c8977fac86877705cd3e155c81950ffb"
+          ],
+          "recvLib": [
+            "0x2c483ae61a6456d58b4f554d420cd32f467be660"
+          ],
+          "recvUln": [
+            "0x14a7a52a7f6d62a599f9c91e1f0d84debe2cb593aa14f8e687e5c45f716c550a8e58f81170789b84c140ad8f54675231f6310b4ffdfb5d86988219affd6a07f47dd117170683d703f0f485551422e57f9391d974b56819bc532711642427eedba35438f2de487a384b11a132338f1d77e2f3890ea018cf3d232c5a68e4e01c72152baab36e149f03ec5d8673a1ad1a81365e0456ec6cacff570be7f5f875e20025aa16934fca1653fd211769b92dbd340793dd2271939ccfc561da5d40661ae5"
+          ]
+        },
+        "t2": {
+          "executorCfg": [
+            "0xea2c404036edba5d91ed6af1b5bf7a1932a69519a494302bd3a4064a91c442d73ca9aad27bb3d152cb568ab80ea73a917408d1a417cca801e5b9453a49951f6e"
+          ]
+        },
+        "t3": {
+          "peer": [
+            "0x0000000000000000000000008bfba5b88d8e7c71265b0d3e213b3a6fff046a12"
+          ]
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xbaac92b3375ba7c9766ba81769486de4a144d8b112c52b66427a3702a28b1be8",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xcca36bc40ae8458e6d1c4ab034773bd5b428ba1ec9b78598edcf8de6aa8added",
+          "0x3064fe1f7dcc6f404d64a1fac3f6b0d2e7937899bd87ef73f038f008fed62c2a",
+          "0x338dd6bbd1258499c628b4459c4c91990a0faf9f550e916a2c99c35e4f2e02fa"
+        ],
+        "th": [
+          "0x1079052a078f845fd3f352a1a8300d9235f607f6537faf0645e91f8777a31b4b",
+          "0x51f49e4ee15ae0a449629a90a1d55c06355ae8b771e0c6cbe76ea826e7faa136",
+          "0x795cc396a383521b07e04b68484a35350efb33fc45dfbc900e06377f97d8ff58"
+        ],
+        "swapHash": "0x3fc511ab08b8550a9e5c8172d931b699313c64cef20f75c1801a507b47d4e43c",
+        "tripHash": "0x1fda7733daaf219a81669153303b312239fbf9bb57c7d99c1fc45ee09513cb02",
+        "specHash": "0x7eb70731fb98b923294a8dc94bb76e276d54598041e5f924603b1d53828ba448",
+        "manifest": "bw1:0x3fc511ab08b8550a9e5c8172d931b699313c64cef20f75c1801a507b47d4e43c:0x1fda7733daaf219a81669153303b312239fbf9bb57c7d99c1fc45ee09513cb02:0x7eb70731fb98b923294a8dc94bb76e276d54598041e5f924603b1d53828ba448"
+      }
+    },
+    {
+      "name": "beacon-u1-minimal",
+      "description": "U1 BEACON (aux = beacon, pinnedCodehashes[1] = beacon codehash), fieldMask = 0, AccessControl F1. Not MVP (U1).",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x916bac046c3a26b95a46b842436adc85b6fc1010",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0xacd2c6565faeff3acc131ddacf8ff41d721cded3",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "1",
+        "pinnedCodehashes": [
+          "0xdd076892d9c939c2903931aa674efaa8f6b811532144ecda35e2c445348f15cf",
+          "0x78206ce02a9966aec0cec185723465476f54b5559d221233e7d536e5816ec106",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x492afce262b66f7d4103e0a09d589dc14201591113e09b12017a90c2f59238f0",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "0"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x0d54ee4970f6f01f3b14b38a924164900e4627fa"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xdd076892d9c939c2903931aa674efaa8f6b811532144ecda35e2c445348f15cf",
+          "beacon": "0xacd2c6565faeff3acc131ddacf8ff41d721cded3",
+          "implementation": "0xe3f2ea90a9e5482de53c7410049cffeb02823ff3",
+          "beaconOwner": "0xcff71ad6afa0964a077b6a6563aed431548ab7ef"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x31faf090fc70a1736a988415a6fa2bf76683c5919e2b8df56578cfabb05042ab",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x8f3ada9278e97d9ed471ba448bdb60da344ccc90239c0da89315a8a7c34f03c5",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x544163d26cb998bf5bd1565af68eef9c633f4916b1098c4a7301b187a1b487c6",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x6800f6ffa8bc3569b19fce57fe41e3876a3d0ef064c3b3d5afe6a133fea00c84",
+        "manifest": "bw1:0x544163d26cb998bf5bd1565af68eef9c633f4916b1098c4a7301b187a1b487c6:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x6800f6ffa8bc3569b19fce57fe41e3876a3d0ef064c3b3d5afe6a133fea00c84"
+      }
+    },
+    {
+      "name": "glass-u3-minimal",
+      "description": "U3 GLASS: F4 = (tokenCodehash, implementation, upgradeCount); aux = 0; fieldMask = 0. Not MVP (U3).",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0xb2ebd649d85ecd92c5c57ba742481942ec1062c7",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x0000000000000000000000000000000000000000",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "3",
+        "pinnedCodehashes": [
+          "0xc5049f91ed168c0e2d545c97fe3290fce8184478c5a2b58d83ae80555941bc0e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0xdfa1db294ee9d833111f6ac5d14fb56a85d8093aa40a373309bba2bee2382b3b",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "0"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x1c2c5fd03cb403f610b13645cc7efdc6c735ac67"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc5049f91ed168c0e2d545c97fe3290fce8184478c5a2b58d83ae80555941bc0e",
+          "implementation": "0x857b878b7deb770dbf67d67658f78a64b1316aad",
+          "upgradeCount": "1"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x86f91f61aa862fc7b19f706df0e33e123cf34b866ef1c4f68d32cb927aebda4e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0d1b0ba95e31866dc51735e378e25994a86ff69627ca427257dc078f46c0c7c5",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0xc7e58ba89d5ad4e1fe332e42cee142950d019f77aa26298ae14bdd8a20dc98b7",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1a13799e7e58b68e3ee842a8dd569099e13a7043957cd2d4ad1ac0f8f7313173",
+        "manifest": "bw1:0xc7e58ba89d5ad4e1fe332e42cee142950d019f77aa26298ae14bdd8a20dc98b7:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1a13799e7e58b68e3ee842a8dd569099e13a7043957cd2d4ad1ac0f8f7313173"
+      }
+    },
+    {
+      "name": "timelock-u4-minimal",
+      "description": "U4 TIMELOCKED: F4 = (tokenCodehash, timelock, minDelay = 172800); aux = timelock; fieldMask = 0. Not MVP (U4).",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0xc184d40735d18a390e9690c55ea8af427d70614e",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0xb79fd7794ac59e6cfc9200102d90636907837db1",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "4",
+        "pinnedCodehashes": [
+          "0xbf98686e34fd9d975d257ff648e5773a8eb940d8c501b19c654dfa98f9666f7a",
+          "0x6c4e8f3998368bbbc686d6054689fab765b5754c96920f3c3b0b0506d00482db",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x096376594259f570914a88d6fc53c691c5378d124967fa51c274aed595a55b6b",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "0"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x068f71312d905f7bd45dfc393e5ec1d86e0f8c24"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xbf98686e34fd9d975d257ff648e5773a8eb940d8c501b19c654dfa98f9666f7a",
+          "timelock": "0xb79fd7794ac59e6cfc9200102d90636907837db1",
+          "minDelay": "172800"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xec458922eaa4804fa3d63ea569ec8d973614fe44debf6c34bc55ffb390a969dd",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xe4f16f961a4831eae0f00be2a2e9318cc1eb97fb65bd963b3eed0c5be0c49bbc",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0xd011b3ed55483be12c54f832afd92e5bf0959766df05520107c2182e039e16af",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x71fbefeb52de6f6a50263ef528ef1a373f7f41830613d501cc5d3243b7fb87ee",
+        "manifest": "bw1:0xd011b3ed55483be12c54f832afd92e5bf0959766df05520107c2182e039e16af:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x71fbefeb52de6f6a50263ef528ef1a373f7f41830613d501cc5d3243b7fb87ee"
+      }
+    },
+    {
+      "name": "boundaries-max-widths",
+      "description": "Boundaries: 8 admins and 8 minters (MAX_ROLE_MEMBERS, unsorted); epoch = 2^256-1; eids [30101, 2^32-1]; 10 Safe owners and 10 modules; uint64 max durations (Q, custodyWindow, velocityWindow, bandWindow, G, reopenDecaySecs; T = P = (2^64-1)/3 so V9 holds with equality); uint256 max velocityCap, custodyCaps, expiry and minDelay; uint24 max fee/tick params; empty (0x) and longer-than-32-byte bytes in the ULN and executor configs; U4. Valid (V1-V12) but not MVP.",
+      "mvpDeployable": false,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x9b686db9035b8bd979addc8149ebaaa1a9195ab3",
+        "oapp": "0x9a095531f4a783deb37c67f8cde2ec6c7e0d7c2e",
+        "endpoint": "0x8538182e42757ec71326ec5ce3a0648e729a587f",
+        "eids": [
+          "30101",
+          "4294967295"
+        ],
+        "safe": "0x78d0e6ac222d9db1f53c18bdc271575a61f50cbc",
+        "aux": "0xafb92cb67193e3707bfbffb76b3133c86c3c8fc3",
+        "T": "6148914691236517205",
+        "Q": "18446744073709551615",
+        "P": "6148914691236517205",
+        "mode": "0",
+        "upgradeClass": "4",
+        "pinnedCodehashes": [
+          "0x2171908ddc3c2763d68d93050c9ce3d9ed96bd3dfce2374cf154f3f878e3a24f",
+          "0x2b5719e72f6e6b73940fa7903d04f68ce4af6c287bd2115fefb4465c3b949a27",
+          "0xb3e07fa23a78a1e6930fd10ded13e90722183484afb0db07287fd4d16d95922e"
+        ],
+        "custody": [
+          "0x28fd0378a5cd3ffd4f5ab803d5dfbe0eebfcfb0d",
+          "0xef8e883140717ec8295ed0ab69d156675fc85407"
+        ],
+        "custodyCaps": [
+          "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        ],
+        "custodyWindow": "18446744073709551615",
+        "velocityCap": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+        "velocityWindow": "18446744073709551615",
+        "maxDropTicks": "16777215",
+        "bandWindow": "18446744073709551615",
+        "G": "18446744073709551615",
+        "baseFeePips": "16777215",
+        "reopenFeeStartPips": "16777215",
+        "reopenDecaySecs": "18446744073709551615",
+        "ensNode": "0x770f0f0fbeed6effc37dd2f41063382ae58cb333f01e1d10e4f6d015c148ad76",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "61"
+      },
+      "raw": {
+        "f0": {
+          "epoch": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "f1": {
+          "admins": [
+            "0x255be981bf4ad731798ebf88bc23cb4583433b73",
+            "0x01d860d77957942ba4086b977752426af515cc2a",
+            "0x2b91b84dbcb81457f463996bc96f46bc12b778d6",
+            "0x59f6ecde1964b6cd9b21f6649962d6a3e931557d",
+            "0x1f3052c9eef53493906d2c040bf9730d3105b8cb",
+            "0xb2150eb8bf51815c9f13ffdbad465ddaf81bc48d",
+            "0xa83acc11dc2f2d0d08945d3ee525edb22f30bb5b",
+            "0x1b0243ba4e26b5f3fad2b2e3fc7a3a1f47b4cd7d"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0xf33a37b9e09cb0afeb6d94dcd1ac876fce0e6fe8",
+            "0xb4ed950aae3bab13650ef3f793a42de6c2b87131",
+            "0x9fbd62c6d3f5cfa969bacbdfe847b06d8b7e9d4c",
+            "0x665336d902fc91eb2d07eb637fdd7ee02981197c",
+            "0xc0ac4ae3099f824abe280123854f5ceaf7dbc10e",
+            "0x8b02357d85c4a0de24799355e03bef06814ec608",
+            "0x174c887e0eb859238d2141249cd690900bc55ad0",
+            "0xbde592b5abfb3550fabcbd8321e0ec2efabb2ca0"
+          ]
+        },
+        "f3": {
+          "singletonCodehash": "0xb3e07fa23a78a1e6930fd10ded13e90722183484afb0db07287fd4d16d95922e",
+          "owners": [
+            "0xec904a78715a5ebc42322ea98b4e2d5472e02c66",
+            "0x4d53fe1e2ea8153470d10c2fe75e2c0d271688dd",
+            "0x605f56677848f4f79262a2b0716f7b375429bd83",
+            "0x0074b12f9206081de1b744c77e878bd416b4da7e",
+            "0xc9a0e679bd1483f136eb3a423c6da7a4867854f0",
+            "0x6c3ccc3ac8d0abe0a310f9d8e0acb15a1c9bcc22",
+            "0x1245d6b1aa5c999486e557a7b6706abc9581c25b",
+            "0x77129ce730dd3fbdaac340daa0b075b5ab7fad47",
+            "0x74db62e001011e3e2571630838ccee194b96cfaf",
+            "0x0fc2c88fe03cea59839eb1551dfe7be168d4cc8b"
+          ],
+          "threshold": "10",
+          "modules": [
+            "0x363177b7a5b2339e81537da2cf4c5a5ec56752b6",
+            "0xd3abedc88efdd9b2eadefb1b8779c387705354a7",
+            "0x93a222dc87cfac893993832dbc988a22816e5039",
+            "0xed35f1c0078d11c3f4a640361d004ba83d587462",
+            "0x3151afab16dbef3c9bbeb208f31b62b91c037679",
+            "0xcab5241db2ad73ec88fd5f59db72cbf75f0d0fae",
+            "0x2743532e1f3552acf2891337d112571ce3c237a4",
+            "0xbb64bd06e2380fb28d8e0b9e7753e9583ebddbce",
+            "0x5e5c199a23ba6f1a117b4e84da51da5652a9d205",
+            "0x6fbb06d9141b6a8e977059daa8ba6dc56dc28c0c"
+          ],
+          "guard": "0x021e9bd6fd3981d548d2525a7a360cd9a14a9b2b",
+          "fallbackHandler": "0x8c32b543976af0414eec3a56232ecbee69f82b5a",
+          "moduleGuard": "0x973ef75db573c1e3aefc3f16ea17c85c021884d6"
+        },
+        "f4": {
+          "tokenCodehash": "0x2171908ddc3c2763d68d93050c9ce3d9ed96bd3dfce2374cf154f3f878e3a24f",
+          "timelock": "0xafb92cb67193e3707bfbffb76b3133c86c3c8fc3",
+          "minDelay": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "f5": {
+          "delegate": "0x42dc8f0baa46165b5c6c20b5a3826b27bf997551"
+        },
+        "f6": {
+          "recvLib": [
+            "0x6abe78eb039f90c849c9e81ca0594acc3974d4e6",
+            "0xda3df6b493b8a30d8a24b6f8919170d504cda990"
+          ],
+          "isDefault": [
+            false,
+            true
+          ],
+          "timeoutLib": [
+            "0xe0661cdbaded30953054add48dfa0a7abf651a02",
+            "0x0000000000000000000000000000000000000000"
+          ],
+          "expiry": [
+            "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "0"
+          ]
+        },
+        "t1": {
+          "sendLib": [
+            "0xcb1010eb0dd610f76bed7dc07aa58c2da24d7b07",
+            "0x85f7fe294e472cc3b5234868c6957e755b100b32"
+          ],
+          "sendUln": [
+            "0x",
+            "0xa989abc18366fa939488ffa75044ee76df000a20ad6dbc3e9a33d96780337ae4d0d992e0d67505425877dc013b358b052929a93e95bcaa79974e61568a7581b476af5d25d031afc42a922cfc2458aa8d6c8c4971e5e96904c1e68bb7840ce7b1e25da7d1"
+          ],
+          "recvLib": [
+            "0x6abe78eb039f90c849c9e81ca0594acc3974d4e6",
+            "0xda3df6b493b8a30d8a24b6f8919170d504cda990"
+          ],
+          "recvUln": [
+            "0xd8378e25b16b388630c1b202e2a9138ee2bab9f3a9b314cabb78cb628dec0ab7a2",
+            "0x"
+          ]
+        },
+        "t2": {
+          "executorCfg": [
+            "0x",
+            "0xe31f425aaff739138e034efdb55b8ed93dc065dda49b0cd0d1064715acc788c7cde2cc72323bad72dcaa473cb4d7eb8f1a15f09ca0656608c2651a684390476e63"
+          ]
+        },
+        "t3": {
+          "peer": [
+            "0x5419e34eabeb3591b245a1711a985bde4632c2f274cb528b549f144fbee52ce5",
+            "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+          ]
+        }
+      },
+      "expected": {
+        "fh": [
+          "0xa9c584056064687e149968cbab758a3376d22aedc6a55823d1b3ecbee81b8fb9",
+          "0xca92904b9d1de1a596e578f150928b67da0aa69609f3ec31c8fa210073a7a83d",
+          "0xf50abd18f731d588b30ab0b2eef91756050a115c9894cd470b2895c0030b873d",
+          "0xaef8c17130a82edff349121e5961e9fd0ca0dffd9b341faf07e6d526d863426c",
+          "0x9e00769586d37404e72102b224ec509a1bd781722c639c6e29bcfb7eb22182d4",
+          "0x7852e2fa0ae3dc8dfe379a14b92114dd3268b69b8937c02aacbff6e4a62ccd17",
+          "0x5fcc055f19bce0f7b14678bf3806b28b2dacc7726b76c066951e7d4d6b714632"
+        ],
+        "th": [
+          "0xc705c30ce3d7c1695259b616a15fea3481c5337d38f77e388948fcf8f68d4e98",
+          "0xaa87e4fcfc4ed5f5c6ed235fb9750a601b8556e5f7a947662953274de03be3f3",
+          "0x2d115383b01f2ca664a361acf12991bbfb178b876e07bc0bab7f821aa6c48598"
+        ],
+        "swapHash": "0xed1f9723f9f5029ba3454e038c9932cee2e1a08545062cf3e49b6a81eac41858",
+        "tripHash": "0xf6e75381bb64e87543d48f45695e6de6dd5ed3b6dd7792f5405e4aef69741478",
+        "specHash": "0x6d7ffdb69a4b8132be2e62cba4715a2d487fdb2ca68548cab50a0c680dbdc588",
+        "manifest": "bw1:0xed1f9723f9f5029ba3454e038c9932cee2e1a08545062cf3e49b6a81eac41858:0xf6e75381bb64e87543d48f45695e6de6dd5ed3b6dd7792f5405e4aef69741478:0x6d7ffdb69a4b8132be2e62cba4715a2d487fdb2ca68548cab50a0c680dbdc588"
+      }
+    },
+    {
+      "name": "mvp-ankr-extra-minter",
+      "description": "Mutation of mvp-ankr-u2-minters: one extra minter granted. Only fh2, swapHash and the manifest change.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x48a02176e3a58759a48c2a0ffe66d05053f576c860259425454d8f963f884f05",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e",
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0x04e88c60b7ffc7e1e238bd8c20c7f6cd0885c57c",
+            "0x90ef338ef60b27f2467f554c3cf387eedee7d3dd",
+            "0x996e5c7893ae1b43009dfd1b2dbccfbb8e9c63b3",
+            "0xfe09207874a3ab441aa1b75747e97d35849656c3"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0xe0f587625cc1f4b7680c73e5d47e117bcee16548",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0xff0da6d3f22d2a7786d0b326c32fd0b5aa012c7a6af61fa2a8963e0c1514ec84",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xdffbca7fca5d02f8047eafdc48ec2e5fd567541d1187e89a477fe755849ea67e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x23fe43133d446087d428e68cd844947f947096a4d36ab58458e442ad95369b59",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86",
+        "manifest": "bw1:0x23fe43133d446087d428e68cd844947f947096a4d36ab58458e442ad95369b59:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86"
+      }
+    },
+    {
+      "name": "all-masked-epoch-ignored",
+      "description": "Masked mutation of all-masked-accesscontrol-u0: raw.f0.epoch is supplied while HAS_EPOCH is off. Masked raw values are ignored, so every hash equals that case.",
+      "mvpDeployable": true,
+      "sameHashesAs": "all-masked-accesscontrol-u0",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x8e30bd7f0ecf77dbd967894e304f3ef427525536",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x0000000000000000000000000000000000000000",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "0",
+        "pinnedCodehashes": [
+          "0x7ec330052dc2bc3df3d008448af90a31be6742041634d142a9c9aeed34207c84",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0xa14e56afee8e016d3940d84c56ba3bcf8784ef5e1177dc1258ccf3b27f2d14bb",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "0"
+      },
+      "raw": {
+        "f0": {
+          "epoch": "42"
+        },
+        "f1": {
+          "admins": [
+            "0x18a0d11961b87f5d4f8bef666313226e1e0b26ae",
+            "0x52eaa22adcbe2a81d0d33033868dee1a6e551cf5"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0x7ec330052dc2bc3df3d008448af90a31be6742041634d142a9c9aeed34207c84"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x3785eaa355b710abde79a22ecd7022948c3dd2584addb39389e4fb699fbbb7bc",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x5a16d6b89ae5d2031e4c839f060d1d35ca55a3dc9abef564c82dc9603e36ff0e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x712cbedec7802fb67f6ea6340c7f8fd8cc7d15d6c4dd88dca0744eeeb69e7da6",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x15c3ffe24b506aa70b808bbae8f5f4b125083f0ecc07be748efbaf2c03e0c9de",
+        "manifest": "bw1:0x712cbedec7802fb67f6ea6340c7f8fd8cc7d15d6c4dd88dca0744eeeb69e7da6:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x15c3ffe24b506aa70b808bbae8f5f4b125083f0ecc07be748efbaf2c03e0c9de"
+      }
+    },
+    {
+      "name": "mvp-ankr-implementation-swapped",
+      "description": "ANKR attack: mutation of mvp-ankr-u2-minters with the U2 implementation changed behind the same proxy. Only fh4 changes among the field hashes (so swapHash and the manifest change too).",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x772a8844bbf6d60e1fc828eb39e40cdc1e9b9ed6",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "0",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x48a02176e3a58759a48c2a0ffe66d05053f576c860259425454d8f963f884f05",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e",
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0x04e88c60b7ffc7e1e238bd8c20c7f6cd0885c57c",
+            "0x90ef338ef60b27f2467f554c3cf387eedee7d3dd",
+            "0x996e5c7893ae1b43009dfd1b2dbccfbb8e9c63b3"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0x6bdb825a28a07866797de810d0ac4c8cb92cd235",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0x8039c32049657abb7c797fd31323b1004369830a4fa6727d1a7645d0a2653fc2",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x60e8660f27105f7ec4d475ef93eae920560f82af5dcfe6b31124887d69f4da95",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0xd237563f8e8a8fb5caf2308e7036ac79c2121de42a6677a2688be4f20bc9b524",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86",
+        "manifest": "bw1:0xd237563f8e8a8fb5caf2308e7036ac79c2121de42a6677a2688be4f20bc9b524:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x1ff85d585b5346f8c47fa7995415a46eac306a11723c83e2396306d4f2a7ed86"
+      }
+    },
+    {
+      "name": "mvp-ankr-snapshot",
+      "description": "mvp-ankr-u2-minters in SNAPSHOT mode (mode = 1, ensNode = 0, rootRegistry = 0). Only specHash (and so the manifest) changes.",
+      "mvpDeployable": true,
+      "sameHashesAs": "",
+      "spec": {
+        "chainId": "11155111",
+        "rootRegistry": "0x0000000000000000000000000000000000000000",
+        "token": "0x203f5dfcee4259c8f1cc2304323638287f5a4729",
+        "oapp": "0x0000000000000000000000000000000000000000",
+        "endpoint": "0x0000000000000000000000000000000000000000",
+        "eids": [],
+        "safe": "0x0000000000000000000000000000000000000000",
+        "aux": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+        "T": "300",
+        "Q": "720",
+        "P": "150",
+        "mode": "1",
+        "upgradeClass": "2",
+        "pinnedCodehashes": [
+          "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "0xe9e8da2a0705f581f382ceb7ada00c5b08737b5106058dac2ddec0977b2a702f",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "custody": [],
+        "custodyCaps": [],
+        "custodyWindow": "0",
+        "velocityCap": "1000000000000000000000000",
+        "velocityWindow": "3600",
+        "maxDropTicks": "0",
+        "bandWindow": "0",
+        "G": "300",
+        "baseFeePips": "3000",
+        "reopenFeeStartPips": "0",
+        "reopenDecaySecs": "0",
+        "ensNode": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+        "fpVersion": "2",
+        "fieldMask": "4"
+      },
+      "raw": {
+        "f1": {
+          "admins": [
+            "0x4f6f3d4f8e2219473b6d2940698ed48d9f90fd3e",
+            "0x5d33913763cc5379cd4880039e26ddfa820f6399",
+            "0x5da29ca21d01e6f866aa7c7a764e5bae006d774b"
+          ]
+        },
+        "f2": {
+          "minters": [
+            "0x04e88c60b7ffc7e1e238bd8c20c7f6cd0885c57c",
+            "0x90ef338ef60b27f2467f554c3cf387eedee7d3dd",
+            "0x996e5c7893ae1b43009dfd1b2dbccfbb8e9c63b3"
+          ]
+        },
+        "f4": {
+          "tokenCodehash": "0xc3016bc956ed1dd3be25e01d28276691a8930b9e4f10bc9c4c92a51872387429",
+          "proxyAdmin": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "implementation": "0xe0f587625cc1f4b7680c73e5d47e117bcee16548",
+          "proxyAdminOfToken": "0x6c065012b2ec7d6aad60f2d84e3347a60a5a63ac",
+          "proxyAdminOwner": "0x4ba54ddff366cd128ac87dae035647a627b13ec8"
+        }
+      },
+      "expected": {
+        "fh": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xd927b6ce5dd8c94253b4bcd06f8f31174fb7aca556afbaf817ce5058f6051247",
+          "0x8039c32049657abb7c797fd31323b1004369830a4fa6727d1a7645d0a2653fc2",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0xdffbca7fca5d02f8047eafdc48ec2e5fd567541d1187e89a477fe755849ea67e",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "th": [
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "0x0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        "swapHash": "0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad",
+        "tripHash": "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf",
+        "specHash": "0x17727e06ce5ff6dbff0ca2330aaea475a1d0f18bab35719119e1f94299759456",
+        "manifest": "bw1:0x64bfbb84bb77333fcf8cc3106199751fb9a450e924479dddacdb7519867b53ad:0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf:0x17727e06ce5ff6dbff0ca2330aaea475a1d0f18bab35719119e1f94299759456"
+      }
+    }
+  ]
+}
