@@ -5,6 +5,11 @@
 > - **§8/§10 C1:** "T12(c) is unbounded without F8, which needs `afterSwap`" no longer holds as a coupling. S-10 shows a per-window sell cap in `beforeSwap` rate-bounds it without `afterSwap` (P19, THEORETICAL).
 > - **New CRITICAL S-1:** U2's F4 is bypassable by the ProxyAdmin owner (P15). The G5 conclusions about U2 hold only for honest implementations.
 > - Decisions: `docs/m2-decisions-needed.md`. Findings: `docs/m2-review-findings.md` §S.
+>
+> **Amended 2026-12-04 (jan's decisions; the body is still unchanged history):**
+> - **U2 is refused** in the MVP (U2-a; U0 only). Every U2 statement below describes a class the MVP no longer accepts.
+> - **Restore-before-swap (§8 Q5, line "Is restore-before-swap bounded as claimed?")** is described as **bounded, not blocked**: on an accepted U0 token, minting through drift undone before the next observation is rate-bounded by the F7 cap per window and repeatable each window; balance credits that leave `totalSupply` unchanged are not bounded. Full wording: `docs/gates.md` §G5 "T12 wording". Three hook flags are kept (P5).
+> - **Role members are capped at 10 in total** (P13). G7 figures changed again after this cap and P22; the current figures are in `docs/gates.md` and `docs/m2-decisions-needed.md` §1.
 
 - **Status:** Phase 0 draft, **updated with M2a gate results on 2026-12-03 (~16:00 UTC)**. Each former HYPOTHESIS now carries a **RESULT** line backed by `docs/gates.md` and `docs/evidence/`. Where a result refuted a hypothesis, it says so.
 - **Session note:** session 1 was cut off by the usage limit at about 13:03 UTC, with four builder agents part-way through. Session 2 finished the gates inline, without parallel builders.
