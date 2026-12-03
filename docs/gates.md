@@ -844,3 +844,74 @@ G7 figures (`grep -E 'G7\|[A-Z_0-9]+\|OVERHEAD|G7R\|.*(OVERHEAD|per extra)' docs
   G7|TA_FULL|OVERHEAD vs twin 141157
   G7|TA_NO_F3_F9|OVERHEAD vs twin 87590
 ```
+
+### Second run after reviewer 2's fixes (2026-12-04, from clean)
+
+Reviewer 2's fixes changed gate code (R2-1 in `G5Fixtures.sol`; R2-3 worst-case pools in `G7GasRevisedTest.setUp`), so task 7 was repeated from a clean tree. Logs: `docs/evidence/m2-decisions/run2/`. Both runs are kept.
+
+- M1: **53 / 380 / 119**. The pending histogram is identical to phase 0 (the `diff` printed nothing).
+- `run-gates.sh` exits 0. TA full again fails as recorded at exactly 141157. G5 is now 35 tests (+1, R2-1).
+- **Asserted MVP_U0 at 9 / 10 members, ascending:** 63,570 / 67,637 in run 2, against 63,572 / 67,639 in run 1 (−2 gas). The only change is the extra worst-case pools in `setUp`, and the drift is within the stated ±100 twin tolerance (U-7: cause not established). The worst case at the cap is **87,508**. The figures quoted above are run 1's except where marked; run 2's are below.
+
+```
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+EXIT 0
+Ran 7 test suites in 5.22s (10.09s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+      Tests  380 passed (380)
+Ran 10 test suites in 125.59ms (668.60ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+--- pending-failure-reasons.txt
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+1 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+44 [FAIL: M3: BreakwaterHook not implemented
+24 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found
+27 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found
+15 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found
+--- run-gates summary
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   PASS
+G5       on a fresh anvil node                                         PASS
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 0
+[FAIL: overhead exceeds the TA target (target NOT tuned): 141157 > 135000] test_G7_taFull_within135k() (gas: 721167)
+--- G7 (MVP_U0 asserted rows, worst case, TA full)
+  G7|TA_FULL|OVERHEAD vs twin 141157
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63529
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67572
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63570
+  G7R|members=1+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67637
+  G7R|members=2+8|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|OVERHEAD 87508
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|target 105000
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|OVERHEAD 87504
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|target 105000
+```
