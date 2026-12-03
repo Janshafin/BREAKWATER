@@ -1,0 +1,36 @@
+# M2 gate project "g5" (spike/gate code only; NOT production; see gates/README.md).
+# Isolated from contracts/ so M1 profiles, CI and the forward tests are untouched.
+# Build output goes under contracts/out-gates-g5 and contracts/cache-gates-g5, which the
+# M1 secret scanner already prunes (./contracts/out*, ./contracts/cache*) and .gitignore ignores.
+[profile.default]
+src = "src"
+test = "test"
+out = "../../contracts/out-gates-g5"
+cache_path = "../../contracts/cache-gates-g5"
+libs = ["../../contracts/lib"]
+allow_paths = ["../../contracts", "../../packages/fingerprint"]
+solc = "0.8.26"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1_000_000
+via_ir = false
+auto_detect_remappings = false
+ffi = false
+fs_permissions = [
+  { access = "read", path = "../../packages/fingerprint/vectors.json" },
+  { access = "read", path = "./fixtures" },
+]
+
+[rpc_endpoints]
+# Free public endpoint, read-only use only (fork reads). No API key.
+sepolia = "https://ethereum-sepolia-rpc.publicnode.com"
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 64
+
+[fmt]
+line_length = 120
