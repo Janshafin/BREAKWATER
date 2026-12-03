@@ -1,5 +1,11 @@
 # M2 assessment: feasibility and integration validation
 
+> **Amended after reviewer S (2026-12-03, after kickoff). The body below is unchanged history.**
+> - **G7 figures are +32 gas** after the S-4 stub fix: MVP 59,123, no-F3/F9 87,192, TA full 140,651 (in pool 131,720), 8+8 MVP 119,586 (`docs/evidence/g7/g7-post-s4.log`).
+> - **§8/§10 C1:** "T12(c) is unbounded without F8, which needs `afterSwap`" no longer holds as a coupling. S-10 shows a per-window sell cap in `beforeSwap` rate-bounds it without `afterSwap` (P19, THEORETICAL).
+> - **New CRITICAL S-1:** U2's F4 is bypassable by the ProxyAdmin owner (P15). The G5 conclusions about U2 hold only for honest implementations.
+> - Decisions: `docs/m2-decisions-needed.md`. Findings: `docs/m2-review-findings.md` §S.
+
 - **Status:** Phase 0 draft, **updated with M2a gate results on 2026-12-03 (~16:00 UTC)**. Each former HYPOTHESIS now carries a **RESULT** line backed by `docs/gates.md` and `docs/evidence/`. Where a result refuted a hypothesis, it says so.
 - **Session note:** session 1 was cut off by the usage limit at about 13:03 UTC, with four builder agents part-way through. Session 2 finished the gates inline, without parallel builders.
 - **Date:** 2026-12-03 (UTC).

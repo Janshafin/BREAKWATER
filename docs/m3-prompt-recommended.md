@@ -13,10 +13,14 @@ M3 is **blocked** until each row below has a recorded decision from the user. Re
 | G-3 | G7: the role-member cap N (P13) and the gas target (105k kept or changed); which settlement path defines the gate (P14) | §1.3, §3 | _pending_ |
 | G-4 | G5 T12(c): wording only, or F8 (`afterSwap`). This also decides the hook permissions (P5) | §2.2, §3 | _pending_ |
 | G-5 | G5 Q4: opcode walk (P6), off-chain check, or document only | §2.3, §3 | _pending_ |
-| G-6 | P3, P4, P9, P10, P11, P12 accepted or rejected, each by number | §3 | _pending_ |
+| G-6 | P3, P4, P9, P10, P11, P12, P20, P21, P22 accepted or rejected, each by number. P21/P22 also change M1's TS parser and the A-B2 text | §3 | _pending_ |
 | G-7 | Reviewer S findings marked OPEN and NEEDS-APPROVAL in `docs/m2-review-findings.md` §S: each accepted or rejected | `m2-review-findings.md` | _pending_ |
 | G-8 | D1–D4 have reviewed `docs/interfaces.md` and every proposal accepted in G-3 to G-7. The approved proposals have been applied to `interfaces.md`, with the vectors regenerated and all three implementations green | `interfaces.md` header | _pending_ |
-| G-9 | J-2 README security-claim corrections applied (drafted in §4.3) | §4.3 | _pending_ |
+| G-9 | J-2 README security-claim corrections applied (drafted in §4.3, extended by S-1) | §4.3 | _pending_ |
+| G-10 | **U2 viability (S-1, CRITICAL; P15):** U2-a refuse U2 / U2-b timelock owner + P16 allowlist / U2-c storage proofs. This decides the F4 scope, the replay fixtures (ANKR, DOT) and the pitch | §2.0 | _pending_ |
+| G-11 | **F7 recovery (S-3; P17):** F7-a / F7-b / F7-c and the width V-rules. This decides the reopen rules R1/R4/R6 and the GALA replay | §2.4 | _pending_ |
+| G-12 | P18 (F2 subset is not drift) and P19 (per-window sell cap): accept, defer to M3 measurement, or reject | §3 | _pending_ |
+| G-13 | `docs/interfaces.md` was modified on disk at 2026-12-03 18:47 UTC outside the M2 session, with no baseline checksum to diff against (its sha256 at 19:15 UTC is `2c8e01e5…94c`). Confirm that change is intended before treating the file as the base for G-8 | `docs/gates.md` final run | _pending_ |
 
 If any row is still _pending_, stop and ask the user. Do not choose a default.
 
@@ -40,15 +44,17 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
   - Start from the reviewed G2/G5 spikes, but rewrite them as production code with NatSpec. Do not copy test scaffolding.
 - **`BreakwaterHook`:**
   - Permissions: [3 flags (Plan v3) | 4 flags with afterSwap (P5) — from gate row G-4].
+  - Upgrade classes: [U0 only (U2-a) | U0 + timelock-owned U2 with the P16 allowlist (U2-b) — from gate row G-10]. Port the reviewer-S tests in `gates/g5/test/G5ReviewerS_*.t.sol` against the real hook. They must FAIL (attack refused) under the chosen option, or stay documented as out of scope.
   - The constructor runs validity rules V1–V12 plus the approved additions:
     - [P4: the T/P floor outside chains 11155111/31337];
     - [P6: the U0 opcode walk — only if gate row G-5 chose it];
     - [P9: `namehash(dnsName) == ensNode`];
     - [P10: the label cap];
     - [P13: the role-member cap N from gate row G-3 (recommended N = 10 total)].
-  - `beforeSwap`: F1, F2, F4-U2, F7. No ENS read.
+  - `beforeSwap`: F1, F2, F4 [class from G-10], F7 [semantics from G-11; plus P19 only if G-12 adopted it]. No ENS read.
   - `poke()`: promotion with the bounded ENS read (G2 bounds).
-  - `reopen()` with the Q-deadline check.
+  - `reopen()` with the Q-deadline check [plus the F7 exit from G-11].
+  - S-7 rule: agents, MCP and the UI read the notice from the hook (`ManifestPending`, `status()`), never directly from ENS.
   - Removal never calls the hook.
 - **Mine the REAL CREATE2 salt** against the final init code and the Sepolia PoolManager (G3 method). Record it.
 - **Gas CI** using the G7 method: pools in setUp, **the measured swap in a later block than pin/poke** (U-1), `vm.snapshotState` per swap, every account cooled, the hookless twin.

@@ -12,12 +12,17 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 |---|---|---|
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
-| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **T12(c) UNBOUNDED in MVP** · Q4 gap confirmed | `docs/evidence/g5/` |
-| G7 gas feasibility | **PARTIAL** (revised after review): at 1+2 role members, MVP 59,091 and no-F3/F9 87,160 PASS (≤105k), but the **MVP FAILs at 8+8 members** (119,554). **TA full 140,619 FAILs** on the claims/middle-hop path; on the direct ERC-20 path it is 131,688, so TA full is **INDETERMINATE** (MOCK Safe) | `docs/evidence/g7/g7-postreview.log` |
+| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **T12(c) UNBOUNDED in MVP** · Q4 gap confirmed · **U2 bypassable by the ProxyAdmin owner (S-1, OPEN)** | `docs/evidence/g5/` |
+| G7 gas feasibility | **PARTIAL** (post-S-4 figures, `docs/evidence/g7/g7-post-s4.log`): at 1+2 role members, MVP **59,123** and no-F3/F9 **87,192** PASS (≤105k), but the **MVP FAILs at 8+8 members** (119,586). **TA full 140,651 FAILs** on the claims/middle-hop path; on the direct ERC-20 path it is 131,720, so TA full is **INDETERMINATE** (MOCK Safe) | `docs/evidence/g7/g7-post-s4.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
 | G4 Trading API quote (M2b) | **BLOCKED** (needs "APPROVE M2b" + API key + Terms, which return HTTP 403 to us). Offline dry run: **PASS** | `docs/evidence/g4/`, `docs/evidence/g4-research/` |
 | G6 LayerZero OFT hop | **NOT RUN** (out of scope per directive) | none |
+
+> **After reviewer S (2026-12-03, after kickoff).** Reviewer S's findings are in `docs/m2-review-findings.md` §S.
+> - **G5:** the U2 rows of this file hold **only for honest implementations**. S-1 (CRITICAL) shows that the ProxyAdmin owner can make every U2 read return the pinned values. This is recorded as an OPEN negative result in `gates/g5/test/G5ReviewerS_OpenS1*.t.sol`, and the decision is P15.
+> - **G7:** every non-NOOP figure is **+32 gas** after the S-4 stub fix: MVP **59,123**, no-F3/F9 **87,192**, TA full **140,651** (`docs/evidence/g7/g7-post-s4.log`). The figures quoted in the G7 section below are the pre-S-4 ones. Use the log and `docs/m2-decisions-needed.md` §1.1 for the current numbers.
+> - **Final full run:** see "Final full run after reviewer S" at the end of this file.
 
 ---
 
@@ -175,6 +180,14 @@ G2 has two halves, and they are reported separately because they prove different
 
 ## G5: Upgrade path and T12 — PASS for the gate; two design findings for approval
 
+> **Amended after reviewer S (DOCUMENTED, not fixed):**
+> - "`changeProxyAdmin` makes the read `FieldUnreadable(4)` (A-U2)" and the refusal row "direct-admin UUPS declared U2 → refused" hold **only when the implementation is honest**.
+> - An implementation that answers `implementation()`/`admin()` itself defeats both (S-1, S-1′). So T12(a) "BLOCKED by F4" also holds only for honest implementations.
+> - Recorded as passing negative tests: `test_S1_OPEN_…`, `test_S1b_OPEN_…`, `test_S11_OPEN_…`, `test_S12_OPEN_…`.
+> - The Q4 candidate now also refuses EIP-7702 accounts (S-2, FIXED, `test_S2_FIXED_…`). `scan`'s cost is unchanged.
+> - Not claimed (S-12): facade tokens that CALL an owner-settable ledger; the U2 implementation's own code; contract role members whose internals change.
+> - Current log: `docs/evidence/g5/g5-local-post-s.log`, **28 passed** (22 original + 6 reviewer-S).
+
 **Commands:**
 - `cd gates/g5 && forge test -vv` (local forge EVM);
 - the same suite against a **fresh local anvil node**: `anvil --port 8547 --silent` (stdout discarded, so no dev keys are captured), then `forge test --fork-url http://127.0.0.1:8547 -vv`.
@@ -263,6 +276,14 @@ The attacker holds **both** keys: the ProxyAdmin owner and the token's `DEFAULT_
 ---
 
 ## G7: Swap-path gas feasibility — PARTIAL (revised after review U-1 to U-3)
+
+> **Amended after reviewer S:**
+> - **S-4 fixed in `G7StubHook._f7`:** the marker bit moved to 255, and supply ≥ 2^127 gives `FieldUnreadable(7)`. This adds **+32 gas** to every non-NOOP cell (log `docs/evidence/g7/g7-post-s4.log`).
+>   - Asserted: MVP 59,123, no-F3/F9 87,192, TA full **140,651 > 135,000 (FAIL as recorded)**.
+>   - Matrix: 8+8 MVP 119,586 / 110,574; TA full 140,729 not in pool / 131,720 in pool.
+>   - The per-member slope (+4,654–4,659) and the in-pool delta (9,009–9,011) are unchanged.
+> - The tables below keep the pre-S-4 figures for the record.
+> - New suite `G7ReviewerSTest`, always run with `--match-test test_S`: S-4 fixed (2 tests + 1 control), S-3 and S-5 recorded gaps, and LP removal verified at 9 minters.
 
 **Commands:**
 - `cd gates/g3g7 && forge test --match-contract 'G7GasTest|G7GasRevisedTest' -vv`
@@ -497,6 +518,8 @@ G8 has three parts.
 
 ## Integration and final verification (orchestrator)
 
+> **SUPERSEDED** by "Final full run after reviewer S" at the end of this file. This section records the pre-kickoff run, including its G1 RPC failure and the old `140619` needle.
+
 ### All gates in one command
 
 **Command:** `gates/run-gates.sh`. Log: `docs/evidence/run-gates.log`.
@@ -563,3 +586,118 @@ G8 has three parts.
 - no environment variable read by gate code;
 - no M3 code;
 - no Bloxchain work.
+
+---
+
+## Final full run after reviewer S (2026-12-03, after kickoff, from clean)
+
+**Clean start:** `rm -rf contracts/out* contracts/cache*`, after `forge clean` in `contracts/` and every gate project. That removes every M1, pending and gate build output; `contracts/lib` is untouched. The two scripts were then run one after the other, each with its output captured.
+
+### `scripts/m1-verify.sh`: exit 0
+
+Log: `docs/evidence/m2-final/m1-verify-post-s.log`. It started after the clean and ended at 19:15:42Z.
+
+| Suite | Phase 0 | This run |
+|---|---|---|
+| Solidity M1 (`test/m1`) | 53 pass | **53 passed, 0 failed** |
+| TypeScript (vitest) | 373 pass | **373 passed** (6 files) |
+| Pending (tests-first) | 119 fail | **119 failed, 0 passed** |
+| Pending failure reasons | `docs/evidence/phase0/pending-failure-reasons.txt` | `docs/evidence/m2-final/pending-failure-reasons-post-s.txt`: **diff empty** |
+| deps digests, secret scan + self-test, fmt, build, reproducible vectors, `cast` cross-check | PASS | **PASS** (all 10 gates) |
+
+**How the failure reasons were counted:** deduplicated by test name, then each line was cut after "not found", and the `setUp()` and fuzz-counterexample suffixes were folded in, to match the phase-0 file.
+
+**Checksums:**
+- `vectors.json` sha256 is still `8255158d…`.
+- `docs/interfaces.md` sha256 at this run is `2c8e01e5e3dcf0dd…`.
+  - The file was **modified on disk at 18:47 UTC outside this session**. There is no earlier checksum to diff against, so what changed is **unknown**.
+  - M2 did not edit it.
+  - M1's vectors and encoders are still byte-identical, so the encoding did not change.
+  - **Partial check (not a diff):** lines 1–30 match a copy printed in this session before 18:47 UTC (header, sources, field table), and the lines reviewer S cites (`:31` HAS_MINTERS, `:86-103` V1–V12) still hold that content. The rest of the file was not compared.
+
+### `gates/run-gates.sh`: exit 0, first attempt (no RPC retry needed)
+
+Log: `docs/evidence/m2-final/run-gates-post-s.log` (2026-12-03T19:15:59Z → 19:17:50Z).
+
+| Line | Result | Count |
+|---|---|---|
+| G2-MOCK (bounded call, reader, fuzz, invariant, reviewer S) | PASS | 55/55 (51 + 4 reviewer-S) |
+| G2-LIVE (read-only Sepolia fork) | PASS | 7/7 |
+| G3 HookMiner | PASS | 11/11 |
+| G7 gas (NOOP, afterSwap, MVP, no-F3/F9) | PASS | 6/6 (MVP 59,123; no-F3/F9 87,192) |
+| G7 TA full ≤ 135k | **FAIL-AS-RECORDED** | `140651 > 135000` |
+| G7R matrix (report-only) | PASS | 1/1 |
+| G7-S reviewer S (`--match-test test_S`) | PASS | 6/6 |
+| G5 local EVM | PASS | 28/28 (22 + 6 reviewer-S) |
+| G5 on a fresh anvil node | PASS | 28/28 |
+| G8 forge / Solidity vectors / TS vectors / `cast` / end to end | PASS | 15 / 1 / 135 / PASS / PASS (0 failed checks) |
+| gates/ts typecheck | PASS | — |
+| G1 dry run (local fork, impersonation, nothing broadcast) | PASS | 0 failed checks |
+| G4 dry run (offline) | PASS | 0 failed checks |
+
+**Not run:** G1 live and G4 live are BLOCKED (they need "APPROVE M2b"). G6 is out of scope.
+
+**Runner change noticed:** the `expect_fail` needle in `gates/run-gates.sh` no longer contains the number. It now matches `overhead exceeds the TA target (target NOT tuned):`. M2 did not make that edit. It still requires the failure to be the TA-target assertion, but no longer a specific figure. The figure is checked here by reading the log: `140651 > 135000`.
+
+### Verbatim output (extracted with `sed`/`grep` from the logs, not retyped)
+
+`docs/evidence/m2-final/run-gates-post-s.log`, the summary block to the end:
+
+```
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      revised matrix: token placement x role members (report-only)  PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 9 minters PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   PASS
+G5       on a fresh anvil node                                         PASS
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+exit=0
+END 2026-12-03T19:17:50Z
+```
+
+`docs/evidence/m2-final/m1-verify-post-s.log`, the count lines and the summary:
+
+```
+Ran 7 test suites in 3.06s (5.33s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+ Test Files  6 passed (6)
+      Tests  373 passed (373)
+Ran 10 test suites in 41.83ms (200.12ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+exit=0
+END 2026-12-03T19:15:42Z
+```
+
+### Test count added by M2 (updated)
+
+| Suite | Tests |
+|---|---|
+| G2 | 55 offline (including 6 fuzz at 1,000 runs, 1 invariant, and 4 reviewer-S) + 7 live-fork |
+| G3 | 11 |
+| G7 | 7 (1 honest FAIL) + 1 report-only matrix + 6 reviewer-S |
+| G5 | 28 (including 6 reviewer-S: 4 recorded gaps, 1 recorded gap in `scan`, 1 fix) |
+| G8 | 15 forge + 145 TS end-to-end checks |
+| G1 / G4 dry runs | 19 / 41 checks |
+
+**No coverage claim:** the coverage tool was not run.
