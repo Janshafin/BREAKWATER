@@ -1,6 +1,42 @@
-# M2: decisions needed from the user (NOTHING here is applied)
+# M2: decisions needed from the user
 
-**Status:** DRAFT for the user. Revised after reviewer S, 2026-12-03, after kickoff. No option in this file has been applied to code, to `docs/interfaces.md` or to the README.
+**Status:** Revised 2026-12-04 after jan's decisions. §0 is the register: each row is **DECIDED** (with its source), **OPEN** (needs jan) or **BLOCKED** (waits on something outside jan's control). The DECIDED rows are applied to the gate code and the docs, but `docs/interfaces.md` is still unedited; it changes only at G-8. Below §0 is the analysis that led to the decisions, kept for the record. Where it says "Recommendation (not applied)", the §0 status wins.
+
+## 0. Decision register (2026-12-04)
+
+**Sources:**
+- **[D]** jan's directive of 2026-12-03, section "APPROVED DECISIONS" (quoted).
+- **[Q]** jan's in-session answer to the U1/U3 question: "U0 only (Recommended)".
+- **[T]** a task in the same directive.
+- Per [D]: "Anything not listed is NOT approved: leave it OPEN."
+
+| # | Item | Status | Source and evidence |
+|---|---|---|---|
+| R1 | U2 (P15): refuse U2 tokens in the MVP with the designed error (U2-a) | **DECIDED** | [D] "U2: refuse U2 (ProxyAdmin-based upgrade) tokens in the MVP with the designed error." Applied: `gates/g5/test/G5U0Only.t.sol`, `docs/evidence/g5/g5-u0-only.log` |
+| R2 | U1, U3, U4: stay refused exactly as before; the MVP is U0 only | **DECIDED** | [Q]. Test `test_U0Only_U1U3U4StillRefusedUnchanged` |
+| R3 | Ankr claim: withdraw the upgrade half, and any replay plan that relies on U2 | **DECIDED** | [D]. README row changed. The pending tests that M3 must change are listed in `m2-review-findings.md` S-1 |
+| R4 | Role-member cap (P13): 10 in total | **DECIDED** | [D] "Gas: cap role members at 10 in total." Applied: `G7RoleCapTest` |
+| R5 | Gas targets (105k MVP, 135k TA full): unchanged, not tuned | **DECIDED** | [D] "Record measured gas honestly; do not tune the budget to fit." MVP_U0 at 10 members: 67,639 PASS; TA full 141,157 FAIL as recorded |
+| R6 | P6 opcode walk with the EIP-7702 check (Q4) | **DECIDED** | [D] "Keep the opcode walk with the EIP-7702 check." |
+| R7 | P7 restore-before-swap wording: "bounded, not blocked", in every doc | **DECIDED** | [D]. Scoped wording in `docs/gates.md` §G5 "T12 wording" (rate-bounded per window, repeatable; balance credits that leave `totalSupply` unchanged are not bounded) |
+| R8 | P5 hook permissions: three flags | **DECIDED** | [D] "Keep three hook flags." |
+| R9 | P21 and P22 applied in code (M1 TS parser; G7 strict read) | **DECIDED** | [T] task 4. Evidence: `docs/evidence/p21-p22/` |
+| R10 | P21 / P22 **spec text** (§3.5, A-B2) | **OPEN** | Only the code was approved; the text waits for G-8 |
+| R11 | P23 F7-trip exit behaviour (S-3), and P17 (F7 semantics, width V-rules, F7-c) | **OPEN** | [D] asked for P23 as a proposal only |
+| R12 | P14: which settlement path defines the gate; a real-Safe dependency | **OPEN** | Not in [D] |
+| R13 | P18 (S-5, a strict subset is not drift) | **OPEN** | Not in [D]. `test_S5_OPEN_…` |
+| R14 | P19 (S-10, a per-window sell cap) | **OPEN** | Not in [D]; [D] approved wording only |
+| R15 | P9 extended by S-6 (bind `labels`) | **OPEN** | Not in [D]. `test_S6_OPEN_…` |
+| R16 | P3, P4, P10, P11, P20 | **OPEN** | Not in [D] |
+| R17 | P12 and P16 (moot under U2-a) | **OPEN** | Not ruled on. Both lose their purpose under R1; jan should withdraw them or keep them for U2-b |
+| R18 | README pre-kickoff disclosure (§4): Option 1 or 2 | **OPEN** | Not in [D] |
+| R19 | Asking ETHGlobal about eligibility (X18) | **OPEN** | jan's action |
+| R20 | ETHGlobal's answer on eligibility | **BLOCKED** | Waits on ETHGlobal. It blocks the submission, not M3 |
+| R21 | `docs/interfaces.md` external change (G-13) | **OPEN** (acknowledgement only) | `docs/evidence/external-changes/external-changes.txt`: whitespace only (3 blank lines lost trailing spaces), no content change |
+| R22 | D1–D4 review `interfaces.md` and apply the approved proposals (G-8) | **OPEN** | Needs the team after R10–R17 |
+| R23 | RISK_REGISTER and the Plan file: apply the R7 wording and R1/R3/R4 | **OPEN** | Both files are outside this repository, so I could not edit them |
+| R24 | M2b live gates (G1 ENS write, G4 Trading API) | **BLOCKED** | Need "APPROVE M2b", an API key and Terms (HTTP 403). Not needed for M3 |
+| R25 | Reviewer 2 findings on these fixes | see `docs/evidence/reviewer-2/report.md` | Rows added below after the review |
 
 **Labels:**
 - **MEASURED:** printed by a command whose raw output is saved.
@@ -21,7 +57,7 @@
 - **D3:** ENS, ENSIP-28, the keeper and the LP agent.
 - **D4:** repo, MCP, web, README and submission.
 
-**Decisions, in the order they block M3:**
+**Decisions, in the order they blocked M3 (before 2026-12-04; see §0 for the current status):**
 1. **§2.0** U2 viability (S-1, CRITICAL). New.
 2. **§2.1–2.3** T12(c) / P5 flags and Q4.
 3. **§1** G7 role cap.
@@ -33,7 +69,21 @@
 
 ## 1. G7: swap-path gas versus role size
 
-### 1.1 What was measured (MEASURED, `g7-post-s4.log`; STUB hook, real local v4 PoolManager)
+### 1.0 After the decisions (MEASURED, `docs/evidence/m2-decisions/g7-figures.log`, clean tree, 2026-12-04)
+
+| Members | Token | **MVP_U0** (F1, F2, F4-U0, F7): the gate | MVP U2 (refused class, record) | TA without F3/F9 (U2) | TA full (U2) |
+|---|---|---|---|---|---|
+| 1 + 2 | not in pool | 39,134 | 59,450 (asserted test) / 59,404 | 87,590 / 87,540 | **141,157** (FAIL as recorded) / 141,235 |
+| 1 + 2 | in pool | 36,620 | 50,389 | 78,525 | 132,220 |
+| 1 + 8 = 9 | not in pool | **63,572** (asserted) / 63,529 | 87,387 | 115,538 | 169,250 |
+| 2 + 8 = 10 | not in pool | **67,639** (asserted, PASS ≤ 105k) / 67,572 | 92,027 | 120,181 | 173,896 |
+| 2 + 8 = 10 | in pool | 65,056 | 83,013 | 111,166 | 164,881 |
+
+- **Per member:** MVP_U0 +4,062; U2 configurations +4,660–4,665.
+- **Headroom at the cap** (DERIVED): 105,000 − 67,639 = **37,361 gas** for M3's extra reads (U-4, ESTIMATE +4,200) and any P18/P19 logic.
+- **What changed the U2 figures:** the cap check and P22 (+230 and +276 on TA full). The U2 rows are records of a class the MVP refuses. A TA configuration on a U0 token was **not measured**.
+
+### 1.1 What was measured before the decisions (MEASURED, `g7-post-s4.log`; STUB hook, real local v4 PoolManager)
 
 The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-NOOP cell compared with `g7-postreview.log`.
 
@@ -55,7 +105,7 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 - **(a) Budget:** the MVP passes only at small member counts. TA full fails on the conservative path, and on the direct ERC-20 path it passes only against a MOCK Safe.
 - **(b) Liveness:** a role set larger than the hook accepts makes **every** swap revert (`FieldUnreadable`), permanently.
   - Only the token's own role admin can grow a role. Reviewer S confirmed a non-issuer cannot, but **any member can shrink it** (S-5 / P18).
-  - LP removal still works with 9 minters (`test_S_LPexit_nineMinters_swapsRevert_removalStillWorks`).
+  - LP removal still works with 9 minters (`test_S_LPexit_nineMinters_…`; after the cap, at 11 members: `test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks`).
 
 ### 1.2 Member count the MVP can afford (DERIVED from 59,123 at 3 members, not in pool)
 
@@ -81,7 +131,9 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 | G7-D | Keep F3 (Safe) and F9 (custody) out of the MVP swap path; optionally move F3 to `poke()` | Zero (Plan v3 already cuts them) | Safe and custody drift is seen at `poke()`, not at swap time |
 | G7-E | P14: gate on the in-pool path, or vendor Safe 1.4.1 | A new dependency (needs approval) | None |
 
-**Recommendation (not applied):**
+**DECIDED (R4, R5):** G7-A with N = 10 total, targets unchanged. G7-D and P14 are **OPEN**.
+
+**Recommendation (as written before the decision):**
 - **G7-A with N = 10**, plus **G7-D**.
 - Keep the conservative (not-in-pool) path as the gate (P14). Add no Safe dependency now.
 - Reject G7-B as the only mechanism.
@@ -93,12 +145,14 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 
 ### 2.0 NEW, decide first: can U2 be supported at all? (S-1, CRITICAL, CONFIRMED against the spike)
 
-**Measured** (`gates/g5/test/G5ReviewerS_OpenS1.t.sol`; reviewer log and my re-run in `docs/evidence/reviewer-s/`):
+**DECIDED (R1, R2): U2-a, U0 only.** Applied in the G5 gate: see `docs/gates.md` §G5. The analysis below is the record.
+
+**Measured** (`gates/g5/test/G5ReviewerS_OpenS1.t.sol`, now `G5ReviewerS_S1.t.sol`; reviewer log and my re-run in `docs/evidence/reviewer-s/`):
 - The **ProxyAdmin owner alone**, in one transaction, calls `upgrade(proxy, Evil)` then `changeProxyAdmin(proxy, EOA)`.
 - From then on, ProxyAdmin's getter staticcalls reach `Evil` (the TUP only intercepts calls from its current admin). `Evil` returns the original implementation and admin.
 - fh4, both codehashes and the deploy-time `assertReadable` all match the pin. `Evil` also controls `totalSupply` and the role getters.
 - A 1e30 stealth credit passes the swap check, and **still passes a day later**.
-- S-1′ (`G5ReviewerS_OpenS1prime.t.sol`) adds two deploy-time routes: a fake `aux`, and a UUPS proxy that lies about its implementation.
+- S-1′ (`G5ReviewerS_OpenS1prime.t.sol`, now `G5ReviewerS_S1prime.t.sol`) adds two deploy-time routes: a fake `aux`, and a UUPS proxy that lies about its implementation.
 
 **What this means:**
 - F4-U2 cannot verify on chain against the very key it was meant to watch.
@@ -121,10 +175,10 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 
 | Case | One transaction | Outcome |
 |---|---|---|
-| T12(a) | upgrade → mint → swap | BLOCKED by F4, **for an honest implementation only**: S-1 bypasses it with one extra call |
+| T12(a) | upgrade → mint → swap | The swap reverts on F4, **for an honest implementation only**: S-1 bypasses it with one extra call. Not reachable for an accepted token under U2-a |
 | T12(a′) | upgrade → mint → downgrade → swap | BOUNDED by the F7 cap only |
 | T12(b) | grant minter → mint → revoke → swap | BOUNDED by the F7 cap only |
-| T12(c) | stealth credit (`totalSupply` unchanged) and self-restore → swap | **UNBOUNDED** (1e30) |
+| T12(c) | stealth credit (`totalSupply` unchanged) and self-restore → swap | **UNBOUNDED** (1e30). Not reachable for an accepted token under U2-a |
 
 **S-10 (THEORETICAL):** this is not only a same-transaction problem.
 - Any drift restored between two observations is invisible.
@@ -140,7 +194,9 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 | T12-3 | A timelock-owned ProxyAdmin (same as U2-b) | See §2.0 | Upgrades become non-atomic |
 | **T12-4** | **A per-window sell-volume cap in `beforeSwap` (P19, from S-10):** cap token-in for exact-input and paired-out for exact-output, from `amountSpecified`, in the F7 word | Gas **unmeasured** (ESTIMATE one extra read-modify of an already-written word, a few hundred gas). It throttles large honest sells. About 0.5 day for D1 | **Rate-bounds** extraction whatever the token does, **without `afterSwap`**. It does nothing for other venues |
 
-**Recommendation (not applied):**
+**DECIDED (R7, R8):** wording, "bounded, not blocked", scoped in `docs/gates.md` §G5 "T12 wording"; three flags. T12-1's "never bounded" is replaced by that wording. **T12-4 / P19 stays OPEN (R14).**
+
+**Recommendation (as written before the decision):**
 - **T12-1 now, and keep the three flags (P5 = 3).**
 - **T12-4 is the better mitigation than F8** if the team wants a bound: it needs no fourth flag. Adopt it only after measuring its gas at the G7 cap in M3.
 - S-10 removes the old argument that a bound needs `afterSwap`, so **"3 flags" now follows more strongly**.
@@ -162,7 +218,7 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 | Q4-2 | Off-chain check only (CLI / keeper) | 0 | Not enforced |
 | Q4-3 | Document only | 0 | The gap stays; the README must not say "UUPS excluded" |
 
-**Recommendation (not applied):** **Q4-1, plus Q4-2 in the CLI.** Under U2-a this is the only upgrade-path check, so it matters more.
+**DECIDED (R6): Q4-1.** Q4-2 (the CLI check) is not decided. **Recommendation (as written before):** **Q4-1, plus Q4-2 in the CLI.** Under U2-a this is the only upgrade-path check, so it matters more.
 
 ### 2.4 NEW: F7 recovery (S-3, CONFIRMED against the stub)
 
@@ -174,13 +230,15 @@ A mint above the cap blocks swaps **forever** (`test_S3_OPEN_f7_overCapMintBlock
 | F7-b | The checkpoint advances after an announced supply delta (a new manifest field) | Encoding change; vectors regenerate. Larger |
 | F7-c | Refuse tokens with permissionless mint paths (OFT, wrappers, LSTs), or require HAS_EPOCH for them | A V-rule; narrows the supported tokens |
 
-**Recommendation (not applied):** **F7-a plus F7-c**, and the width V-rules from S-4 (P17). The GALA replay (S3) must then show the exit path as well.
+**OPEN (R11).** The exit behaviour is now written as proposal **P23** (`docs/m2-proposed-interface-changes.md`); LP removal while F7 is tripped is MEASURED (`test_S3_P23_…`). **Recommendation (not applied):** **F7-a plus F7-c**, and the width V-rules from S-4 (P17). The GALA replay (S3) must then show the exit path as well.
 
 ---
 
 ## 3. Proposals P3–P22
 
 **Who must review:** every proposal changes `docs/interfaces.md`, which freezes only with all four approvals. The last column names who is **most affected** and must read the proposal closely.
+
+**Status per row is in §0.** DECIDED: P5, P6, P7, P13, P15 (and P21/P22 in code only). Every other row is OPEN.
 
 | # | What it changes | Who it affects | Recommend | Must review closely |
 |---|---|---|---|---|
@@ -203,6 +261,7 @@ A mint above the cap blocks swaps **forever** (`test_S3_OPEN_f7_overCapMintBlock
 | P19 | Per-window sell-volume cap in `beforeSwap` (S-10) | Swap path; honest large sells; gas | **Defer to M3 measurement**; adopt if gas fits | D1, D3 (LP agent's exit sizes) |
 | P21 | A manifest with any zero hash is malformed (S-8), in the spike, the M1 TS parser and §3.5 | Spec §3.5; M1 `packages/fingerprint` parser; keeper | **Accept** | D1, D3 |
 | P22 | Strict `read` rejects an empty return; `tryRead` keeps A-B2 (S-9) | A-B2 text; BoundedCall | **Accept** | D1 |
+| P23 | F7-trip exit behaviour (S-3): swaps revert `VelocityExceeded`; removal works; `poke()` quarantines with field 7; reopen on re-confirmation re-baselines F7; no re-confirmation means it stays quarantined | Reopen rules; pending R6/S5a; GALA replay | **Accept with F7-c** (OPEN) | D1, D2 |
 | P20 | Trust-root and coverage notes (S-7, S-11, S-12, S-13); the F2 mask guard; walk the U2 implementation | Docs; agents and UI read from the hook; V-rule | **Accept** the docs and the F2 mask guard; implementation walk is moot under U2-a | D3, D4, D1 |
 
 P1/P2 (DOC-ONLY facts) are not listed. They need only the normal `interfaces.md` approval.
@@ -270,9 +329,13 @@ So the J and U review fixes straddle kickoff: almost all of them before, the las
 - **F7 row:** add "F7 caps the `totalSupply` increase. It does not see balance credits that leave `totalSupply` unchanged. A cap breach currently has no recovery path (S-3, P17)."
 - **Supported tokens:** "admin and minter sets of at most 8" → whatever P13 decides (recommended: "at most 10 members in total").
 
+**Applied to the README on 2026-12-04 (R3, R4, R7, R1):** the Ankr row (the upgrade half is withdrawn), a new "bounded, not blocked" row, the cap of 10, and the U2 line. **Not applied (OPEN):** the disclosure section (§4.1–4.2, R18), the UUPS and F7 caveats of J-2 beyond the R7 wording.
+
 ---
 
 ## 5. What I will not do without your approval
+
+(Unchanged, except that the §0 DECIDED rows are now applied to the gate code and the docs.)
 
 - Apply any option above.
 - Edit `docs/interfaces.md` or the README.
