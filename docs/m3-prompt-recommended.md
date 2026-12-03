@@ -1,10 +1,10 @@
 # Recommended M3 prompt (DRAFT — do not run until the user approves M3)
 
-> **M3 must not start until the user explicitly approves it.** Fill in the bracketed choices before using it.
+> **M3 must not start until the user explicitly approves it.** No bracketed choices remain; they were filled in from the register.
 
-## GATE: M3 starts only when no row below is OPEN
+## GATE: M3 starts only when no row below is OPEN (DEFERRED and BLOCKED rows do not stop it)
 
-Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the source of truth. A row is **DECIDED** (source quoted there), **OPEN** (needs jan) or **BLOCKED** (waits on someone else). **If any row is OPEN, stop and ask jan. Do not choose a default.** A BLOCKED row does not stop M3 when its "M3 impact" says so.
+Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the source of truth. A row is **DECIDED** (source quoted there), **OPEN** (needs jan), **DEFERRED** (parked by jan, 2026-12-04) or **BLOCKED** (waits on someone else). **If any row is OPEN, stop and ask jan. Do not choose a default.** A **DEFERRED** row does not stop M3, and neither does a BLOCKED row whose "M3 impact" says so. Neither counts as decided: do not act on it, and do not claim it is resolved.
 
 | # | Decision | Register | Status (2026-12-04) | M3 impact |
 |---|---|---|---|---|
@@ -17,19 +17,19 @@ Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the so
 | G-7 | Reviewer S findings: S-3 (P17/P23), S-5 (P18), S-6 (P9), S-10 mitigation (P19), S-11, S-13 (P20) | R11, R13–R16 | **DECIDED** (jan 2026-12-04) | P18 conditional on gas; P19 deferred to measurement |
 | G-7b | P12 and P16 (moot under U2-a): withdraw or keep | R17 | **DECIDED** (jan 2026-12-04) | Withdrawn |
 | G-8a | The approved proposals are applied to `docs/interfaces.md`, the vectors regenerated, all three implementations green | R22a | **DECIDED** (jan 2026-12-04) | Done: commit 91c78bf; `docs/evidence/m2-decisions/interfaces-diff.txt` |
-| G-8b | D1–D4 review and approve `docs/interfaces.md` | R22b | **OPEN** | Blocks M3 |
-| G-9 | J-2 README corrections. The R7 wording, Ankr, U2 and cap rows are applied; the rest is pending | R3 | **OPEN** (partly applied) | Blocks M3 |
+| G-8b | D1–D4 review and approve `docs/interfaces.md` | R22b | **DEFERRED** (jan 2026-12-04) | Does not stop M3. The D1–D4 table stays "pending"; do not mark `interfaces.md` approved |
+| G-9 | J-2 README corrections. The R7 wording, Ankr, U2 and cap rows are applied; the rest is pending | R3 | **DEFERRED** (jan 2026-12-04) (partly applied) | Does not stop M3 |
 | G-10 | U2 viability: U2-a, U0 only; U1/U3/U4 refused | R1, R2, R3 | **DECIDED** ([D], [Q]) | See "Upgrade classes" below |
 | G-11 | F7 recovery: P17 + P23 | R11 | **DECIDED** (jan 2026-12-04) | `interfaces.md` §11 F7 rule; F7-c is a deploy policy |
 | G-12 | P18 and P19 | R13, R14 | **DECIDED** (jan 2026-12-04) | P18: measure at the cap, else document. P19: measure, adopt only if the gas fits |
 | G-13 | `docs/interfaces.md` external change: whitespace only (`docs/evidence/external-changes/external-changes.txt`) | R21 | **DECIDED** (jan 2026-12-04) | Acknowledged |
-| G-14 | RISK_REGISTER and the Plan file (outside the repo): apply the R7 wording, U2-a and the cap | R23 | **OPEN** | Blocks M3 |
+| G-14 | RISK_REGISTER and the Plan file (outside the repo): apply the R7 wording, U2-a and the cap | R23 | **DEFERRED** (jan 2026-12-04) | Does not stop M3 (both files are outside this repository) |
 | G-15 | Reviewer 2 findings on the decision fixes | R25 | **DECIDED** ([T]) | R2-7 below |
 | G-17a | Liveness above the cap (U-9, R2-5) | R26 | **DECIDED** (jan 2026-12-04) | Known limit in README |
-| G-17b | The 30k gas cap per getter (U-9; F3, not read in the MVP) | R26b | **OPEN** | Blocks M3 |
+| G-17b | The 30k gas cap per getter (U-9; F3, not read in the MVP) | R26b | **DECIDED** (jan 2026-12-04) | A documented limit (README "Known limits"); `GETTER_GAS` stays 30,000 |
 | G-18 | CALL-based facade coverage (S-12, R2-2) | R27 | **DECIDED** (jan 2026-12-04) | Not claimed (README "Known limits") |
-| G-19 | P1 / P2 (Sepolia RootRegistry address; closes Q2) | R28 | **OPEN** | Blocks M3 |
-| G-20 | P24: the P6 walk's false refusal through the metadata trailer (F-R3-1) | R29 | **OPEN** | Blocks M3 (the constructor's C1 depends on it) |
+| G-19 | P1 / P2 (Sepolia RootRegistry address; closes Q2) | R28 | **DECIDED** (jan 2026-12-04) | P1/P2 accepted; Q2 closed; addresses in `interfaces.md` §9 |
+| G-20 | P24: the P6 walk's false refusal through the metadata trailer (F-R3-1) | R29 | **DECIDED: option (a)** (jan 2026-12-04) | C1 keeps the walk unchanged and fail-closed; no trailer skipping. Port `G5KnownLimitTrailer.t.sol` against the real constructor |
 | G-16 | M2b live gates (G1, G4) | R24 | **BLOCKED** ("APPROVE M2b") | Does not block M3 |
 
 ---
@@ -39,7 +39,7 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
 ## NON-NEGOTIABLE (carried from M2)
 
 1. Git (jan's rules since 2026-12-03, replacing M2's "no git"): push each file to origin main as it is written; at most 800 added lines per push; before each push, check the staged diff, run `scripts/check-secrets.sh`, and make sure no `.env`, keys or `node_modules` are staged; never force-push or rewrite history. No deployment to any public network, no broadcast transaction, no key or API key, unless I separately write "APPROVE M2b" or "APPROVE DEPLOY" and name the env var.
-2. `docs/interfaces.md` already contains the approved proposals (P3, P4, P5, P6, P7, P9, P10, P11, P13, P15, P17 + F7-c, P18 conditional, P20, P21, P22, P23; P19 deferred; P12/P16 withdrawn; commit 91c78bf). Any other change is filed as a new proposal.
+2. `docs/interfaces.md` already contains the approved proposals (P3, P4, P5, P6, P7, P9, P10, P11, P13, P15, P17 + F7-c, P18 conditional, P20, P21, P22, P23, P1/P2 (§9), P24 option (a) as a known limit noted under C1; P19 deferred; P12/P16 withdrawn; commits 91c78bf, d48a0ba and 4ea8644). Any other change is filed as a new proposal.
 3. Never fabricate. Every result comes from a command whose raw output is saved under `docs/evidence/m3/`. A MOCK is labelled MOCK. Hook behaviour uses the N6 labels: PLANNED, then TESTED (LOCAL), then DEMONSTRATED (SEPOLIA).
 4. Preserve M1 and M2.
    - M1 suites stay at 53 Solidity and 387 TS (373 + 7 P21 tests + 7 V13/V14/P15 tests, 2026-12-04).
@@ -60,7 +60,7 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
   - Start from the reviewed G2/G5 spikes, but rewrite them as production code with NatSpec. Do not copy test scaffolding.
 - **`BreakwaterHook`:**
   - Permissions: **3 flags** (DECIDED, G-4).
-  - Upgrade classes: **U0 only** (DECIDED, G-10); U1, U2, U3 and U4 revert `UnreadableUpgradePath` at deploy. The **constructor** must refuse unless the class is U0, the token has code, and the P6 walk passes (reviewer 2 R2-1, R2-7: in M2 this lives only in a gate fixture). Port `gates/g5/test/G5U0Only.t.sol` and `G5ReviewerS_*.t.sol` against the real hook; the attack must be refused at deploy.
+  - Upgrade classes: **U0 only** (DECIDED, G-10); U1, U2, U3 and U4 revert `UnreadableUpgradePath` at deploy. The **constructor** must refuse unless the class is U0, the token has code, and the P6 walk passes (reviewer 2 R2-1, R2-7: in M2 this lives only in a gate fixture). Port `gates/g5/test/G5KnownLimitTrailer.t.sol` (P24 (a): the frozen honest bytes must be refused; do **not** add trailer skipping) and `gates/g5/test/G5U0Only.t.sol` and `G5ReviewerS_*.t.sol` against the real hook; the attack must be refused at deploy.
   - The constructor runs validity rules V1–V14 and checks C1–C7 of `docs/interfaces.md` §2:
     - V13 (P4): the T/P floor outside chains 11155111/31337;
     - V14 and C7 (P17): the width rules;
