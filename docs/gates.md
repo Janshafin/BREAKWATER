@@ -12,7 +12,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 |---|---|---|
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
-| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
+| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34; 35/35 after R2-1, run 2) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
 | G7 gas feasibility | **PARTIAL.** After the decisions (P13: at most 10 members; U2-a: U0 only), the **asserted MVP gate is the U0 configuration at the cap, PASS**: 63,572 at 9 members and 67,639 at 10 with ascending members; **87,508 at 10 in the worst sort order** (≤ 105k, token not in pool; reviewer 2 R2-3). TA full (a U2-based record) is **141,157, FAIL as recorded**; 132,220 in pool, so it stays **INDETERMINATE** (MOCK Safe). The U2-based MVP and TA configurations remain as records of a refused class | `docs/evidence/m2-decisions/g7-figures.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
@@ -182,10 +182,10 @@ G2 has two halves, and they are reported separately because they prove different
 ## G5: Upgrade path and T12 — PASS for the gate; two design findings for approval
 
 > **Decided and applied 2026-12-04 (jan's directive of 2026-12-03; in-session answer "U0 only").**
-> - `G5Reader.assertReadable` (what the constructor would run) accepts **U0 only**, through the P6 walk with the S-2 7702 check. U2 is refused with the designed error `UnreadableUpgradePath`; U1, U3 and U4 are refused exactly as before.
+> - `G5Reader.assertReadable` (what the constructor would run) accepts **U0 only** (with code, since R2-1), through the P6 walk with the S-2 7702 check. U2 is refused with the designed error `UnreadableUpgradePath`; U1, U3 and U4 are refused exactly as before.
 > - Tests (`gates/g5/test/G5U0Only.t.sol`): a U2 proxy is refused; the same proxy declared U0 is refused; after S-1 (`upgrade(Evil)` + `changeProxyAdmin(outsideWallet)`) no class 0–4 and no U0 declaration is accepted; a plain token is accepted; a wrong pin is refused; U1/U3/U4 are unchanged.
 > - Expectation changes, each with the reason U2-a: `test_G5_U2_realSetupIsRefusedAtDeploy` (was `…assertReadableAcceptsTheRealSetup`) and `test_G5_Q4_uupsDeclaredU0IsRefusedAndItsUpgradeWouldBeInvisible` (was `…IsAccepted…`). The S-1/S-1′ tests are now `test_S1_FIXED_…`, `test_S1b_FIXED_…`, `test_S11_FIXED_…`, `test_S12_FIXED_…`.
-> - Run: **34 passed, 0 failed** (`docs/evidence/g5/g5-u0-only.log`). The U2 library-level rows below remain as MEASURED records of a refused class.
+> - Run: **34 passed, 0 failed** (`docs/evidence/g5/g5-u0-only.log`); **35/35 after reviewer 2's R2-1 fix (U0 must have code; `test_U0Only_R2_1_codelessAndPrecompileRefused`), run 2**. The U2 library-level rows below remain as MEASURED records of a refused class.
 
 > **Amended after reviewer S (DOCUMENTED, not fixed):**
 > - "`changeProxyAdmin` makes the read `FieldUnreadable(4)` (A-U2)" and the refusal row "direct-admin UUPS declared U2 → refused" hold **only when the implementation is honest**.

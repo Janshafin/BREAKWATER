@@ -34,7 +34,7 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
 
 ## NON-NEGOTIABLE (carried from M2)
 
-1. No git, no deployment to any public network, no broadcast transaction, no key or API key, unless I separately write "APPROVE M2b" or "APPROVE DEPLOY" and name the env var.
+1. Git (jan's rules since 2026-12-03, replacing M2's "no git"): push each file to origin main as it is written; at most 800 added lines per push; before each push, check the staged diff, run `scripts/check-secrets.sh`, and make sure no `.env`, keys or `node_modules` are staged; never force-push or rewrite history. No deployment to any public network, no broadcast transaction, no key or API key, unless I separately write "APPROVE M2b" or "APPROVE DEPLOY" and name the env var.
 2. `docs/interfaces.md` changes only through the approved proposals: [list the approved P-numbers — from gate rows G-3 to G-7]. Any other change is filed as a new proposal.
 3. Never fabricate. Every result comes from a command whose raw output is saved under `docs/evidence/m3/`. A MOCK is labelled MOCK. Hook behaviour uses the N6 labels: PLANNED, then TESTED (LOCAL), then DEMONSTRATED (SEPOLIA).
 4. Preserve M1 and M2.
