@@ -12,7 +12,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 |---|---|---|
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
-| G5 upgrade path + T12 | **FAIL since run 3 (2026-12-04): 34/35.** `test_U0Only_plainTokenAccepted` fails because the P6 walk refuses a plain token through its metadata trailer (finding F-R3-1, P24, register R29 OPEN; see "Runs 3 and 4" at the end). Before run 3: **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34; 35/35 after R2-1, run 2) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
+| G5 upgrade path + T12 | **PASS, 38/38 in run 5 (2026-12-04)**, including the pinned known-limit test (P24 option (a), R29): `G5KnownLimitTrailer.t.sol` asserts that the frozen honest token whose trailer hash starts with `0xf4` **is refused**, and that the same code with another hash is accepted. The positive control now builds with `bytecode_hash = "none"`. Runs 3 and 4 were 34/35 (finding F-R3-1; see "Runs 3 and 4" and "Run 5" at the end). Before run 3: **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34; 35/35 after R2-1, run 2) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
 | G7 gas feasibility | **PARTIAL.** After the decisions (P13: at most 10 members; U2-a: U0 only), the **asserted MVP gate is the U0 configuration at the cap, PASS**: 63,572 at 9 members and 67,639 at 10 with ascending members; **87,508 at 10 in the worst sort order** (≤ 105k, token not in pool; reviewer 2 R2-3). TA full (a U2-based record) is **141,157, FAIL as recorded**; 132,220 in pool, so it stays **INDETERMINATE** (MOCK Safe). The U2-based MVP and TA configurations remain as records of a refused class | `docs/evidence/m2-decisions/g7-figures.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
@@ -1032,3 +1032,81 @@ Run 4 G7 figures (`grep -E 'G7\|[A-Z_0-9]+\|OVERHEAD|G7R\|.*(OVERHEAD|per extra)
   G7R|tokenInPool=0|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
   G7R|tokenInPool=1|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
 ```
+
+### Run 5 after jan's third set of decisions (2026-12-04, from clean, HEAD 30426e4)
+
+The decisions were R29 = P24 option (a), R26b, R28 and the deferrals.
+- **The G5 changes (and only these; the walk in `gates/g5/src/` is unchanged):**
+  1. `gates/g5/foundry.toml`: `bytecode_hash = "none"`.
+     - With the default `ipfs`, solc's CBOR metadata trailer carries a hash of every imported source. An unrelated edit (`FieldIds.sol`) moved a `0xf4` into it, and the walk refused the positive-control `G5MockTokenV2` (F-R3-1).
+     - With `none`, every one of the 59 G5 runtime artifacts ends in the same 12-byte trailer `a1 64 'solc' 43 00 08 1a 00 0a`, which the walk never flags.
+  2. A separate fixture pins the real false refusal on frozen bytes:
+     - `gates/g5/fixtures/G5MockTokenV2.trailer-f4.runtime.hex` holds the exact runtime refused in run 3 (codehash `0x593e…9091`);
+     - `gates/g5/test/G5KnownLimitTrailer.t.sol` has three tests: the fixture's provenance, the honest token **refused** at offset 4003 (inside the trailer), and the same code with only the hash changed **accepted**.
+  - Evidence: `docs/evidence/m2-decisions/g5-p24/g5-p24.log`.
+- **Result: `scripts/m1-verify.sh` exits 0, and `gates/run-gates.sh` exits 0.**
+- **M1:** 53 Solidity / 387 TS / 119 pending (expected red). The pending histogram is identical to phase 0 (`diff` exit 0).
+- **Counts per gate:**
+  - G2-MOCK 55/55; G2-LIVE 7/7; G3 11/11;
+  - G7 6/6; G7R 2/2; G7-CAP 6/6; G7-P22 2/2; G7-S 7/7;
+  - G7 TA full 1 test, failing as recorded at exactly 141157;
+  - **G5 38/38 on the local EVM and 38/38 on a fresh anvil node** (35 + 3 pinned);
+  - G8 forge 15/15; G8 Solidity vectors 1/1; G8 TS vectors 135/135; `cast` 15/15 cases; G8 end to end 0 failed checks.
+- **The G7 figures are unchanged from runs 2 and 4:**
+  - MVP_U0 ascending: 63,570 at 9 members and 67,637 at 10;
+  - worst sort order at the cap: 87,508 and 87,504, within 105k.
+- **One compiler warning:** solc 2018, `test_KnownLimit_fixtureIsTheRecordedHonestToken` could be `view`. It is a warning, not a failure, and was left as run.
+- G1 live and G4 live stay BLOCKED (M2b). G6 was not run.
+
+Run 5 (verbatim, `run5/m1-verify.log` summary, its suite counts, the pending histogram, and the `run5/run-gates.log` summary):
+```
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+EXIT 0
+Ran 7 test suites in 3.10s (8.33s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+      Tests  387 passed (387)
+Ran 10 test suites in 68.05ms (345.48ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+--- pending-failure-reasons.txt
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+1 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+44 [FAIL: M3: BreakwaterHook not implemented
+24 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found
+27 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found
+15 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found
+--- run-gates summary
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   PASS
+G5       on a fresh anvil node                                         PASS
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 0
+```
+
+Register after run 5 (`docs/m2-decisions-needed.md` §0): **OPEN** none. **DEFERRED** R22b, R23. **BLOCKED** R24 (M2b; not needed for M3).
