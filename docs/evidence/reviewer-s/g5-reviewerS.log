@@ -1,0 +1,52 @@
+Compiling 4 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.61s
+Compiler run successful with warnings:
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+  --> test/ReviewerS_G5_7702.t.sol:12:1:
+   |
+12 | contract DispatcherTarget {
+   | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/ReviewerS_G5_7702.t.sol:19:5:
+   |
+19 |     fallback() external payable {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/ReviewerS_G5_DeployRoutes.t.sol:ReviewerS_G5_DeployRoutes
+[PASS] test_S11_fakeAuxAcceptedAndRealUpgradeInvisible() (gas: 4463723)
+Logs:
+  S11 fake aux accepted at deploy; real upgrade to v2 invisible; checkSwap passes
+
+[PASS] test_S12_lyingUupsDeclaredU2_withRealProxyAdmin_isAccepted() (gas: 6138684)
+Logs:
+  S12 UUPS (no ProxyAdmin control) accepted as U2; UUPS upgrade invisible
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 14.03ms (6.01ms CPU time)
+
+Ran 2 tests for test/ReviewerS_G5.t.sol:ReviewerS_G5
+[PASS] test_S1_U2_lyingImplPlusChangeProxyAdmin_isInvisibleToF4() (gas: 1491791)
+Logs:
+  S1 raw impl slot  0x1d1499e622D69689cdf9004d05Ec547d650Ff211
+  S1 raw admin slot 0x4AA2E86F6DeF408d1b5906FB5AE41E31E013f0CD
+  S1 thief balance (no totalSupply change) 1000000000000000000000000000000
+  S1 checkSwap passes 1 day later: yes
+
+[PASS] test_S1b_selectiveLiar_defeatsDirectImplementationProbe() (gas: 1299305)
+Logs:
+  S1b selective liar: fh4 pinned, direct probe reverts, swap check passes
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 14.03ms (3.34ms CPU time)
+
+Ran 1 test for test/ReviewerS_G5_7702.t.sol:ReviewerS_G5_7702
+[PASS] test_S9_eip7702Account_passesU0WalkAndUpgradesWithConstantCodehash() (gas: 1321350)
+Logs:
+  S9 token code length 23
+  0xef01002e234dae75c793f67a35089c9d99245e1c58470b
+  S9 walker on 7702 token: DELEGATECALL found? false 3835
+  S9 walker on its delegate target: found? true 75
+  S9 version after upgrade 666
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 18.43ms (10.53ms CPU time)
+
+Ran 3 test suites in 24.30ms (46.49ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
