@@ -1,0 +1,27 @@
+# G1 DRY RUN after review fixes (J-4, J-8, J-10) 2026-12-03T16:57:44Z
+anvil fork of Sepolia at block 12264234 (silent, output discarded) on http://127.0.0.1:8549
+  ok   bw-m2-dryrun-7av56 isAvailable
+  ok   MockUSDC.mint (open mint): status success (fork block 12264235, gasUsed 140601)
+  ok   MockUSDC.approve(ETHRegistrar): status success (fork block 12264236, gasUsed 128622)
+  ok   VerifiableFactory.deployProxy(PermissionedResolverImpl): status success (fork block 12264237, gasUsed 791010)
+  ok   resolver proxy has code at predicted 0xfc35fc125cf3414d60c5014e1c109e4d4b9e34da
+  ok   ETHRegistrar.commit: status success (fork block 12264238, gasUsed 127458)
+  ok   ETHRegistrar.register (MIN_COMMITMENT_AGE=60s, paid in MockUSDC): status success (fork block 12264240, gasUsed 671296)
+  ok   registration charged MockUSDC: 8000021 base units
+  ok   ETHRegistry.getResolver(label) == our resolver
+  ok   manifest length 204
+  ok   resolver.setText(dnsName, breakwater.manifest, manifest): status success (fork block 12264241, gasUsed 1147946)
+  ok   receipt carries TextUpdated(uint256,string,string,string) topic0 0x14cf...4015
+  ok   receipt does NOT carry TextChanged(bytes32,string,string,string)
+  ok   RootRegistry.getSubregistry(eth) == ETHRegistry
+  ok   read-back through RootRegistry walk === written manifest
+  ok   read-back through UniversalResolverV2.resolve === written manifest
+  ok   UniversalResolverV2 reports our resolver
+  info resolve(text, 204-char manifest) eth_estimateGas = 50485 (includes 21k intrinsic + calldata; warm after the write)
+  ok   SECOND resolver.setText (overwrite, same length): status success (fork block 12264242, gasUsed 133904)
+  info setText gasUsed: first 1147946 (2 logs), second 133904 (1 logs)
+  ok   setText from an address with no role reverts EACUnauthorizedAccountRoles (data 0x4b27a133)
+anvil stopped
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g1/dryrun-result.json
+G1 DRY RUN: PASS (0 failed checks)
+exit=0
