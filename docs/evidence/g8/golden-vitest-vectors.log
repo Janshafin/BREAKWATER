@@ -1,0 +1,11 @@
+# re-run 2026-12-03
+$ cd packages/fingerprint && npx vitest run test/vectors.test.ts
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/breakwater/packages/fingerprint
+
+
+ Test Files  1 passed (1)
+      Tests  135 passed (135)
+   Start at  21:11:19
+   Duration  461ms (transform 69ms, setup 0ms, import 319ms, tests 57ms, environment 0ms)
+

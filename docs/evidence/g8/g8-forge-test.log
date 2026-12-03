@@ -1,0 +1,23 @@
+# G8 Solidity run 2026-12-03
+$ cd gates/g8 && forge test -vv
+No files changed, compilation skipped
+
+Ran 15 tests for test/G8OnchainFingerprint.t.sol:G8OnchainFingerprintTest
+[PASS] testFuzz_GrantOrderDoesNotChangeHashes(uint256) (runs: 1000, μ: 3056068, ~: 3056203)
+[PASS] test_EnsNodeIsNamehash() (gas: 23720)
+[PASS] test_HashesMatchIndependentEncoding() (gas: 149764)
+[PASS] test_ManifestRoundTrip() (gas: 335348)
+[PASS] test_MockResolverRejectsNodeMismatchAndOtherSelectors() (gas: 34473)
+[PASS] test_MockResolverReturnsDoubleEncodedString() (gas: 85367)
+[PASS] test_MockWritesAreOwnerOnly() (gas: 37299)
+[PASS] test_Mutation_GrantMinter_ChangesOnlyFh2AndSwapHash() (gas: 274984)
+[PASS] test_Mutation_ProxyAdminOwnerChange_ChangesOnlyFh4AndSwapHash() (gas: 215784)
+[PASS] test_Mutation_UpgradeImplementation_ChangesOnlyFh4AndSwapHash() (gas: 232416)
+[PASS] test_NamehashRejectsMalformedDnsNames() (gas: 397300)
+[PASS] test_RawReadsMatchFixture_AndEnumerationIsUnsorted() (gas: 78992)
+[PASS] test_RevertWhen_MoreThanMaxRoleMembers() (gas: 720577)
+[PASS] test_RevertWhen_NoResolver() (gas: 1729593)
+[PASS] test_SpecBuiltFromOwnReads() (gas: 92630)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 87.63ms (87.80ms CPU time)
+
+Ran 1 test suite in 92.20ms (87.63ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
