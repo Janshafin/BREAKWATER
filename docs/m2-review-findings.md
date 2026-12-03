@@ -154,3 +154,23 @@ Full report and the disposition of each finding: `docs/evidence/reviewer-2/repor
 - **Docs corrected:** R2-2 (the facade route re-opens the upgrade paths), R2-5 (U-9 is decided, not fixed) and R2-6 (F7 bounds the **net** increase).
 - **Documented:** R2-4 (above the cap the error can be `FieldUnreadable(1)`).
 - **Recorded for M3:** R2-7. **Accepted as is:** R2-8. **Fixed:** R2-9.
+
+## Status update after jan's decisions (2026-12-04)
+
+Source: register rows in `docs/m2-decisions-needed.md` §0, "jan 2026-12-04". The spec text was applied in commit 91c78bf, and the diff is in `docs/evidence/m2-decisions/interfaces-diff.txt`. This table supersedes the Status column above for these rows. "Specified" means the rule is now in `docs/interfaces.md`; the hook that enforces it is M3 and not built.
+
+| Finding | New status | Basis |
+|---|---|---|
+| S-3 | **SPECIFIED (P17 + P23, R11)**; the hook behaviour is M3 | `interfaces.md` §11 F7 rule; V14 and C7 in §2. The swap revert and LP exit are MEASURED on the stub. The poke and reopen parts are THEORETICAL |
+| S-5 | **ACCEPTED, conditional (P18, R13)** | M3 measures the subset compare at the cap. If it doesn't fit, it stays a documented known limit |
+| S-6 | **SPECIFIED (P9 with `labels`, R15)** | `interfaces.md` §2 C5 |
+| S-7 | **SPECIFIED (P20, R16)** | §11 "notice source" |
+| S-8 | **SPECIFIED (P21, R10)** | `interfaces.md` §3.5 |
+| S-9 | **SPECIFIED (P22, R10)** | `interfaces.md` §11. Pending assumption A-B2 is amended for M3 (listed in the M3 prompt) |
+| S-10 | **DOCUMENTED (P7); mitigation P19 DEFERRED (R14)** | It is adopted in M3 only if its gas fits |
+| S-11 | **DOCUMENTED (P20, R16)** | §11 trust root. A bound on consecutive REPLACED cycles is **not specified** |
+| S-12 | **DOCUMENTED; coverage NOT CLAIMED (R27)** | README "Known limits" |
+| S-13 | **SPECIFIED (P20, R16)** | §2 C4, the F2 mask guard |
+| U-2 | **DECIDED (P14, R12)** | The conservative path defines the G7 gate. No Safe dependency |
+| U-3, U-9 | **Cap DECIDED (P13) and SPECIFIED** (`MAX_ROLE_MEMBERS = 10` in total, §2 C3). Liveness above the cap is a **known limit** (R26, README) | The 30k getter limit (F3, not read in the MVP) stays OPEN as register R26b |
+| U-4 | Unchanged: **DOCUMENTED + OPEN (M3)** | — |
