@@ -1,0 +1,5 @@
+clean done Thu Dec  3 21:22:50 UTC 2026
+c41ae79f41c64368a7e066dd04320018b664f812
+ M docs/evidence/g1/dryrun-result.json
+ M docs/evidence/g8/e2e-result.json
+?? docs/evidence/m2-decisions/run4/
