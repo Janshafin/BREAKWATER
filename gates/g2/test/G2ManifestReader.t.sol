@@ -286,6 +286,12 @@ contract G2ManifestReaderTest is G2TestBase {
     /// forge-config: default.fuzz.runs = 1000
     function testFuzz_G2M_parseRoundTripsAnyHashes(bytes32 s, bytes32 t, bytes32 p) public view {
         (bool ok, bytes32 s2, bytes32 t2, bytes32 p2) = probe.parseManifest(bytes(G2Ref.manifest(s, t, p)));
+        // Expectation change (review fix S-8): a zero hash is now malformed (ok = false, zero hashes).
+        if (s == 0 || t == 0 || p == 0) {
+            assertFalse(ok);
+            assertEq(s2 | t2 | p2, bytes32(0));
+            return;
+        }
         assertTrue(ok);
         assertEq(s2, s);
         assertEq(t2, t);

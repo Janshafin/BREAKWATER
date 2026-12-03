@@ -67,6 +67,8 @@ library G2Ref {
         s = VM.parseBytes32(string(slice(m, 4, 70)));
         t = VM.parseBytes32(string(slice(m, 71, 137)));
         p = VM.parseBytes32(string(slice(m, 138, 204)));
+        // Review fix S-8 (expectation change, mirrors the parser): a zero hash is malformed.
+        if (s == 0 || t == 0 || p == 0) return (false, 0, 0, 0);
         ok = true;
     }
 

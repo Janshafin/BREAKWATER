@@ -104,6 +104,11 @@ library G2ManifestReader {
         (okT, tripHash) = _hex64(m, 73);
         (okP, specHash) = _hex64(m, 140);
         if (!(okS && okT && okP)) return (false, bytes32(0), bytes32(0), bytes32(0));
+        // Review fix S-8: an all-zero hash collides with the "none" sentinel (pendingSwapHash == 0) and with the
+        // "!ok => zero hashes" convention, so any zero hash makes the manifest malformed.
+        if (swapHash == bytes32(0) || tripHash == bytes32(0) || specHash == bytes32(0)) {
+            return (false, bytes32(0), bytes32(0), bytes32(0));
+        }
         ok = true;
     }
 
