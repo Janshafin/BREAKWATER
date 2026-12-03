@@ -1,0 +1,194 @@
+# M1 re-verification at end of M2 2026-12-03T16:01:29Z
+$ scripts/m1-verify.sh
+
+=== GATE: deps: digests match contracts/deps.lock
+$ scripts/vendor-deps.sh
+ok     uniswap-hooks  bd5287c4a9f5c22c2393f7587a9b357662916115
+ok     v4-core  d153b048868a60c2403a3ef5b2301bb247884d46
+ok     v4-periphery  7ebd04b161745b75ed0c24ba2df3bc7c25f65606
+ok     openzeppelin-contracts  fcbae5394ae8ad52d8e580a3477db99814b9d565
+ok     openzeppelin-contracts-4.9.6  dc44c9f1a4c3b10af99492eed84f83ed244203f6
+ok     forge-std  a6d71da563bbb8d6eef8fbec3a16c61c603d2764
+ok     permit2  cc56ad0f3439c502c246fc5cfcc3db92bb8b7219
+ok     solmate  4b47a19038b798b4a33d9749d25e570443520647
+
+=== GATE: secrets: check-secrets.sh --self-test
+$ scripts/check-secrets.sh --self-test
+secret gate self-test: all 9 planted violations caught, 0 false positives
+
+=== GATE: secrets: check-secrets.sh
+$ scripts/check-secrets.sh
+secret gate: clean
+
+=== GATE: forge fmt --check (src, test/m1)
+$ bash -c cd contracts && forge fmt --check src test/m1
+
+=== GATE: forge build (default)
+$ bash -c cd contracts && forge build
+No files changed, compilation skipped
+
+=== GATE: forge test (M1 gate, test/m1)
+$ bash -c cd contracts && forge test -vv
+No files changed, compilation skipped
+
+Ran 2 tests for test/m1/EncodingGas.t.sol:EncodingGasTest
+[PASS] test_gas_f4U2_and_swapHash() (gas: 5485)
+Logs:
+  hashF4U2: 264
+  swapHash (eids = []): 645
+
+[PASS] test_gas_setHash() (gas: 34793)
+Logs:
+  hashF1Admins n=3 sorted: 1901
+  hashF1Admins n=8 sorted: 4379
+  hashF1Admins n=8 reverse (worst): 16505
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 13.90ms (2.28ms CPU time)
+
+Ran 16 tests for test/m1/InterfaceSelectors.t.sol:InterfaceSelectorsTest
+[PASS] test_beaconSelectors() (gas: 482)
+[PASS] test_controlEpochSelector() (gas: 325)
+[PASS] test_endpointV2SubsetSelectors() (gas: 633)
+[PASS] test_ensTextProfileSelector() (gas: 369)
+[PASS] test_ensV2RegistryMatchesUpstreamInterfaceId() (gas: 294)
+[PASS] test_ensV2RegistrySelectors() (gas: 404)
+[PASS] test_glassProxySelectors() (gas: 360)
+[PASS] test_lzConfigTypeConstants() (gas: 302)
+[PASS] test_oappPeersSelector() (gas: 324)
+[PASS] test_proxyAdmin49Selectors() (gas: 415)
+[PASS] test_receiveLibraryTimeoutReturnShape() (gas: 285213)
+[PASS] test_resolverResolveSelector() (gas: 303)
+[PASS] test_safeSentinel() (gas: 279)
+[PASS] test_safeStorageSlots() (gas: 552)
+[PASS] test_safeSubsetSelectors() (gas: 608)
+[PASS] test_timelockSubsetSelectors() (gas: 360)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 14.83ms (3.22ms CPU time)
+
+Ran 3 tests for test/m1/HookFlagsProbe.t.sol:HookFlagsProbeTest
+[PASS] test_baseHookAcceptsExactCoreFlagAddress() (gas: 33083)
+[PASS] test_baseHookRejectsAddressWithExtraAfterSwapBit() (gas: 29861)
+[PASS] test_coreFlagBitsMatchPlanV3() (gas: 245)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 14.96ms (3.63ms CPU time)
+
+Ran 8 tests for test/m1/FieldIds.t.sol:FieldIdsTest
+[PASS] testFuzz_isAuthoritativeFalseForUndefinedIds(uint8) (runs: 1000, μ: 3965, ~: 3776)
+Logs:
+  Bound result 16
+
+[PASS] test_authoritativeBitmap() (gas: 324)
+[PASS] test_caps() (gas: 702)
+[PASS] test_fieldIds() (gas: 1074)
+[PASS] test_fieldMaskBits() (gas: 782)
+[PASS] test_isAuthoritativeEveryId() (gas: 17248)
+[PASS] test_protocolConstants() (gas: 4070)
+[PASS] test_upgradeClasses() (gas: 472)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 33.78ms (22.56ms CPU time)
+
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+[PASS] test_goldenVectors() (gas: 25363035)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 610.87ms (599.22ms CPU time)
+
+Ran 2 tests for test/m1/HookMinerFeasibility.t.sol:HookMinerFeasibilityTest
+[PASS] test_X3_minedSaltDeploysWithExactCoreFlags() (gas: 19831231)
+[PASS] test_X3_saltExistsForCanonicalCreate2Deployer() (gas: 104892069)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.43s (464.31ms CPU time)
+
+Ran 21 tests for test/m1/FingerprintEncoding.t.sol:FingerprintEncodingTest
+[PASS] testFuzz_addressSetHashesArePermutationInvariant(address[8],uint256,uint256) (runs: 1000, μ: 44866, ~: 38165)
+Logs:
+  Bound result 2
+
+[PASS] testFuzz_addressSetHashesArePermutationInvariantWithDuplicates(uint8[8],uint256) (runs: 1000, μ: 17781, ~: 14343)
+[PASS] testFuzz_dynamicTupleIsOffsetPlusFlat(uint256,uint32[],address,bytes32[3],address[]) (runs: 1000, μ: 2147482, ~: 2146800)
+[PASS] testFuzz_sortAddressesIsAscendingPermutation(address[8],uint256) (runs: 1000, μ: 20392, ~: 18204)
+Logs:
+  Bound result 5
+
+[PASS] testFuzz_sortAddressesKeepsDuplicates(uint8[8]) (runs: 1000, μ: 13965, ~: 10898)
+[PASS] testFuzz_specHashSkipsOnlyTheOffsetWord(uint32[],address[],uint256[],uint256,uint16) (runs: 1000, μ: 3366446, ~: 3372423)
+[PASS] testFuzz_staticTupleEncodesInline(uint256,address,bytes32[3],uint16) (runs: 1000, μ: 5474, ~: 5474)
+[PASS] test_cast_hashF0Max() (gas: 469)
+[PASS] test_cast_hashF1AdminsSortsCopy() (gas: 6471)
+[PASS] test_cast_hashF3SortsOwnersAndModules() (gas: 5541)
+[PASS] test_cast_hashF4U2() (gas: 624)
+[PASS] test_cast_hashF6() (gas: 3607)
+[PASS] test_cast_hashT1Entry() (gas: 1134)
+[PASS] test_cast_specHashFull() (gas: 7265)
+[PASS] test_cast_specHashMvp() (gas: 5823)
+[PASS] test_cast_swapHash() (gas: 1562)
+[PASS] test_cast_tripHashMvpConstant() (gas: 1004)
+[PASS] test_emptySetHashIsNonZeroAndCanonical() (gas: 1973)
+[PASS] test_hashF4TuplesMatchDocsParameterLists() (gas: 2425)
+[PASS] test_hashF6RevertsOnLengthMismatch() (gas: 67566)
+[PASS] test_sortAddressesKeepsDuplicatesAndReturnsFreshArray() (gas: 4668)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 2.43s (9.76s CPU time)
+
+Ran 7 test suites in 2.44s (5.55s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+
+=== GATE: ts typecheck
+$ bash -c cd packages/fingerprint && npm run -s typecheck
+
+=== GATE: ts vitest
+$ bash -c cd packages/fingerprint && npm test --silent
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/breakwater/packages/fingerprint
+
+
+ Test Files  6 passed (6)
+      Tests  373 passed (373)
+   Start at  21:31:35
+   Duration  544ms (transform 342ms, setup 0ms, import 1.93s, tests 166ms, environment 1ms)
+
+
+=== GATE: vectors + generated examples reproducible
+$ bash -c 
+  set -e; P=packages/fingerprint; tmp="$(mktemp -d)"
+  cp "$P/vectors.json" "$tmp/vectors.json"; cp -R "$P/schemas/examples" "$tmp/examples"
+  trap "cp \"$tmp/vectors.json\" $P/vectors.json; rm -rf $P/schemas/examples; cp -R \"$tmp/examples\" $P/schemas/examples" EXIT
+  (cd "$P" && npm run -s gen:vectors >/dev/null)
+  shasum -a 256 "$tmp/vectors.json" "$P/vectors.json"
+  cmp "$tmp/vectors.json" "$P/vectors.json" && diff -r "$tmp/examples" "$P/schemas/examples" && echo "byte-identical"
+8255158de1a3dcd101d3651908c331fc5f1bfdb30beb78ba42156e2b4ee4fda2  /var/folders/4w/mjy8snvn767cc8w2c40__phr0000gn/T/tmp.R7gGSYGKov/vectors.json
+8255158de1a3dcd101d3651908c331fc5f1bfdb30beb78ba42156e2b4ee4fda2  packages/fingerprint/vectors.json
+byte-identical
+
+=== GATE: cast cross-check (independent encoder)
+$ bash -c cd packages/fingerprint && npm run -s check:cast
+cast-check: /Users/janshafin/Desktop/breakwater/packages/fingerprint/vectors.json
+case                             fh       th       entries  swap     trip     spec     tuple    manifest  result
+(constants)                      manifestKeyHash=ok  minterRole=ok  emptyAddressArrayHash=ok  PASS
+all-masked-accesscontrol-u0      7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-u2-minters              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-unsorted-inputs         7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+empty-minter-set                 7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+ownable-snapshot-u0              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+all-optional-two-eids-u1         7/7      3/3      6        ok       ok       ok       ok       ok        PASS
+oapp-one-eid-u3                  7/7      3/3      3        ok       ok       ok       ok       ok        PASS
+beacon-u1-minimal                7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+glass-u3-minimal                 7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+timelock-u4-minimal              7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+boundaries-max-widths            7/7      3/3      6        ok       ok       ok       ok       ok        PASS
+mvp-ankr-extra-minter            7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+all-masked-epoch-ignored         7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-implementation-swapped  7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+mvp-ankr-snapshot                7/7      3/3      0        ok       ok       ok       ok       ok        PASS
+
+cast-check: 15/15 cases match, constants match (253 cast invocations, 2.8s, cast Version: 1.9.0-Homebrew)
+
+=== INFO: tests-first pending suite (EXPECTED to fail until M3/M4; not a gate)
+Suite result: FAILED. 0 passed; 16 failed; 0 skipped; finished in 34.08ms (37.90ms CPU time)
+Ran 10 test suites in 44.57ms (246.21ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+Tip: Run `forge test --rerun` to retry only the 119 failed tests
+
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+exit=0
