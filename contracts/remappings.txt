@@ -1,0 +1,11 @@
+@uniswap/v4-core/=lib/v4-core/
+@uniswap/v4-periphery/=lib/v4-periphery/
+@openzeppelin/uniswap-hooks/=lib/uniswap-hooks/src/
+@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/
+openzeppelin-contracts/=lib/openzeppelin-contracts/
+oz49/=lib/openzeppelin-contracts-4.9.6/contracts/
+forge-std/=lib/forge-std/src/
+permit2/=lib/permit2/
+solmate/=lib/solmate/
+lib/v4-core/:src/=lib/v4-core/src/
+lib/v4-core/:test/=lib/v4-core/test/
