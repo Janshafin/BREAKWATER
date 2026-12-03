@@ -1,0 +1,93 @@
+Thu Dec  3 19:11:08 UTC 2026
+No files changed, compilation skipped
+
+Ran 2 tests for test/G5Oz5.t.sol:G5Oz5Test
+[PASS] test_G5_Q4_multicallTokenIsAFalseRefusal() (gas: 1246143)
+Logs:
+  G5 Q4 Multicall token: code size 3369
+  G5 Q4 Multicall token: scan found at offset 2343
+  G5 Q4 Multicall token: scan gas 141775
+
+[PASS] test_G5_refuse_oz5TransparentDeclaredU2() (gas: 1924125)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 11.55ms (4.53ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_OpenS1.t.sol:G5ReviewerS_OpenS1
+[PASS] test_S1_OPEN_U2_lyingImplPlusChangeProxyAdmin_isInvisibleToF4() (gas: 1491935)
+Logs:
+  S1 raw impl slot  0x1d1499e622D69689cdf9004d05Ec547d650Ff211
+  S1 raw admin slot 0x4AA2E86F6DeF408d1b5906FB5AE41E31E013f0CD
+  S1 thief balance (no totalSupply change) 1000000000000000000000000000000
+  S1 checkSwap passes 1 day later: yes
+
+[PASS] test_S1b_OPEN_selectiveLiar_defeatsDirectImplementationProbe() (gas: 1299385)
+Logs:
+  S1b selective liar: fh4 pinned, direct probe reverts, swap check passes
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 12.45ms (1.90ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_OpenS1prime.t.sol:G5ReviewerS_OpenS1prime
+[PASS] test_S11_OPEN_fakeAuxAcceptedAndRealUpgradeInvisible() (gas: 4463809)
+Logs:
+  S11 fake aux accepted at deploy; real upgrade to v2 invisible; checkSwap passes
+
+[PASS] test_S12_OPEN_lyingUupsDeclaredU2_withRealProxyAdmin_isAccepted() (gas: 6138829)
+Logs:
+  S12 UUPS (no ProxyAdmin control) accepted as U2; UUPS upgrade invisible
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 12.73ms (3.14ms CPU time)
+
+Ran 2 tests for test/G5ReviewerS_S2.t.sol:G5ReviewerS_S2
+[PASS] test_S2_FIXED_refusesU0RejectsDelegationDesignator() (gas: 1126644)
+[PASS] test_S2_scanAloneMissesA7702Account_recordedGap() (gas: 1350783)
+Logs:
+  S9 token code length 23
+  0xef01002e234dae75c793f67a35089c9d99245e1c58470b
+  S9 walker on 7702 token: DELEGATECALL found? false 3835
+  S9 walker on its delegate target: found? true 75
+  S9 version after upgrade 666
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 17.13ms (19.63ms CPU time)
+
+Ran 20 tests for test/G5UpgradePath.t.sol:G5UpgradePathTest
+[PASS] testFuzz_G5_Q4_walkerMatchesReference(bytes) (runs: 1000, μ: 21610, ~: 22292)
+[PASS] test_G5_Q4_uupsDeclaredU0IsAcceptedAndItsUpgradeIsInvisible() (gas: 3645915)
+[PASS] test_G5_Q4_walkerFindsDelegatecallInEveryProxyKind() (gas: 2002683)
+[PASS] test_G5_Q4_walkerGasOnMaxSizeCode() (gas: 14085903)
+Logs:
+  G5 Q4 scan gas, 24,576 x JUMPDEST 2982332
+  G5 Q4 scanLive gas, 24,576 x JUMPDEST 4850113
+  G5 Q4 scan gas, 24,576 bytes of PUSH32 98781
+
+[PASS] test_G5_Q4_walkerOnPlainImplementations() (gas: 640034)
+Logs:
+  G5 Q4 scan(G5MockTokenV1 impl): found false offset 4046
+  G5 Q4 scanLive(G5MockTokenV1 impl): found false
+
+[PASS] test_G5_T12a2_aboveCapIsBlockedByF7() (gas: 140040)
+[PASS] test_G5_T12a2_upgradeMintRestoreSwap_isBoundedByF7() (gas: 146088)
+[PASS] test_G5_T12a_upgradeMintSwap_isBlockedByF4() (gas: 138528)
+[PASS] test_G5_T12b_aboveCapIsBlockedByF7() (gas: 223473)
+[PASS] test_G5_T12b_grantMintRevokeSwap_isBoundedByF7() (gas: 216242)
+[PASS] test_G5_T12c_stealthCreditRestoreSwap_isUNBOUNDEDinMvp() (gas: 291731)
+Logs:
+  G5 T12(c): attacker balance credited without bound 1000000000000000000000000000000
+
+[PASS] test_G5_U2_assertReadableAcceptsTheRealSetup() (gas: 43579)
+[PASS] test_G5_U2_changeProxyAdminMakesReadUnreadable() (gas: 631973)
+[PASS] test_G5_U2_foreignProxyAdminIsRefused() (gas: 601563)
+[PASS] test_G5_U2_ownershipTransferChangesFh4() (gas: 88260)
+[PASS] test_G5_U2_pinnedReadAndTokenCodehashCheckedFirst() (gas: 77542)
+[PASS] test_G5_U2_readsMatchIndependentSources() (gas: 88205)
+Logs:
+  G5 U2 raw: implementation 0x2e234DAe75C793f67A35089C9d99245E1C58470b
+  G5 U2 raw: proxyAdmin 0xa0Cb889707d426A7A386870A03bc70d1b0697598
+  G5 U2 raw: proxyAdminOwner 0xc7183455a4C133Ae270771860664b6B7ec320bB1
+  0x5e8beaf8aada49c1b50c913360d7ec1722b99723a8225256588ff30d6cc11b28
+  0xfff3c86d18beb3468e302e1e63987b392031738787a6ff62d87533ba2c71faf5
+
+[PASS] test_G5_U2_upgradeChangesReadInSameTransaction() (gas: 111977)
+[PASS] test_G5_refuse_directAdminUupsDeclaredU2() (gas: 2000366)
+[PASS] test_G5_refuse_nonMvpClasses() (gas: 93749)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 41.19ms (60.28ms CPU time)
+
+Ran 5 test suites in 46.35ms (95.05ms CPU time): 28 tests passed, 0 failed, 0 skipped (28 total tests)
