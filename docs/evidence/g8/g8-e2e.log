@@ -1,0 +1,172 @@
+# G8 TS end-to-end run 2026-12-03T15:40:21Z (silent local anvil, stdout discarded)
+$ npx tsx gates/ts/scripts/g8-e2e.ts --port 8548
+$ (cd gates/g8 && forge build) -> exit 0
+anvil (silent, output discarded) on http://127.0.0.1:8548
+  ok   anvil chainId 31337 == 31337
+  ok   eth_accounts returned 10 unlocked dev accounts (addresses only)
+  ok   grant order of admins and minters is unsorted
+  ok   tx deploy G8FixtureToken (impl v1) status success (block 1)
+  ok   tx deploy G8FixtureToken (impl v2, upgrade target) status success (block 2)
+  ok   tx deploy OZ 4.9.6 ProxyAdmin status success (block 3)
+  ok   tx deploy OZ 4.9.6 TransparentUpgradeableProxy (token) status success (block 4)
+  ok   tx deploy MockENSRegistry (MOCK) status success (block 5)
+  ok   tx deploy MockTextResolver (MOCK) status success (block 6)
+  ok   tx MockENSRegistry.setResolver status success (block 7)
+  ok   tx deploy G8OnchainFingerprint status success (block 8)
+  ok   ensNode: Solidity G8DnsNamehash(0x076738746f6b656e066973737565720365746800) == viem namehash("g8token.issuer.eth")
+
+[state initial] block 8
+  ok   TS spec passes validateSpec V1-V12 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0x8a8bcb4b7db1d06139ada929e73be37a8be16eed5d1280da0c80e1634f23c0e7
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0x8b5078c88fa9d79ac1904452bf5302b95d73fa17dce549caebff8579029f9560
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   on-chain admin enumeration order is NOT sorted
+  ok   on-chain minter enumeration order is NOT sorted
+  ok   2 admins and 3 minters on chain
+  ok   TS spec is MVP-deployable (U2, HAS_MINTERS, demo values)
+[manifest initial]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 9)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 9)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 9)
+  ok   parsed manifest specHash == on-chain computed specHash (block 9)
+
+[mutation grant-one-more-minter]
+  ok   tx token.grantRole(MINTER_ROLE, extra) from an admin status success (block 10)
+
+[state after-grant-one-more-minter] block 10
+  ok   TS spec passes validateSpec V1-V12 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0xabb510b1fe3aece01816ed592652db66c515b03ef50319d691712fae7cd32deb
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0x952ed8252135e82350139d7e9ad5f02765313aaf532c47895a460d19f7199eb0
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   grant-one-more-minter: chain state really moved
+  ok   grant-one-more-minter: TS changed [fh2,swapHash], Solidity changed [fh2,swapHash], expected [fh2,swapHash]
+[manifest after-grant-one-more-minter]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 11)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 11)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 11)
+  ok   parsed manifest specHash == on-chain computed specHash (block 11)
+
+[mutation upgrade-implementation-via-proxyadmin]
+  ok   tx ProxyAdmin.upgrade(token, implV2) status success (block 12)
+
+[state after-upgrade-implementation-via-proxyadmin] block 12
+  ok   TS spec passes validateSpec V1-V12 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0x25ee313d8c310674750acdba41a0cfb6011a28c5c6b0cd12db300b6ac05c2df7
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0xd551555cf86e522f8d1eb12ccffa7639c750272ad826138e9401a80dd1c28b19
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   upgrade-implementation-via-proxyadmin: chain state really moved
+  ok   upgrade-implementation-via-proxyadmin: TS changed [fh4,swapHash], Solidity changed [fh4,swapHash], expected [fh4,swapHash]
+[manifest after-upgrade-implementation-via-proxyadmin]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 13)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 13)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 13)
+  ok   parsed manifest specHash == on-chain computed specHash (block 13)
+
+[mutation change-proxyadmin-owner]
+  ok   tx ProxyAdmin.transferOwnership(newOwner) status success (block 14)
+
+[state after-change-proxyadmin-owner] block 14
+  ok   TS spec passes validateSpec V1-V12 (violations: [])
+  ok   TS spec/raw pass C-F4 (violations: [])
+  ok   raw admins: viem read == G8OnchainFingerprint read
+  ok   raw minters: viem read == G8OnchainFingerprint read
+  ok   raw tokenCodehash: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdmin: viem read == G8OnchainFingerprint read
+  ok   raw implementation: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOfToken: viem read == G8OnchainFingerprint read
+  ok   raw proxyAdminOwner: viem read == G8OnchainFingerprint read
+  ok   fh0      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh1      TS == Solidity  0xa2abce7af12af7fa88656ecda8091933ea68b4ba8f46005691faba24b61098d0
+  ok   fh2      TS == Solidity  0xa8495980129848a9de93051307441a71dc99364fc23b7e508446e5f8dbda3cb9
+  ok   fh3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh4      TS == Solidity  0x1547211d75277b0403a67f559db98bc1570e0eb3fd9490716008e7360f853999
+  ok   fh5      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   fh6      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th1      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th2      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   th3      TS == Solidity  0x0000000000000000000000000000000000000000000000000000000000000000
+  ok   swapHash TS == Solidity  0xd6496c019d0b92cb8ed8cf28d476e7e8beb35df57da5f94307667dab1342221d
+  ok   tripHash TS == Solidity  0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf
+  ok   specHash TS == Solidity  0x8de04a6462b841a800c61ce7c7f0c8e6a4ba41fa8017775e47c85582007155dd
+  ok   change-proxyadmin-owner: chain state really moved
+  ok   change-proxyadmin-owner: TS changed [fh4,swapHash], Solidity changed [fh4,swapHash], expected [fh4,swapHash]
+[manifest after-change-proxyadmin-owner]
+  ok   TS manifest length 204 == 204
+  ok   tx MockTextResolver.setText(manifest) via eth_sendTransaction status success (block 15)
+  ok   TS resolve() read-back string === written manifest
+  ok   Solidity readManifest() bytes === written manifest
+  ok   parseManifest accepts both read-backs
+  ok   parsed manifest swapHash == on-chain computed swapHash (block 15)
+  ok   parsed manifest tripHash == on-chain computed tripHash (block 15)
+  ok   parsed manifest specHash == on-chain computed specHash (block 15)
+
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g8/e2e-result.json
+G8 RESULT: PASS (0 failed checks)
+anvil stopped
+exit=0
