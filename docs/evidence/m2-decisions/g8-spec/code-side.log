@@ -35,3 +35,5 @@ cast-check: 15/15 cases match, constants match (253 cast invocations, 3.7s, cast
 $ forge test --match-path 'test/m1/*' (contracts)
 Ran 7 test suites in 3.15s (8.71s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
 $ forge test (gates/g8)
+(the pushed version missed this line: the grep pattern said 'suites', forge prints '1 test suite'; re-run Thu Dec  3 21:12:14 UTC 2026)
+Ran 1 test suite in 100.85ms (95.58ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
