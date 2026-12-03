@@ -1,0 +1,47 @@
+# G4 DRY RUN 2026-12-03: no network, no key, no env read
+$ npx tsx gates/ts/scripts/g4-dryrun.ts
+G4 DRY RUN (no network, no key, no env read)
+  ok   base URL https://trade-api.gateway.uniswap.org/v1
+  ok   auth is header x-api-key
+  ok   ChainId enum contains 11155111 (Sepolia)
+  ok   POST /check_approval exists
+  ok   POST /quote exists
+  ok   POST /swap exists
+  ok   schema ApprovalRequest exists
+  ok   ApprovalRequest: required field "walletAddress" present
+  ok   ApprovalRequest: required field "token" present
+  ok   ApprovalRequest: required field "amount" present
+  ok   ApprovalRequest: required field "chainId" present
+  ok   ApprovalRequest: field "walletAddress" exists in the spec
+  ok   ApprovalRequest: field "token" exists in the spec
+  ok   ApprovalRequest: field "amount" exists in the spec
+  ok   ApprovalRequest: field "chainId" exists in the spec
+  ok   ApprovalRequest.chainId = 11155111 is a legal enum value
+  ok   schema QuoteRequest exists
+  ok   QuoteRequest: required field "type" present
+  ok   QuoteRequest: required field "amount" present
+  ok   QuoteRequest: required field "tokenInChainId" present
+  ok   QuoteRequest: required field "tokenOutChainId" present
+  ok   QuoteRequest: required field "tokenIn" present
+  ok   QuoteRequest: required field "tokenOut" present
+  ok   QuoteRequest: required field "swapper" present
+  ok   QuoteRequest: field "type" exists in the spec
+  ok   QuoteRequest.type = "EXACT_INPUT" is a legal enum value
+  ok   QuoteRequest: field "amount" exists in the spec
+  ok   QuoteRequest: field "tokenInChainId" exists in the spec
+  ok   QuoteRequest.tokenInChainId = 11155111 is a legal enum value
+  ok   QuoteRequest: field "tokenOutChainId" exists in the spec
+  ok   QuoteRequest.tokenOutChainId = 11155111 is a legal enum value
+  ok   QuoteRequest: field "tokenIn" exists in the spec
+  ok   QuoteRequest: field "tokenOut" exists in the spec
+  ok   QuoteRequest: field "swapper" exists in the spec
+  ok   QuoteRequest: field "protocols" exists in the spec
+  ok   QuoteRequest.protocols[] "V4" is a legal enum value
+  ok   QuoteRequest: field "hooksOptions" exists in the spec
+  ok   QuoteRequest.hooksOptions = "V4_HOOKS_INCLUSIVE" is a legal enum value
+  ok   QuoteRequest: field "routingPreference" exists in the spec
+  ok   QuoteRequest.routingPreference = "BEST_PRICE" is a legal enum value
+  ok   HooksOptions enum = ["V4_HOOKS_INCLUSIVE","V4_HOOKS_ONLY","V4_NO_HOOKS"]
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g4/dryrun-result.json
+G4 DRY RUN: PASS (0 failed checks)
+exit=0
