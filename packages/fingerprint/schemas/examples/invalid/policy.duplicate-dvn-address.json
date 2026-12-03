@@ -1,0 +1,18 @@
+{
+  "format": "breakwater.policy/1",
+  "triggers": [
+    "newAdmin",
+    "newMinter",
+    "implementationChanged",
+    "unverifiableDiff"
+  ],
+  "dvnAllowlist": [
+    "0x1111111111111111111111111111111111111111",
+    "0x1111111111111111111111111111111111111111"
+  ],
+  "maxPriceImpactBps": 300,
+  "slippageBps": 50,
+  "maxSellAmount": "1000000000000000000000",
+  "deadlineSecs": 120,
+  "dryRun": true
+}
