@@ -1,0 +1,30 @@
+Thu Dec  3 21:40:59 UTC 2026
+# P24 / R29 decided (a), jan 2026-12-04. Walk unchanged (gates/g5/src/G5UpgradePathLib.sol untouched: git diff below is empty).
+# Change 1: gates/g5/foundry.toml adds bytecode_hash = "none" (positive-control token no longer carries a source-dependent IPFS hash).
+diff --git a/gates/g5/foundry.toml b/gates/g5/foundry.toml
+index 7fa8aac..b35fbba 100644
+--- a/gates/g5/foundry.toml
++++ b/gates/g5/foundry.toml
+@@ -14,6 +14,12 @@ evm_version = "cancun"
+ optimizer = true
+ optimizer_runs = 1_000_000
+ via_ir = false
++# P24 / R29 decided (a), 2026-12-04: no IPFS hash in the CBOR metadata trailer. With the default "ipfs", any edit to
++# an imported file (for example contracts/src/lib/FieldIds.sol) changes the hash. The P6 walk can then flag a 0xf4
++# or 0xf2 hash byte and refuse the positive-control token (finding F-R3-1, gate run 3). With "none" the trailer is
++# always a1 64 'solc' 43 00 08 1a 00 0a, which the walk never flags. The real false refusal stays pinned on frozen
++# bytes in test/G5KnownLimitTrailer.t.sol.
++bytecode_hash = "none"
+ auto_detect_remappings = false
+ ffi = false
+ fs_permissions = [
+# Change 2: frozen fixture gates/g5/fixtures/G5MockTokenV2.trailer-f4.runtime.hex = exact runtime of G5MockTokenV2 refused in run 3 (built at 2264304, bytecode_hash ipfs).
+cast keccak of fixture: 0x593e85275115c0b903a9cffff74fa62aedba4e113dee64ed295cb0f84e389091
+# Trailers of all deployed artifacts after forge clean + forge build in gates/g5:
+{'a164736f6c634300081a000a': 59}
+# forge test (gates/g5, local EVM):
+[PASS] test_KnownLimit_fixtureIsTheRecordedHonestToken() (gas: 8233)
+[PASS] test_KnownLimit_honestTokenWithF4InTrailerIsRefused() (gas: 711127)
+[PASS] test_KnownLimit_sameCodeWithAnotherTrailerHashIsAccepted() (gas: 721493)
+[PASS] test_U0Only_plainTokenAccepted() (gas: 2605334)
+Ran 7 test suites in 52.90ms (146.27ms CPU time): 38 tests passed, 0 failed, 0 skipped (38 total tests)
