@@ -1,0 +1,13 @@
+# Breakwater Solidity dependencies, vendored without git (see scripts/vendor-deps.sh).
+# <name> <owner/repo> <commit> <tree-digest> <note>
+# uniswap-hooks v1.1.1 = bd5287c; v4-core, v4-periphery, OZ 5.5.0 and forge-std are the exact
+# commits uniswap-hooks v1.1.1 pins as submodules. permit2 is the commit v4-periphery@7ebd04b pins;
+# solmate is the commit v4-core@d153b04 pins. OZ 4.9.6 = tag v4.9.6.
+uniswap-hooks OpenZeppelin/uniswap-hooks bd5287c4a9f5c22c2393f7587a9b357662916115 d58c42e8b8c22b59ea235381d87b89cdea29f4814555eec33f78c12972be7072 tag:v1.1.1
+v4-core Uniswap/v4-core d153b048868a60c2403a3ef5b2301bb247884d46 ccbc4468cef82d465be3d4f7b33f8532bd2f23b8759cb86f06a0c9e6452ebb5b pinned-by:uniswap-hooks@v1.1.1
+v4-periphery Uniswap/v4-periphery 7ebd04b161745b75ed0c24ba2df3bc7c25f65606 78295ccf5d9a3e74cd87d8dd66a5d0f7e883706496fa02e4251072a997c265d3 pinned-by:uniswap-hooks@v1.1.1(built-upstream-against-v4-core@59d3ecf)
+openzeppelin-contracts OpenZeppelin/openzeppelin-contracts fcbae5394ae8ad52d8e580a3477db99814b9d565 72cd8c8995c694c00f817e260e4b2bdc3ea685e2e73dff8f96cc2b343d2c5e0d tag:v5.5.0,pinned-by:uniswap-hooks@v1.1.1
+openzeppelin-contracts-4.9.6 OpenZeppelin/openzeppelin-contracts dc44c9f1a4c3b10af99492eed84f83ed244203f6 2c269839886eb513c2bb2e16ba13c9dd4e712ec1b360387631d1a1f4d16ab575 tag:v4.9.6(remapped-as-oz49/)
+forge-std foundry-rs/forge-std a6d71da563bbb8d6eef8fbec3a16c61c603d2764 3ee0e44642f429ff4600abfd1169fc0eecb350acf3ed9a6f6f0bcec23d850320 pinned-by:uniswap-hooks@v1.1.1
+permit2 Uniswap/permit2 cc56ad0f3439c502c246fc5cfcc3db92bb8b7219 472035f7a7a5afc5136510333848307789933fbc1846ab8abe388ed27b94bf28 pinned-by:v4-periphery@7ebd04b
+solmate transmissions11/solmate 4b47a19038b798b4a33d9749d25e570443520647 44b2b78db21caa2128fc11ca559953c6b3ca5382613bf9be59bb7345f29f2874 pinned-by:v4-core@d153b04

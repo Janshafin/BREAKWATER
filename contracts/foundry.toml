@@ -1,0 +1,37 @@
+# Breakwater contracts (BUILD_PLAN Step 2; Plan v3 authoritative where they differ).
+# Profiles:
+#   default : src + test/m1      -> must be green at M1 (the CI gate)
+#   pending : src + test/pending -> tests-first for M3/M4; EXPECTED to fail until those milestones
+[profile.default]
+src = "src"
+test = "test/m1"
+script = "script"
+out = "out"
+cache_path = "cache"
+libs = ["lib"]
+solc = "0.8.26"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1_000_000          # hook is called often, deployed once
+via_ir = false                      # record here if stack-too-deep ever forces it
+auto_detect_remappings = false      # remappings.txt is the single source of truth
+ffi = false
+fs_permissions = [
+  { access = "read", path = "../packages/fingerprint/vectors.json" },
+  { access = "read", path = "./config" },
+]
+
+[profile.pending]
+test = "test/pending"
+out = "out-pending"
+cache_path = "cache-pending"
+
+[fuzz]
+runs = 1000
+
+[invariant]
+runs = 256
+depth = 64
+
+[fmt]
+line_length = 120
