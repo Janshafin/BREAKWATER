@@ -13,7 +13,9 @@ interface IManifestReaderHarness {
     ///         Bounded manual ABI decode (`bytes` → `string`), then the fixed-offset 204-char parse of §3.5.
     ///         Any failure (zero/expired registry or resolver, revert, OffchainLookup, gas exhaustion,
     ///         returndata > 1024, malformed ABI, malformed manifest) returns `ok = false`.
-    function read(address rootRegistry, string[] calldata labels, bytes calldata dnsName, bytes32 node)
+    ///         M3 change (P9 with the `labels` binding, C5): the input is `labels` only. `dnsName` and `node` are
+    ///         derived from the labels inside the library and are never separate inputs.
+    function read(address rootRegistry, string[] calldata labels)
         external
         view
         returns (bool ok, bytes32 swapHash, bytes32 tripHash, bytes32 specHash);

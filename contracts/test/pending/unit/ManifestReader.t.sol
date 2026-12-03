@@ -66,7 +66,7 @@ contract ManifestReaderPendingTest is HarnessSuite {
     }
 
     function _read() internal view returns (bool ok, bytes32 s, bytes32 t, bytes32 p) {
-        return h.read(address(root), labels, dnsName, node);
+        return h.read(address(root), labels);
     }
 
     function _assertNotOk(string memory why) internal view {
@@ -168,9 +168,9 @@ contract ManifestReaderPendingTest is HarnessSuite {
     }
 
     function test_M3_MR11_zeroOrCodelessRootIsNotOk() public requiresHarness {
-        (bool ok,,,) = h.read(address(0), labels, dnsName, node);
+        (bool ok,,,) = h.read(address(0), labels);
         assertFalse(ok, "zero root");
-        (ok,,,) = h.read(makeAddr("codelessRoot"), labels, dnsName, node);
+        (ok,,,) = h.read(makeAddr("codelessRoot"), labels);
         assertFalse(ok, "codeless root");
     }
 
@@ -185,24 +185,34 @@ contract ManifestReaderPendingTest is HarnessSuite {
     function test_M3_MR13_loopingResolverIsNotOkAndBounded() public requiresHarness {
         resolver.setMode(MockEnsResolver.Mode.LOOP);
         uint256 g0 = gasleft();
-        (bool ok,,,) = h.read{gas: 20_000_000}(address(root), labels, dnsName, node);
+        (bool ok,,,) = h.read{gas: 20_000_000}(address(root), labels);
         uint256 used = g0 - gasleft();
         assertFalse(ok);
         assertLe(used, 600_000, "ENS reads must be gas-capped (ENS_GAS), not bounded by the caller's budget");
     }
 
-    function test_M3_MR14_wrongNodeIsNotOk() public view requiresHarness {
-        (bool ok,,,) = h.read(address(root), labels, dnsName, keccak256("bw.pending.other-node"));
+    /// @notice M3 expectation change (P9): `node` is no longer an input. The test now proves the reader asks for the
+    ///         node it derives from `labels`: with the record stored only under another node, the read is not ok.
+    function test_M3_MR14_wrongNodeIsNotOk() public requiresHarness {
+        _setRecord("");
+        resolver.setText(keccak256("bw.pending.other-node"), Ref.MANIFEST_KEY, valid);
+        (bool ok,,,) = h.read(address(root), labels);
         assertFalse(ok, "record read under the wrong node");
     }
 
-    function test_M3_MR15_wrongDnsNameIsNotOk() public view requiresHarness {
+    /// @notice M3 expectation change (P9): `dnsName` is no longer an input. The test now proves `resolve()` receives
+    ///         the DNS name derived from `labels`: a resolver that requires another name answers nothing.
+    function test_M3_MR15_wrongDnsNameIsNotOk() public requiresHarness {
         string[] memory other = new string[](3);
         other[0] = "dot";
         other[1] = "issuer";
         other[2] = "eth";
-        (bool ok,,,) = h.read(address(root), labels, Ref.dnsEncode(other), node);
+        resolver.setExpectedName(Ref.dnsEncode(other));
+        (bool ok,,,) = h.read(address(root), labels);
         assertFalse(ok, "resolve() must receive the DNS-encoded name");
+        resolver.setExpectedName(dnsName);
+        (ok,,,) = h.read(address(root), labels);
+        assertTrue(ok, "control: the derived name is accepted");
     }
 
     // ------------------------------------------------------------------ format (§3.5)

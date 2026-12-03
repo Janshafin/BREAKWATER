@@ -24,3 +24,15 @@ Unchanged, but they now pass for a different reason (U2 is refused by class befo
 `test_M3_U_assertReadableRefusesUupsToken`, the U2 half of `test_M3_U_assertReadableRefusesTokenCodehashMismatch`,
 `test_M3_U_assertReadableRefusesProxyAdminCodehashMismatch`,
 `test_M3_U_assertReadableRefusesAProxyAdminThatDoesNotAdministerTheToken`.
+
+## unit/ManifestReader.t.sol and harness/IManifestReaderHarness.sol
+
+After: `manifestreader-unit.txt` (27/27). No before-change run exists: the old harness signature cannot be implemented
+by a labels-only library, so the interface change came first (P9 is on the approved list).
+
+| Test / file | Old | New | Reason |
+|---|---|---|---|
+| `IManifestReaderHarness.read` | `(rootRegistry, labels, dnsName, node)` | `(rootRegistry, labels)` | P9 (C5): inputs take `labels` only |
+| every `h.read(...)` call (MR11, MR13, `_read`) | four arguments | two arguments | P9 |
+| `test_M3_MR14_wrongNodeIsNotOk` | passes a wrong `node` argument | stores the record only under another node; the read must be not-ok | P9: node is derived, so the test proves the derived node is the one asked for |
+| `test_M3_MR15_wrongDnsNameIsNotOk` | passes a wrong `dnsName` argument | the resolver requires another DNS name, so the read is not-ok; control with the derived name is ok | P9 |
