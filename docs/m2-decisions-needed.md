@@ -1,10 +1,10 @@
 # M2: decisions needed from the user
 
-**Status:** Revised 2026-12-04 after jan's decisions. §0 is the register: each row is **DECIDED** (with its source), **OPEN** (needs jan) or **BLOCKED** (waits on something outside jan's control). The DECIDED rows are applied to the gate code and the docs, but `docs/interfaces.md` is still unedited; it changes only at G-8. Below §0 is the analysis that led to the decisions, kept for the record. Where it says "Recommendation (not applied)", the §0 status wins.
+**Status:** Revised 2026-12-04 after jan's decisions. §0 is the register: each row is **DECIDED** (with its source), **OPEN** (needs jan) or **BLOCKED** (waits on something outside jan's control). The DECIDED rows are applied to the gate code and the docs, and since 2026-12-04 to `docs/interfaces.md` (commit 91c78bf, G-8; the D1–D4 team approval, R22b, is still pending). Earlier wording, kept for the record: `docs/interfaces.md` was then still unedited; it changes only at G-8. Below §0 is the analysis that led to the decisions, kept for the record. Where it says "Recommendation (not applied)", the §0 status wins.
 
 ## 0. Decision register (2026-12-04)
 
-**Update 2026-12-04 (second directive):** jan decided R10–R17, R21, R26 and R27, quoted in the rows below (source "jan 2026-12-04").
+**Update 2026-12-04 (second directive):** jan decided R10–R17, R21, R26 and R27, quoted in the rows below (source "jan 2026-12-04"). **Still OPEN:** R22b, R23, R26b, R28 and R29 (new: finding F-R3-1 from gate run 3). **BLOCKED:** R24.
 
 **Sources:**
 - **[D]** jan's directive of 2026-12-03, section "APPROVED DECISIONS" (quoted).
@@ -40,6 +40,7 @@
 | R26 | Liveness above the cap: a role set grown past 10 pauses swaps, permanently even after notice; LP removal still works (U-9, R2-5) | **DECIDED** (jan 2026-12-04) | "R26: record 'a role set grown past 10 pauses swaps; LP removal still works' as a known limit in the README." Applied in README "Known limits" |
 | R26b | U-9's other half: the 30k gas cap per getter (a getter that needs more is `FieldUnreadable`). It matters for F3 (Safe owners), which the MVP does not read | **OPEN** | Not covered by jan's R26 wording |
 | R28 | P1 / P2 (DOC-ONLY: Sepolia RootRegistry address, live bytecode matches `07e55a0`), which would close Q2 and the live part of Q1 | **OPEN** | Not in jan's R16 list, so not applied; Q2 stays open in `interfaces.md` |
+| R29 | P24: the P6 opcode walk falsely refuses an honest token when its CBOR metadata hash puts `0xf4`/`0xf2` at an opcode-aligned position (finding F-R3-1, found in run 3). Accept as a known false refusal, or specify a **verified** trailer rule | **OPEN** | New on 2026-12-04, so no decision covers it. Evidence: `docs/evidence/m2-decisions/g5-metadata/`. The G5 gate is red until this is decided |
 | R27 | Coverage of CALL-based facade tokens (S-12; re-opens the upgrade paths, R2-2) | **DECIDED** (jan 2026-12-04) | "R27: document facade-token coverage as not claimed." |
 
 **Labels:**

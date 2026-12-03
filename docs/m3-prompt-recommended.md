@@ -29,6 +29,7 @@ Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the so
 | G-17b | The 30k gas cap per getter (U-9; F3, not read in the MVP) | R26b | **OPEN** | Blocks M3 |
 | G-18 | CALL-based facade coverage (S-12, R2-2) | R27 | **DECIDED** (jan 2026-12-04) | Not claimed (README "Known limits") |
 | G-19 | P1 / P2 (Sepolia RootRegistry address; closes Q2) | R28 | **OPEN** | Blocks M3 |
+| G-20 | P24: the P6 walk's false refusal through the metadata trailer (F-R3-1) | R29 | **OPEN** | Blocks M3 (the constructor's C1 depends on it) |
 | G-16 | M2b live gates (G1, G4) | R24 | **BLOCKED** ("APPROVE M2b") | Does not block M3 |
 
 ---
