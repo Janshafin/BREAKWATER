@@ -79,7 +79,7 @@ The rows above are unchanged. This table records where each item that was not cl
 | U-1, U-3 | **Superseded figures:** the S-4 fix adds +32 gas to every non-NOOP cell (MVP 59,123; no-F3/F9 87,192; TA full 140,651; 8+8 MVP 119,586). The +4,654–4,659 per member and the 9,009–9,011 in-pool delta are unchanged | `docs/evidence/g7/g7-post-s4.log` |
 | U-2 | **OPEN (P14)**: TA full is 131,720 in pool and 140,729 not in pool (post-S-4) | same |
 | U-4, U-5 | **DOCUMENTED**, unchanged | — |
-| U-9 | **FIXED in the G7 stub by the P13 cap (DECIDED by jan: 10 members in total).** 9 and 10 members accepted, 11 refused at deploy, grown to 11 fails closed with LP removal working (`G7RoleCapTest`, `docs/evidence/g7/g7-cap-u0.log`). The LP-exit half was first verified by `test_S_LPexit_nineMinters_…`, now `test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks` | `gates/g3g7/test/G7ReviewerS.t.sol` |
+| U-9 | **Cap DECIDED (P13: 10 members in total) and applied in the G7 stub; not FIXED** (reviewer 2, R2-5): above the cap every swap still reverts, permanently, even after notice, and the 30k getter limit is not addressed. **Both stay OPEN.** 9 and 10 members accepted, 11 refused at deploy, grown to 11 fails closed with LP removal working (`G7RoleCapTest`, `docs/evidence/g7/g7-cap-u0.log`). The LP-exit half was first verified by `test_S_LPexit_nineMinters_…`, now `test_S_LPexit_elevenMembers_swapsRevert_removalStillWorks` | `gates/g3g7/test/G7ReviewerS.t.sol` |
 
 ---
 
@@ -146,3 +146,11 @@ The rows above are unchanged. This table records where each item that was not cl
 | `gates/run-gates.sh` | **0** | every line PASS, except G7 TA full = FAIL-AS-RECORDED (`140651 > 135000`). G1 dry run passed on the first attempt | `docs/evidence/m2-final/run-gates-post-s.log` |
 
 The details are in `docs/gates.md`, section "Final full run after reviewer S". **J-6 is closed by this run.**
+
+## Reviewer 2 (2026-12-04): the decision fixes, `ef0841c..HEAD`
+
+Full report and the disposition of each finding: `docs/evidence/reviewer-2/report.md`. No CRITICAL or MAJOR finding.
+- **FIXED with a test:** R2-1 (a codeless address or precompile was accepted as U0) and R2-3 (the asserted gas used the sort's best case; the worst case at the cap is 87,508, PASS).
+- **Docs corrected:** R2-2 (the facade route re-opens the upgrade paths), R2-5 (U-9 is decided, not fixed) and R2-6 (F7 bounds the **net** increase).
+- **Documented:** R2-4 (above the cap the error can be `FieldUnreadable(1)`).
+- **Recorded for M3:** R2-7. **Accepted as is:** R2-8. **Fixed:** R2-9.

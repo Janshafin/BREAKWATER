@@ -23,7 +23,9 @@ Statuses mirror `docs/m2-decisions-needed.md` §0, the register, which is the so
 | G-12 | P18 and P19 | R13, R14 | **OPEN** | Blocks M3 |
 | G-13 | `docs/interfaces.md` external change: whitespace only (`docs/evidence/external-changes/external-changes.txt`) | R21 | **OPEN** (acknowledgement only) | Blocks M3 (cheap) |
 | G-14 | RISK_REGISTER and the Plan file (outside the repo): apply the R7 wording, U2-a and the cap | R23 | **OPEN** | Blocks M3 |
-| G-15 | Reviewer 2 findings on the decision fixes | R25 | see the register | Any OPEN row blocks M3 |
+| G-15 | Reviewer 2 findings on the decision fixes | R25 | **DECIDED** ([T]) | R2-7 below |
+| G-17 | Liveness above the cap; the 30k getter limit (U-9, R2-5) | R26 | **OPEN** | Blocks M3 |
+| G-18 | CALL-based facade coverage (S-12, R2-2) | R27 | **OPEN** | Blocks M3 |
 | G-16 | M2b live gates (G1, G4) | R24 | **BLOCKED** ("APPROVE M2b") | Does not block M3 |
 
 ---
@@ -47,7 +49,7 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
   - Start from the reviewed G2/G5 spikes, but rewrite them as production code with NatSpec. Do not copy test scaffolding.
 - **`BreakwaterHook`:**
   - Permissions: **3 flags** (DECIDED, G-4).
-  - Upgrade classes: **U0 only** (DECIDED, G-10); U1, U2, U3 and U4 revert `UnreadableUpgradePath` at deploy. Port `gates/g5/test/G5U0Only.t.sol` and `G5ReviewerS_*.t.sol` against the real hook; the attack must be refused at deploy.
+  - Upgrade classes: **U0 only** (DECIDED, G-10); U1, U2, U3 and U4 revert `UnreadableUpgradePath` at deploy. The **constructor** must refuse unless the class is U0, the token has code, and the P6 walk passes (reviewer 2 R2-1, R2-7: in M2 this lives only in a gate fixture). Port `gates/g5/test/G5U0Only.t.sol` and `G5ReviewerS_*.t.sol` against the real hook; the attack must be refused at deploy.
   - The constructor runs validity rules V1–V12 plus the approved additions:
     - [P4: the T/P floor outside chains 11155111/31337];
     - P6: the U0 opcode walk with the 7702 check (DECIDED, G-5);
@@ -62,6 +64,7 @@ ROLE: lead engineer for Breakwater, continuing from the M2 state in this directo
 - **Mine the REAL CREATE2 salt** against the final init code and the Sepolia PoolManager (G3 method). Record it.
 - **Gas CI** using the G7 method: pools in setUp, **the measured swap in a later block than pin/poke** (U-1), `vm.snapshotState` per swap, every account cooled, the hookless twin.
   - Measure at the **maximum** role-member count the hook accepts (10), on both settlement paths (token in pool, and claims or middle hop). The stub baseline is MVP_U0 67,639 at 10 members, not in pool (`docs/evidence/m2-decisions/g7-figures.log`).
+  - Include the **worst sort order** at the cap (10 members of one role, descending addresses; reviewer 2 R2-3: 87,508 on the stub, headroom 17,492).
   - Fail CI if the MVP overhead exceeds 105k at that cap (target DECIDED unchanged).
   - Include the real pool-state SLOADs the stub skipped (U-4).
   - Report the TA-full number honestly. Do not change targets.

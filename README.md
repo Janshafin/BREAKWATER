@@ -12,7 +12,7 @@ Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and th
 |---|---|---|---|
 | A swap reverts when admins or minters drift without notice (Hyperbridge pattern) | F1/F2 in `beforeSwap` | S2 (`contracts/test/pending`) | PLANNED |
 | A swap reverts when a mint above the F7 cap, or a minter added without notice, reaches the pool (Ankr pattern, mint half). **The upgrade half is withdrawn:** U2 tokens are refused in the MVP (decision U2-a, reviewer S finding S-1) | F2, F7 | S1 (expectation change under U2-a), S3 | PLANNED |
-| Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; minting through it is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged are not bounded | LeakyBucket | S3 | PLANNED |
+| Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase between observations is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered | LeakyBucket | S3 | PLANNED |
 | A change can't take effect before the notice period T | pending manifest + clock | S4, S5, D5–D7 | PLANNED |
 | ENS is never read in the swap path | `ManifestReader` only in poke/reopen/constructor | D1–D4 | PLANNED |
 | The hook never blocks liquidity removal | no remove permission | A1–A4 | PLANNED |

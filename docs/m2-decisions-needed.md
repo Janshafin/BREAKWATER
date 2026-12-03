@@ -33,7 +33,9 @@
 | R22 | D1–D4 review `interfaces.md` and apply the approved proposals (G-8) | **OPEN** | Needs the team after R10–R17 |
 | R23 | RISK_REGISTER and the Plan file: apply the R7 wording and R1/R3/R4 | **OPEN** | Both files are outside this repository, so I could not edit them |
 | R24 | M2b live gates (G1 ENS write, G4 Trading API) | **BLOCKED** | Need "APPROVE M2b", an API key and Terms (HTTP 403). Not needed for M3 |
-| R25 | Reviewer 2 findings on these fixes | see `docs/evidence/reviewer-2/report.md` | Rows added below after the review |
+| R25 | Reviewer 2 findings on these fixes (R2-1 … R2-9) | **DECIDED** under [T] task 8 ("fix or document") | R2-1, R2-3, R2-9 fixed with tests; R2-2, R2-5, R2-6 docs corrected; R2-4 documented; R2-7 recorded for M3; R2-8 accepted. `docs/evidence/reviewer-2/report.md` |
+| R26 | Liveness above the cap (a set grown past 10 pauses swaps permanently, even after notice) and the 30k getter limit (U-9, R2-5) | **OPEN** | Not in [D]; the cap was decided, its liveness consequence was not |
+| R27 | Coverage of CALL-based facade tokens (S-12; re-opens the upgrade paths, R2-2) | **OPEN** | Documented as not claimed; a mitigation would be a new proposal |
 
 **Labels:**
 - **MEASURED:** printed by a command whose raw output is saved.
@@ -76,7 +78,8 @@
 | 2 + 8 = 10 | in pool | 65,056 | 83,013 | 111,166 | 164,881 |
 
 - **Per member:** MVP_U0 +4,062; U2 configurations +4,660–4,665.
-- **Headroom at the cap** (DERIVED): 105,000 − 67,639 = **37,361 gas** for M3's extra reads (U-4, ESTIMATE +4,200) and any P18/P19 logic.
+- **Worst case at the cap** (reviewer 2, R2-3; MEASURED, `docs/evidence/reviewer-2/g7-after-r2-fixes.log`): 10 members of one role in descending order cost **87,508** (0+10) / 87,504 (10+0), PASS ≤ 105k. The ascending figures above are the sort's best case.
+- **Headroom at the cap** (DERIVED from the worst case): 105,000 − 87,508 = **17,492 gas** for M3's extra reads (U-4, ESTIMATE +4,200) and any P18/P19 logic.
 - **What changed the U2 figures:** the cap check and P22 (+230 and +276 on TA full). The U2 rows are records of a class the MVP refuses. A TA configuration on a U0 token was **not measured**.
 
 ### 1.1 What was measured before the decisions (MEASURED, `g7-post-s4.log`; STUB hook, real local v4 PoolManager)
