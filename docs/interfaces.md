@@ -12,6 +12,11 @@
 > | D4 | pending |
 >
 > Until then, any change is allowed, but every change must regenerate the vectors and keep all three implementations green (Solidity, TypeScript/viem, `cast`).
+>
+> **Applied 2026-12-04 (G-8), by jan's decisions** (register: `docs/m2-decisions-needed.md` §0; proposals: `docs/m2-proposed-interface-changes.md`). The team approval above is still pending.
+> - **Applied:** P3, P4, P5, P6 (with S-2 and R2-1), P7, P9 (with the `labels` binding), P10, P11, P13, P15, P17 + F7-c + P23, P18 (conditional on M3 gas), P19 (deferred note only), P20, P21 and P22.
+> - **Withdrawn:** P12, P16. **Not applied:** P1, P2 (not decided).
+> - **No encoding or ABI change.** The vectors regenerate byte-identical except one description string. The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
 
 **Sources, in order of precedence:**
 1. Plan v3 (`kind-crunching-wren…md`) §C, §D, §F, §J and the N-notes.
@@ -30,7 +35,7 @@ Where they disagree, Plan v3 wins. Every deviation is listed in §10.
 | F1 | 1 | ADMIN_SET | swap | self-reported | **required, always present** |
 | F2 | 2 | MINTER_SET | swap | self-reported | required for AccessControl tokens (`HAS_MINTERS`) |
 | F3 | 3 | SAFE_CONFIG | swap | authoritative (singleton pinned) | cut (P3), masked |
-| F4 | 4 | UPGRADE_PATH | swap | authoritative | **required, always present**, U0 or U2 only |
+| F4 | 4 | UPGRADE_PATH | swap | authoritative | **required, always present**, U0 only (P15) |
 | F5 | 5 | LZ_DELEGATE | swap | authoritative | cut (P3), masked |
 | F6 | 6 | LZ_RECEIVE_LIB | swap | authoritative | cut (P3), masked |
 | F7 | 7 | SUPPLY_VELOCITY | rule (not hashed) | rule | required (LeakyBucket) |
@@ -47,7 +52,7 @@ Where they disagree, Plan v3 wins. Every deviation is listed in §10.
   - `U3 = 3` GLASS;
   - `U4 = 4` TIMELOCKED.
 
-  The MVP hook constructor accepts only U0 and U2. U1, U3 and U4 exist in the encoding so the format never changes.
+  The MVP hook constructor accepts **only U0** (P15, decision U2-a: the ProxyAdmin owner can make every U2 read return the pinned values, reviewer S finding S-1). U1–U4 stay in the encoding so the format never changes.
 - **Rule fields** F7, F8 and F9 are not fingerprints. They never enter `swapHash`, but their parameters are in `specHash`.
 
 **Constants** (`contracts/src/lib/FieldIds.sol` == `packages/fingerprint/src/fields.ts`):
@@ -60,10 +65,10 @@ Where they disagree, Plan v3 wins. Every deviation is listed in §10.
 | `MINTER_ROLE` | `keccak256("MINTER_ROLE")` |
 | `DEFAULT_ADMIN_ROLE` | `0x00…00` |
 | `GETTER_GAS` | `30_000` |
-| `ENS_GAS` | `120_000` |
+| `ENS_GAS` | `120_000` (P11: kept) |
 | `MAX_RET` | `1024` (bytes) |
 | `MAX_RET_LZ_CONFIG` | `2048` (bytes; `getConfig` only, P3) |
-| `MAX_ROLE_MEMBERS` | `8` |
+| `MAX_ROLE_MEMBERS` | `10`: admins + minters **in total** (P13; was 8 per set) |
 | `MAX_SAFE_OWNERS` | `10` |
 | `MAX_MODULES` | `10` |
 | `MAX_EIDS` | `2` |
@@ -83,7 +88,7 @@ Where they disagree, Plan v3 wins. Every deviation is listed in §10.
 
 Bits 6–15 must be 0.
 
-**Validity rules V1–V12.** These are checked by the hook constructor (M3, `InvalidSpec()`) and by `validateSpec` in TypeScript. The encoders themselves never enforce them.
+**Validity rules V1–V14.** These are checked by the hook constructor (M3, `InvalidSpec()`) and by `validateSpec` in TypeScript. The encoders themselves never enforce them.
 - V1. `fieldMask & ~0x3f == 0`.
 - V2. `ADMIN_OWNABLE` ⇒ `!HAS_MINTERS`. Ownable tokens have no role sets, so F2 is masked.
 - V3. `HAS_OAPP` ⇔ `1 ≤ eids.length ≤ 2`. `!HAS_OAPP` ⇒ `oapp == endpoint == 0` and `eids == []`.
@@ -101,14 +106,26 @@ Bits 6–15 must be 0.
   - `HAS_SAFE` ⇒ `safe ≠ 0` and `pinnedCodehashes[2] ≠ 0`;
   - `HAS_OAPP` ⇒ `oapp ≠ 0` and `endpoint ≠ 0`;
   - `HAS_CUSTODY` ⇒ `custodyWindow > 0`, and no custody address is 0.
+- V13 (P4; closes Q6). `T ≥ 3600` and `P ≥ 600`, except on `chainId` 11155111 (Sepolia) and 31337 (local), where `T ≥ 60` (and V11's `P > 0`).
+- V14 (P17, width). `velocityCap < 2^96`, so the F7 bucket fits its packed word.
+
+**Constructor checks that need chain reads or constructor inputs** (M3; not in `validateSpec`, which sees only the spec). They run after V1–V14:
+- **C1 (P6 with S-2 and R2-1; closes Q4).** For U0 the token must have code, must not be an EIP-7702 delegation designator (`0xef0100 ‖ address`), and its runtime code must contain no `DELEGATECALL` or `CALLCODE` (an opcode walk that skips PUSH data). Otherwise `UnreadableUpgradePath()`. Measured worst case about 3.0M gas once (G5). It falsely refuses some tokens (for example OZ `ERC20 + Multicall`).
+- **C2 (P15).** `upgradeClass ≠ U0` gives `UnreadableUpgradePath()`.
+- **C3 (P13).** `DEFAULT_ADMIN_ROLE` members + `MINTER_ROLE` members `≤ MAX_ROLE_MEMBERS` (10 in total), else `UnsupportedToken()`. At swap time a count above the cap is `FieldUnreadable(1)` or `FieldUnreadable(2)` (§11).
+- **C4 (P20, F2 mask guard).** If F2 is masked (`!HAS_MINTERS`) on an AccessControl token, `getRoleMemberCount(MINTER_ROLE)` must be 0, else `UnsupportedToken()` (the error is a choice made here; P20 names none).
+- **C5 (P9 with the `labels` binding, S-6).** The constructor takes the issuer name as `labels` only, derives the DNS-encoded name and `namehash(labels)` on chain, and requires `namehash(labels) == ensNode` in MANAGED mode, else `InvalidSpec()`. `dnsName` and `node` are never separate inputs.
+- **C6 (P10).** At most 3 labels, else `InvalidSpec()`.
+- **C7 (P17, width).** `totalSupply < 2^127` whenever F7 reads it, else `FieldUnreadable(7)`.
+- **F7-c is a deploy policy, not a constructor check** (P17). A token with a permissionless mint path (OFT inbound, wrappers, LSTs) is not supported unless the spec sets `HAS_EPOCH`. No constructor can detect such a path, so the `bw` CLI and the README state the rule; it is not enforced on chain.
 - **Constructor errors** (Plan v3 §F.1 and BUILD_PLAN Step 9 take precedence):
-  - a V1–V12 violation, or a non-zero band or reopen-fee parameter, gives `InvalidSpec()`;
-  - **Precedence (PROPOSED, M1 review):** these pure checks run **before** any deploy-time external read. So a spec that breaks V1–V12 gives `InvalidSpec()` even when a later read would also fail (for example U2 with `aux = 0`). The one exception is an `upgradeClass` in 0..4 but outside {U0, U2}, which keeps `UnreadableUpgradePath()` per Plan v3 §F.1;
-  - an `upgradeClass` outside {U0, U2}, or a codehash mismatch at deploy, gives `UnreadableUpgradePath()`;
-  - `fieldMask` bits outside the MVP set (`HAS_SAFE`, `HAS_OAPP`, `HAS_CUSTODY`), or a token shape the MVP can't read (for example more than 8 role members at deploy), gives `UnsupportedToken()`.
+  - a V1–V14 violation, C5 or C6, or a non-zero band or reopen-fee parameter, gives `InvalidSpec()`;
+  - **Precedence (PROPOSED, M1 review):** these pure checks run **before** any deploy-time external read. So a spec that breaks V1–V14 gives `InvalidSpec()` even when a later read would also fail (for example U2 with `aux = 0`). The one exception is an `upgradeClass` in 0..4 other than U0, which keeps `UnreadableUpgradePath()` per Plan v3 §F.1 and P15;
+  - an `upgradeClass` other than U0, a codehash mismatch at deploy, or a C1 failure gives `UnreadableUpgradePath()`;
+  - `fieldMask` bits outside the MVP set (`HAS_SAFE`, `HAS_OAPP`, `HAS_CUSTODY`), or a token shape the MVP can't read (C3: more than 10 role members in total at deploy; C4), gives `UnsupportedToken()`.
 - **MVP-deployable** (Plan v3) additionally requires:
   - `fieldMask ⊆ {HAS_EPOCH, ADMIN_OWNABLE, HAS_MINTERS}`;
-  - `upgradeClass ∈ {U0, U2}`;
+  - `upgradeClass == U0` (P15; was {U0, U2});
   - `maxDropTicks == bandWindow == 0`;
   - `baseFeePips == 3000`;
   - `reopenFeeStartPips == reopenDecaySecs == 0`.
@@ -181,6 +198,7 @@ specHash = keccak256(abi.encode(<the 29 parameters of §4, in that order>))     
 - Exactly 204 ASCII characters, with lowercase hex only.
 - `:` at offsets 3, 70 and 137. `0x` at offsets 4, 71 and 138.
 - Any deviation means "no manifest" (fail-frozen).
+- **A manifest in which any of the three hashes is `bytes32(0)` is malformed** (P21, reviewer S finding S-8): zero is the "none" sentinel. Parsers return "no manifest", and formatters refuse to produce one.
 - Compare decoded hashes, never strings.
 
 ## 4. Spec parameters (the `specHash` list, in order)
@@ -196,12 +214,12 @@ This is the TA §4 order verbatim, with `fieldMask` appended as parameter 29.
 | 5 | `endpoint` | `address` | `0` | `0` unless `HAS_OAPP` |
 | 6 | `eids` | `uint32[]` | `[]` | `[]` unless `HAS_OAPP` |
 | 7 | `safe` | `address` | `0` | `0` unless `HAS_SAFE` |
-| 8 | `aux` (TA: `proxyAdmin`) | `address` | U2: ProxyAdmin; U0: `0` | U1: beacon; U4: timelock; U0/U3: `0` |
+| 8 | `aux` (TA: `proxyAdmin`) | `address` | `0` (U0; P15) | U1: beacon; U4: timelock; U0/U3: `0` |
 | 9 | `T` (notice, s) | `uint64` | demo 300 | — |
 | 10 | `Q` (quarantine limit, s) | `uint64` | demo 720 | — |
 | 11 | `P` (heartbeat, s) | `uint64` | demo 150 | — |
 | 12 | `mode` | `uint8` | 0 MANAGED / 1 SNAPSHOT | — |
-| 13 | `upgradeClass` | `uint8` | 0 or 2 | — |
+| 13 | `upgradeClass` | `uint8` | 0 (U0 only, P15) | — |
 | 14 | `pinnedCodehashes` | `bytes32[3]` | `[tokenCodehash, auxCodehash, 0]` | `[1] = 0` for U0/U3; `[2]` = Safe singleton codehash only if `HAS_SAFE` |
 | 15 | `custody` | `address[]` | `[]` | `[]` unless `HAS_CUSTODY` |
 | 16 | `custodyCaps` | `uint256[]` | `[]` | parallel to `custody` |
@@ -306,6 +324,10 @@ The demo values come from Plan v3 §F.2. They are "demonstration values, not rec
 13. A masked mutation of case 1 (`raw.f0.epoch` set while `HAS_EPOCH` is off): the hashes equal case 1.
 14. A mutation of case 2 for the ANKR attack (U2 `implementation` changed): only `fh4`, `swapHash` and the manifest change.
 15. Case 2 in SNAPSHOT mode (`mode = 1`, `ensNode = rootRegistry = 0`): only `specHash` and the manifest change.
+
+**Since P15 and P17 (2026-12-04), unchanged bytes:** the cases stay **encoding** vectors.
+- The U2 cases (2, 3, 4, 12, 14, 15) are no longer MVP-deployable.
+- Case 11 (`velocityCap = 2^256−1`; 8 + 8 role members) is no longer spec-valid (V14), and its member count exceeds the hook's cap of 10 (C3). It remains the encoding-width case.
 
 **Verification (all must agree byte for byte).** The vectors are **generated** by TypeScript/viem (`scripts/gen-vectors.ts`). Two implementations that share no code with the generator re-derive them independently:
 - (a) Solidity, `contracts/test/m1/FingerprintVectors.t.sol`, using `contracts/src/lib/FingerprintEncoding.sol`. It was written from this document without reading the TS code.
@@ -450,12 +472,31 @@ A local configuration file. It is never published to ENS.
   - Source: `ensdomains/contracts-v2@07e55a0` `IRegistry.sol` L11/L16.
   - Detail: `docs/upstream-interfaces.md`.
   - Still open at M2 (G2, X11): whether the **deployed** Sepolia contracts match this source.
-- **Q2.** The Sepolia RootRegistry full address is not yet confirmed (BUILD_PLAN G2). The vectors use synthetic addresses only.
+- **Q2.** The Sepolia RootRegistry full address is not yet confirmed (BUILD_PLAN G2). The vectors use synthetic addresses only. (M2 found it, proposal P1, but P1 is not decided, so Q2 stays open.)
 - **Q3.** The keeper may need an explicit `quarantineField` in `Status`. Today it reads it from the `Quarantined` event.
-- **Q4. UUPS proxy declared as U0** (from the tests-first review, A-U4). U0 pins only `EXTCODEHASH(token)`, and a UUPS proxy's codehash never changes when it is upgraded. Decide whether U0 must also require empty ERC-1967 implementation and admin slots at deploy. Without that check, a UUPS token could pass as "immutable".
-- **Q5. Payload of `ControlDrift(F4)`.** The pending tests assume:
+- **Q4. CLOSED by P6 (C1 in §2).** UUPS proxy declared as U0 (from the tests-first review, A-U4). U0 pins only `EXTCODEHASH(token)`, and a UUPS proxy's codehash never changes when it is upgraded. Decide whether U0 must also require empty ERC-1967 implementation and admin slots at deploy. Without that check, a UUPS token could pass as "immutable".
+- **Q5. CLOSED by P3 (§11): field hashes always.** Payload of `ControlDrift(F4)`. The pending tests assume:
   - the library-level codehash check carries raw codehashes `(pinned[0], EXTCODEHASH(token))` (A-U1);
   - hook-level drift carries the field hashes `fh_i` (A-H1).
 
   Decide on one convention, or document both in NatSpec.
-- **Q6. Minimum notice period.** V11 forbids only `T = 0` and `P = 0`. Decide whether the hook enforces a floor (for example T ≥ 1 h for production), with the demo values (T = 300 s) allowed only on testnets.
+- **Q6. CLOSED by P4 (V13 in §2).** Minimum notice period. V11 forbids only `T = 0` and `P = 0`. Decide whether the hook enforces a floor (for example T ≥ 1 h for production), with the demo values (T = 300 s) allowed only on testnets.
+
+## 11. Runtime rules decided in M2 (for M3)
+
+Each rule names its proposal. Labels: MEASURED on gate or stub code; THEORETICAL where no code exists yet.
+- **Bounded reads (P22; amends assumption A-B2 in `contracts/test/pending/README.md`).** `tryRead` on a codeless target still returns `(true, "")`. The **strict** `read` reverts `FieldUnreadable(field)` on an empty return. (MEASURED in G2 and G7.)
+- **Drift payload (P3; closes Q5).** `ControlDrift(field, expected, live)` always carries **field hashes** `fh_i`, never raw codehashes. Pending assumption A-U1 changes to expect `fh4`.
+- **Permissions (P5).** Three flags: `beforeInitialize | beforeAddLiquidity | beforeSwap` (§10 item 6). Removal never calls the hook.
+- **Role cap liveness (P13).** A role set that grows past 10 after deploy makes every swap revert `FieldUnreadable(1)` or `FieldUnreadable(2)` until it shrinks back, even after notice. LP removal still works. This is a known limit. (MEASURED on the G7 stub.)
+- **F7 (P17 + P23).** F7 bounds the **net** `totalSupply` increase between observations with a leaky bucket (`velocityCap` per `velocityWindow`). When a swap would exceed it:
+  1. the swap reverts `VelocityExceeded(minted, cap)` (MEASURED on the stub);
+  2. LP removal still works (MEASURED, one case; always, by the permission set);
+  3. `poke()` records QUARANTINED with field 7 and emits `Quarantined` (THEORETICAL);
+  4. `reopen()` succeeds only if, before the Q deadline, the issuer's manifest re-confirms the control plane (pending == active is accepted when the quarantine field is 7); reopen re-baselines the F7 checkpoint to the current `totalSupply` with an empty bucket (THEORETICAL);
+  5. without re-confirmation by the deadline the pool stays QUARANTINED: swaps and adds closed, removal open.
+- **F2 subset (P18, conditional).** A live minter or admin set that is a strict subset of the pinned set is not drift. Adopted only if M3 measures its gas at the cap within the 105k target; otherwise it is documented as a known limit (reviewer S finding S-5) and F2 stays an exact compare.
+- **Per-window sell cap (P19): deferred** to M3 measurement; adopted only if its gas fits. Not part of this spec.
+- **Coverage statement (P7).** Restore-before-swap is **bounded, not blocked**. Drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase it adds is rate-bounded by the F7 cap per window and repeatable each window. **Not claimed:** balance credits that leave `totalSupply` unchanged; tokens whose code CALLs a replaceable ledger (facade tokens, reviewer S finding S-12 and reviewer 2 finding R2-2); role members or other addresses that are contracts whose internals change.
+- **Trust root (P20).** The ENS name owner, its parent and its subregistry decide liveness: they can keep a pool PENDING, and after a quarantine they decide whether reopen is possible. A squatter alone cannot legitimise drift. A bound on consecutive REPLACED cycles is **not specified** (P20 gave no number).
+- **Notice source (P20, S-7).** LP agents, MCP and the UI read the notice from the hook (`ManifestPending`, `status()`), never directly from ENS.
