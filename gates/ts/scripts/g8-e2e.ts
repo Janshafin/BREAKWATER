@@ -227,7 +227,7 @@ async function main(): Promise<void> {
       };
       const { rows, allEqual } = compareHashSets(tsSet, solSet);
       console.log(`\n[state ${label}] block ${block}`);
-      check(specRuleViolations.length === 0, `TS spec passes validateSpec V1-V12 (violations: [${specRuleViolations.join(",")}])`);
+      check(specRuleViolations.length === 0, `TS spec passes validateSpec V1-V14 (violations: [${specRuleViolations.join(",")}])`);
       check(consistency.length === 0, `TS spec/raw pass C-F4 (violations: [${consistency.join(",")}])`);
       for (const [k, v] of Object.entries(rawEqual)) check(v, `raw ${k}: viem read == G8OnchainFingerprint read`);
       for (const row of rows) check(row.equal, `${row.key.padEnd(8)} TS == Solidity  ${row.ts}`);
@@ -274,7 +274,8 @@ async function main(): Promise<void> {
     check(!isSortedAddresses(s0.ts.raw.f1 && "admins" in s0.ts.raw.f1 ? s0.ts.raw.f1.admins : []), "on-chain admin enumeration order is NOT sorted");
     check(!isSortedAddresses(s0.ts.raw.f2?.minters ?? []), "on-chain minter enumeration order is NOT sorted");
     check(s0.ts.read.admins.length === 2 && s0.ts.read.minters.length === 3, "2 admins and 3 minters on chain");
-    check(s0.ts.mvpDeployable, "TS spec is MVP-deployable (U2, HAS_MINTERS, demo values)");
+    // Expectation change (P15, decided 2026-12-04): U2 is refused in the MVP, so this valid U2 demo spec is not MVP-deployable.
+    check(s0.ts.specRuleViolations.length === 0 && !s0.ts.mvpDeployable, "TS spec is valid V1-V14 but NOT MVP-deployable (U2 refused, P15)");
     manifests.push(await roundTrip(s0));
 
     // ---------------------------------------------------------------- mutations

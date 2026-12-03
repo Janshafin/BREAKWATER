@@ -466,7 +466,7 @@ function caseInputs(): CaseInput[] {
   const c11: CaseInput = {
     name: "boundaries-max-widths",
     description:
-      "Boundaries: 8 admins and 8 minters (MAX_ROLE_MEMBERS, unsorted); epoch = 2^256-1; eids [30101, 2^32-1]; 10 Safe owners and 10 modules; uint64 max durations (Q, custodyWindow, velocityWindow, bandWindow, G, reopenDecaySecs; T = P = (2^64-1)/3 so V9 holds with equality); uint256 max velocityCap, custodyCaps, expiry and minDelay; uint24 max fee/tick params; empty (0x) and longer-than-32-byte bytes in the ULN and executor configs; U4. Valid (V1-V12) but not MVP.",
+      "Boundaries: 8 admins and 8 minters (the former per-set MAX_ROLE_MEMBERS, unsorted; 16 in total exceeds the hook's cap of 10, P13); epoch = 2^256-1; eids [30101, 2^32-1]; 10 Safe owners and 10 modules; uint64 max durations (Q, custodyWindow, velocityWindow, bandWindow, G, reopenDecaySecs; T = P = (2^64-1)/3 so V9 holds with equality); uint256 max velocityCap, custodyCaps, expiry and minDelay; uint24 max fee/tick params; empty (0x) and longer-than-32-byte bytes in the ULN and executor configs; U4. An encoding-width case: passes V1-V13 and fails V14 by design (velocityCap >= 2^96, P17); not MVP.",
     spec: mkSpec({
       token: addr("boundary.token"),
       oapp: addr("boundary.oapp"),

@@ -16,7 +16,7 @@
 > **Applied 2026-12-04 (G-8), by jan's decisions** (register: `docs/m2-decisions-needed.md` §0; proposals: `docs/m2-proposed-interface-changes.md`). The team approval above is still pending.
 > - **Applied:** P3, P4, P5, P6 (with S-2 and R2-1), P7, P9 (with the `labels` binding), P10, P11, P13, P15, P17 + F7-c + P23, P18 (conditional on M3 gas), P19 (deferred note only), P20, P21 and P22.
 > - **Withdrawn:** P12, P16. **Not applied:** P1, P2 (not decided).
-> - **No encoding or ABI change.** The vectors regenerate byte-identical except one description string. The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
+> - **No encoding or ABI change.** Regenerating the vectors changes no hash, specHash or manifest. Only six `mvpDeployable` flags (the U2 cases, P15) and the boundaries case's description text change (corrected after 91c78bf, which wrongly said "except one description string"). The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
 
 **Sources, in order of precedence:**
 1. Plan v3 (`kind-crunching-wren…md`) §C, §D, §F, §J and the N-notes.
