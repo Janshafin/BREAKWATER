@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:breakwater:schema:fields:1",
+  "title": "breakwater.fields/1",
+  "description": "The breakwater.fields ENS text record (docs/interfaces.md §6). The record must also be byte-identical to its canonical form, and every hash must recompute: see verifyFields in src/canonical.ts. Those checks cannot be expressed in JSON Schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["chainId", "fields", "format", "fpVersion", "hashes", "hook", "policyHints", "poolId", "spec", "token"],
+  "properties": {
+    "chainId": { "$ref": "#/$defs/decimal" },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["F0", "F1", "F2", "F3", "F4", "F5", "F6", "T1", "T2", "T3"],
+      "properties": {
+        "F0": { "$ref": "#/$defs/fieldF0" },
+        "F1": { "$ref": "#/$defs/fieldF1" },
+        "F2": { "$ref": "#/$defs/fieldF2" },
+        "F3": { "$ref": "#/$defs/fieldF3" },
+        "F4": { "$ref": "#/$defs/fieldF4" },
+        "F5": { "$ref": "#/$defs/fieldF5" },
+        "F6": { "$ref": "#/$defs/fieldF6" },
+        "T1": { "$ref": "#/$defs/fieldT1" },
+        "T2": { "$ref": "#/$defs/fieldT2" },
+        "T3": { "$ref": "#/$defs/fieldT3" }
+      }
+    },
+    "format": { "const": "breakwater.fields/1" },
+    "fpVersion": { "const": "2" },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["specHash", "swapHash", "tripHash"],
+      "properties": {
+        "specHash": { "$ref": "#/$defs/bytes32" },
+        "swapHash": { "$ref": "#/$defs/bytes32" },
+        "tripHash": { "$ref": "#/$defs/bytes32" }
+      }
+    },
+    "hook": { "$ref": "#/$defs/address" },
+    "policyHints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "relevantTriggers"],
+      "properties": {
+        "note": { "type": "string", "maxLength": 280, "description": "Untrusted issuer text. Agents display it and never interpret it." },
+        "relevantTriggers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["newAdmin", "newMinter", "implementationChanged", "unverifiableDiff", "delegateBecomesEOA", "thresholdLowered", "unknownDVN", "newPeer"]
+          }
+        }
+      }
+    },
+    "poolId": { "$ref": "#/$defs/bytes32" },
+    "spec": { "$ref": "#/$defs/spec" },
+    "token": { "$ref": "#/$defs/address" }
+  },
+  "$defs": {
+    "address": { "type": "string", "pattern": "^0x[0-9a-f]{40}$" },
+    "bytes32": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" },
+    "bytes": { "type": "string", "pattern": "^0x([0-9a-f]{2})*$" },
+    "decimal": { "type": "string", "pattern": "^(0|[1-9][0-9]*)$" },
+    "zeroHash": { "const": "0x0000000000000000000000000000000000000000000000000000000000000000" },
+    "addressArray": { "type": "array", "items": { "$ref": "#/$defs/address" } },
+    "bytesArray": { "type": "array", "items": { "$ref": "#/$defs/bytes" } },
+    "bytes32Array": { "type": "array", "items": { "$ref": "#/$defs/bytes32" } },
+    "decimalArray": { "type": "array", "items": { "$ref": "#/$defs/decimal" } },
+
+    "spec": {
+      "description": "The 29 specHash parameters of docs/interfaces.md §4 (same encoding as vectors.json spec).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chainId", "rootRegistry", "token", "oapp", "endpoint", "eids", "safe", "aux", "T", "Q", "P", "mode",
+        "upgradeClass", "pinnedCodehashes", "custody", "custodyCaps", "custodyWindow", "velocityCap", "velocityWindow",
+        "maxDropTicks", "bandWindow", "G", "baseFeePips", "reopenFeeStartPips", "reopenDecaySecs", "ensNode",
+        "manifestKeyHash", "fpVersion", "fieldMask"
+      ],
+      "properties": {
+        "chainId": { "$ref": "#/$defs/decimal" },
+        "rootRegistry": { "$ref": "#/$defs/address" },
+        "token": { "$ref": "#/$defs/address" },
+        "oapp": { "$ref": "#/$defs/address" },
+        "endpoint": { "$ref": "#/$defs/address" },
+        "eids": { "$ref": "#/$defs/decimalArray" },
+        "safe": { "$ref": "#/$defs/address" },
+        "aux": { "$ref": "#/$defs/address" },
+        "T": { "$ref": "#/$defs/decimal" },
+        "Q": { "$ref": "#/$defs/decimal" },
+        "P": { "$ref": "#/$defs/decimal" },
+        "mode": { "$ref": "#/$defs/decimal" },
+        "upgradeClass": { "$ref": "#/$defs/decimal" },
+        "pinnedCodehashes": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/bytes32" } },
+        "custody": { "$ref": "#/$defs/addressArray" },
+        "custodyCaps": { "$ref": "#/$defs/decimalArray" },
+        "custodyWindow": { "$ref": "#/$defs/decimal" },
+        "velocityCap": { "$ref": "#/$defs/decimal" },
+        "velocityWindow": { "$ref": "#/$defs/decimal" },
+        "maxDropTicks": { "$ref": "#/$defs/decimal" },
+        "bandWindow": { "$ref": "#/$defs/decimal" },
+        "G": { "$ref": "#/$defs/decimal" },
+        "baseFeePips": { "$ref": "#/$defs/decimal" },
+        "reopenFeeStartPips": { "$ref": "#/$defs/decimal" },
+        "reopenDecaySecs": { "$ref": "#/$defs/decimal" },
+        "ensNode": { "$ref": "#/$defs/bytes32" },
+        "manifestKeyHash": { "$ref": "#/$defs/bytes32" },
+        "fpVersion": { "$ref": "#/$defs/decimal" },
+        "fieldMask": { "$ref": "#/$defs/decimal" }
+      }
+    },
+
+    "rawF0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["epoch"],
+      "properties": { "epoch": { "$ref": "#/$defs/decimal" } }
+    },
+    "rawF1": {
+      "description": "Exactly one key: owner (ADMIN_OWNABLE) or admins (AccessControl).",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "owner": { "$ref": "#/$defs/address" },
+        "admins": { "$ref": "#/$defs/addressArray" }
+      }
+    },
+    "rawF2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minters"],
+      "properties": { "minters": { "$ref": "#/$defs/addressArray" } }
+    },
+    "rawF3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["singletonCodehash", "owners", "threshold", "modules", "guard", "fallbackHandler", "moduleGuard"],
+      "properties": {
+        "singletonCodehash": { "$ref": "#/$defs/bytes32" },
+        "owners": { "$ref": "#/$defs/addressArray" },
+        "threshold": { "$ref": "#/$defs/decimal" },
+        "modules": { "$ref": "#/$defs/addressArray" },
+        "guard": { "$ref": "#/$defs/address" },
+        "fallbackHandler": { "$ref": "#/$defs/address" },
+        "moduleGuard": { "$ref": "#/$defs/address" }
+      }
+    },
+    "rawF4": {
+      "description": "tokenCodehash plus exactly the class keys of docs §5 (U0..U4). Which class applies is bound by spec.upgradeClass and checked by verifyFields.",
+      "oneOf": [
+        {
+          "title": "U0",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenCodehash"],
+          "properties": { "tokenCodehash": { "$ref": "#/$defs/bytes32" } }
+        },
+        {
+          "title": "U1",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenCodehash", "beacon", "implementation", "beaconOwner"],
+          "properties": {
+            "tokenCodehash": { "$ref": "#/$defs/bytes32" },
+            "beacon": { "$ref": "#/$defs/address" },
+            "implementation": { "$ref": "#/$defs/address" },
+            "beaconOwner": { "$ref": "#/$defs/address" }
+          }
+        },
+        {
+          "title": "U2",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenCodehash", "proxyAdmin", "implementation", "proxyAdminOfToken", "proxyAdminOwner"],
+          "properties": {
+            "tokenCodehash": { "$ref": "#/$defs/bytes32" },
+            "proxyAdmin": { "$ref": "#/$defs/address" },
+            "implementation": { "$ref": "#/$defs/address" },
+            "proxyAdminOfToken": { "$ref": "#/$defs/address" },
+            "proxyAdminOwner": { "$ref": "#/$defs/address" }
+          }
+        },
+        {
+          "title": "U3",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenCodehash", "implementation", "upgradeCount"],
+          "properties": {
+            "tokenCodehash": { "$ref": "#/$defs/bytes32" },
+            "implementation": { "$ref": "#/$defs/address" },
+            "upgradeCount": { "$ref": "#/$defs/decimal" }
+          }
+        },
+        {
+          "title": "U4",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tokenCodehash", "timelock", "minDelay"],
+          "properties": {
+            "tokenCodehash": { "$ref": "#/$defs/bytes32" },
+            "timelock": { "$ref": "#/$defs/address" },
+            "minDelay": { "$ref": "#/$defs/decimal" }
+          }
+        }
+      ]
+    },
+    "rawF5": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delegate"],
+      "properties": { "delegate": { "$ref": "#/$defs/address" } }
+    },
+    "rawF6": {
+      "description": "Arrays parallel to spec.eids.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recvLib", "isDefault", "timeoutLib", "expiry"],
+      "properties": {
+        "recvLib": { "$ref": "#/$defs/addressArray" },
+        "isDefault": { "type": "array", "items": { "type": "boolean" } },
+        "timeoutLib": { "$ref": "#/$defs/addressArray" },
+        "expiry": { "$ref": "#/$defs/decimalArray" }
+      }
+    },
+    "rawT1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sendLib", "sendUln", "recvLib", "recvUln"],
+      "properties": {
+        "sendLib": { "$ref": "#/$defs/addressArray" },
+        "sendUln": { "$ref": "#/$defs/bytesArray" },
+        "recvLib": { "$ref": "#/$defs/addressArray" },
+        "recvUln": { "$ref": "#/$defs/bytesArray" }
+      }
+    },
+    "rawT2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executorCfg"],
+      "properties": { "executorCfg": { "$ref": "#/$defs/bytesArray" } }
+    },
+    "rawT3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peer"],
+      "properties": { "peer": { "$ref": "#/$defs/bytes32Array" } }
+    },
+
+    "fieldF0": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "self-reported" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawF0" },
+        "tier": { "const": "swap" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldF1": {
+      "description": "Always present: never masked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "raw", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "self-reported" },
+        "masked": { "const": false },
+        "raw": { "$ref": "#/$defs/rawF1" },
+        "tier": { "const": "swap" }
+      }
+    },
+    "fieldF2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "self-reported" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawF2" },
+        "tier": { "const": "swap" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldF3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawF3" },
+        "tier": { "const": "swap" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldF4": {
+      "description": "Always present: never masked.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "raw", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "const": false },
+        "raw": { "$ref": "#/$defs/rawF4" },
+        "tier": { "const": "swap" }
+      }
+    },
+    "fieldF5": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawF5" },
+        "tier": { "const": "swap" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldF6": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawF6" },
+        "tier": { "const": "swap" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldT1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawT1" },
+        "tier": { "const": "trip" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldT2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "authoritative" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawT2" },
+        "tier": { "const": "trip" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    },
+    "fieldT3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hash", "label", "masked", "tier"],
+      "properties": {
+        "hash": { "$ref": "#/$defs/bytes32" },
+        "label": { "const": "self-reported" },
+        "masked": { "type": "boolean" },
+        "raw": { "$ref": "#/$defs/rawT3" },
+        "tier": { "const": "trip" }
+      },
+      "if": { "required": ["masked"], "properties": { "masked": { "const": true } } },
+      "then": { "not": { "required": ["raw"] }, "properties": { "hash": { "$ref": "#/$defs/zeroHash" } } },
+      "else": { "required": ["raw"] }
+    }
+  }
+}
