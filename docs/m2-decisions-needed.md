@@ -1,10 +1,18 @@
 # M2: decisions needed from the user
 
-**Status:** Revised 2026-12-04 after jan's decisions. §0 is the register: each row is **DECIDED** (with its source), **OPEN** (needs jan) or **BLOCKED** (waits on something outside jan's control). The DECIDED rows are applied to the gate code and the docs, and since 2026-12-04 to `docs/interfaces.md` (commit 91c78bf, G-8; the D1–D4 team approval, R22b, is still pending). Earlier wording, kept for the record: `docs/interfaces.md` was then still unedited; it changes only at G-8. Below §0 is the analysis that led to the decisions, kept for the record. Where it says "Recommendation (not applied)", the §0 status wins.
+**Status:** Revised 2026-12-04 after jan's decisions. §0 is the register: each row is **DECIDED** (with its source), **OPEN** (needs jan), **DEFERRED** (parked by jan; does not stop M3) or **BLOCKED** (waits on something outside jan's control). The DECIDED rows are applied to the gate code and the docs, and since 2026-12-04 to `docs/interfaces.md` (commit 91c78bf, G-8; the D1–D4 team approval, R22b, is still pending). Earlier wording, kept for the record: `docs/interfaces.md` was then still unedited; it changes only at G-8. Below §0 is the analysis that led to the decisions, kept for the record. Where it says "Recommendation (not applied)", the §0 status wins.
 
 ## 0. Decision register (2026-12-04)
 
-**Update 2026-12-04 (second directive):** jan decided R10–R17, R21, R26 and R27, quoted in the rows below (source "jan 2026-12-04"). **Still OPEN:** R22b, R23, R26b, R28 and R29 (new: finding F-R3-1 from gate run 3). **BLOCKED:** R24.
+**Update 2026-12-04 (second directive):** jan decided R10–R17, R21, R26 and R27, quoted in the rows below (source "jan 2026-12-04").
+
+**Update 2026-12-04 (third directive):**
+- jan decided R26b, R28 and R29 (option (a)).
+- jan marked R22b and R23 **DEFERRED, not blocking M3**. A DEFERRED row is parked by jan: it does not stop M3, but it is not decided.
+- **Now:**
+  - **OPEN:** none;
+  - **DEFERRED:** R22b, R23;
+  - **BLOCKED:** R24 (not needed for M3).
 
 **Sources:**
 - **[D]** jan's directive of 2026-12-03, section "APPROVED DECISIONS" (quoted).
@@ -33,14 +41,14 @@
 | R17 | P12 and P16 (moot under U2-a) | **DECIDED** (jan 2026-12-04) | "R17: withdraw P12 and P16." |
 | R21 | `docs/interfaces.md` external change (G-13) | **DECIDED** (jan 2026-12-04) | "R21: the interfaces.md whitespace change is acknowledged." |
 | R22a | Apply the approved proposals to `interfaces.md` (G-8, applied part) | **DECIDED** (jan 2026-12-04: "Edit docs/interfaces.md only as the approved proposals require (G-8)") | Diff and per-proposal list: `docs/evidence/m2-decisions/interfaces-diff.txt` |
-| R22b | D1–D4 review and approve `interfaces.md` (the header approval table) | **OPEN** | jan's decisions are not the team approval; the table stays "pending" |
-| R23 | RISK_REGISTER and the Plan file: apply the R7 wording and R1/R3/R4 | **OPEN** | Both files are outside this repository, so I could not edit them |
+| R22b | D1–D4 review and approve `interfaces.md` (the header approval table) | **DEFERRED, not blocking M3** (jan 2026-12-04) | jan 2026-12-04: "Mark R22b and R23 as 'DEFERRED, not blocking M3'." The D1–D4 header table stays "pending" |
+| R23 | RISK_REGISTER and the Plan file: apply the R7 wording and R1/R3/R4 | **DEFERRED, not blocking M3** (jan 2026-12-04) | jan 2026-12-04: "Mark R22b and R23 as 'DEFERRED, not blocking M3'." Both files are outside this repository |
 | R24 | M2b live gates (G1 ENS write, G4 Trading API) | **BLOCKED** | Need "APPROVE M2b", an API key and Terms (HTTP 403). Not needed for M3 |
 | R25 | Reviewer 2 findings on these fixes (R2-1 … R2-9) | **DECIDED** under [T] task 8 ("fix or document") | R2-1, R2-3, R2-9 fixed with tests; R2-2, R2-5, R2-6 docs corrected; R2-4 documented; R2-7 recorded for M3; R2-8 accepted. `docs/evidence/reviewer-2/report.md` |
 | R26 | Liveness above the cap: a role set grown past 10 pauses swaps, permanently even after notice; LP removal still works (U-9, R2-5) | **DECIDED** (jan 2026-12-04) | "R26: record 'a role set grown past 10 pauses swaps; LP removal still works' as a known limit in the README." Applied in README "Known limits" |
-| R26b | U-9's other half: the 30k gas cap per getter (a getter that needs more is `FieldUnreadable`). It matters for F3 (Safe owners), which the MVP does not read | **OPEN** | Not covered by jan's R26 wording |
-| R28 | P1 / P2 (DOC-ONLY: Sepolia RootRegistry address, live bytecode matches `07e55a0`), which would close Q2 and the live part of Q1 | **OPEN** | Not in jan's R16 list, so not applied; Q2 stays open in `interfaces.md` |
-| R29 | P24: the P6 opcode walk falsely refuses an honest token when its CBOR metadata hash puts `0xf4`/`0xf2` at an opcode-aligned position (finding F-R3-1, found in run 3). Accept as a known false refusal, or specify a **verified** trailer rule | **OPEN** | New on 2026-12-04, so no decision covers it. Evidence: `docs/evidence/m2-decisions/g5-metadata/`. The G5 gate is red until this is decided |
+| R26b | U-9's other half: the 30k gas cap per getter (a getter that needs more is `FieldUnreadable`). It matters for F3 (Safe owners), which the MVP does not read | **DECIDED** (jan 2026-12-04) | "R26b: accept the 30k-gas-per-getter limit as a documented limit." Applied in README "Known limits" |
+| R28 | P1 / P2 (DOC-ONLY: Sepolia RootRegistry address, live bytecode matches `07e55a0`), which would close Q2 and the live part of Q1 | **DECIDED** (jan 2026-12-04) | "R28: accept P1 and P2 (doc-only facts). Close Q2." Applied in `interfaces.md` §9 and §10 (Q2 and Q1's live part closed), commit 4ea8644 |
+| R29 | P24: the P6 opcode walk falsely refuses an honest token when its CBOR metadata hash puts `0xf4`/`0xf2` at an opcode-aligned position (finding F-R3-1, found in run 3). Accept as a known false refusal, or specify a **verified** trailer rule | **DECIDED: option (a)** (jan 2026-12-04) | "R29 / P24: option (a)… accepted as a known limit for the MVP. The walk still fails closed. Do NOT add trailer skipping." Applied: README "Known limits", a one-line note under C1, G5 pinned test `G5KnownLimitTrailer.t.sol` (frozen bytes), G5 build `bytecode_hash = "none"`. Evidence: `docs/evidence/m2-decisions/g5-p24/` |
 | R27 | Coverage of CALL-based facade tokens (S-12; re-opens the upgrade paths, R2-2) | **DECIDED** (jan 2026-12-04) | "R27: document facade-token coverage as not claimed." |
 
 **Labels:**
@@ -136,7 +144,7 @@ The S-4 fix (the stub's bucket packing) added exactly **+32 gas** to every non-N
 | G7-D | Keep F3 (Safe) and F9 (custody) out of the MVP swap path; optionally move F3 to `poke()` | Zero (Plan v3 already cuts them) | Safe and custody drift is seen at `poke()`, not at swap time |
 | G7-E | P14: gate on the in-pool path, or vendor Safe 1.4.1 | A new dependency (needs approval) | None |
 
-**DECIDED (R4, R5):** G7-A with N = 10 total, targets unchanged. G7-D and P14 are **OPEN**.
+**DECIDED (R4, R5):** G7-A with N = 10 total, targets unchanged. P14 was decided later (R12: the conservative path defines the gate). G7-D has no register row of its own, and the MVP swap path already excludes F3/F9 under Plan v3. (Earlier text: "G7-D and P14 are OPEN".)
 
 **Recommendation (as written before the decision):**
 - **G7-A with N = 10**, plus **G7-D**.
