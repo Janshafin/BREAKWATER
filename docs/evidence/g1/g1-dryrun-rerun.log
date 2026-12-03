@@ -1,0 +1,23 @@
+# G1 DRY RUN re-run 2026-12-03 after a transient public-RPC timeout in run-gates.sh
+$ npx tsx gates/ts/scripts/g1-dryrun.ts --port 8549
+anvil fork of Sepolia at block 12263978 (silent, output discarded) on http://127.0.0.1:8549
+  ok   bw-m2-dryrun-7auy2 isAvailable
+  ok   MockUSDC.mint (open mint): status success (fork block 12263979, gasUsed 140601)
+  ok   MockUSDC.approve(ETHRegistrar): status success (fork block 12263980, gasUsed 128622)
+  ok   VerifiableFactory.deployProxy(PermissionedResolverImpl): status success (fork block 12263981, gasUsed 791010)
+  ok   resolver proxy has code at predicted 0xac80eeb74c52929c92200d33260f951fb5c72a5c
+  ok   ETHRegistrar.commit: status success (fork block 12263982, gasUsed 127458)
+  ok   ETHRegistrar.register (MIN_COMMITMENT_AGE=60s, paid in MockUSDC): status success (fork block 12263984, gasUsed 671296)
+  ok   registration charged MockUSDC: 8000021 base units
+  ok   ETHRegistry.getResolver(label) == our resolver
+  ok   manifest length 204
+  ok   resolver.setText(dnsName, breakwater.manifest, manifest): status success (fork block 12263985, gasUsed 1147946)
+  ok   receipt carries TextUpdated(uint256,string,string,string) topic0 0x14cf...4015
+  ok   receipt does NOT carry TextChanged(bytes32,string,string,string)
+  ok   RootRegistry.getSubregistry(eth) == ETHRegistry
+  ok   read-back through RootRegistry walk === written manifest
+  ok   setText from an address with no role is rejected
+anvil stopped
+wrote /Users/janshafin/Desktop/breakwater/docs/evidence/g1/dryrun-result.json
+G1 DRY RUN: PASS (0 failed checks)
+exit=0
