@@ -4,6 +4,8 @@
 
 ## 0. Decision register (2026-12-04)
 
+**Update 2026-12-04 (second directive):** jan decided R10–R17, R21, R26 and R27, quoted in the rows below (source "jan 2026-12-04").
+
 **Sources:**
 - **[D]** jan's directive of 2026-12-03, section "APPROVED DECISIONS" (quoted).
 - **[Q]** jan's in-session answer to the U1/U3 question: "U0 only (Recommended)".
@@ -21,21 +23,24 @@
 | R7 | P7 restore-before-swap wording: "bounded, not blocked", in every doc | **DECIDED** | [D]. Scoped wording in `docs/gates.md` §G5 "T12 wording" (rate-bounded per window, repeatable; balance credits that leave `totalSupply` unchanged are not bounded) |
 | R8 | P5 hook permissions: three flags | **DECIDED** | [D] "Keep three hook flags." |
 | R9 | P21 and P22 applied in code (M1 TS parser; G7 strict read) | **DECIDED** | [T] task 4. Evidence: `docs/evidence/p21-p22/` |
-| R10 | P21 / P22 **spec text** (§3.5, A-B2) | **OPEN** | Only the code was approved; the text waits for G-8 |
-| R11 | P23 F7-trip exit behaviour (S-3), and P17 (F7 semantics, width V-rules, F7-c) | **OPEN** | [D] asked for P23 as a proposal only |
-| R12 | P14: which settlement path defines the gate; a real-Safe dependency | **OPEN** | Not in [D] |
-| R13 | P18 (S-5, a strict subset is not drift) | **OPEN** | Not in [D]. `test_S5_OPEN_…` |
-| R14 | P19 (S-10, a per-window sell cap) | **OPEN** | Not in [D]; [D] approved wording only |
-| R15 | P9 extended by S-6 (bind `labels`) | **OPEN** | Not in [D]. `test_S6_OPEN_…` |
-| R16 | P3, P4, P10, P11, P20 | **OPEN** | Not in [D] |
-| R17 | P12 and P16 (moot under U2-a) | **OPEN** | Not ruled on. Both lose their purpose under R1; jan should withdraw them or keep them for U2-b |
-| R21 | `docs/interfaces.md` external change (G-13) | **OPEN** (acknowledgement only) | `docs/evidence/external-changes/external-changes.txt`: whitespace only (3 blank lines lost trailing spaces), no content change |
-| R22 | D1–D4 review `interfaces.md` and apply the approved proposals (G-8) | **OPEN** | Needs the team after R10–R17 |
+| R10 | P21 / P22 **spec text** (§3.5, A-B2) | **DECIDED** (jan 2026-12-04) | "R10: write P21 and P22 into the spec text (§3.5, A-B2)." Applied in `docs/interfaces.md` |
+| R11 | P23 F7-trip exit behaviour (S-3), and P17 (F7 semantics, width V-rules, F7-c) | **DECIDED** (jan 2026-12-04) | "R11: accept P23 and P17 with F7-c (F7-a plus F7-c, plus the width V-rules)." Applied in `docs/interfaces.md` §2 and §11 |
+| R12 | P14: which settlement path defines the gate; a real-Safe dependency | **DECIDED** (jan 2026-12-04) | "R12: the conservative path defines the G7 gate. No Safe dependency." |
+| R13 | P18 (S-5, a strict subset is not drift) | **DECIDED** (jan 2026-12-04) | "R13: accept P18. Measure its gas at the cap in M3. If it doesn't fit, document it instead." In the spec as conditional on M3 gas |
+| R14 | P19 (S-10, a per-window sell cap) | **DECIDED** (jan 2026-12-04) | "R14: defer P19 (per-window sell cap) to M3 measurement. Adopt it only if the gas fits." |
+| R15 | P9 extended by S-6 (bind `labels`) | **DECIDED** (jan 2026-12-04) | "R15: accept P9 with the `labels` binding." |
+| R16 | P3, P4, P10, P11, P20 | **DECIDED** (jan 2026-12-04) | "R16: accept P3, P4, P10, P11, P20." |
+| R17 | P12 and P16 (moot under U2-a) | **DECIDED** (jan 2026-12-04) | "R17: withdraw P12 and P16." |
+| R21 | `docs/interfaces.md` external change (G-13) | **DECIDED** (jan 2026-12-04) | "R21: the interfaces.md whitespace change is acknowledged." |
+| R22a | Apply the approved proposals to `interfaces.md` (G-8, applied part) | **DECIDED** (jan 2026-12-04: "Edit docs/interfaces.md only as the approved proposals require (G-8)") | Diff and per-proposal list: `docs/evidence/m2-decisions/interfaces-diff.txt` |
+| R22b | D1–D4 review and approve `interfaces.md` (the header approval table) | **OPEN** | jan's decisions are not the team approval; the table stays "pending" |
 | R23 | RISK_REGISTER and the Plan file: apply the R7 wording and R1/R3/R4 | **OPEN** | Both files are outside this repository, so I could not edit them |
 | R24 | M2b live gates (G1 ENS write, G4 Trading API) | **BLOCKED** | Need "APPROVE M2b", an API key and Terms (HTTP 403). Not needed for M3 |
 | R25 | Reviewer 2 findings on these fixes (R2-1 … R2-9) | **DECIDED** under [T] task 8 ("fix or document") | R2-1, R2-3, R2-9 fixed with tests; R2-2, R2-5, R2-6 docs corrected; R2-4 documented; R2-7 recorded for M3; R2-8 accepted. `docs/evidence/reviewer-2/report.md` |
-| R26 | Liveness above the cap (a set grown past 10 pauses swaps permanently, even after notice) and the 30k getter limit (U-9, R2-5) | **OPEN** | Not in [D]; the cap was decided, its liveness consequence was not |
-| R27 | Coverage of CALL-based facade tokens (S-12; re-opens the upgrade paths, R2-2) | **OPEN** | Documented as not claimed; a mitigation would be a new proposal |
+| R26 | Liveness above the cap: a role set grown past 10 pauses swaps, permanently even after notice; LP removal still works (U-9, R2-5) | **DECIDED** (jan 2026-12-04) | "R26: record 'a role set grown past 10 pauses swaps; LP removal still works' as a known limit in the README." Applied in README "Known limits" |
+| R26b | U-9's other half: the 30k gas cap per getter (a getter that needs more is `FieldUnreadable`). It matters for F3 (Safe owners), which the MVP does not read | **OPEN** | Not covered by jan's R26 wording |
+| R28 | P1 / P2 (DOC-ONLY: Sepolia RootRegistry address, live bytecode matches `07e55a0`), which would close Q2 and the live part of Q1 | **OPEN** | Not in jan's R16 list, so not applied; Q2 stays open in `interfaces.md` |
+| R27 | Coverage of CALL-based facade tokens (S-12; re-opens the upgrade paths, R2-2) | **DECIDED** (jan 2026-12-04) | "R27: document facade-token coverage as not claimed." |
 
 **Labels:**
 - **MEASURED:** printed by a command whose raw output is saved.
