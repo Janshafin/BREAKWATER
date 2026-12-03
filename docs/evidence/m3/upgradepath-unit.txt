@@ -1,0 +1,23 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.31s
+Compiler run successful!
+
+Ran 15 tests for test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+[PASS] test_M3_U0_codeReplacedAfterPinningRevertsControlDrift4() (gas: 1793102)
+[PASS] test_M3_U0_pinnedCodehashMismatchRevertsControlDrift4() (gas: 19973)
+[PASS] test_M3_U0_readIsKeccakOfTokenCodehash() (gas: 16473)
+[PASS] test_M3_U2_changeProxyAdminMakesF4Unreadable() (gas: 60305)
+[PASS] test_M3_U2_proxyAdminOwnershipTransferChangesF4() (gas: 54139)
+[PASS] test_M3_U2_proxyAdminUpgradeChangesF4() (gas: 89116)
+[PASS] test_M3_U2_proxyCodeReplacedRevertsControlDrift4() (gas: 29109)
+[PASS] test_M3_U2_readMatchesTheSpecTuple() (gas: 49545)
+[PASS] test_M3_U2_tokenCodehashIsCheckedFirst() (gas: 21352)
+[PASS] test_M3_U_assertReadableAcceptsU0AndU2() (gas: 334560)
+[PASS] test_M3_U_assertReadableRefusesAProxyAdminThatDoesNotAdministerTheToken() (gas: 589093)
+[PASS] test_M3_U_assertReadableRefusesEveryNonMvpClass() (gas: 75591)
+[PASS] test_M3_U_assertReadableRefusesProxyAdminCodehashMismatch() (gas: 21388)
+[PASS] test_M3_U_assertReadableRefusesTokenCodehashMismatch() (gas: 38329)
+[PASS] test_M3_U_assertReadableRefusesUupsToken() (gas: 21194)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 23.64ms (16.28ms CPU time)
+
+Ran 1 test suite in 31.51ms (23.64ms CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)
