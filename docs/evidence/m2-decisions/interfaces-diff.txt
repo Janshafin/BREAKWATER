@@ -188,3 +188,19 @@ index 878aa7c..c177b70 100644
 +- **Coverage statement (P7).** Restore-before-swap is **bounded, not blocked**. Drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase it adds is rate-bounded by the F7 cap per window and repeatable each window. **Not claimed:** balance credits that leave `totalSupply` unchanged; tokens whose code CALLs a replaceable ledger (facade tokens, reviewer S finding S-12 and reviewer 2 finding R2-2); role members or other addresses that are contracts whose internals change.
 +- **Trust root (P20).** The ENS name owner, its parent and its subregistry decide liveness: they can keep a pool PENDING, and after a quarantine they decide whether reopen is possible. A squatter alone cannot legitimise drift. A bound on consecutive REPLACED cycles is **not specified** (P20 gave no number).
 +- **Notice source (P20, S-7).** LP agents, MCP and the UI read the notice from the hook (`ManifestPending`, `status()`), never directly from ENS.
+
+## Follow-up commit d48a0ba (2026-12-04): one sentence corrected
+91c78bf's header said "The vectors regenerate byte-identical except one description string". That was false: the regeneration changed six mvpDeployable flags and no description. d48a0ba replaces the sentence. That commit also changes the boundaries case description, so the claim is now true as reworded. No rule changed.
+diff --git a/docs/interfaces.md b/docs/interfaces.md
+index c177b70..124f146 100644
+--- a/docs/interfaces.md
++++ b/docs/interfaces.md
+@@ -16,7 +16,7 @@
+ > **Applied 2026-12-04 (G-8), by jan's decisions** (register: `docs/m2-decisions-needed.md` §0; proposals: `docs/m2-proposed-interface-changes.md`). The team approval above is still pending.
+ > - **Applied:** P3, P4, P5, P6 (with S-2 and R2-1), P7, P9 (with the `labels` binding), P10, P11, P13, P15, P17 + F7-c + P23, P18 (conditional on M3 gas), P19 (deferred note only), P20, P21 and P22.
+ > - **Withdrawn:** P12, P16. **Not applied:** P1, P2 (not decided).
+-> - **No encoding or ABI change.** The vectors regenerate byte-identical except one description string. The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
++> - **No encoding or ABI change.** Regenerating the vectors changes no hash, specHash or manifest. Only six `mvpDeployable` flags (the U2 cases, P15) and the boundaries case's description text change (corrected after 91c78bf, which wrongly said "except one description string"). The changes are validity rules (§2), constructor checks (§2), the manifest rule (§3.5), one constant (§1) and runtime rules (§11).
+ 
+ **Sources, in order of precedence:**
+ 1. Plan v3 (`kind-crunching-wren…md`) §C, §D, §F, §J and the N-notes.
