@@ -1,0 +1,27 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 829.35ms
+Compiler run successful!
+
+Ran 4 tests for test/ReviewerS_G2.t.sol:ReviewerS_G2
+[PASS] test_S10_strictReadOnCodelessTargetReturnsEmptyWithoutRevert() (gas: 16914)
+Logs:
+  S10 strict read on codeless target: no revert, length 0
+
+[PASS] test_S6_allZeroManifestParsesOk() (gas: 90023)
+Logs:
+  S6 all-zero manifest ok? true
+
+[PASS] test_S7_labelsAndDnsNameAreNotBound() (gas: 1198051)
+Logs:
+  S7 ok? true
+  0xe771125af7718cb8252e3655c760290abfe06469ed65e1437ad7e1bc0505fe95
+
+[PASS] test_S8_callerStarvationNeverYieldsSilentNotOk() (gas: 603472288)
+Logs:
+  S8 budgets that reverted (OOG in caller) 3366
+  S8 largest budget returning ok=false (no revert) 0
+  S8 smallest budget returning ok=true 155450
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 629.98ms (627.61ms CPU time)
+
+Ran 1 test suite in 635.41ms (629.98ms CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
