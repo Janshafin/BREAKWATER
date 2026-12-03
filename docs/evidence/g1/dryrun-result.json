@@ -1,8 +1,8 @@
 {
   "mode": "DRY RUN (local anvil fork; impersonated throwaway; nothing broadcast)",
-  "forkBlock": "12265059",
-  "name": "bw-m2-dryrun-7avs3.eth",
-  "resolver": "0x43c28f84c9a2102517bd97d057f208d47cf67447",
+  "forkBlock": "12265216",
+  "name": "bw-m2-dryrun-7avwg.eth",
+  "resolver": "0x876cddc6c587ca24c62e6f6c68b69317b493aa26",
   "mockUsdcPaid": "8000021",
   "setTextTopics": [
     "0x66fd1d4edf16fc35ee08adaecfdf6fd5f75283da903b50f642558d6e0ba630ff",
@@ -16,31 +16,31 @@
   "checks": [
     {
       "ok": true,
-      "what": "bw-m2-dryrun-7avs3 isAvailable"
+      "what": "bw-m2-dryrun-7avwg isAvailable"
     },
     {
       "ok": true,
-      "what": "MockUSDC.mint (open mint): status success (fork block 12265060, gasUsed 140601)"
+      "what": "MockUSDC.mint (open mint): status success (fork block 12265217, gasUsed 140601)"
     },
     {
       "ok": true,
-      "what": "MockUSDC.approve(ETHRegistrar): status success (fork block 12265061, gasUsed 128622)"
+      "what": "MockUSDC.approve(ETHRegistrar): status success (fork block 12265218, gasUsed 128622)"
     },
     {
       "ok": true,
-      "what": "VerifiableFactory.deployProxy(PermissionedResolverImpl): status success (fork block 12265062, gasUsed 791010)"
+      "what": "VerifiableFactory.deployProxy(PermissionedResolverImpl): status success (fork block 12265219, gasUsed 791010)"
     },
     {
       "ok": true,
-      "what": "resolver proxy has code at predicted 0x43c28f84c9a2102517bd97d057f208d47cf67447"
+      "what": "resolver proxy has code at predicted 0x876cddc6c587ca24c62e6f6c68b69317b493aa26"
     },
     {
       "ok": true,
-      "what": "ETHRegistrar.commit: status success (fork block 12265063, gasUsed 127458)"
+      "what": "ETHRegistrar.commit: status success (fork block 12265220, gasUsed 127446)"
     },
     {
       "ok": true,
-      "what": "ETHRegistrar.register (MIN_COMMITMENT_AGE=60s, paid in MockUSDC): status success (fork block 12265065, gasUsed 671296)"
+      "what": "ETHRegistrar.register (MIN_COMMITMENT_AGE=60s, paid in MockUSDC): status success (fork block 12265222, gasUsed 671296)"
     },
     {
       "ok": true,
@@ -56,7 +56,7 @@
     },
     {
       "ok": true,
-      "what": "resolver.setText(dnsName, breakwater.manifest, manifest): status success (fork block 12265066, gasUsed 1147946)"
+      "what": "resolver.setText(dnsName, breakwater.manifest, manifest): status success (fork block 12265223, gasUsed 1147946)"
     },
     {
       "ok": true,
@@ -84,7 +84,7 @@
     },
     {
       "ok": true,
-      "what": "SECOND resolver.setText (overwrite, same length): status success (fork block 12265067, gasUsed 133904)"
+      "what": "SECOND resolver.setText (overwrite, same length): status success (fork block 12265224, gasUsed 133904)"
     },
     {
       "ok": true,
