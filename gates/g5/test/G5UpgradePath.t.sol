@@ -120,7 +120,12 @@ contract G5UpgradePathTest is Test {
         reader.read(FieldIds.U2, proxy, address(admin), p);
     }
 
-    function test_G5_U2_assertReadableAcceptsTheRealSetup() public view {
+    /// @notice Expectation change (DECIDED by jan 2026-12-03, P15 U2-a; reason S-1): the honest OZ 4.9.6 TUP + ProxyAdmin
+    ///         setup, which was ACCEPTED before (`test_G5_U2_assertReadableAcceptsTheRealSetup`), is now REFUSED at deploy.
+    ///         The U2 read tests above are kept: they document what a U2 read can and cannot see.
+    function test_G5_U2_realSetupIsRefusedAtDeploy() public {
+        reader.read(FieldIds.U2, proxy, address(admin), _pins()); // still readable at the library level
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
         reader.assertReadable(FieldIds.U2, proxy, address(admin), _pins());
     }
 
@@ -155,13 +160,17 @@ contract G5UpgradePathTest is Test {
         }
     }
 
-    /// @notice Q4 GAP, demonstrated: a UUPS proxy declared as U0 is ACCEPTED by the current design, and a later UUPS
-    ///         upgrade leaves the U0 fh4 unchanged. The upgrade is invisible to F4.
-    function test_G5_Q4_uupsDeclaredU0IsAcceptedAndItsUpgradeIsInvisible() public {
+    /// @notice Q4: a UUPS proxy declared as U0. The U0 fh4 cannot see a UUPS upgrade (recorded below at the library
+    ///         level), so the deploy check must refuse it.
+    ///         Expectation change (DECIDED by jan 2026-12-03: "keep the opcode walk with the EIP-7702 check"): this was
+    ///         `test_G5_Q4_uupsDeclaredU0IsAcceptedAndItsUpgradeIsInvisible`, which asserted acceptance (the gap). The deploy
+    ///         check now runs the walk, so the same proxy is REFUSED.
+    function test_G5_Q4_uupsDeclaredU0IsRefusedAndItsUpgradeWouldBeInvisible() public {
         address uups = _deployUups();
         bytes32[3] memory p;
         p[0] = uups.codehash;
-        reader.assertReadable(FieldIds.U0, uups, address(0), p); // accepted: this is the gap
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+        reader.assertReadable(FieldIds.U0, uups, address(0), p); // refused by the walk (was: accepted)
         bytes32 fh4Before = reader.read(FieldIds.U0, uups, address(0), p);
 
         G5MockUupsToken impl2 = new G5MockUupsToken();

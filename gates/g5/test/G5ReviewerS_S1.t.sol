@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
-// Ported from reviewer S (docs/evidence/reviewer-s/poc/ReviewerS_G5.t.sol). RECORDED NEGATIVE RESULT: these tests PASS
-// because the gap EXISTS (finding S-1, OPEN, needs a spec decision). Do not "fix" them by editing the assertions.
+// Ported from reviewer S (docs/evidence/reviewer-s/poc/ReviewerS_G5.t.sol), finding S-1.
+// FIXED by refusing U2 at deploy (DECIDED by jan 2026-12-03, P15 U2-a). The attack below still fools the LIBRARY-level
+// U2 reads and the stub swap check (kept as a record of why U2 is refused); what changed is that no hook can be deployed
+// for this token under ANY class, before or after the attack, so the stub swap check never exists for it.
 pragma solidity 0.8.26;
 
 import {Test, console} from "forge-std/Test.sol";
 import {ProxyAdmin} from "oz49/proxy/transparent/ProxyAdmin.sol";
 import {TransparentUpgradeableProxy, ITransparentUpgradeableProxy} from "oz49/proxy/transparent/TransparentUpgradeableProxy.sol";
 import {FieldIds} from "bw/lib/FieldIds.sol";
+import {IBreakwaterHook} from "bw/interfaces/IBreakwaterHook.sol";
 import {G5MockTokenV1, G5Reader, G5StubSwapGuard} from "./G5Fixtures.sol";
 
 /// Evil implementation: answers the transparent-proxy admin getters itself (they reach it once the
@@ -31,7 +34,7 @@ contract EvilSelectiveImpl is G5MockTokenV1 {
     function stealthCredit(address to, uint256 amount) external { balanceOf[to] += amount; }
 }
 
-contract G5ReviewerS_OpenS1 is Test {
+contract G5ReviewerS_S1 is Test {
     uint256 internal constant CAP = 1_000e18;
     G5Reader reader; G5MockTokenV1 v1; ProxyAdmin admin; address proxy; G5StubSwapGuard guard;
     address owner = makeAddr("proxyAdminOwner");
@@ -47,6 +50,18 @@ contract G5ReviewerS_OpenS1 is Test {
         guard = new G5StubSwapGuard(reader, proxy, address(admin), CAP);
     }
 
+    /// The hook constructor's check: refused under every class (U2 by decision, U0 by the opcode walk, U1/U3/U4 as before).
+    function _assertRefusedUnderEveryClass() internal {
+        bytes32[3] memory p = _pins();
+        for (uint8 c; c <= 4; ++c) {
+            vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+            reader.assertReadable(c, proxy, address(admin), p);
+        }
+        bytes32[3] memory p0; p0[0] = proxy.codehash;
+        vm.expectRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
+        reader.assertReadable(FieldIds.U0, proxy, address(0), p0);
+    }
+
     function _pins() internal view returns (bytes32[3] memory p) { p[0] = proxy.codehash; p[1] = address(admin).codehash; }
 
     function _attack(address evil) internal {
@@ -58,7 +73,8 @@ contract G5ReviewerS_OpenS1 is Test {
         EvilLyingImpl(proxy).stealthCredit(thief, 1e30);
     }
 
-    function test_S1_OPEN_U2_lyingImplPlusChangeProxyAdmin_isInvisibleToF4() public {
+    function test_S1_FIXED_attackPathCannotFoolDeploy_U2Refused() public {
+        _assertRefusedUnderEveryClass(); // before the attack
         bytes32 pinnedFh4 = guard.pinnedFh4();
         bytes32[3] memory p = _pins();
         bytes32 chProxy = proxy.codehash; bytes32 chPA = address(admin).codehash;
@@ -76,7 +92,7 @@ contract G5ReviewerS_OpenS1 is Test {
         assertEq(reader.liveFh4U2(proxy, address(admin)), pinnedFh4, "fh4 == pin");
         assertEq(reader.read(FieldIds.U2, proxy, address(admin), p), pinnedFh4, "pinned read passes");
         assertEq(proxy.codehash, chProxy); assertEq(address(admin).codehash, chPA);
-        reader.assertReadable(FieldIds.U2, proxy, address(admin), p); // even deploy-time acceptance passes
+        _assertRefusedUnderEveryClass(); // after the attack: still refused (was: U2 accepted here)
         guard.checkSwap();
         console.log("S1 thief balance (no totalSupply change)", G5MockTokenV1(proxy).balanceOf(thief));
         assertEq(G5MockTokenV1(proxy).balanceOf(thief), 1e30);
@@ -86,7 +102,7 @@ contract G5ReviewerS_OpenS1 is Test {
         console.log("S1 checkSwap passes 1 day later: yes");
     }
 
-    function test_S1b_OPEN_selectiveLiar_defeatsDirectImplementationProbe() public {
+    function test_S1b_FIXED_selectiveLiar_deployStillRefused() public {
         bytes32 pinnedFh4 = guard.pinnedFh4();
         EvilSelectiveImpl evil = new EvilSelectiveImpl(address(v1), address(admin));
         _attack(address(evil));
@@ -94,6 +110,7 @@ contract G5ReviewerS_OpenS1 is Test {
         // A direct probe from the hook (msg.sender = this test) reverts, exactly as for an honest TUP + non-admin caller.
         (bool ok,) = proxy.staticcall(abi.encodeWithSignature("implementation()"));
         assertFalse(ok, "direct probe reverts like an honest proxy");
+        _assertRefusedUnderEveryClass();
         guard.checkSwap();
         console.log("S1b selective liar: fh4 pinned, direct probe reverts, swap check passes");
     }
