@@ -21,3 +21,11 @@ artifact: <scratch>/g5-old-out/G5Fixtures.sol/G5MockTokenV2.json
     │   └─ ← [Revert] UnreadableUpgradePath()
     └─ ← [Revert] UnreadableUpgradePath()
 [FAIL: UnreadableUpgradePath()] test_U0Only_plainTokenAccepted() (gas: 2627044)
+
+# Cross-check with the Solidity walker itself (Thu Dec  3 21:27:47 UTC 2026). The header above calls the Python walk the "same algorithm"; this checks it.
+# A throwaway test (gates/g5/test/ZzScratchScan.t.sol, deleted after the run and never committed) called
+# G5Reader.measureScan(address(new G5MockTokenV2())), i.e. G5BytecodeWalker.scan, and logged:
+  found true
+  offset 4003
+  codesize 4046
+# Same offset as the Python walk (4003, inside the CBOR trailer that starts at 3993).
