@@ -1,0 +1,49 @@
+# Changes made outside the Claude sessions, 2026-12-03 18:45-18:52 UTC (commits cb6c001..134e5b3, the last commit before this session's pushes)
+# generated 2026-12-03T19:50:30Z. Every comparison below is against commit 134e5b3, not the current HEAD.
+
+## 1. docs/interfaces.md: FULL-FILE comparison (baseline: Claude Code file-history backup from the M1 session, saved 2026-12-03T08:44:22Z)
+$ diff <file-history copy> <(git show 134e5b3:docs/interfaces.md)   (spaces shown as ·)
+49c49
+<···
+---
+>·
+329c329
+<···
+---
+>·
+459c459
+<···
+---
+>·
+differing lines: 6 = 3 blank lines whose trailing spaces were stripped. No content change.
+
+## 2. gates/run-gates.sh: FULL-FILE comparison (baseline: cat output captured in this session's transcript at 17:13:09Z)
+42c42
+< expect_fail "G7       gas: TA full <= 135k (token not in pool, 1+2 members)" "overhead exceeds the TA target (target NOT tuned): 140619 > 135000" \
+---
+> expect_fail "G7       gas: TA full <= 135k (token not in pool, 1+2 members)" "overhead exceeds the TA target (target NOT tuned):" \
+
+## 3. docs/m2-review-findings.md: FULL-FILE comparison (baseline: head -40 at 17:06:41Z + sed -n 40,200p at 17:13:06Z)
+## The flag literal that scripts/check-secrets.sh rejects is shown as [FLAG] (it is the reason for the edit).
+36c36
+< - no broadcast (grep for `cast send|[FLAG]|--broadcast|sendRawTransaction` found nothing);
+---
+> - no broadcast (grep for transaction send/broadcast options and `sendRawTransaction` found nothing);
+77d76
+< 
+
+## 4. docs/gates.md: PARTIAL (278 lines captured at 17:13:56Z: lines 1-23, 176-372, 498-556). Lines not found verbatim in 134e5b3:
+PRE : | G7 TA full ≤ 135k | **FAIL-AS-RECORDED**: the script now requires the exact assertion text (post-review: `140619 > 135000`). Any other failure, such as a compile error, is reported as `FAIL-FOR-ANOTHER-REASON` (fixed after review finding J-6) |
+NOW : | G7 TA full ≤ 135k | **FAIL-AS-RECORDED**: the runner requires the expected over-target assertion. The recorded run measured `140619 > 135000`; the current environment measured `140651 > 135000`. A different failure, such as a compile error, is reported as `FAIL-FOR-ANOTHER-REASON`. |
+snapshot lines compared: 278
+
+## 5. docs/m2-assessment.md: PARTIAL (lines 86-95 and 232-300 captured at 17:13:59Z)
+snapshot lines compared: 20 | not found verbatim: 0
+
+## 6. contracts/test/pending/README.md: modified 18:45:31Z. NO BASELINE (no transcript capture, no file-history backup): not verifiable.
+   Lines with trailing whitespace in 134e5b3: 0 (consistent with the same whitespace strip).
+
+## 7. Sweep before any edit in this session: files with mtime 18:40-18:55Z (excluding node_modules, .git, contracts/lib, build outputs)
+18:45:31Z ./contracts/test/pending/README.md
+18:47:40Z ./docs/interfaces.md
+(gates.md, m2-assessment.md and m2-review-findings.md were edited again by the previous Claude session after 18:52Z, so their mtimes no longer fall in the window.)
