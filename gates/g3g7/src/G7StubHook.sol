@@ -24,7 +24,8 @@ library G7Read {
             let success := staticcall(30000, target, add(data, 0x20), mload(data), 0, 0) // GETTER_GAS
             let size := returndatasize()
             ret := 0x60
-            if and(success, iszero(gt(size, 1024))) {
+            // P22 / S-9: a strict read with an EMPTY return (codeless target) is unreadable, not "ok".
+            if and(and(success, iszero(iszero(size))), iszero(gt(size, 1024))) {
                 // MAX_RET
                 ok := 1
                 ret := mload(0x40)
