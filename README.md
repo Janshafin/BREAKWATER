@@ -33,8 +33,8 @@ Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and th
 | Claim | Mechanism | Proving test(s) | Status |
 |---|---|---|---|
 | A swap reverts when admins or minters drift without notice (Hyperbridge pattern) | F1/F2 in `beforeSwap` | S2 (`contracts/test/pending`) | PLANNED |
-| A swap reverts on an atomic upgrade + mint + swap (Ankr pattern) | F4, U2 | S1, UpgradePath U2 | PLANNED |
-| A mint above the F7 cap is blocked | LeakyBucket | S3 | PLANNED |
+| A swap reverts when a mint above the F7 cap, or a minter added without notice, reaches the pool (Ankr pattern, mint half). **The upgrade half is withdrawn:** U2 tokens are refused in the MVP (decision U2-a, reviewer S finding S-1) | F2, F7 | S1 (expectation change under U2-a), S3 | PLANNED |
+| Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; minting through it is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged are not bounded | LeakyBucket | S3 | PLANNED |
 | A change can't take effect before the notice period T | pending manifest + clock | S4, S5, D5–D7 | PLANNED |
 | ENS is never read in the swap path | `ManifestReader` only in poke/reopen/constructor | D1–D4 | PLANNED |
 | The hook never blocks liquidity removal | no remove permission | A1–A4 | PLANNED |
@@ -106,10 +106,10 @@ npm run check:cast                     # independent re-computation with Foundry
 
 ## Supported tokens (Plan v3 §F.1)
 
-- **Token shape:** an ERC-20 using either OZ `AccessControlEnumerable` (admin and minter sets of at most 8) or `Ownable`.
+- **Token shape:** an ERC-20 using either OZ `AccessControlEnumerable` (admin and minter sets of **at most 10 members in total**, decision P13; above it the hook refuses to deploy, and a set that grows past it later makes swaps revert while LP removal still works) or `Ownable`.
 - **Upgrade path:**
   - U0: not a proxy; the codehash is pinned;
-  - U2: an OZ **4.9.x** `TransparentUpgradeableProxy` with a pinned `ProxyAdmin`.
+  - U2 (OZ 4.9.x `TransparentUpgradeableProxy` + `ProxyAdmin`): **refused in the MVP** (decision U2-a). The ProxyAdmin owner can make every on-chain U2 read return the pinned values (reviewer S finding S-1), so the MVP accepts U0 only.
 - **Excluded:**
   - rebasing tokens;
   - fee-on-transfer tokens;
