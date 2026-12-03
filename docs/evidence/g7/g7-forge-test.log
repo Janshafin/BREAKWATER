@@ -1,0 +1,67 @@
+# G7 run 2026-12-03T15:37:40Z. Compiler: solc 0.8.26, cancun, optimizer 1,000,000 runs, via_ir=false (= contracts/foundry.toml)
+$ cd gates/g3g7 && forge test --match-contract G7GasTest -vv
+No files changed, compilation skipped
+
+Ran 6 tests for test/G7Gas.t.sol:G7GasTest
+[PASS] test_G7_mvpWithAfterSwap_report() (gas: 631540)
+Logs:
+  G7|MVP_4FLAG|twin cold swap gas (repeat) 146911
+  G7|MVP_4FLAG|twin cold swap gas 146925
+  G7|MVP_4FLAG|hooked cold swap gas 205442
+  G7|MVP_4FLAG|OVERHEAD vs twin 58517
+
+[PASS] test_G7_mvp_within105k() (gas: 632719)
+Logs:
+  G7|MVP|twin cold swap gas (repeat) 146911
+  G7|MVP|twin cold swap gas 146925
+  G7|MVP|hooked cold swap gas 203216
+  G7|MVP|OVERHEAD vs twin 56291
+  G7|MVP|target 105000
+
+[PASS] test_G7_noopAfterSwapIncrement() (gas: 1160902)
+Logs:
+  G7|NOOP_3FLAG|twin cold swap gas (repeat) 146911
+  G7|NOOP_3FLAG|twin cold swap gas 146925
+  G7|NOOP_3FLAG|hooked cold swap gas 151626
+  G7|NOOP_3FLAG|OVERHEAD vs twin 4701
+  G7|NOOP_4FLAG|twin cold swap gas (repeat) 146915
+  G7|NOOP_4FLAG|twin cold swap gas 146932
+  G7|NOOP_4FLAG|hooked cold swap gas 153854
+  G7|NOOP_4FLAG|OVERHEAD vs twin 6922
+  G7|afterSwap-noop increment (4 flags - 3 flags) 2221
+
+[PASS] test_G7_noopHookOverhead() (gas: 577757)
+Logs:
+  G7|NOOP|twin cold swap gas (repeat) 146911
+  G7|NOOP|twin cold swap gas 146925
+  G7|NOOP|hooked cold swap gas 151626
+  G7|NOOP|OVERHEAD vs twin 4701
+
+[FAIL: overhead exceeds the TA target (target NOT tuned): 137819 > 135000] test_G7_taFull_within135k() (gas: 717279)
+Logs:
+  G7|TA_FULL|twin cold swap gas (repeat) 146911
+  G7|TA_FULL|twin cold swap gas 146925
+  G7|TA_FULL|hooked cold swap gas 284744
+  G7|TA_FULL|OVERHEAD vs twin 137819
+  G7|TA_FULL|target 135000
+
+[PASS] test_G7_taWithoutF3F9_within105k() (gas: 660830)
+Logs:
+  G7|TA_NO_F3_F9|twin cold swap gas (repeat) 146911
+  G7|TA_NO_F3_F9|twin cold swap gas 146925
+  G7|TA_NO_F3_F9|hooked cold swap gas 231285
+  G7|TA_NO_F3_F9|OVERHEAD vs twin 84360
+  G7|TA_NO_F3_F9|target 105000
+
+Suite result: FAILED. 5 passed; 1 failed; 0 skipped; finished in 27.47ms (34.12ms CPU time)
+
+Ran 1 test suite in 33.81ms (27.47ms CPU time): 5 tests passed, 1 failed, 0 skipped (6 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/G7Gas.t.sol:G7GasTest
+[FAIL: overhead exceeds the TA target (target NOT tuned): 137819 > 135000] test_G7_taFull_within135k() (gas: 717279)
+
+Encountered a total of 1 failing tests, 5 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 1 failed test
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
