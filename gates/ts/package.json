@@ -1,0 +1,11 @@
+{
+  "name": "@breakwater/m2-gates",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "M2 gate tooling (G8 end-to-end, M2b dry-runs). Spike/gate code, NOT production. No dependencies of its own: it resolves viem/tsx/vitest/typescript from the repo-root node_modules (versions pinned by packages/fingerprint). Not an npm workspace on purpose.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
