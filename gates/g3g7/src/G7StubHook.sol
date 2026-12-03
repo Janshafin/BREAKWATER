@@ -53,7 +53,8 @@ library G7Read {
     /// @dev Role members via AccessControlEnumerable (count, then each member).
     function roleMembers(address token, bytes32 role, uint8 field) internal view returns (address[] memory m) {
         uint256 n = word(token, abi.encodeWithSignature("getRoleMemberCount(bytes32)", role), field);
-        if (n > 8) revert IBreakwaterHook.FieldUnreadable(field); // MAX role members (spike value)
+        // Per-role sanity bound. The binding rule is the TOTAL cap in G7StubHook (decision P13: 10 in total).
+        if (n > 10) revert IBreakwaterHook.FieldUnreadable(field);
         m = new address[](n);
         for (uint256 i; i < n; ++i) {
             m[i] = addr(token, abi.encodeWithSignature("getRoleMember(bytes32,uint256)", role, i), field);
@@ -67,8 +68,13 @@ contract G7StubHook is BaseHook {
         NOOP, // beforeSwap returns immediately: the cost of having a hook at all
         MVP, // Plan v3 MVP: F1 (admins), F2 (minters), F4 (U2), F7 (supply cap, one SSTORE)
         TA_NO_F3_F9, // TECHNICAL_ARCHITECTURE without F3 and F9: MVP + F5 + F6 (2 eids)
-        TA_FULL // TA full: + F3 (Safe) + F9 (2 custody balances)
+        TA_FULL, // TA full: + F3 (Safe) + F9 (2 custody balances)
+        MVP_U0 // MVP after decision U2-a (jan 2026-12-03): F1, F2, F4-U0 (EXTCODEHASH only; non-proxy token), F7
     }
+
+    /// @dev DECIDED (jan 2026-12-03, P13): admins + minters <= 10 in total. Above it, pin() (deploy) and every swap
+    ///      revert FieldUnreadable(F2): fail-closed; LP removal never calls the hook.
+    uint256 internal constant MAX_ROLE_MEMBERS_TOTAL = 10;
 
     bytes32 internal constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 internal constant SENTINEL = bytes32(uint256(1));
@@ -161,20 +167,21 @@ contract G7StubHook is BaseHook {
     function _liveSwapHash() internal view returns (bytes32) {
         bytes32[7] memory fh;
         // F1 ADMIN_SET (AccessControl): DEFAULT_ADMIN_ROLE members, sorted copy hashed.
-        fh[1] = FingerprintEncoding.hashF1Admins(G7Read.roleMembers(token, bytes32(0), FieldIds.F1));
+        address[] memory admins = G7Read.roleMembers(token, bytes32(0), FieldIds.F1);
         // F2 MINTER_SET.
-        fh[2] = FingerprintEncoding.hashF2(G7Read.roleMembers(token, MINTER_ROLE, FieldIds.F2));
+        address[] memory minters = G7Read.roleMembers(token, MINTER_ROLE, FieldIds.F2);
+        if (admins.length + minters.length > MAX_ROLE_MEMBERS_TOTAL) revert IBreakwaterHook.FieldUnreadable(FieldIds.F2);
+        fh[1] = FingerprintEncoding.hashF1Admins(admins);
+        fh[2] = FingerprintEncoding.hashF2(minters);
         // F3 SAFE_CONFIG (TA_FULL only).
         if (config == Config.TA_FULL) fh[3] = _f3();
-        // F4 UPGRADE_PATH, U2 (OZ 4.9.6): 2 x EXTCODEHASH + 3 ProxyAdmin getters.
-        fh[4] = FingerprintEncoding.hashF4U2(
-            token.codehash,
-            proxyAdmin,
-            G7Read.addr(proxyAdmin, abi.encodeWithSignature("getProxyImplementation(address)", token), FieldIds.F4),
-            G7Read.addr(proxyAdmin, abi.encodeWithSignature("getProxyAdmin(address)", token), FieldIds.F4),
-            G7Read.addr(proxyAdmin, abi.encodeWithSignature("owner()"), FieldIds.F4)
-        );
-        if (proxyAdmin.codehash == bytes32(0)) revert IBreakwaterHook.FieldUnreadable(FieldIds.F4);
+        // F4 UPGRADE_PATH. MVP_U0: EXTCODEHASH of a non-proxy token only. Other configs keep U2 (OZ 4.9.6), a class
+        // REFUSED at deploy since decision U2-a; they remain as the recorded pre-decision measurements.
+        if (config == Config.MVP_U0) {
+            fh[4] = FingerprintEncoding.hashF4U0(token.codehash);
+        } else {
+            fh[4] = _f4U2();
+        }
         uint32[] memory eids;
         if (config == Config.TA_NO_F3_F9 || config == Config.TA_FULL) {
             // F5 LZ_DELEGATE.
@@ -190,6 +197,18 @@ contract G7StubHook is BaseHook {
             eids = new uint32[](0);
         }
         return FingerprintEncoding.swapHash(fh, eids);
+    }
+
+    /// @dev F4 U2 (OZ 4.9.6): 2 x EXTCODEHASH + 3 ProxyAdmin getters (pre-decision configurations only).
+    function _f4U2() internal view returns (bytes32 h) {
+        h = FingerprintEncoding.hashF4U2(
+            token.codehash,
+            proxyAdmin,
+            G7Read.addr(proxyAdmin, abi.encodeWithSignature("getProxyImplementation(address)", token), FieldIds.F4),
+            G7Read.addr(proxyAdmin, abi.encodeWithSignature("getProxyAdmin(address)", token), FieldIds.F4),
+            G7Read.addr(proxyAdmin, abi.encodeWithSignature("owner()"), FieldIds.F4)
+        );
+        if (proxyAdmin.codehash == bytes32(0)) revert IBreakwaterHook.FieldUnreadable(FieldIds.F4);
     }
 
     function _f3() internal view returns (bytes32) {
