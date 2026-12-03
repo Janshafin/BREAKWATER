@@ -1,0 +1,32 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 841.58ms
+Compiler run successful!
+
+Ran 24 tests for test/pending/unit/BoundedCall.t.sol:BoundedCallPendingTest
+[PASS] testFuzz_M3_B3_revertCarriesTheFieldId(uint8) (runs: 1000, μ: 19152, ~: 19152)
+[PASS] testFuzz_M3_B_tryReadNeverRevertsAndRespectsMaxRet(bytes,uint16) (runs: 1000, μ: 20689, ~: 21913)
+[PASS] test_M3_B1_callerKeepsAtLeast63of64OfItsGas() (gas: 47424)
+[PASS] test_M3_B1_loopingGetterRevertsFieldUnreadable() (gas: 48698)
+[PASS] test_M3_B1_tryReadOnLoopKeeps63of64AndDoesNotRevert() (gas: 44479)
+[PASS] test_M3_B2_oneMegabyteReturnRevertsFieldUnreadable() (gas: 2214427)
+[PASS] test_M3_B2_oversizedReturnIsNotCopied() (gas: 2213134)
+[PASS] test_M3_B2_returnOfExactlyMaxRetIsReturnedVerbatim() (gas: 141328)
+[PASS] test_M3_B2_returnOfMaxRetPlusOneRevertsFieldUnreadable() (gas: 141596)
+[PASS] test_M3_B3_revertDataBombIsBoundedAndNotCopied() (gas: 2210179)
+[PASS] test_M3_B3_revertingGetterRevertsFieldUnreadable() (gas: 19027)
+[PASS] test_M3_B4_cleanAddressDecodes() (gas: 14628)
+[PASS] test_M3_B4_codelessTargetIsFieldUnreadableForAddress() (gas: 15954)
+[PASS] test_M3_B4_dirtyAddressBit160RevertsFieldUnreadable() (gas: 17672)
+[PASS] test_M3_B4_dirtyAddressTopByteRevertsFieldUnreadable() (gas: 17663)
+[PASS] test_M3_B_gasCapIsTheParameterNotAConstant() (gas: 109259)
+[PASS] test_M3_B_getterThatWritesStateIsFieldUnreadable() (gas: 46585)
+[PASS] test_M3_B_readBoolRejectsNonCanonicalWord() (gas: 17563)
+[PASS] test_M3_B_readReturnsExactlyTheReturndata() (gas: 18530)
+[PASS] test_M3_B_readUintAndReadBoolDecode() (gas: 38649)
+[PASS] test_M3_B_readWordRejectsShortAndLongReturns() (gas: 78390)
+[PASS] test_M3_B_tryReadNeverRevertsOnHostileGetters() (gas: 2440200)
+[PASS] test_M3_B_tryReadOnCodelessTargetIsOkAndEmpty() (gas: 15983)
+[PASS] test_M3_B_tryReadReturnsDataOnSuccess() (gas: 18458)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 15.22ms (33.82ms CPU time)
+
+Ran 1 test suite in 15.61ms (15.22ms CPU time): 24 tests passed, 0 failed, 0 skipped (24 total tests)
