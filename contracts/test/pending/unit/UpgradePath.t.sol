@@ -98,7 +98,8 @@ contract UpgradePathPendingTest is HarnessSuite {
         address t = address(plainToken);
         bytes32[3] memory p;
         p[0] = keccak256("bw.pending.not-the-token");
-        vm.expectRevert(_drift(p[0], t.codehash));
+        // M3 expectation change (P3, A-U1): the payload is fh4 = keccak256(abi.encode(codehash)), not raw codehashes.
+        vm.expectRevert(_drift(Ref.fhU0(p[0]), Ref.fhU0(t.codehash)));
         h.read(Ref.U0, t, address(0), p);
     }
 
@@ -106,31 +107,38 @@ contract UpgradePathPendingTest is HarnessSuite {
         address t = address(plainToken);
         bytes32[3] memory p = _pinnedU0(t);
         vm.etch(t, address(new MockUUPSToken()).code);
-        vm.expectRevert(_drift(p[0], t.codehash));
+        // M3 expectation change (P3, A-U1): field hashes, not raw codehashes.
+        vm.expectRevert(_drift(Ref.fhU0(p[0]), Ref.fhU0(t.codehash)));
         h.read(Ref.U0, t, address(0), p);
     }
 
     // ------------------------------------------------------------------ U2 (OZ 4.9.6 transparent + ProxyAdmin)
-    function test_M3_U2_readMatchesTheSpecTuple() public view requiresHarness {
+    // M3 expectation change (decision U2-a, P15; approved list R1): the MVP library reads U0 only, so every U2 read
+    // and every U2 assertReadable reverts UnreadableUpgradePath(). The fixture facts that motivated U2-a (an upgrade
+    // that leaves the proxy codehash unchanged) are still asserted, because they are the reason U2 is refused.
+    function test_M3_U2_readMatchesTheSpecTuple() public requiresHarness {
         // The vendored ProxyAdmin really reports what the tuple claims (guards the fixture, not the library).
         assertEq(pa.getProxyImplementation(ITransparentUpgradeableProxy(proxy)), implV1);
         assertEq(pa.getProxyAdmin(ITransparentUpgradeableProxy(proxy)), address(pa));
-        assertEq(h.read(Ref.U2, proxy, address(pa), _pinnedU2(proxy, address(pa))), _expectedU2(implV1, paOwner));
+        bytes32[3] memory p = _pinnedU2(proxy, address(pa));
+        vm.expectRevert(_unreadablePath());
+        h.read(Ref.U2, proxy, address(pa), p);
     }
 
     /// @notice MUST-1.10 at library level: `ProxyAdmin.upgrade` changes fh4 while the proxy codehash stays the same.
     function test_M3_U2_proxyAdminUpgradeChangesF4() public requiresHarness {
         bytes32[3] memory p = _pinnedU2(proxy, address(pa));
-        bytes32 before = h.read(Ref.U2, proxy, address(pa), p);
         bytes32 codehashBefore = proxy.codehash;
+        vm.expectRevert(_unreadablePath());
+        h.read(Ref.U2, proxy, address(pa), p);
 
         vm.prank(paOwner);
         pa.upgrade(ITransparentUpgradeableProxy(proxy), implV2);
 
         assertEq(proxy.codehash, codehashBefore, "fixture: a transparent upgrade must not change the proxy codehash");
-        bytes32 afterUpgrade = h.read(Ref.U2, proxy, address(pa), p);
-        assertTrue(afterUpgrade != before, "U2: fh4 unchanged by ProxyAdmin.upgrade");
-        assertEq(afterUpgrade, _expectedU2(implV2, paOwner));
+        assertTrue(_expectedU2(implV2, paOwner) != _expectedU2(implV1, paOwner), "reference: fh4 tuple changes");
+        vm.expectRevert(_unreadablePath());
+        h.read(Ref.U2, proxy, address(pa), p);
     }
 
     function test_M3_U2_proxyAdminOwnershipTransferChangesF4() public requiresHarness {
@@ -138,7 +146,8 @@ contract UpgradePathPendingTest is HarnessSuite {
         address newOwner = makeAddr("newProxyAdminOwner");
         vm.prank(paOwner);
         pa.transferOwnership(newOwner);
-        assertEq(h.read(Ref.U2, proxy, address(pa), p), _expectedU2(implV1, newOwner));
+        vm.expectRevert(_unreadablePath());
+        h.read(Ref.U2, proxy, address(pa), p);
     }
 
     /// @notice After `changeProxyAdmin`, the pinned ProxyAdmin can no longer read the proxy: fail closed with F4.
@@ -146,28 +155,31 @@ contract UpgradePathPendingTest is HarnessSuite {
         bytes32[3] memory p = _pinnedU2(proxy, address(pa));
         vm.prank(paOwner);
         pa.changeProxyAdmin(ITransparentUpgradeableProxy(proxy), makeAddr("someOtherAdmin"));
-        vm.expectRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, uint8(4)));
+        vm.expectRevert(_unreadablePath());
         h.read(Ref.U2, proxy, address(pa), p);
     }
 
     function test_M3_U2_tokenCodehashIsCheckedFirst() public requiresHarness {
         bytes32[3] memory p = _pinnedU2(proxy, address(pa));
         p[0] = keccak256("bw.pending.wrong-proxy-codehash");
-        vm.expectRevert(_drift(p[0], proxy.codehash));
+        vm.expectRevert(_unreadablePath());
         h.read(Ref.U2, proxy, address(pa), p);
     }
 
     function test_M3_U2_proxyCodeReplacedRevertsControlDrift4() public requiresHarness {
         bytes32[3] memory p = _pinnedU2(proxy, address(pa));
         vm.etch(proxy, implV2.code);
-        vm.expectRevert(_drift(p[0], proxy.codehash));
+        vm.expectRevert(_unreadablePath());
         h.read(Ref.U2, proxy, address(pa), p);
     }
 
     // ------------------------------------------------------------------ assertReadable (constructor only)
-    function test_M3_U_assertReadableAcceptsU0AndU2() public view requiresHarness {
+    function test_M3_U_assertReadableAcceptsU0AndU2() public requiresHarness {
         h.assertReadable(Ref.U0, address(plainToken), address(0), _pinnedU0(address(plainToken)));
-        h.assertReadable(Ref.U2, proxy, address(pa), _pinnedU2(proxy, address(pa)));
+        // M3 expectation change (U2-a, P15): U2 is refused at deploy by class.
+        bytes32[3] memory p = _pinnedU2(proxy, address(pa));
+        vm.expectRevert(_unreadablePath());
+        h.assertReadable(Ref.U2, proxy, address(pa), p);
     }
 
     function test_M3_U_assertReadableRefusesEveryNonMvpClass() public requiresHarness {

@@ -1,0 +1,38 @@
+No files changed, compilation skipped
+
+Ran 15 tests for test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+[FAIL: Error != expected error: ControlDrift(4, 0xab2f6a8376f84325f87e165e977f7fe2ebe40d6593273466b0a002d08d45e33d, 0x04ab9095b7898ac2b49d8a9e7d8a698ea20dca46a6ade8a945e6228efd03f1a6) != ControlDrift(4, 0x139887e5fcefaad2cd4c98e5dc32166be0db1595aae2001ab9eee87bcb9c7cbc, 0x6d8e8e1a771de4b900b50d394472b142ebbf488c88dc7fcf59e7307b10cbe688)] test_M3_U0_codeReplacedAfterPinningRevertsControlDrift4() (gas: 1792663)
+[FAIL: Error != expected error: ControlDrift(4, 0x6420e9f2d02bc508d30b8eb265289039616c877001b4f20a1a523a51872fa8dc, 0xab2f6a8376f84325f87e165e977f7fe2ebe40d6593273466b0a002d08d45e33d) != ControlDrift(4, 0xd87b4066729e72486a9556d285585ad4e4da3ec29e2e32b5618fd84f003e6ea9, 0x139887e5fcefaad2cd4c98e5dc32166be0db1595aae2001ab9eee87bcb9c7cbc)] test_M3_U0_pinnedCodehashMismatchRevertsControlDrift4() (gas: 19522)
+[PASS] test_M3_U0_readIsKeccakOfTokenCodehash() (gas: 16473)
+[FAIL: Error != expected error: UnreadableUpgradePath() != FieldUnreadable(4)] test_M3_U2_changeProxyAdminMakesF4Unreadable() (gas: 60192)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_proxyAdminOwnershipTransferChangesF4() (gas: 53396)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_proxyAdminUpgradeChangesF4() (gas: 18138)
+[FAIL: Error != expected error: UnreadableUpgradePath() != ControlDrift(4, 0xbc0d0416bd02e4dfa7ffb15eb0bcf9aeb6e956c93b44f8250025a684e0052527, 0x019f51fcd67044e5a3e47497a4bd1c769d7cabc7513fdc5d0589668ec911b7f3)] test_M3_U2_proxyCodeReplacedRevertsControlDrift4() (gas: 29327)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_readMatchesTheSpecTuple() (gas: 46091)
+[FAIL: Error != expected error: UnreadableUpgradePath() != ControlDrift(4, 0x5a0e043dac8aeaf961c691926752f09ee6f7e252ef5d29afd6318f6600566fdc, 0xbc0d0416bd02e4dfa7ffb15eb0bcf9aeb6e956c93b44f8250025a684e0052527)] test_M3_U2_tokenCodehashIsCheckedFirst() (gas: 21574)
+[FAIL: UnreadableUpgradePath()] test_M3_U_assertReadableAcceptsU0AndU2() (gas: 331231)
+[PASS] test_M3_U_assertReadableRefusesAProxyAdminThatDoesNotAdministerTheToken() (gas: 589093)
+[PASS] test_M3_U_assertReadableRefusesEveryNonMvpClass() (gas: 75591)
+[PASS] test_M3_U_assertReadableRefusesProxyAdminCodehashMismatch() (gas: 21388)
+[PASS] test_M3_U_assertReadableRefusesTokenCodehashMismatch() (gas: 38329)
+[PASS] test_M3_U_assertReadableRefusesUupsToken() (gas: 21194)
+Suite result: FAILED. 6 passed; 9 failed; 0 skipped; finished in 2.81ms (2.32ms CPU time)
+
+Ran 1 test suite in 9.43ms (2.81ms CPU time): 6 tests passed, 9 failed, 0 skipped (15 total tests)
+
+Failing tests:
+Encountered 9 failing tests in test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+[FAIL: Error != expected error: ControlDrift(4, 0xab2f6a8376f84325f87e165e977f7fe2ebe40d6593273466b0a002d08d45e33d, 0x04ab9095b7898ac2b49d8a9e7d8a698ea20dca46a6ade8a945e6228efd03f1a6) != ControlDrift(4, 0x139887e5fcefaad2cd4c98e5dc32166be0db1595aae2001ab9eee87bcb9c7cbc, 0x6d8e8e1a771de4b900b50d394472b142ebbf488c88dc7fcf59e7307b10cbe688)] test_M3_U0_codeReplacedAfterPinningRevertsControlDrift4() (gas: 1792663)
+[FAIL: Error != expected error: ControlDrift(4, 0x6420e9f2d02bc508d30b8eb265289039616c877001b4f20a1a523a51872fa8dc, 0xab2f6a8376f84325f87e165e977f7fe2ebe40d6593273466b0a002d08d45e33d) != ControlDrift(4, 0xd87b4066729e72486a9556d285585ad4e4da3ec29e2e32b5618fd84f003e6ea9, 0x139887e5fcefaad2cd4c98e5dc32166be0db1595aae2001ab9eee87bcb9c7cbc)] test_M3_U0_pinnedCodehashMismatchRevertsControlDrift4() (gas: 19522)
+[FAIL: Error != expected error: UnreadableUpgradePath() != FieldUnreadable(4)] test_M3_U2_changeProxyAdminMakesF4Unreadable() (gas: 60192)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_proxyAdminOwnershipTransferChangesF4() (gas: 53396)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_proxyAdminUpgradeChangesF4() (gas: 18138)
+[FAIL: Error != expected error: UnreadableUpgradePath() != ControlDrift(4, 0xbc0d0416bd02e4dfa7ffb15eb0bcf9aeb6e956c93b44f8250025a684e0052527, 0x019f51fcd67044e5a3e47497a4bd1c769d7cabc7513fdc5d0589668ec911b7f3)] test_M3_U2_proxyCodeReplacedRevertsControlDrift4() (gas: 29327)
+[FAIL: UnreadableUpgradePath()] test_M3_U2_readMatchesTheSpecTuple() (gas: 46091)
+[FAIL: Error != expected error: UnreadableUpgradePath() != ControlDrift(4, 0x5a0e043dac8aeaf961c691926752f09ee6f7e252ef5d29afd6318f6600566fdc, 0xbc0d0416bd02e4dfa7ffb15eb0bcf9aeb6e956c93b44f8250025a684e0052527)] test_M3_U2_tokenCodehashIsCheckedFirst() (gas: 21574)
+[FAIL: UnreadableUpgradePath()] test_M3_U_assertReadableAcceptsU0AndU2() (gas: 331231)
+
+Encountered a total of 9 failing tests, 6 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 9 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
