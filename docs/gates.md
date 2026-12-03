@@ -12,7 +12,7 @@ Gate code lives under `gates/` and is spike code, not Breakwater's implementatio
 |---|---|---|
 | G2 manifest read | **PASS** (MOCK bounds + LIVE read-only fork) | `docs/evidence/g2/` |
 | G3 HookMiner | **PASS** | `docs/evidence/g3/` |
-| G5 upgrade path + T12 | **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34; 35/35 after R2-1, run 2) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
+| G5 upgrade path + T12 | **FAIL since run 3 (2026-12-04): 34/35.** `test_U0Only_plainTokenAccepted` fails because the P6 walk refuses a plain token through its metadata trailer (finding F-R3-1, P24, register R29 OPEN; see "Runs 3 and 4" at the end). Before run 3: **PASS** (reads, same-tx property, refusals). **U0 only: U2 is refused at deploy (decision U2-a), which fixes S-1/S-1′** (`docs/evidence/g5/g5-u0-only.log`, 34/34; 35/35 after R2-1, run 2) · T12 is **bounded, not blocked** (scoped wording in §G5) · Q4 closed by the P6 walk + S-2 check (DECIDED) | `docs/evidence/g5/` |
 | G7 gas feasibility | **PARTIAL.** After the decisions (P13: at most 10 members; U2-a: U0 only), the **asserted MVP gate is the U0 configuration at the cap, PASS**: 63,572 at 9 members and 67,639 at 10 with ascending members; **87,508 at 10 in the worst sort order** (≤ 105k, token not in pool; reviewer 2 R2-3). TA full (a U2-based record) is **141,157, FAIL as recorded**; 132,220 in pool, so it stays **INDETERMINATE** (MOCK Safe). The U2-based MVP and TA configurations remain as records of a refused class | `docs/evidence/m2-decisions/g7-figures.log` |
 | G8 fingerprint E2E | **PASS** | `docs/evidence/g8/` |
 | G1 ENS write (M2b) | **BLOCKED** (needs "APPROVE M2b"). Dry run on a local Sepolia fork: **PASS** | `docs/evidence/g1/` |
@@ -914,4 +914,121 @@ EXIT 0
   G7R|members=0+10 descending|tokenInPool=0|MVP_U0|target 105000
   G7R|members=10+0 descending|tokenInPool=0|MVP_U0|OVERHEAD 87504
   G7R|members=10+0 descending|tokenInPool=0|MVP_U0|target 105000
+```
+
+### Runs 3 and 4 after jan's decisions of 2026-12-04 (from clean)
+
+jan's decisions changed the spec and code, so the full gates were repeated from a clean tree:
+- commits: 91c78bf (spec), 0ed9a97 (V13, V14, U0-only MVP, `MAX_ROLE_MEMBERS = 10`);
+- clean method: `forge clean` in every Foundry project, then the M1 out/cache folders removed;
+- logs: `docs/evidence/m2-decisions/run3/` (HEAD 0f4e8a1) and `run4/` (HEAD c41ae79). Both runs are kept.
+
+**Run 3: three gate lines red (exit 1).**
+- **G8 end to end** still asserted that the U2 demo spec is MVP-deployable. That expectation is now wrong under P15. Fixed in d48a0ba as an expectation change (reason P15): the spec is now asserted valid under V1–V14 and not MVP-deployable.
+- **G5 (local EVM and fresh anvil)** failed in one test, `test_U0Only_plainTokenAccepted`: `G5MockTokenV2` is refused with `UnreadableUpgradePath()`.
+  - **Cause, MEASURED:** the token's code did not change, but its solc metadata hash did, because the imported `FieldIds.sol` changed. The new hash puts `0xf4` at an opcode-aligned offset inside the CBOR trailer (offset 4003; the trailer starts at 3993). A control build with the old `FieldIds.sol` gives the same layout with no hit (`docs/evidence/m2-decisions/g5-metadata/walk-v2.txt`).
+  - The walk logic did not regress; run 2 passed by luck. ESTIMATE: about 9.5% of random hashes trigger it (`trailer-rate-estimate.txt`).
+  - This is finding **F-R3-1**, with proposal **P24** and register row **R29**, all OPEN.
+  - **The test and the fixture were left unchanged.** Changing either would hide the finding.
+
+**Run 4 (after d48a0ba and c41ae79): G5 is the only unexpected red.**
+- M1 is **53 / 387 / 119**. TS is 380 + 7 new tests (V13, V14, P15). The pending histogram is identical to phase 0 (`diff` exit 0).
+- TA full again fails as recorded at exactly 141157.
+- G5 is 34/35 in both modes, with the F-R3-1 test failing.
+- The G7 figures equal run 2's:
+  - MVP_U0 ascending: 63,570 at 9 members and 67,637 at 10;
+  - worst sort order at the cap: 87,508 (0+10 descending) and 87,504 (10+0 descending), within 105k.
+- **The gates are not all green. Run 4 exits 1 because of F-R3-1.**
+
+Run 3 summary (verbatim, `run3/run-gates.log`):
+```
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   FAIL
+G5       on a fresh anvil node                                         FAIL
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      FAIL
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 1
+```
+
+Run 4 (verbatim: `run4/m1-verify.log` summary, its suite counts, the pending histogram, and the `run4/run-gates.log` summary):
+```
+=== SUMMARY
+PASS  deps: digests match contracts/deps.lock
+PASS  secrets: check-secrets.sh --self-test
+PASS  secrets: check-secrets.sh
+PASS  forge fmt --check (src, test/m1)
+PASS  forge build (default)
+PASS  forge test (M1 gate, test/m1)
+PASS  ts typecheck
+PASS  ts vitest
+PASS  vectors + generated examples reproducible
+PASS  cast cross-check (independent encoder)
+EXIT 0
+Ran 7 test suites in 3.37s (7.63s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+      Tests  387 passed (387)
+Ran 10 test suites in 138.38ms (733.74ms CPU time): 0 tests passed, 119 failed, 0 skipped (119 total tests)
+--- pending-failure-reasons.txt
+4 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()
+2 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()
+1 [FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()
+44 [FAIL: M3: BreakwaterHook not implemented
+24 [FAIL: M3: harness artifact 'BoundedCallHarness.sol:BoundedCallHarness' not found
+27 [FAIL: M3: harness artifact 'ManifestReaderHarness.sol:ManifestReaderHarness' not found
+15 [FAIL: M3: harness artifact 'UpgradePathHarness.sol:UpgradePathHarness' not found
+--- run-gates summary
+================ M2 gate summary ================
+G2-MOCK  forge (bounded call, reader, fuzz, invariant)                 PASS
+G2-LIVE  read-only Sepolia fork                                        PASS
+G3       HookMiner (3- and 4-flag sets)                                PASS
+G7       gas: NOOP, afterSwap, MVP, TA without F3/F9                   PASS
+G7       gas: TA full <= 135k (token not in pool, 1+2 members)         FAIL-AS-RECORDED
+G7R      matrix (3/9/10 members) + asserted MVP_U0 at the cap <= 105k  PASS
+G7-CAP   role cap 10: 9/10 accepted, 1+9 accepted, 11 refused, grown to 11 fail-closed + LP exit PASS
+G7-P22   strict read: codeless target is FieldUnreadable               PASS
+G7-S     reviewer S: S-4 fixed, S-3/S-5 recorded gaps, LP exit at 11 members PASS
+G5       upgrade path, refusals, Q4, T12 (local EVM)                   FAIL
+G5       on a fresh anvil node                                         FAIL
+G8       on-chain fingerprint (forge)                                  PASS
+G8       golden vectors (Solidity)                                     PASS
+G8       golden vectors (TypeScript)                                   PASS
+G8       golden vectors (cast cross-check)                             PASS
+G8       TS vs Solidity end to end (silent anvil)                      PASS
+gates/ts typecheck (strict)                                            PASS
+G1 DRY RUN (local Sepolia fork, impersonation, nothing broadcast)      PASS
+G4 DRY RUN (offline, OpenAPI validation)                               PASS
+G1 live / G4 live: BLOCKED (need "APPROVE M2b"). G6: NOT RUN (out of scope).
+EXIT 1
+```
+
+Run 4 G7 figures (`grep -E 'G7\|[A-Z_0-9]+\|OVERHEAD|G7R\|.*(OVERHEAD|per extra)' run4/g7-figures.log | sort -u | grep MVP_U0`):
+```
+  G7R|members=0+10 descending|tokenInPool=0|MVP_U0|OVERHEAD 87508
+  G7R|members=1+2|tokenInPool=0|MVP_U0|OVERHEAD 39134
+  G7R|members=1+2|tokenInPool=1|MVP_U0|OVERHEAD 36620
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63529
+  G7R|members=1+8|tokenInPool=0|MVP_U0|OVERHEAD 63570
+  G7R|members=1+8|tokenInPool=1|MVP_U0|OVERHEAD 61015
+  G7R|members=10+0 descending|tokenInPool=0|MVP_U0|OVERHEAD 87504
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67572
+  G7R|members=2+8|tokenInPool=0|MVP_U0|OVERHEAD 67637
+  G7R|members=2+8|tokenInPool=1|MVP_U0|OVERHEAD 65056
+  G7R|tokenInPool=0|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
+  G7R|tokenInPool=1|MVP_U0|gas per extra member (1+2 -> 2+8) 4062
 ```
