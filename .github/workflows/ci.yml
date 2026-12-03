@@ -1,0 +1,55 @@
+# Breakwater CI (local file only at M1; no remote exists yet).
+# NOTE: pin each third-party action to a full commit SHA when the repository is created.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-secrets.sh --self-test
+      - run: scripts/check-secrets.sh
+
+  contracts-m1:
+    name: contracts (M1 gate, must be green)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && forge fmt --check src test/m1
+      - run: cd contracts && forge build --sizes
+      - run: cd contracts && forge test -vv
+
+  contracts-pending:
+    name: contracts (tests-first M3/M4; must COMPILE, tests expected red until then)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - name: pending suite compiles (required)
+        run: cd contracts && FOUNDRY_PROFILE=pending forge build
+      - name: pending suite runs (expected red until M3/M4; non-blocking)
+        continue-on-error: true
+        run: cd contracts && FOUNDRY_PROFILE=pending forge test
+
+  fingerprint-ts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck -w @breakwater/fingerprint
+      - run: npm test -w @breakwater/fingerprint
+      - name: vectors and generated examples are reproducible
+        run: npm run gen:vectors -w @breakwater/fingerprint && git diff --exit-code packages/fingerprint/vectors.json packages/fingerprint/schemas/examples
+      - run: npm run check:cast -w @breakwater/fingerprint
