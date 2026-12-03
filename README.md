@@ -95,6 +95,12 @@ npm run check:cast                     # independent re-computation with Foundry
   - OZ 5 transparent proxies;
   - beacon proxies (MVP).
 
+## Known limits (decided 2026-12-04)
+
+- **Role set grown past 10 (register R26, P13).** A role set grown past 10 pauses swaps; LP removal still works. If the admins plus minters exceed 10 after deploy, every swap reverts `FieldUnreadable(1)` or `FieldUnreadable(2)` until the set shrinks back, even after the notice period. Measured on the G7 stub (`gates/g3g7/test/G7ReviewerS.t.sol`), not on a real hook.
+- **Facade tokens: coverage not claimed (register R27; reviewer S finding S-12, reviewer 2 finding R2-2).** A token whose code CALLs a replaceable ledger or logic contract can change balances or supply rules without changing its own codehash, roles or upgrade path. Breakwater does **not** claim to detect this for any such token. The P6 opcode walk refuses `DELEGATECALL` and `CALLCODE` only, not `CALL`.
+- **Permissionless mint paths (P17, F7-c).** Tokens with a permissionless mint path (OFT inbound, wrappers, LSTs) are supported only with `HAS_EPOCH`. This is a deploy policy stated here and in the `bw` CLI. No on-chain check can detect such a path.
+
 ## Keys and secrets (Plan v3 N7)
 
 - Nothing in this repo signs anything. The `.env` file holds only non-secret configuration (see `.env.example`).
