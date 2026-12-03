@@ -1,0 +1,180 @@
+# G2 offline (MOCK) run 2026-12-03T15:19:44Z
+$ cd gates/g2 && forge test --no-match-path 'test/fork/*' -vv
+Compiling 8 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.93s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to view
+   --> test/G2ManifestReader.t.sol:213:5:
+    |
+213 |     function test_G2M_emptyLabelsOrZeroRootIsNotOk() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 18 tests for test/G2BoundedCall.t.sol:G2BoundedCallTest
+[PASS] test_G2B_gasCapIsTheParameter() (gas: 117555)
+[PASS] test_G2B_loopAtEnsGasCostsAboutEnsGas() (gas: 160863)
+Logs:
+  G2B control (cold, immediate return): caller gas used 7967
+  G2B loop at ENS_GAS, 5M budget: caller gas used 127597
+  G2B loop overhead above ENS_GAS 7597
+
+[PASS] test_G2B_loopAtGetterGasKeeps63of64() (gas: 45272)
+Logs:
+  G2B loop at GETTER_GAS, 5M budget: caller gas used 41606
+
+[PASS] test_G2B_oneMegabyteReturnBombIsNotCopied() (gas: 2211090)
+Logs:
+  G2B 1MB return bomb, cap 3M: caller gas used 2207342
+
+[PASS] test_G2B_oneMegabyteRevertBombIsNotCopied() (gas: 2211033)
+Logs:
+  G2B 1MB revert bomb, cap 3M: caller gas used 2207375
+
+[PASS] test_G2B_readAddressDecodesCleanWord() (gas: 12597)
+[PASS] test_G2B_readAddressOnCodelessTargetIsFieldUnreadable() (gas: 13764)
+[PASS] test_G2B_readAddressRejectsDirtyBit160() (gas: 15689)
+[PASS] test_G2B_readAddressRejectsDirtyTopByte() (gas: 15667)
+[PASS] test_G2B_readRevertsFieldUnreadableOnLoop() (gas: 46500)
+[PASS] test_G2B_readRevertsFieldUnreadableOnOversize() (gas: 139634)
+[PASS] test_G2B_readWordRequiresExactly32Bytes() (gas: 77103)
+[PASS] test_G2B_returnOfExactlyMaxRetIsOk() (gas: 139289)
+[PASS] test_G2B_returnOfMaxRetPlusOneIsNotOk() (gas: 135113)
+[PASS] test_G2B_stateWritingGetterIsNotOk() (gas: 131942)
+[PASS] test_G2B_tryReadOnCodelessTargetIsOkAndEmpty() (gas: 13791)
+[PASS] test_G2B_tryReadReturnsExactlyTheReturndata() (gas: 16500)
+[PASS] test_G2B_tryReadRevertIsNotOk() (gas: 12283)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 19.68ms (22.52ms CPU time)
+
+Ran 32 tests for test/G2ManifestReader.t.sol:G2ManifestReaderTest
+[PASS] testFuzz_G2M_arbitraryResolverOutputNeverRevertsOkImpliesValid(bytes) (runs: 1000, μ: 203262, ~: 192030)
+[PASS] testFuzz_G2M_decodeEquivalentToSolidityAbiDecode(bytes) (runs: 1000, μ: 13834, ~: 13867)
+[PASS] testFuzz_G2M_decodeWellFormedRoundTrip(string) (runs: 1000, μ: 15965, ~: 15937)
+[PASS] testFuzz_G2M_parseArbitraryBytesNeverRevertsAndMatchesReference(bytes) (runs: 1000, μ: 7326, ~: 7317)
+[PASS] testFuzz_G2M_parseMatchesReferenceOnSingleMutation(uint256,bytes1) (runs: 1000, μ: 133174, ~: 134224)
+Logs:
+  Bound result 65
+
+[PASS] testFuzz_G2M_parseRoundTripsAnyHashes(bytes32,bytes32,bytes32) (runs: 1000, μ: 91170, ~: 92241)
+[PASS] test_G2M_codelessRegistryOrResolverIsNotOk() (gas: 203226)
+[PASS] test_G2M_emptyLabelsOrZeroRootIsNotOk() (gas: 37061)
+[PASS] test_G2M_emptyRecordIsNotOk() (gas: 221374)
+[PASS] test_G2M_emptyReturnIsNotOk() (gas: 119793)
+[PASS] test_G2M_everyFixedPositionMutationIsNotOk() (gas: 2016544)
+[PASS] test_G2M_expiredOrMissingNamesAreNotOk() (gas: 347835)
+[PASS] test_G2M_gasGriefingResolverIsNotOkAndBounded() (gas: 426710)
+Logs:
+  G2M looping resolver, 5M budget: caller gas used 186893
+
+[PASS] test_G2M_harnessSignatureMatchesPendingInterface() (gas: 339)
+[PASS] test_G2M_hostileRegistryAtEveryLevelIsNotOk() (gas: 3387091)
+[PASS] test_G2M_innerLengthOverflowIsNotOk() (gas: 459244)
+[PASS] test_G2M_offchainLookupResolverIsNotOk() (gas: 120516)
+[PASS] test_G2M_oneMegabyteReturnBombIsNotOkAndBounded() (gas: 470686)
+Logs:
+  G2M 1MB return bomb: caller gas used 186893
+
+[PASS] test_G2M_oneMegabyteRevertBombIsNotOkAndBounded() (gas: 470685)
+Logs:
+  G2M 1MB revert bomb: caller gas used 186893
+
+[PASS] test_G2M_outerOffsetOutOfRangeIsNotOk() (gas: 457813)
+[PASS] test_G2M_oversizedRecordAboveMaxRetIsNotOk() (gas: 256273)
+[PASS] test_G2M_oversizedRecordWithinMaxRetIsNotOk() (gas: 171877)
+[PASS] test_G2M_resolverJustUnderCapIsOk_justOverIsNot() (gas: 585198)
+Logs:
+  G2M MOCK resolver honest cold resolve() cost 30699
+
+[PASS] test_G2M_revertingResolverIsNotOk() (gas: 119341)
+[PASS] test_G2M_success() (gas: 184141)
+[PASS] test_G2M_unwrappedEncodingIsNotOk() (gas: 145072)
+[PASS] test_G2M_uppercaseHexIsNotOk() (gas: 225172)
+[PASS] test_G2M_validPrefixPaddedAboveMaxRetIsNotOk() (gas: 191211)
+[PASS] test_G2M_validPrefixPaddedWithinMaxRetIsOk() (gas: 279467)
+[PASS] test_G2M_worstFailingThreeLabelReadWithinAMR3() (gas: 761017)
+Logs:
+  G2M worst failing 3-label read: caller gas used 491675
+
+[PASS] test_G2M_worstHonestThreeLabelReadWithinAMR3() (gas: 881387)
+Logs:
+  G2M worst honest 3-label read (4 calls, each ~5k under ENS_GAS): caller gas used 566317
+
+[PASS] test_G2M_wrongVersionPrefixIsNotOk() (gas: 169648)
+Suite result: ok. 32 passed; 0 failed; 0 skipped; finished in 145.23ms (423.73ms CPU time)
+
+Ran 1 test for test/G2Invariant.t.sol:G2InvariantTest
+[PASS] invariant_G2_readIsFailClosed() (runs: 256, calls: 16384, reverts: 0)
+
+╭-----------+--------------------+-------+---------+----------╮
+| Contract  | Selector           | Calls | Reverts | Discards |
++=============================================================+
+| G2Handler | setArbitraryRecord | 4179  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setMode            | 4044  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setMutatedRecord   | 4130  | 0       | 0        |
+|-----------+--------------------+-------+---------+----------|
+| G2Handler | setValidRecord     | 4031  | 0       | 0        |
+╰-----------+--------------------+-------+---------+----------╯
+
+Logs:
+  Bound result 2
+  Bound result 3
+  Bound result 0
+  Bound result 2
+  Bound result 99
+  Bound result 138
+  Bound result 3
+  Bound result 4
+  Bound result 1
+  Bound result 3
+  Bound result 3
+  Bound result 0
+  Bound result 1
+  Bound result 0
+  Bound result 18
+  Bound result 3
+  Bound result 2
+  Bound result 190
+  Bound result 2
+  Bound result 92
+  Bound result 17
+  Bound result 3
+  Bound result 6
+  Bound result 150
+  Bound result 105
+  Bound result 2
+  Bound result 5
+  Bound result 7
+  Bound result 1
+  Bound result 1
+  Bound result 12
+  Bound result 138
+  Bound result 94
+  Bound result 0
+  Bound result 1
+  Bound result 2
+  Bound result 3
+  Bound result 0
+  Bound result 4
+  Bound result 3
+  Bound result 7
+  Bound result 30
+  Bound result 0
+  Bound result 3
+  Bound result 36
+  Bound result 152
+  Bound result 1
+  Bound result 5
+  Bound result 1
+  Bound result 1
+  Bound result 147
+  Bound result 2
+  Bound result 0
+  Bound result 104
+  Bound result 203
+  Bound result 1
+  Bound result 2
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 4.44s (4.43s CPU time)
+
+Ran 3 test suites in 4.45s (4.60s CPU time): 51 tests passed, 0 failed, 0 skipped (51 total tests)

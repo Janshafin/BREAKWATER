@@ -1,0 +1,53 @@
+# G2 LIVE read-only fork run 2026-12-03T15:19:51Z (public RPC https://ethereum-sepolia-rpc.publicnode.com, no key, nothing broadcast)
+$ cd gates/g2 && forge test --match-path 'test/fork/*' -vv
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 951.78ms
+Compiler run successful!
+
+Ran 7 tests for test/fork/G2Fork.t.sol:G2ForkTest
+[PASS] test_G2F_chainAndRootRegistryWiring() (gas: 9219)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+
+[PASS] test_G2F_coldGasOfLiveCallsAgainstEnsGas() (gas: 148948)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+  G2F cold gas root.getSubregistry(eth) 8101
+  G2F cold gas eth.getSubregistry(label) 8101
+  G2F cold gas sub.getResolver(label) 13845
+  G2F cold gas resolver.resolve(text) 19784
+  G2F cold gas, 3-level walk + resolve, sum 49831
+
+[PASS] test_G2F_liveResolverIgnoresNodeInsideData() (gas: 99485)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+
+[PASS] test_G2F_missingManifestIsFailFrozenLive() (gas: 95755)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+
+[PASS] test_G2F_threeLevelReadThroughSpikeReader() (gas: 116059)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+  G2F auditor.mysteryshopper-x402.eth resolver 0x5DdA5F55EE3843a3cB77739675D80be1F8aDA2A2
+  G2F auditor.mysteryshopper-x402.eth agentmarket.role = auditor
+
+[PASS] test_G2F_twoLevelReadThroughSpikeReader() (gas: 56253)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+  G2F crymeow.eth com.twitter = hhhhhh
+
+[PASS] test_G2F_unregisteredNameIsNotOkLive() (gas: 50099)
+Logs:
+  G2F fork block 12263802
+  G2F fork chainid 11155111
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 12.39s (42.14s CPU time)
+
+Ran 1 test suite in 12.40s (12.39s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)

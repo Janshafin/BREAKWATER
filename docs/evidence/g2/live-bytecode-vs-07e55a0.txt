@@ -1,0 +1,2 @@
+RootRegistry: address 0xb458d6a3a77919449d03e7a6903c26827c1ec43f | len artifact=16000 onchain=16000 | immutable bytes masked=64 in 2 refs | differing bytes after masking=0 | MATCH (modulo immutables)
+ETHRegistry: address 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 | len artifact=16000 onchain=16000 | immutable bytes masked=64 in 2 refs | differing bytes after masking=0 | MATCH (modulo immutables)

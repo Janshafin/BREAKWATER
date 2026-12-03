@@ -1,0 +1,9 @@
+# Task 5 candidates: labels from LabelRegistered logs whose block matches a SubregistryUpdated log; read-only eth_call at block 12263179
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) mysteryshopper-x402 -> 0xB6B2eAAa705c7FF9D1A5dA53eeEb601e27a03D00
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) berkasbenar -> 0x1A4F38aBAe8430C60D640FBB97Ba1cc8b26CfA42
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) hearsay-c8a3eb -> 0x024ce264E62652fb4114A1ddbE2b16eA566e62CB
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) tester-phs -> 0x2be1Dddd04ff281FbCf4B407beE620838d1299F7
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) tc1c2ox21v -> 0x5bf5EcF222d6610Fd51d8f4FA84fa80f3955feE4
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) blackboxagent -> 0x9BD8a88719068D09ecee662f36C0E3856708366a
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) loopnet -> 0x0000000000000000000000000000000000000000
+$ cast call 0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4 getSubregistry(string)(address) passonce -> 0x1A4F38aBAe8430C60D640FBB97Ba1cc8b26CfA42
