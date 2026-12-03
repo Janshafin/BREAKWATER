@@ -1,0 +1,13 @@
+@uniswap/v4-core/=../../contracts/lib/v4-core/
+@uniswap/v4-periphery/=../../contracts/lib/v4-periphery/
+@openzeppelin/uniswap-hooks/=../../contracts/lib/uniswap-hooks/src/
+@openzeppelin/contracts/=../../contracts/lib/openzeppelin-contracts/contracts/
+openzeppelin-contracts/=../../contracts/lib/openzeppelin-contracts/
+oz49/=../../contracts/lib/openzeppelin-contracts-4.9.6/contracts/
+forge-std/=../../contracts/lib/forge-std/src/
+permit2/=../../contracts/lib/permit2/
+solmate/=../../contracts/lib/solmate/
+bw/=../../contracts/src/
+../../contracts/lib/v4-core/:src/=../../contracts/lib/v4-core/src/
+../../contracts/lib/v4-core/:test/=../../contracts/lib/v4-core/test/
+bwpending/=../../contracts/test/pending/
