@@ -191,6 +191,9 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
       expect(f.board.pendingRemaining).toBe(remaining.toString());
     } else {
       expect(f.board.pendingRemaining).toBeNull();
+      // A cancel (reason 0/1) zeroes the whole pending slot (confirmed by jan). That a promotion zeroes the
+      // timestamps and pendingTripHash is unspecified (D6 asserts only pendingSwapHash). Holds for fixtures 1–7 only. QUARANTINED fixtures can keep a pending slot (jan's rule 2, R1, A-H5):
+      // narrow this branch when fixtures 8–15 are built.
       expect([s.pendingSwapHash, s.pendingTripHash, s.pendingFirstSeen, s.pendingLastSeen]).toEqual([ZERO_HASH, ZERO_HASH, "0", "0"]);
     }
 

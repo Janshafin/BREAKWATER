@@ -211,7 +211,7 @@
       "block": "7000075",
       "state": "PENDING",
       "action": "none",
-      "reason": "swap reverted PromotionRequired: notice matured and live == pending; the next poke promotes",
+      "reason": "swap reverted PromotionRequired: notice matured at 900 and the new minter was granted at or after 900 (after maturity), so live == pending; the next poke promotes",
       "txHash": null
     },
     {

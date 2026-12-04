@@ -189,7 +189,7 @@
       "block": "7000058",
       "state": "PENDING",
       "action": "none",
-      "reason": "swap reverted NoticeNotElapsed(200): live equals the pending manifest before the notice elapsed",
+      "reason": "swap reverted NoticeNotElapsed(200): live equals the pending manifest before the notice elapsed; just before a quarantine: the next poke (due by 750) quarantines (A-H4, D3 keeper policy: no holding off)",
       "txHash": null
     }
   ],

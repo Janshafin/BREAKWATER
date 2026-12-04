@@ -373,3 +373,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Not covered yet
 - Steps 6–10: state fixtures 8–15, the 4 scenarios, the guard tests and the final exports.
+
+## 2026-12-04 — D3 decision: keeper policy
+- 2026-12-04 — D3 decided the keeper pokes normally even when live == an immature pending change, and must not hold off: quarantining there is the intended protection (A-H4). Recorded in packages/mock-chain/README.md.
+- 2026-12-04 — Following this decision, fixture 4 (pending-notice-not-elapsed) is now labelled the moment just before a quarantine (the next poke, due by 750, quarantines), and fixture 5 (pending-promotion-required) states the new minter was granted at or after 900, after maturity; fixtures regenerated, mock-chain typecheck and 92 tests pass.

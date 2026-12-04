@@ -105,11 +105,11 @@ const kHeartbeat = k(500, 41, "ACTIVE", "poke", "heartbeat poke: live == active,
 const kHeartbeatSnapshot = k(500, 41, "ACTIVE", "poke", "heartbeat poke: SNAPSHOT mode never reads ENS; live == active", TX(0x02));
 const kPending = k(600, 50, "PENDING", "poke", "new manifest seen on ENS: ManifestPending, notice clock T = 300 s starts", TX(0x10));
 const kWatch660 = k(660, 55, "PENDING", "none", "watching: live == active, 240 s of notice left", null);
-const kEarly700 = k(700, 58, "PENDING", "none", "swap reverted NoticeNotElapsed(200): live equals the pending manifest before the notice elapsed", null);
+const kEarly700 = k(700, 58, "PENDING", "none", "swap reverted NoticeNotElapsed(200): live equals the pending manifest before the notice elapsed; just before a quarantine: the next poke (due by 750) quarantines (A-H4, D3 keeper policy: no holding off)", null);
 const kCancel700 = k(700, 58, "ACTIVE", "poke", "ENS reverted to the active manifest: ManifestCancelled (reason 0, REVERTED_TO_ACTIVE)", TX(0x16));
 const kHb740 = k(740, 62, "PENDING", "poke", HEARTBEAT_PENDING, TX(0x13));
 const kHb870 = k(870, 72, "PENDING", "poke", HEARTBEAT_PENDING, TX(0x14));
-const kPromReq905 = k(905, 75, "PENDING", "none", "swap reverted PromotionRequired: notice matured and live == pending; the next poke promotes", null);
+const kPromReq905 = k(905, 75, "PENDING", "none", "swap reverted PromotionRequired: notice matured at 900 and the new minter was granted at or after 900 (after maturity), so live == pending; the next poke promotes", null);
 const kActivate910 = k(910, 76, "ACTIVE", "poke", "poke promoted the matured manifest: ManifestActivated", TX(0x15));
 
 // ------------------------------------------------------------------ LP agent lines
