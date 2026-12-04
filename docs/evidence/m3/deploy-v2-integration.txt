@@ -1,0 +1,28 @@
+No files changed, compilation skipped
+
+Ran 7 tests for test/integration/ReplayGALA.t.sol:ReplayGALATest
+[PASS] test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow() (gas: 718150)
+[PASS] test_attack_hooklessPoolIsDrained_aboveCap() (gas: 369873)
+[PASS] test_attack_protectedPoolAllowsAMintOfExactlyTheCap() (gas: 304218)
+[PASS] test_attack_protectedPoolRevertsVelocityExceeded_aboveCap() (gas: 416020)
+[PASS] test_control_smallSwapsSucceedOnBothPools() (gas: 735818)
+[PASS] test_lpExit_stillWorksAfterTheRevertedAttack() (gas: 369669)
+[PASS] test_setup_twinPoolsAreIdenticalAndTheMinterIsAlreadyPinned() (gas: 208136)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 12.21ms (10.55ms CPU time)
+
+Ran 8 tests for test/integration/ReplayDOT.t.sol:ReplayDOTTest
+[PASS] test_attack_hooklessPoolIsDrained() (gas: 561537)
+[PASS] test_attack_protectedPoolRevertsControlDriftOnAdminSet() (gas: 624917)
+[PASS] test_attack_protectedPoolWithEpochReportsTheLowestField_F0() (gas: 538328)
+[PASS] test_control_smallSwapsSucceedOnEveryPool() (gas: 1146934)
+[PASS] test_lpExit_stillWorksAfterTheRevertedAttack() (gas: 535445)
+[PASS] test_replay1b_epochOnlyCatchesTheRestore() (gas: 1112905)
+[PASS] test_replay1b_withoutEpochOnlyTheF7CapBoundsIt() (gas: 722444)
+[PASS] test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook() (gas: 172937)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 17.14ms (10.68ms CPU time)
+
+Ran 1 test for test/integration/ReplayDOTCapDepth.t.sol:ReplayDOTCapDepthTest
+[PASS] test_capDepth_restoreBeforeSwapAtExactlyTheCap_logOnly() (gas: 1652446)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 19.93ms (1.92ms CPU time)
+
+Ran 3 test suites in 26.17ms (49.28ms CPU time): 16 tests passed, 0 failed, 0 skipped (16 total tests)

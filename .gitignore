@@ -7,6 +7,8 @@ contracts/out-*/
 contracts/cache/
 contracts/cache-*/
 contracts/broadcast/*/31337/
+# local dry-run addresses (chain 31337); real-chain files in contracts/deployments/ hold public addresses only
+contracts/deployments/31337.json
 # secrets: never commit (Plan v3 N7: no private keys anywhere in the repo)
 .env
 .env.*

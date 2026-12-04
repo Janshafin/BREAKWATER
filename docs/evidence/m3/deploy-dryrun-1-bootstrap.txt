@@ -1,0 +1,38 @@
+# TESTED (LOCAL): plain anvil 31337, started with: anvil --disable-code-size-limit --host 127.0.0.1 --port 8545
+$ FOUNDRY_PROFILE=script forge script script/LocalBootstrap.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  LOCAL BOOTSTRAP (chain 31337 only)
+  POOL_MANAGER= 0x5FbDB2315678afecb367f032d93F642f64180aa3
+  POOL_SWAP_TEST= 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+  POOL_MODIFY_LIQUIDITY_TEST= 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 2.000000001 gwei
+Estimated base fee per gas: 1 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 11920624
+
+Estimated amount required: 0.023841248011920624 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/LocalBootstrap.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/LocalBootstrap.s.sol/31337/run-latest.json
+

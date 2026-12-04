@@ -1,0 +1,46 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ REPLAY=DOT POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/CreateTwinPools.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  CreateTwinPools for DOT
+    token is currency0: false
+    hookless  pool id:
+  0x96f41c9a76727b1d85aefe68cfefc949d4d34923d2547d18b4e9e65f0587950f
+    protected pool id:
+  0x25f8e7ec00b560a92720b3ca780d82af6c7691805d1870480fcf043196a9ded0
+    hookless 
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    protected
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    the two pools are identical (same fee, tickSpacing, price and liquidity)
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.353039473 gwei
+Estimated base fee per gas: 0.176519736 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 1115339
+
+Estimated amount required: 0.000393758692776347 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/CreateTwinPools.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/CreateTwinPools.s.sol/31337/run-latest.json
+
+exit=0

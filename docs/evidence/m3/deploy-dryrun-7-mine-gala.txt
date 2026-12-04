@@ -1,0 +1,32 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ REPLAY=GALA POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/MineHookSalt.s.sol --disable-code-size-limit  --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  MineHookSalt (no broadcast) for GALA
+    chain id               : 31337
+    mode (1 SNAPSHOT/0 MANAGED): 1
+    token                  : 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
+    PoolManager            : 0x5FbDB2315678afecb367f032d93F642f64180aa3
+    CREATE2 deployer       : 0x4e59b44847b379578588920cA78FbF26c0B4956C
+    flags (required)       : 10368
+    velocityCap (2% of the token reserve): 3921957168473807941712
+    fieldMask              : 4
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000008b51
+    salt (decimal)         : 35665
+    predicted hook address : 0x1572528F922dF632073B41De31015706806Ae880
+    address low 14 bits    : 10368
+    init-code hash (creation code + constructor args):
+  0xedf3ac71e8f009d30303f466404148c996ffad86fec9006775dd45a8bf3b4c96
+    constructor-args hash:
+  0x6cfde48c8d5335dbcd9bb0acd6493c42741b57784cac59e80ad2903ea70cb26b
+    creation-code hash (no args):
+  0x90ce79276ceba4431a20d5557dddee32bd0d80792547f705095cf4b1b119b781
+    git blob id of src/BreakwaterHook.sol:
+  0xb5bb2dd041e6131ef4c6b0b3b5c4882c09546095
+    independent recomputation matched the miner: yes (the script reverts otherwise)
+exit=0

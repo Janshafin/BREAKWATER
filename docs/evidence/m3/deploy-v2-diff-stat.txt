@@ -1,0 +1,62 @@
+$ git diff origin/main --stat   (committed work on d1/deploy-scripts-v2, before the verification evidence commit)
+ .gitignore                                         |   2 +
+ contracts/config/gala-managed.example.json         |  43 ++
+ contracts/deployments/README.md                    |   5 +
+ contracts/foundry.toml                             |  17 +
+ contracts/script/AttackDOT.s.sol                   |  80 +++
+ contracts/script/AttackGALA.s.sol                  |  86 +++
+ contracts/script/CreateTwinPools.s.sol             |  76 +++
+ contracts/script/DeployHook.s.sol                  |  81 +++
+ contracts/script/DeployReplays.s.sol               |  70 +++
+ contracts/script/LocalBootstrap.s.sol              |  39 ++
+ contracts/script/MineHookSalt.s.sol                |  52 ++
+ contracts/script/lib/GitBlobHash.sol               |  95 ++++
+ contracts/script/lib/ReplayScriptBase.sol          | 386 ++++++++++++++
+ docs/AI-USAGE-LOG.md                               |  32 ++
+ docs/deploy-runbook.md                             | 173 ++++++
+ docs/evidence/m3/deploy-baseline-build.txt         | 419 +++++++++++++++
+ docs/evidence/m3/deploy-baseline-default.txt       |  77 +++
+ docs/evidence/m3/deploy-baseline-integration.txt   |  28 +
+ docs/evidence/m3/deploy-baseline-m3.txt            | 150 ++++++
+ docs/evidence/m3/deploy-baseline-pending.txt       | 189 +++++++
+ docs/evidence/m3/deploy-dryrun-1-bootstrap.txt     |  38 ++
+ .../m3/deploy-dryrun-10a-attack-gala-hookless.txt  |  41 ++
+ .../m3/deploy-dryrun-10b-attack-gala-protected.txt |  33 ++
+ .../deploy-dryrun-10c-gala-protected-receipt.txt   |  13 +
+ .../evidence/m3/deploy-dryrun-2-deploy-replays.txt |  48 ++
+ docs/evidence/m3/deploy-dryrun-3-mine-dot.txt      |  32 ++
+ .../m3/deploy-dryrun-4-deploy-hook-dot.txt         |  46 ++
+ .../evidence/m3/deploy-dryrun-5-twin-pools-dot.txt |  46 ++
+ ...eploy-dryrun-6a-attack-dot-combined-aborted.txt |  87 +++
+ .../m3/deploy-dryrun-6b-attack-dot-hookless.txt    |  40 ++
+ .../m3/deploy-dryrun-6c-attack-dot-protected.txt   |  34 ++
+ .../m3/deploy-dryrun-6d-dot-protected-receipt.txt  |  11 +
+ docs/evidence/m3/deploy-dryrun-7-mine-gala.txt     |  32 ++
+ .../m3/deploy-dryrun-8-deploy-hook-gala.txt        |  46 ++
+ .../m3/deploy-dryrun-9-twin-pools-gala.txt         |  46 ++
+ ...deploy-dryrun-B-fresh-chain-protected-first.txt | 590 +++++++++++++++++++++
+ docs/evidence/m3/deploy-dryrun-C-refusals.txt      |  17 +
+ .../m3/deploy-dryrun-D-hook-bits-check.txt         |  12 +
+ docs/evidence/m3/deploy-dryrun-INDEX.md            |  24 +
+ docs/evidence/m3/deploy-final-build.txt            | 421 +++++++++++++++
+ docs/evidence/m3/deploy-final-default.txt          |  77 +++
+ docs/evidence/m3/deploy-final-integration.txt      |  28 +
+ docs/evidence/m3/deploy-final-m3.txt               | 150 ++++++
+ docs/evidence/m3/deploy-final-pending.txt          | 189 +++++++
+ docs/evidence/m3/deploy-history-diagnostics.txt    |  53 ++
+ docs/evidence/m3/deploy-history-diff-list.txt      |  33 ++
+ docs/evidence/m3/deploy-pr-description.md          |  34 ++
+ scripts/local-dryrun.sh                            | 127 +++++
+ 48 files changed, 4448 insertions(+)
+
+files with deletions:        0
+total deleted lines: 0
+
+$ git diff origin/main --stat -- contracts/src docs/interfaces.md contracts/test
+(empty = nothing changed there)
+
+$ git diff origin/main --name-status | grep -v '^A'
+M	.gitignore
+M	contracts/foundry.toml
+M	docs/AI-USAGE-LOG.md
+(end; lines above this one are the non-added files)

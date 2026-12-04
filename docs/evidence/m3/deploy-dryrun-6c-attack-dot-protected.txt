@@ -1,0 +1,34 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackDOT.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackDOT: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackDOT: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+  AttackDOT: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000007ddd57e9c096ffed81ac89f51a00d591e12c6880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000001cf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589afea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    wrapped selector:
+  0x575e24b4
+    inner error: ControlDrift, field = 1
+    expected field hash:
+  0xcf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589af
+    live field hash:
+  0xea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 949895586242
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackDOT.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackDOT.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted; receipt in deploy-dryrun-6d]
+exit=1

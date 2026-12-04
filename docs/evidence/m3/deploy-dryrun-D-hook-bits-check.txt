@@ -1,0 +1,12 @@
+# TESTED (LOCAL): hook address bits check on the fresh dry-run chain (anvil 31337).
+# Required: only BEFORE_INITIALIZE (bit 13), BEFORE_ADD_LIQUIDITY (bit 11), BEFORE_SWAP (bit 7) among the low 14 bits.
+# Method: the low 14 bits of an address depend only on its last 4 hex digits (16 bits), so value = 0x<last 4 hex digits> & 0x3fff (a 160-bit address does not fit shell arithmetic).
+# required mask = 0x2880 = 10368
+hook DOT 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880 : last 4 hex digits = 6880, low 14 bits = 0x2880 = 10368; equals required: yes; bits set: 13 11 7 
+  code size on chain: 19909 bytes
+hook GALA 0x1572528F922dF632073B41De31015706806Ae880 : last 4 hex digits = e880, low 14 bits = 0x2880 = 10368; equals required: yes; bits set: 13 11 7 
+  code size on chain: 19909 bytes
+# cross-check, from the scripts' own output (Solidity, 160-bit arithmetic):
+   2     address low 14 bits    : 10368
+   2     address low 14 bits: 10368
+   2     required flags     : 10368

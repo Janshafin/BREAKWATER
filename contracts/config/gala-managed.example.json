@@ -1,0 +1,43 @@
+{
+  "_comment": "EXAMPLE of a MANAGED (mode 0) config, used only to exercise DeployHook's abort when the manifest is not published. rootRegistry is a fake placeholder with no code; labels and ensNode are made up. Not a deployment config.",
+  "spec": {
+    "chainId": "31337",
+    "rootRegistry": "0x0000000000000000000000000000000000000001",
+    "token": "0x000000000000000000000000000000000000ca1a",
+    "oapp": "0x0000000000000000000000000000000000000000",
+    "endpoint": "0x0000000000000000000000000000000000000000",
+    "eids": [],
+    "safe": "0x0000000000000000000000000000000000000000",
+    "aux": "0x0000000000000000000000000000000000000000",
+    "T": "300",
+    "Q": "720",
+    "P": "150",
+    "mode": "0",
+    "upgradeClass": "0",
+    "pinnedCodehashes": [
+      "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "custody": [],
+    "custodyCaps": [],
+    "custodyWindow": "0",
+    "velocityCap": "1000000000000000000000",
+    "velocityWindow": "3600",
+    "maxDropTicks": "0",
+    "bandWindow": "0",
+    "G": "300",
+    "baseFeePips": "3000",
+    "reopenFeeStartPips": "0",
+    "reopenDecaySecs": "0",
+    "ensNode": "0x320b7dd8a155e7e4c826b3ac19231a6f493111f21cb778d049b62502c17d3b77",
+    "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+    "fpVersion": "2",
+    "fieldMask": "4"
+  },
+  "labels": [
+    "issuer",
+    "example",
+    "eth"
+  ]
+}

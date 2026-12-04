@@ -1,0 +1,590 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, fresh (block 0), not a fork. Sender: unlocked local account 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+# GAS_LIMIT for the mined reverts: 1000000 (an arbitrary local value, NOT from the N1 procedure)
+## 1. LocalBootstrap (PoolManager, PoolSwapTest, PoolModifyLiquidityTest; local only)
+
+$   FOUNDRY_PROFILE=script forge script script/LocalBootstrap.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  LOCAL BOOTSTRAP (chain 31337 only)
+  POOL_MANAGER= 0x5FbDB2315678afecb367f032d93F642f64180aa3
+  POOL_SWAP_TEST= 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+  POOL_MODIFY_LIQUIDITY_TEST= 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 2.000000001 gwei
+Estimated base fee per gas: 1 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 11920624
+
+Estimated amount required: 0.023841248011920624 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/LocalBootstrap.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/LocalBootstrap.s.sol/31337/run-latest.json
+exit=0
+## 2. DeployReplays
+
+$  POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/DeployReplays.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  DeployReplays on chain 31337
+    deployer / signer : 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+    MockUSD           : 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+    ReplayDOT         : 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+    FlawedGateway     : 0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+    ReplayDOTAttacker : 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+    ReplayGALA        : 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
+    ReplayGALAMinter  : 0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+    router (constructor arg of both attackers): 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+    ReplayDOT codehash :
+  0x3eb9ba351cb5c77f920fa4617fb1ad638ce8c900a8e818ac2146657117e9f1e7
+    ReplayGALA codehash:
+  0x3f4037358e171cadcaa65e49b5ad933d27f573dce3ead5e77ad168be7c7daac5
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 1.643576371 gwei
+Estimated base fee per gas: 0.821788185 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 6832175
+
+Estimated amount required: 0.011229201392536925 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/DeployReplays.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/DeployReplays.s.sol/31337/run-latest.json
+exit=0
+## 3. DOT: MineHookSalt (no broadcast), DeployHook, CreateTwinPools
+
+$ REPLAY=DOT POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/MineHookSalt.s.sol --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  MineHookSalt (no broadcast) for DOT
+    chain id               : 31337
+    mode (1 SNAPSHOT/0 MANAGED): 1
+    token                  : 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+    PoolManager            : 0x5FbDB2315678afecb367f032d93F642f64180aa3
+    CREATE2 deployer       : 0x4e59b44847b379578588920cA78FbF26c0B4956C
+    flags (required)       : 10368
+    velocityCap (2% of the token reserve): 3921957168473807941712
+    fieldMask              : 4
+    salt (bytes32):
+  0x00000000000000000000000000000000000000000000000000000000000006f8
+    salt (decimal)         : 1784
+    predicted hook address : 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    address low 14 bits    : 10368
+    init-code hash (creation code + constructor args):
+  0x6b8c6b073b7f1c80f560fea3f8c26c625ace338d88504e6b77c25a98f2683095
+    constructor-args hash:
+  0xc168541a41f7ea2f5ef0bcf8c413ee8cabff10d2df5ae8c2fcd580788360b1fb
+    creation-code hash (no args):
+  0x90ce79276ceba4431a20d5557dddee32bd0d80792547f705095cf4b1b119b781
+    git blob id of src/BreakwaterHook.sol:
+  0xb5bb2dd041e6131ef4c6b0b3b5c4882c09546095
+    independent recomputation matched the miner: yes (the script reverts otherwise)
+exit=0
+
+$ REPLAY=DOT POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/DeployHook.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  DeployHook for DOT
+    hook address (== mined): 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    salt (bytes32):
+  0x00000000000000000000000000000000000000000000000000000000000006f8
+    init-code hash:
+  0x6b8c6b073b7f1c80f560fea3f8c26c625ace338d88504e6b77c25a98f2683095
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0x0e3f56ea51bff963c20cfd0c43742b9f113e07b1ef07f1974e4210eb8dcc3dcd
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.403211237 gwei
+Estimated base fee per gas: 0.201605618 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 6955521
+
+Estimated amount required: 0.002804544226389477 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/DeployHook.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/DeployHook.s.sol/31337/run-latest.json
+exit=0
+
+$ REPLAY=DOT POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/CreateTwinPools.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  CreateTwinPools for DOT
+    token is currency0: false
+    hookless  pool id:
+  0x96f41c9a76727b1d85aefe68cfefc949d4d34923d2547d18b4e9e65f0587950f
+    protected pool id:
+  0x25f8e7ec00b560a92720b3ca780d82af6c7691805d1870480fcf043196a9ded0
+    hookless 
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    protected
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    the two pools are identical (same fee, tickSpacing, price and liquidity)
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.353039473 gwei
+Estimated base fee per gas: 0.176519736 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 1115339
+
+Estimated amount required: 0.000393758692776347 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/CreateTwinPools.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/CreateTwinPools.s.sol/31337/run-latest.json
+exit=0
+## 3. GALA: MineHookSalt (no broadcast), DeployHook, CreateTwinPools
+
+$ REPLAY=GALA POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/MineHookSalt.s.sol --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  MineHookSalt (no broadcast) for GALA
+    chain id               : 31337
+    mode (1 SNAPSHOT/0 MANAGED): 1
+    token                  : 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
+    PoolManager            : 0x5FbDB2315678afecb367f032d93F642f64180aa3
+    CREATE2 deployer       : 0x4e59b44847b379578588920cA78FbF26c0B4956C
+    flags (required)       : 10368
+    velocityCap (2% of the token reserve): 3921957168473807941712
+    fieldMask              : 4
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000008b51
+    salt (decimal)         : 35665
+    predicted hook address : 0x1572528F922dF632073B41De31015706806Ae880
+    address low 14 bits    : 10368
+    init-code hash (creation code + constructor args):
+  0xedf3ac71e8f009d30303f466404148c996ffad86fec9006775dd45a8bf3b4c96
+    constructor-args hash:
+  0x6cfde48c8d5335dbcd9bb0acd6493c42741b57784cac59e80ad2903ea70cb26b
+    creation-code hash (no args):
+  0x90ce79276ceba4431a20d5557dddee32bd0d80792547f705095cf4b1b119b781
+    git blob id of src/BreakwaterHook.sol:
+  0xb5bb2dd041e6131ef4c6b0b3b5c4882c09546095
+    independent recomputation matched the miner: yes (the script reverts otherwise)
+exit=0
+
+$ REPLAY=GALA POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/DeployHook.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  DeployHook for GALA
+    hook address (== mined): 0x1572528F922dF632073B41De31015706806Ae880
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000008b51
+    init-code hash:
+  0xedf3ac71e8f009d30303f466404148c996ffad86fec9006775dd45a8bf3b4c96
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0x78c294429063f273e448d76dd5a0d9ac4de1cff94065720f9f6647bcfc3eccb7
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.166868051 gwei
+Estimated base fee per gas: 0.083434025 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 6943132
+
+Estimated amount required: 0.001158586904675732 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/DeployHook.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/DeployHook.s.sol/31337/run-latest.json
+exit=0
+
+$ REPLAY=GALA POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/CreateTwinPools.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  CreateTwinPools for GALA
+    token is currency0: true
+    hookless  pool id:
+  0xad9b365acbd799fa84a05bba9a6167c50cbcc02ba639dc575bf49325285dd25e
+    protected pool id:
+  0x6afbc46ce629f6172fc0e666363e444233d41a1d06766a6225dd576b62665e49
+    hookless 
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+    protected
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+    the two pools are identical (same fee, tickSpacing, price and liquidity)
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.146384377 gwei
+Estimated base fee per gas: 0.073192188 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 1066390
+
+Estimated amount required: 0.00015610283578903 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/CreateTwinPools.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/CreateTwinPools.s.sol/31337/run-latest.json
+exit=0
+## 4. PROTECTED attacks FIRST (they revert and are mined with status 0; nothing changes on chain)
+
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackDOT.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackDOT: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackDOT: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+  AttackDOT: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000007ddd57e9c096ffed81ac89f51a00d591e12c6880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000001cf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589afea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    wrapped selector:
+  0x575e24b4
+    inner error: ControlDrift, field = 1
+    expected field hash:
+  0xcf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589af
+    live field hash:
+  0xea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 0
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackDOT.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackDOT.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted]
+exit=1
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          29
+gasUsed              319178
+status               0 (failed)
+to                   0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackGALA.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackGALA: velocityCap (2% of the token reserve, raw): 3921957168473807941712
+  AttackGALA: mint amount (5 x cap, raw): 19609785842369039708560
+  AttackGALA: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackGALA: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+  AttackGALA: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000001572528f922df632073b41de31015706806ae880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b549450000000000000000000000000000000000000000000004270c72668952d431900000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x1572528F922dF632073B41De31015706806Ae880
+    wrapped selector:
+  0x575e24b4
+    inner error: VelocityExceeded, moved = 19609785842369039708560
+    cap                                  = 3921957168473807941712
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 0
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackGALA.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackGALA.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted]
+exit=1
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          30
+gasUsed              150622
+status               0 (failed)
+to                   0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+$ state check
+  attacker mUSD (DOT attacker)   : 0
+  minter mUSD (GALA minter)      : 0
+  ReplayDOT totalSupply          : 430000000000000000000000 [4.3e23]
+  ReplayGALA totalSupply         : 430000000000000000000000 [4.3e23]
+## 5. THEN the hookless drains (AFTER_PROTECTED=1 confirms step 4 ran)
+
+$ POOL=hookless AFTER_PROTECTED=1 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackDOT.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackDOT: HOOKLESS pool, reserves BEFORE (rDOT raw, mUSD raw): 196097858423690397085633 987262184075
+  AttackDOT: HOOKLESS pool, reserves AFTER  (rDOT raw, mUSD raw): 5181097858423690397085628 37366597831
+    rDOT minted (raw): 5000000000000000000000000
+    attacker received mUSD (raw): 949895586242
+    share of the mUSD reserve taken, basis points: 9621
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.053247807 gwei
+Estimated base fee per gas: 0.026623903 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 531256
+
+Estimated amount required: 0.000028288216955592 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackDOT.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackDOT.s.sol/31337/run-latest.json
+exit=0
+
+$ POOL=hookless AFTER_PROTECTED=1 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackGALA.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackGALA: velocityCap (2% of the token reserve, raw): 3921957168473807941712
+  AttackGALA: mint amount (5 x cap, raw): 19609785842369039708560
+  AttackGALA: HOOKLESS pool, reserves BEFORE (rGALA raw, mUSD raw): 196097858423690397085632 987262184075
+  AttackGALA: HOOKLESS pool, reserves AFTER  (rGALA raw, mUSD raw): 215648814908532329675064 897755918956
+    attacker received mUSD (raw): 89506265119
+    share of the mUSD reserve taken, basis points: 906
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.046658669 gwei
+Estimated base fee per gas: 0.023329334 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 285320
+
+Estimated amount required: 0.00001331265143908 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackGALA.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackGALA.s.sol/31337/run-latest.json
+exit=0
+$ state check
+  attacker mUSD (DOT attacker)   : 949895586242 [9.498e11]
+  minter mUSD (GALA minter)      : 89506265119 [8.95e10]
+  ReplayDOT totalSupply          : 5430000000000000000000000 [5.43e24]
+  ReplayGALA totalSupply         : 449609785842369039708560 [4.496e23]
+## 6. SIDE OBSERVATION (not the headline result): the protected attacks again, AFTER the hookless drains
+
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackDOT.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+    NOTE: the attacker already holds the admin role (an earlier hookless attack changed the token).
+    This run is a SIDE OBSERVATION, not the headline protected result.
+  AttackDOT: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackDOT: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+  AttackDOT: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000007ddd57e9c096ffed81ac89f51a00d591e12c6880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000001cf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589afea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    wrapped selector:
+  0x575e24b4
+    inner error: ControlDrift, field = 1
+    expected field hash:
+  0xcf8fa50d68b497781aefa7dbcab65d40e42fb112c5dccc127f23d82127e589af
+    live field hash:
+  0xea5b76202881dbbe2301de49f74f6ea7d86a9ac1c1b7100b4114e455bd48ff1b
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 949895586242
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackDOT.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackDOT.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted]
+exit=1
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          33
+gasUsed              158038
+status               0 (failed)
+to                   0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackGALA.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --disable-code-size-limit --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackGALA: velocityCap (2% of the token reserve, raw): 3921957168473807941712
+  AttackGALA: mint amount (5 x cap, raw): 19609785842369039708560
+    NOTE: token supply differs from the supply at hook deploy (an earlier hookless mint). F7 will count it.
+    This run is a SIDE OBSERVATION, not the headline protected result.
+  AttackGALA: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackGALA: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+  AttackGALA: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000001572528f922df632073b41de31015706806ae880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b5494500000000000000000000000000000000000000000000084e18e4cd12a5a863200000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x1572528F922dF632073B41De31015706806Ae880
+    wrapped selector:
+  0x575e24b4
+    inner error: VelocityExceeded, moved = 39219571684738079417120
+    cap                                  = 3921957168473807941712
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 89506265119
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackGALA.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackGALA.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted]
+exit=1
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          34
+gasUsed              130722
+status               0 (failed)
+to                   0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+$ state check
+  attacker mUSD (DOT attacker)   : 949895586242 [9.498e11]
+  minter mUSD (GALA minter)      : 89506265119 [8.95e10]
+  ReplayDOT totalSupply          : 5430000000000000000000000 [5.43e24]
+  ReplayGALA totalSupply         : 449609785842369039708560 [4.496e23]

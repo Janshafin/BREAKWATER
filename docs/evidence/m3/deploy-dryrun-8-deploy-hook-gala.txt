@@ -1,0 +1,46 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ REPLAY=GALA POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/DeployHook.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  DeployHook for GALA
+    hook address (== mined): 0x1572528F922dF632073B41De31015706806Ae880
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000008b51
+    init-code hash:
+  0xedf3ac71e8f009d30303f466404148c996ffad86fec9006775dd45a8bf3b4c96
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0x78c294429063f273e448d76dd5a0d9ac4de1cff94065720f9f6647bcfc3eccb7
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.128555519 gwei
+Estimated base fee per gas: 0.064277759 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 6943132
+
+Estimated amount required: 0.000892577937745508 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/DeployHook.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/DeployHook.s.sol/31337/run-latest.json
+
+exit=0

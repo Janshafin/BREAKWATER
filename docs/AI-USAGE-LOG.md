@@ -460,3 +460,44 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ## 2026-12-04 — D3 decision: keeper policy
 - 2026-12-04 — D3 decided the keeper pokes normally even when live == an immature pending change, and must not hold off: quarantining there is the intended protection (A-H4). Recorded in packages/mock-chain/README.md.
 - 2026-12-04 — Following this decision, fixture 4 (pending-notice-not-elapsed) is now labelled the moment just before a quarantine (the next poke, due by 750, quarantines), and fixture 5 (pending-promotion-required) states the new minter was granted at or after 900, after maturity; fixtures regenerated, mock-chain typecheck and 92 tests pass.
+
+### 2026-12-05 — Deploy scripts, salt mining and a local dry-run (D1/D2; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/deploy-scripts`.
+- **Decisions by jan:**
+  - the hook is frozen (no P18, no P19);
+  - local plain anvil only: no key, no public RPC, no fork, no Sepolia;
+  - after the first dry-run, the ordering rule: run the protected-pool attack first, then the hookless drain, with the rule written into the scripts and the runbook;
+  - push the branch now and after each step.
+- **Generated:**
+  - `[profile.script]` in `contracts/foundry.toml` (`bytecode_hash = "none"`; no other profile touched);
+  - `contracts/script/`: `LocalBootstrap`, `DeployReplays`, `MineHookSalt`, `DeployHook`, `CreateTwinPools`, `AttackDOT`, `AttackGALA`, plus `lib/ReplayScriptBase.sol` and `lib/GitBlobHash.sol` (a script-only SHA-1);
+  - `scripts/local-dryrun.sh` (local entry point);
+  - `contracts/config/gala-managed.example.json` (fake registry);
+  - `docs/deploy-runbook.md`;
+  - the evidence files `docs/evidence/m3/deploy-*.txt` and `deploy-dryrun-INDEX.md`.
+- **Seen (TESTED (LOCAL), raw output in `docs/evidence/m3/deploy-dryrun-*.txt`):**
+  - Salts 1784 (DOT) and 35665 (GALA); mined address == deployed address; hook low 14 bits 0x2880 for both. The Solidity SHA-1 matched `git hash-object` on three inputs.
+  - A combined hookless + protected `forge script --broadcast` run aborted ("Simulated execution failed") and nothing was mined (checked on chain). The attacks are therefore separate runs; the reverting one is mined with `--skip-simulation` and an explicit `GAS_LIMIT` (status 0 in the receipt).
+  - Protected first, fresh chain: DOT `ControlDrift` field 1; GALA `VelocityExceeded` moved 19609785842369039708560 (= 5 x cap), cap 3921957168473807941712. Both equal the integration tests.
+  - Side observation, protected after the hookless drain: DOT the same `ControlDrift`; GALA moved 39219571684738079417120 (= 10 x cap), because the hookless mint is on the shared token.
+  - Hookless drains: DOT 949895586242 raw (9621 bps), GALA 89506265119 raw (906 bps).
+  - Refusals: `POOL_MANAGER` unset, hookless before protected, and MANAGED with no manifest all refused; signer nonce unchanged.
+  - **Final runs:** default 53, pending 121, m3 56, integration 16 (all equal the baseline).
+- **Errors found and fixed during the work:**
+  - `CreateTwinPools` missed a `PoolId` import;
+  - stack-too-deep in the attack scripts (split into helpers);
+  - my first bits check overflowed shell arithmetic and printed a false NO (redone on the last 4 hex digits; the Solidity output was right all along);
+  - the secrets gate flagged a sentence in the runbook (reworded, gate not weakened).
+- **Found:** the local `origin/main` (8499d9a) and this branch share no common ancestor (`git merge-base` fails; 231 and 235 commits apart, same commit titles under different hashes). Not changed; a PR cannot be compared until jan decides. Resolved: this branch (d1/deploy-scripts-v2) was cut from GitHub main and carries the deploy work as a patch; the old local history is not used.
+- **Branch:** This branch was re-created from GitHub main by applying a patch, because the local history had diverged from GitHub main. No history was rewritten and no content other than the deploy work was carried over.
+- **Not covered:** Sepolia, deployment, public RPC, the N1 gas procedure (`GAS_LIMIT=1000000` is an arbitrary local value), MANAGED against a real registry, `LocalBootstrap` on another chain id, whether Sepolia lists PoolSwapTest and PoolModifyLiquidityTest. No change to `BreakwaterHook.sol` or anything else on the not-approved list. No network call other than git and the local loopback anvil. The m3 run rewrites `hook-stage2-invariant-coverage.txt`; it was restored from git.
+
+### 2026-12-05 — Fix of the failing M1 gate on PR #10 (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/deploy-scripts-v2`.
+- **Decisions by jan:** find out why `contracts (M1 gate, must be green)` fails, and fix it only if safe; do not edit `.github/workflows`; preferred fix: keep the scripts out of the default profile build.
+- **Found (reproduced locally, default profile, clean build; I did not see the CI log):** `forge build --sizes` exits 1 with `Error: some contracts exceed the runtime size limit (EIP-170: 24576 bytes)`. The only contract over the limit is v4-core `PoolManager` (26,988 B). It is compiled into the default profile because `contracts/script/LocalBootstrap.s.sol` imports it and `[profile.default]` builds `script/`. `origin/main` passes the same three commands, and its size table has no `PoolManager`.
+- **Fix:** `skip = ["*/script/**"]` in `[profile.default]` and `skip = []` in `[profile.script]` (`contracts/foundry.toml` only). The default size table is then the same 15 contracts and sizes as main's.
+- **Seen after the fix (raw output in `docs/evidence/m3/m1-gate-repro-deploy-v2.txt`):** the three gate commands exit 0 (53 default tests passed); `FOUNDRY_PROFILE=script forge build` compiles 121 files and all 7 scripts; default 53, pending 121, m3 56, integration 16; `git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md` is empty; `scripts/local-dryrun.sh` ran to the end with the same results as before.
+- **Not covered:** the CI run itself was not re-run. CI does not build the script profile, so a script that stops compiling would not be caught by CI (a workflow change would be needed; not made). The baseline worktree of main used a symlink to the vendored `contracts/lib`.
