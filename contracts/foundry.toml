@@ -42,6 +42,11 @@ fs_permissions = [
 test = "test/integration"
 out = "out-integration"
 cache_path = "cache-integration"
+# The hook's C1 opcode walk refuses a token whose solc metadata trailer contains a 0xf2 (CALLCODE) byte: the P24 known
+# limit (README "Known limits"). ReplayDOT's trailer did (docs/evidence/m3/replaydot-blocked.md), so this profile drops
+# the trailer hash. A documented workaround for our own replay token; it does not remove the limit. The Sepolia
+# deployment of the replay token must use the same setting (docs/replays.md).
+bytecode_hash = "none"
 fs_permissions = [
   { access = "read", path = "./config" },
 ]
