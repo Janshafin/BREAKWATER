@@ -8,4 +8,4 @@ export * from "./encode.ts";
 export * from "./manifest.ts";
 export * from "./validate.ts";
 export * from "./canonical.ts";
-export { readLiveFields, FieldUnreadableError, UnsupportedTokenError } from "./read.ts";
+export { readLiveFields, FieldUnreadableError, UnreadableUpgradePathError, UnsupportedTokenError } from "./read.ts";
