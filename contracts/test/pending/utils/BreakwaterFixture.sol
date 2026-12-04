@@ -114,11 +114,12 @@ abstract contract BreakwaterFixture is Deployers {
         virtual
         returns (IBreakwaterHook deployed)
     {
-        s;
-        labels;
+        // M3: under P9 (C5) the constructor takes the issuer name as `labels` only and derives the DNS name and the
+        // namehash itself, so `dnsName` is not passed (it stays a parameter here for the existing callers).
         dnsName;
-        if (block.chainid != 0) revert("M3: BreakwaterHook not implemented");
-        return deployed;
+        address where = _nextHookAddress();
+        _deployCodeToBubbling("BreakwaterHook.sol:BreakwaterHook", abi.encode(manager, s, labels), where);
+        deployed = IBreakwaterHook(where);
     }
 
     /// @notice A fresh hook address carrying exactly HOOK_FLAGS in its low 14 bits.
