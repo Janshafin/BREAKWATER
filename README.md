@@ -38,7 +38,7 @@ Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and th
 
 ## Layout
 
-```
+```text
 contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, via_ir off)
   src/interfaces/            IBreakwaterHook (core), variants (P2/P3), token-side, external/* subsets
   src/lib/                   FieldIds, FingerprintEncoding (pure)
