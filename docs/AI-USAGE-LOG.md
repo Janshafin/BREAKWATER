@@ -40,3 +40,113 @@ The user answered these when asked (2026-12-03):
 - No deployments or transactions.
 - No git operations.
 - No team approval claimed: all four developers must still approve the PROPOSED interfaces.
+
+## 2026-12-04 — Task A (D3): `readLiveFields` (live-state reader, TypeScript)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), single session, no sub-agents.
+- **Scope:** the TypeScript reader for the MVP control-plane fields. The Solidity hook and on-chain reads are not part of this entry.
+
+### What the AI generated
+- `packages/fingerprint/src/read.ts`: `readLiveFields(client, spec, blockNumber?)`, `FieldUnreadableError`, `UnsupportedTokenError`, the `ReadClient` type and small helpers.
+- `packages/fingerprint/test/read.test.ts`: the tests-first suite, run red before `read.ts` existed (`Cannot find module '../src/read.ts'`), using a mocked client that records every call.
+- `packages/fingerprint/test/read.types.test.ts`: the compile-time check described below.
+- `packages/fingerprint/src/index.ts`: exports of `readLiveFields`, `FieldUnreadableError` and `UnsupportedTokenError`. No other existing file was changed.
+
+### Human decisions
+1. **One block for all reads.** `blockNumber` is an optional third argument, passed to every `readContract` and `getCode` call. A test asserts every mocked call received the same value.
+2. **Errors mirror the Solidity ones.** `FieldUnreadableError(field)` mirrors `FieldUnreadable(field)`. `UnsupportedTokenError` mirrors `UnsupportedToken()`. Both are defined in `read.ts`.
+3. **Unsupported specs throw before any read.** A mask with any bit outside `0x07` (this includes `HAS_SAFE`, `HAS_OAPP` and `HAS_CUSTODY`) and `ADMIN_OWNABLE` with `HAS_MINTERS` (rule V2) throw `UnsupportedTokenError`. A non-U0 `upgradeClass` throws `FieldUnreadableError(4)`. The full `validateSpec` is not called.
+4. **Role cap.** Admins + minters at most `MAX_ROLE_MEMBERS` (10) in total. Only the sets actually read are counted, and `owner()` does not count. Field 1 if the admins alone exceed 10; field 2 if the minters push the total over. Both counts are read, and the check made, before any member is read.
+5. **F4 (U0).** `tokenCodehash = keccak256(getCode(token))`. Empty code (`undefined` or `"0x"`) throws `FieldUnreadableError(4)`.
+6. **Output.** Members come back in the token's order (the encoder sorts them), lowercased. `epoch` is a decimal string. Masked fields are absent.
+7. **End-to-end vectors.** `all-masked-accesscontrol-u0` and `ownable-snapshot-u0`: `fh1` is compared exactly with the vector; `fh4` is computed from the mocked bytecode, because the vectors' codehashes are synthetic.
+
+### The type check
+- `read.types.test.ts` shows that a real viem `PublicClient` (`createPublicClient` with an `http` transport to `http://127.0.0.1:8545`, constructed but never called) is accepted by `readLiveFields` with no cast, and is assignable to `ReadClient`. No change to `ReadClient` was needed.
+- `npm run typecheck` covers `test/`: `tsconfig.json` has `"include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"]`, and `tsc --listFilesOnly` lists both read test files. Vitest does not type-check, so this check only runs under `typecheck`.
+- Verified by a temporary negative test that assigned the client to a wrong shape; `tsc` failed with `TS2322`, and the file was deleted.
+
+### Verification (from the repo root, 2026-12-04)
+- `npm run typecheck -w @breakwater/fingerprint` — no errors.
+- `npm test -w @breakwater/fingerprint` — 8 test files, **434 passed, 0 failed**.
+- No network calls (mock client; the viem client is never called) and no git operations.
+
+### Not covered
+- **C1** (deploy-time): token has code, is not an EIP-7702 delegation designator, and contains no `DELEGATECALL` or `CALLCODE` in an opcode walk.
+- **C4** (deploy-time): when F2 is masked on an AccessControl token, `getRoleMemberCount(MINTER_ROLE)` must be 0. The reader never reads `MINTER_ROLE` when `HAS_MINTERS` is off.
+- Also not covered: the other constructor checks (C5–C7), the validity rules other than V2, and the C-F4 consistency check. The reader was never run against a real RPC node or token, and `getCode` + `keccak256` stands in for `EXTCODEHASH`.
+- `typecheck` is what runs the compile-time check (vitest does not type-check); CI's `fingerprint-ts` job in `.github/workflows/ci.yml` already runs both.
+
+### Not done by the AI
+- No keys, deployments or transactions. No git operations. No dependencies added.
+- No team approval claimed: the interfaces remain PROPOSED.
+
+### 2026-12-04 — Review and fixes (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Review:** a read-only review of `read.ts` and its tests against `docs/interfaces.md` and `encode.ts` found 3 bugs and 1 nit:
+  1. **Failing getters escaped as viem errors.** A reverting `controlEpoch()`, `owner()` or `getRoleMember*` threw viem's `ContractFunctionExecutionError`, not `FieldUnreadableError(field)`.
+  2. **The no-code check was unreachable with a real client.** `getCode` ran last, so on a token with no code the first getter failed with viem's "returned no data" error before `FieldUnreadableError(4)` could be thrown. The old test passed only because the mock answered getters on a token with no code.
+  3. **Unpinned reads could span blocks.** Without `blockNumber`, the member count and the member reads could hit different blocks, which gives an out-of-range `getRoleMember` revert or a set mixed from two states.
+  4. **Nit: the error name for a non-U0 class.** The reader threw `FieldUnreadableError(4)`; the hook gives `UnreadableUpgradePath()` (§2 C2).
+- **Human decision:** fix all four, writing the tests first. These fixes replace decisions 1, 2, 3 and 5 above.
+
+#### What was fixed, and the tests for each
+1. **Getter failures.** Every `readContract` call now goes through one wrapper. Any failure becomes `FieldUnreadableError(field)`, with the original error kept as `cause`. Return-type checks were already in place.
+   - Tests: 6 reverting getters (`controlEpoch()` → 0, `owner()` → 1, `getRoleMemberCount` and `getRoleMember` for each role → 1 or 2), each checking `cause`. Plus 9 malformed return values: epoch as a string or a number, a short or `undefined` owner, a count that isn't a bigint, a non-hex, `undefined` or numeric member.
+2. **`getCode` first.** `getCode` is now the first read on the token.
+   - The mock's getters now fail on a token with no code, as viem does on a `0x` result.
+   - Tests: the no-code test now covers `undefined` and `"0x"` code and the ownable and all-bits masks (4 cases). Each asserts that `getCode` is the only call made, so the old call order fails it. A new test asserts `getCode` is the first call.
+3. **One block always.** `ReadClient` gains `getBlockNumber()`. Without `blockNumber`, it is called once and every read is pinned to the block it returns.
+   - Tests: the old "no call carries a block" test is replaced by 2 cases (AccessControl and ownable) that assert one `getBlockNumber()` call and every call pinned to its block.
+   - The pinned-block test and the unsupported-mask and unsupported-class tests now assert that `getBlockNumber()` is never called.
+   - `read.types.test.ts` also checks that a `PublicClient` has `getBlockNumber`.
+4. **`UnreadableUpgradePathError`.** A non-U0 class now throws `UnreadableUpgradePathError` (message `UnreadableUpgradePath()…`), before any client call. It is exported from `src/index.ts`. The `read.ts` header now lists each error and what is not checked.
+   - Tests: classes 1–4 and 255. A U2 spec on a token with no code still makes zero calls. One test checks the error's name.
+- **Choices:**
+  - `getBlockNumber()` runs before `getCode`, so `getCode` uses the same block.
+  - If `getCode` or `getBlockNumber()` itself fails (an RPC error), the error passes through unchanged and is not wrapped.
+- **Files changed:** `src/read.ts`, `src/index.ts`, `test/read.test.ts`, `test/read.types.test.ts`. No other file.
+
+#### Verification (from the repo root, 2026-12-04)
+- **Red first:** the new tests run against the old `read.ts` gave **20 failed, 47 passed** in `read.test.ts`. The 9 malformed-value tests already passed, because the old code checked return types; they stay as regression guards.
+- `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
+- `npm test -w @breakwater/fingerprint`: 8 test files, **455 passed, 0 failed** (was 434).
+- No network calls and no git operations.
+
+### 2026-12-04 — Interfaces review (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Review:** a read-only review of `docs/interfaces.md` against `packages/fingerprint` (including `read.ts`, `vectors.json`, the schemas and `abi/IBreakwaterHook.json`) found 10 inconsistencies, not counting the already-known V1–V10 / V1–V12 / V1–V14 range drift.
+- **Human decision:** fix the 4 that were in my code (items 4, 5, 6 and 10), writing the tests first. Report the other 6 to jan without changing them. These fixes replace decisions 3 and 5 above, and fix 4 of the previous review.
+
+#### Fixed (in my code)
+- **4.** V1 (mask bits 6–15) and V2 (`ADMIN_OWNABLE` + `HAS_MINTERS`) now throw the new `InvalidSpecError` (mirrors `InvalidSpec()`). Only `HAS_SAFE`, `HAS_OAPP` and `HAS_CUSTODY` throw `UnsupportedTokenError`. Both still happen before any client call.
+- **5.** `upgradeClass` 1–4 throws `UnreadableUpgradePathError`; 5 or above throws `InvalidSpecError` (V7). Both still happen before any client call.
+- **6.** A token with no code throws `UnreadableUpgradePathError` (mirrors C1 at deploy), not `FieldUnreadableError(4)`. It is still thrown after the single `getCode`, with no other call.
+- **10.** `packages/fingerprint/README.md` gains a Files-table row for `src/read.ts`. Nothing else in the README changed.
+- **Check order** (all pure): class 1–4 → `UnreadableUpgradePath` (the §2 L125 exception), then V7/V1/V2 → `InvalidSpec`, then non-MVP bits → `UnsupportedToken`.
+- `InvalidSpecError` is exported from `src/index.ts`. The `read.ts` header now lists the errors in check order.
+- **Tests** (`test/read.test.ts`):
+  - the 4 no-code cases now expect `UnreadableUpgradePathError`;
+  - the class test now covers 1–4, plus a new test for classes 5, 6 and 255 → `InvalidSpecError`;
+  - the mask test is split into 4 `UnsupportedTokenError` cases and 3 `InvalidSpecError` cases;
+  - 5 new precedence cases;
+  - 1 test for `InvalidSpecError`'s name and message.
+
+  All the spec-check tests assert zero client calls and zero `getBlockNumber()` calls.
+- **Files changed:** `src/read.ts`, `src/index.ts`, `test/read.test.ts`, `README.md`. No other file.
+
+#### Reported to jan, not changed
+- **1.** §4 row 14: the MVP `pinnedCodehashes` value `[tokenCodehash, auxCodehash, 0]` contradicts U0-only, where V7 requires `[1] == 0`.
+- **2.** §4 row 8: U2 (`aux` = ProxyAdmin) is missing from the `aux` column.
+- **3.** §1 F2: "required for AccessControl tokens" contradicts C4 and vector case 1 (masked F2, `mvpDeployable: true`).
+- **7.** P2 and P3 each mean two different things in the doc: the M2 proposal IDs vs the F8-variant and LayerZero-cut labels.
+- **8.** `src/manifest.ts:12` says §3.5 lacks P21, but §3.5 now has it.
+- **9.** The U2 vectors and a schema example are still named "mvp-ankr-*", though they are not MVP-deployable.
+
+#### Verification (from the repo root, 2026-12-04)
+- **Red first:** the new tests run against the old `read.ts` gave **20 failed, 55 passed** in `read.test.ts`.
+- `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (was 455).
+- No network calls and no git operations.
