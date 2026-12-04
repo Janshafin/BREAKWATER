@@ -10,7 +10,7 @@ import { getAddress, keccak256, toHex } from "viem";
 import { describe, expect, it } from "vitest";
 import { fieldHashes, swapHash } from "../src/encode.ts";
 import * as F from "../src/fields.ts";
-import { FieldUnreadableError, readLiveFields, UnreadableUpgradePathError, UnsupportedTokenError } from "../src/read.ts";
+import { FieldUnreadableError, InvalidSpecError, readLiveFields, UnreadableUpgradePathError, UnsupportedTokenError } from "../src/read.ts";
 import type { Address, Hex, Spec, VectorCase, VectorsFile } from "../src/types.ts";
 
 // ------------------------------------------------------------------ vectors + helpers
@@ -233,11 +233,12 @@ describe("F4 upgrade path (U0)", () => {
     ["0x", "0x" as Hex, AC],
     ["undefined, every MVP bit", "absent" as const, F.HAS_EPOCH | F.HAS_MINTERS],
     ["undefined, ownable", "absent" as const, F.ADMIN_OWNABLE],
-  ])("throws FieldUnreadableError(4) when the token has no code (%s), before any getter call", async (_l, code, mask) => {
+  ])("throws UnreadableUpgradePathError (C1) when the token has no code (%s), after getCode and before any getter call", async (_l, code, mask) => {
     const { client, calls } = mockClient({ admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n, code });
     const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(FieldUnreadableError);
-    expect((err as FieldUnreadableError).field).toBe(F.F4);
+    expect(err).toBeInstanceOf(UnreadableUpgradePathError);
+    expect(err).not.toBeInstanceOf(FieldUnreadableError);
+    expect((err as Error).message).toMatch(/^UnreadableUpgradePath\(\)/);
     expect(names(calls)).toEqual(["getCode"]);
   });
 
@@ -248,12 +249,22 @@ describe("F4 upgrade path (U0)", () => {
     expect(calls.filter((c) => c.kind === "getCode")).toHaveLength(1);
   });
 
-  it.each([1, 2, 3, 4, 255])("throws UnreadableUpgradePathError for upgradeClass %i and makes no client call at all", async (cls) => {
+  it.each([1, 2, 3, 4])("throws UnreadableUpgradePathError for upgradeClass %i (C2) and makes no client call at all", async (cls) => {
     const { client, calls, blockReads } = mockClient({ admins: addrs("a", 1) });
     const err = await readLiveFields(client, specWith(AC, cls)).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UnreadableUpgradePathError);
     expect(err).not.toBeInstanceOf(FieldUnreadableError);
     expect((err as Error).message).toMatch(/^UnreadableUpgradePath\(\)/);
+    expect(calls).toHaveLength(0);
+    expect(blockReads()).toBe(0);
+  });
+
+  it.each([5, 6, 255])("throws InvalidSpecError for upgradeClass %i (fails V7) and makes no client call at all", async (cls) => {
+    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 1) });
+    const err = await readLiveFields(client, specWith(AC, cls)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(InvalidSpecError);
+    expect(err).not.toBeInstanceOf(UnreadableUpgradePathError);
+    expect((err as Error).message).toMatch(/^InvalidSpec\(\)/);
     expect(calls).toHaveLength(0);
     expect(blockReads()).toBe(0);
   });
@@ -306,23 +317,65 @@ describe("masked fields are never read", () => {
 // ------------------------------------------------------------------ unsupported masks (throw, no reads)
 
 describe("field masks outside the MVP set", () => {
-  const bad: [string, number][] = [
+  const W = { admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n };
+
+  // Defined bits the MVP cannot read: UnsupportedToken() (docs/interfaces.md §2).
+  const unsupported: [string, number][] = [
     ["HAS_SAFE", F.HAS_SAFE],
     ["HAS_OAPP", F.HAS_OAPP],
     ["HAS_CUSTODY", F.HAS_CUSTODY],
-    ["bit 6", 1 << 6],
-    ["bit 15", 1 << 15],
-    ["ADMIN_OWNABLE + HAS_MINTERS (V2)", F.ADMIN_OWNABLE | F.HAS_MINTERS],
     ["HAS_SAFE mixed with MVP bits", F.HAS_SAFE | F.HAS_EPOCH],
   ];
-  it.each(bad)("throws on %s and makes no client call", async (_n, mask) => {
-    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n });
+  it.each(unsupported)("throws UnsupportedTokenError on %s and makes no client call", async (_n, mask) => {
+    const { client, calls, blockReads } = mockClient(W);
     const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UnsupportedTokenError);
+    expect(err).not.toBeInstanceOf(InvalidSpecError);
     expect(err).not.toBeInstanceOf(FieldUnreadableError);
-    expect((err as Error).message).toMatch(/fieldMask/i);
+    expect((err as Error).message).toMatch(/^UnsupportedToken\(\).*fieldMask/i);
     expect(calls).toHaveLength(0);
     expect(blockReads()).toBe(0);
+  });
+
+  // Validity-rule failures: InvalidSpec() (V1 undefined bits, V2 ownable with minters).
+  const invalid: [string, number][] = [
+    ["bit 6 (V1)", 1 << 6],
+    ["bit 15 (V1)", 1 << 15],
+    ["ADMIN_OWNABLE + HAS_MINTERS (V2)", F.ADMIN_OWNABLE | F.HAS_MINTERS],
+  ];
+  it.each(invalid)("throws InvalidSpecError on %s and makes no client call", async (_n, mask) => {
+    const { client, calls, blockReads } = mockClient(W);
+    const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(InvalidSpecError);
+    expect(err).not.toBeInstanceOf(UnsupportedTokenError);
+    expect(err).not.toBeInstanceOf(FieldUnreadableError);
+    expect((err as Error).message).toMatch(/^InvalidSpec\(\).*fieldMask/i);
+    expect(calls).toHaveLength(0);
+    expect(blockReads()).toBe(0);
+  });
+
+  // Precedence (§2): V-rule failures come before UnsupportedToken; classes 1-4 keep UnreadableUpgradePath.
+  const precedence: [string, number, number, new (detail?: string) => Error][] = [
+    ["bit 6 + HAS_SAFE: V1 beats the non-MVP bit", (1 << 6) | F.HAS_SAFE, 0, InvalidSpecError],
+    ["V2 + HAS_OAPP: V2 beats the non-MVP bit", F.ADMIN_OWNABLE | F.HAS_MINTERS | F.HAS_OAPP, 0, InvalidSpecError],
+    ["class 5 + HAS_SAFE: V7 beats the non-MVP bit", F.HAS_SAFE, 5, InvalidSpecError],
+    ["U2 + bit 6: class 1-4 keeps UnreadableUpgradePath", 1 << 6, 2, UnreadableUpgradePathError],
+    ["U1 + HAS_SAFE: class 1-4 keeps UnreadableUpgradePath", F.HAS_SAFE, 1, UnreadableUpgradePathError],
+  ];
+  it.each(precedence)("%s, with no client call", async (_n, mask, cls, ctor) => {
+    const { client, calls, blockReads } = mockClient(W);
+    const err = await readLiveFields(client, specWith(mask, cls)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ctor);
+    expect(calls).toHaveLength(0);
+    expect(blockReads()).toBe(0);
+  });
+
+  it("InvalidSpecError is an Error with its own name and an InvalidSpec() message", () => {
+    const e = new InvalidSpecError("detail");
+    expect(e).toBeInstanceOf(Error);
+    expect(e.name).toBe("InvalidSpecError");
+    expect(e.message).toBe("InvalidSpec(): detail");
+    expect(new InvalidSpecError().message).toBe("InvalidSpec()");
   });
 
   it("does not run the full validateSpec: a spec that breaks other rules (T = 0) still reads", async () => {
