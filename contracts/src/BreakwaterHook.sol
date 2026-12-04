@@ -93,6 +93,13 @@ contract BreakwaterHook is BaseHook, IBreakwaterHook {
     /// @dev Issuer name, leaf-first (MANAGED only).
     string[] internal _labels;
 
+    /// @dev Result of one manifest read; `ok` already includes the specHash and tripHash checks.
+    struct Manifest {
+        bool ok;
+        bytes32 swapHash;
+        bytes32 tripHash;
+    }
+
     // =================================================================================================================
     // constructor
     // =================================================================================================================
@@ -208,20 +215,105 @@ contract BreakwaterHook is BaseHook, IBreakwaterHook {
     }
 
     // =================================================================================================================
-    // poke / reopen (stage 2)
+    // poke / reopen
     // =================================================================================================================
 
-    /// @notice Raised by `poke` and `reopen` until stage 2 of the implementation lands.
-    error NotImplementedYet();
-
     /// @inheritdoc IBreakwaterHook
-    function poke() external pure {
-        revert NotImplementedYet();
+    /// @dev Permissionless. Never reverts on ENS data (fail-frozen) or on token data (fail-closed: a field it cannot
+    ///      read quarantines). Promotion happens only here, never in `beforeSwap`.
+    ///      - EXIT_ONLY: no-op (absorbing).
+    ///      - QUARANTINED: at `quarantinedAt + Q` moves to EXIT_ONLY, checked first (SM01). Otherwise it records the
+    ///        manifest in the pending slot and keeps its heartbeat, and never promotes (A-H5). After an F7
+    ///        quarantine a manifest equal to the active one is recorded too, because it is the re-confirmation
+    ///        `reopen` needs (P23 (4)).
+    ///      - ACTIVE / PENDING: updates the pending slot from ENS, then compares live with active:
+    ///        equal: F7 observation (over the cap or unreadable supply: QUARANTINED with field 7);
+    ///        live == a matured pending that ENS still names: promotion, then the F7 observation;
+    ///        live == a matured pending that ENS did not confirm in this poke: nothing (A-H14, fail-frozen);
+    ///        anything else, including live == an immature pending (A-H4) or an unreadable field: QUARANTINED.
+    ///      "Matured" is `now >= firstSeen + T` and `now - lastSeen <= P` (BUILD_PLAN Step 15); in `poke` the
+    ///      heartbeat half always holds, because `_updatePending` has just refreshed `lastSeen`.
+    ///      For a quarantine by F7, `Quarantined(caller, 7, cap, minted)` carries the cap and the level, not hashes.
+    function poke() external {
+        Core memory c = _core;
+        if (c.state == State.EXIT_ONLY) return;
+        if (c.state == State.QUARANTINED) {
+            if (block.timestamp >= uint256(c.quarantinedAt) + QUARANTINE_Q) {
+                c.state = State.EXIT_ONLY;
+                _core = c;
+                emit ExitOnly(msg.sender);
+                return;
+            }
+            if (MODE == Mode.MANAGED) {
+                (uint8 qBad,, bytes32 qLive) = _readLive(TOKEN, FIELD_MASK);
+                _updatePending(c, _readManifest(), qBad == NONE ? qLive : bytes32(0), c.quarantineField == FieldIds.F7);
+                _core = c;
+            }
+            return;
+        }
+
+        (uint8 bad, bytes32[7] memory fh, bytes32 live) = _readLive(TOKEN, FIELD_MASK);
+        Manifest memory m;
+        if (MODE == Mode.MANAGED) {
+            m = _readManifest();
+            _updatePending(c, m, bad == NONE ? live : bytes32(0), false);
+        }
+        if (bad != NONE) {
+            _quarantine(c, bad, _activeFh[bad], bytes32(0));
+            return;
+        }
+        if (live != _activeSwapHash) {
+            bytes32 pending = _pendingSwapHash;
+            bool matured =
+                pending != bytes32(0) && live == pending && block.timestamp >= uint256(c.pendingFirstSeen) + NOTICE_T;
+            if (!matured) {
+                (uint8 field, bytes32 expected, bytes32 liveFh) = _firstDiff(fh);
+                _quarantine(c, field, expected, liveFh);
+                return;
+            }
+            if (!(m.ok && m.swapHash == pending)) {
+                _core = c; // matured but ENS did not confirm it in this poke: frozen
+                return;
+            }
+            _promote(c, fh, pending);
+        }
+        _pokeF7(c);
     }
 
     /// @inheritdoc IBreakwaterHook
-    function reopen() external pure {
-        revert NotImplementedYet();
+    /// @dev Check order (A-H6): state, Q window, eligibility (`firstSeen > quarantinedAt`), maturity (`T`), live ==
+    ///      pending, ENS and heartbeat. On success: ACTIVE, active := pending, F7 re-baselined to the live
+    ///      `totalSupply` with an empty bucket (A-H15, P23). After an F7 quarantine the pending manifest may equal the
+    ///      active one (P23 (4)). A pending manifest whose heartbeat lapsed (`now - lastSeen > P`) is not confirmed:
+    ///      `ManifestNotConfirmed()`, and a `poke` restarts its notice period (BUILD_PLAN "matured").
+    function reopen() external {
+        Core memory c = _core;
+        if (c.state != State.QUARANTINED) revert NotQuarantined();
+        uint256 deadline = uint256(c.quarantinedAt) + QUARANTINE_Q;
+        if (block.timestamp >= deadline) revert ReopenWindowClosed(uint64(deadline));
+        bytes32 pending = _pendingSwapHash;
+        if (pending == bytes32(0) || c.pendingFirstSeen <= c.quarantinedAt) revert NoEligiblePending();
+        uint256 due = uint256(c.pendingFirstSeen) + NOTICE_T;
+        if (block.timestamp < due) revert NoticeNotElapsed(uint64(due - block.timestamp));
+        (uint8 bad, bytes32[7] memory fh, bytes32 live) = _readLive(TOKEN, FIELD_MASK);
+        if (bad != NONE) revert FieldUnreadable(bad);
+        if (live != pending) revert LiveNotPending(pending, live);
+        Manifest memory m = _readManifest();
+        if (!(m.ok && m.swapHash == pending) || block.timestamp - c.pendingLastSeen > HEARTBEAT_P) {
+            revert ManifestNotConfirmed();
+        }
+
+        uint256 oldSupply = LeakyBucket.checkpoint(_bucket);
+        uint256 supply = BoundedCall.readUint(TOKEN, _totalSupplyCall(), FieldIds.GETTER_GAS, FieldIds.F7);
+        _bucket = LeakyBucket.init(supply, block.timestamp); // reverts FieldUnreadable(7) if supply >= 2^127
+
+        _setActive(fh, pending, _pendingTripHash);
+        _clearPendingSlot(c);
+        c.state = State.ACTIVE;
+        c.quarantineField = 0;
+        _core = c;
+        _reopenedAt = uint64(block.timestamp);
+        emit Reopened(msg.sender, pending, uint64(block.timestamp), oldSupply, supply);
     }
 
     // =================================================================================================================
@@ -263,6 +355,112 @@ contract BreakwaterHook is BaseHook, IBreakwaterHook {
     function isQuarantined() external view returns (bool) {
         State st = _core.state;
         return st == State.QUARANTINED || st == State.EXIT_ONLY;
+    }
+
+    // =================================================================================================================
+    // internal: state transitions
+    // =================================================================================================================
+
+    /// @dev Pending-slot rules (A-H9, S5a, S5b, SM03). `live` is zero when the live read failed.
+    ///      - Grace expiry first, whether or not ENS is readable: a pending manifest that is not live and is older than
+    ///        `firstSeen + T + G` (strict) is cancelled with reason 1, and the slot is not re-filled in this poke.
+    ///      - `m` not ok (unreadable ENS, malformed record, foreign spec or trip hash): nothing else changes.
+    ///      - m == active (and not `acceptActive`): an existing pending is cancelled, reason 0.
+    ///      - m == pending: a gap above P since `lastSeen` restarts `firstSeen` (not while QUARANTINED); `lastSeen` is
+    ///        refreshed.
+    ///      - otherwise the old pending (if any) is cancelled, reason 2, and `m` becomes pending with `firstSeen` = now.
+    function _updatePending(Core memory c, Manifest memory m, bytes32 live, bool acceptActive) internal {
+        bytes32 pending = _pendingSwapHash;
+        if (
+            pending != bytes32(0) && live != pending
+                && block.timestamp > uint256(c.pendingFirstSeen) + NOTICE_T + GRACE_G
+        ) {
+            emit ManifestCancelled(msg.sender, pending, EXPIRED);
+            _clearPendingSlot(c);
+            return;
+        }
+        if (!m.ok) return;
+        if (m.swapHash == _activeSwapHash && !acceptActive) {
+            if (pending != bytes32(0)) {
+                emit ManifestCancelled(msg.sender, pending, REVERTED_TO_ACTIVE);
+                _clearPendingSlot(c);
+            }
+            return;
+        }
+        if (pending != bytes32(0) && m.swapHash == pending) {
+            // A heartbeat gap restarts the notice period while ACTIVE or PENDING (S5b). While QUARANTINED a poke only
+            // refreshes `lastSeen` (A-H5 "keep its heartbeat"; pending tests R2 and R6 require it); `reopen` still
+            // needs `lastSeen` within P. Finding HK-3 in docs/evidence/m3/hook-stage2-findings.md.
+            if (c.state != State.QUARANTINED && block.timestamp - c.pendingLastSeen > HEARTBEAT_P) {
+                c.pendingFirstSeen = uint64(block.timestamp);
+                emit ManifestPending(msg.sender, pending, m.tripHash, uint64(block.timestamp));
+            }
+            c.pendingLastSeen = uint64(block.timestamp);
+            return;
+        }
+        if (pending != bytes32(0)) emit ManifestCancelled(msg.sender, pending, REPLACED);
+        _pendingSwapHash = m.swapHash;
+        _pendingTripHash = m.tripHash;
+        c.pendingFirstSeen = uint64(block.timestamp);
+        c.pendingLastSeen = uint64(block.timestamp);
+        if (c.state == State.ACTIVE) c.state = State.PENDING;
+        emit ManifestPending(msg.sender, m.swapHash, m.tripHash, uint64(block.timestamp));
+    }
+
+    /// @dev Empties the pending slot; PENDING falls back to ACTIVE. The caller writes `c` back.
+    function _clearPendingSlot(Core memory c) internal {
+        _pendingSwapHash = bytes32(0);
+        _pendingTripHash = bytes32(0);
+        c.pendingFirstSeen = 0;
+        c.pendingLastSeen = 0;
+        if (c.state == State.PENDING) c.state = State.ACTIVE;
+    }
+
+    /// @dev Promotion of the matured, ENS-confirmed pending manifest (D6). The caller goes on to the F7 check.
+    function _promote(Core memory c, bytes32[7] memory fh, bytes32 pending) internal {
+        bytes32 trip = _pendingTripHash;
+        _setActive(fh, pending, trip);
+        _clearPendingSlot(c);
+        c.state = State.ACTIVE;
+        emit ManifestActivated(msg.sender, pending, trip);
+    }
+
+    function _setActive(bytes32[7] memory fh, bytes32 swapH, bytes32 tripH) internal {
+        _activeSwapHash = swapH;
+        _activeTripHash = tripH;
+        for (uint256 i; i < FieldIds.SWAP_FIELD_COUNT; ++i) {
+            if (_activeFh[i] != fh[i]) _activeFh[i] = fh[i];
+        }
+    }
+
+    /// @dev QUARANTINED now. The pending slot is kept (R1). Writes `c`.
+    function _quarantine(Core memory c, uint8 field, bytes32 expected, bytes32 live) internal {
+        c.state = State.QUARANTINED;
+        c.quarantinedAt = uint64(block.timestamp);
+        c.quarantineField = field;
+        _core = c;
+        emit Quarantined(msg.sender, field, expected, live);
+    }
+
+    /// @dev F7 observation by `poke` (P23 (3)): over the cap, or an unreadable or too-wide supply, quarantines with
+    ///      field 7 (`expected` = cap, `live` = minted level or the unreadable word). Within the cap the bucket word
+    ///      is committed. Writes `c`.
+    function _pokeF7(Core memory c) internal {
+        (bool ok, bytes32 w) = BoundedCall.tryReadWord(TOKEN, _totalSupplyCall(), FieldIds.GETTER_GAS);
+        uint256 supply = uint256(w);
+        if (!ok || supply >= LeakyBucket.SUPPLY_LIMIT) {
+            _quarantine(c, FieldIds.F7, bytes32(VELOCITY_CAP), w);
+            return;
+        }
+        uint256 word = _bucket;
+        (bool within, uint256 minted, uint256 newWord) =
+            LeakyBucket.observe(word, supply, VELOCITY_CAP, VELOCITY_WINDOW, block.timestamp);
+        if (!within) {
+            _quarantine(c, FieldIds.F7, bytes32(VELOCITY_CAP), bytes32(minted));
+            return;
+        }
+        if (newWord != word) _bucket = newWord;
+        _core = c;
     }
 
     // =================================================================================================================
@@ -353,6 +551,17 @@ contract BreakwaterHook is BaseHook, IBreakwaterHook {
                 token, abi.encodeWithSelector(ITokenReads.getRoleMember.selector, role, i), FieldIds.GETTER_GAS
             );
             if (!ok) return (false, members);
+        }
+    }
+
+    /// @dev Manifest read with the hook's spec and MVP trip hash folded into `ok`. Never reverts. Called from
+    ///      `poke` and `reopen` only (never from a v4 callback).
+    function _readManifest() internal view returns (Manifest memory m) {
+        (bool ok, bytes32 swapH, bytes32 tripH, bytes32 specH) = ManifestReader.read(ROOT_REGISTRY, _labels);
+        if (ok && specH == SPEC_HASH && tripH == MVP_TRIP_HASH) {
+            m.ok = true;
+            m.swapHash = swapH;
+            m.tripHash = tripH;
         }
     }
 
