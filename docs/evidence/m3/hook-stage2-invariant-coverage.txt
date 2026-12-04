@@ -1,0 +1,12 @@
+invariant runs so far: 257 (depth per run: 64)
+swap: calls=1236 ok=176 reverted=1060
+addLiquidity: calls=1258 reverts=1048
+removeLiquidity: calls=959 reverts=0
+removeLiquidity dust skips (below the 1e12 floor): 687
+poke: calls=2187 reverts=0
+reopen: calls=1359 reverts=1270
+reopen succeeded (QUARANTINED -> ACTIVE): 89
+promotions (active manifest changed by poke): 109
+guided scenarios past their preconditions: scenarioPromotion=137 scenarioReopen=164
+other actions: warp=1985 publish=1240 grantMinter=1263 revokeMinter=1285 mint=1306
+runs that reached: PENDING=92 QUARANTINED=254 EXIT_ONLY=82
