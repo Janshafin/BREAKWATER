@@ -20,8 +20,9 @@ export async function neverCalled(spec: Spec, block: bigint) {
 export const asReadClient: ReadClient = client;
 
 describe("viem PublicClient typing", () => {
-  it("a PublicClient is assignable to ReadClient (checked by tsc) and exposes the two methods used", () => {
+  it("a PublicClient is assignable to ReadClient (checked by tsc) and exposes the three methods used", () => {
     expect(typeof client.readContract).toBe("function");
     expect(typeof client.getCode).toBe("function");
+    expect(typeof client.getBlockNumber).toBe("function");
   });
 });

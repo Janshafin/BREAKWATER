@@ -10,7 +10,7 @@ import { getAddress, keccak256, toHex } from "viem";
 import { describe, expect, it } from "vitest";
 import { fieldHashes, swapHash } from "../src/encode.ts";
 import * as F from "../src/fields.ts";
-import { FieldUnreadableError, readLiveFields, UnsupportedTokenError } from "../src/read.ts";
+import { FieldUnreadableError, readLiveFields, UnreadableUpgradePathError, UnsupportedTokenError } from "../src/read.ts";
 import type { Address, Hex, Spec, VectorCase, VectorsFile } from "../src/types.ts";
 
 // ------------------------------------------------------------------ vectors + helpers
@@ -27,6 +27,8 @@ type Client = Parameters<typeof readLiveFields>[0];
 const CODE: Hex = "0x6080604052348015600f57600080fd5b50603f80601d6000396000f3fe";
 const CODE_HASH: Hex = keccak256(CODE);
 const BLOCK = 4242n;
+/** What the mock's getBlockNumber() returns: the block an unpinned read must pin to. */
+const LATEST = 9999n;
 
 /** A deterministic address whose EIP-55 form differs from its lowercase form (so lowercasing is observable). */
 function mixed(seed: string): Address {
@@ -57,10 +59,16 @@ interface World {
   /** Overrides the member count the mock reports (to test the cap without 11 real members). */
   adminCount?: number;
   minterCount?: number;
+  /** Per-call override: make a getter throw (a revert) or return a malformed decoded value. */
+  hook?: Hook;
 }
 
-function mockClient(w: World): { client: Client; calls: Call[] } {
+type Role = "admin" | "minter" | undefined;
+type Hook = (functionName: string, role: Role) => { throws: unknown } | { value: unknown } | undefined;
+
+function mockClient(w: World): { client: Client; calls: Call[]; blockReads: () => number } {
   const calls: Call[] = [];
+  let blockReads = 0;
   const members = (role: unknown): readonly Address[] => {
     if (typeof role === "string" && role.toLowerCase() === F.DEFAULT_ADMIN_ROLE) return w.admins ?? [];
     if (typeof role === "string" && role.toLowerCase() === F.MINTER_ROLE) return w.minters ?? [];
@@ -69,7 +77,13 @@ function mockClient(w: World): { client: Client; calls: Call[] } {
   const client = {
     async readContract(p: { address: string; functionName: string; args?: readonly unknown[]; blockNumber?: bigint }) {
       calls.push({ kind: "readContract", functionName: p.functionName, ...(p.args ? { args: p.args } : {}), address: p.address, blockNumber: p.blockNumber });
-      const isAdmin = (p.args?.[0] as string | undefined)?.toLowerCase() === F.DEFAULT_ADMIN_ROLE;
+      const roleArg = (p.args?.[0] as string | undefined)?.toLowerCase();
+      const isAdmin = roleArg === F.DEFAULT_ADMIN_ROLE;
+      // Like viem: an eth_call to an address with no code returns "0x", which fails to decode.
+      if (w.code === "absent" || w.code === "0x") throw new Error(`mock: ${p.functionName} returned no data ("0x")`);
+      const h = w.hook?.(p.functionName, isAdmin ? "admin" : roleArg === F.MINTER_ROLE ? "minter" : undefined);
+      if (h !== undefined && "throws" in h) throw h.throws;
+      if (h !== undefined) return h.value;
       switch (p.functionName) {
         case "controlEpoch":
           if (w.epoch === undefined) throw new Error("mock: controlEpoch not configured");
@@ -91,8 +105,12 @@ function mockClient(w: World): { client: Client; calls: Call[] } {
       calls.push({ kind: "getCode", address: p.address, blockNumber: p.blockNumber });
       return w.code === "absent" ? undefined : (w.code ?? CODE);
     },
+    async getBlockNumber() {
+      blockReads++;
+      return LATEST;
+    },
   };
-  return { client: client as unknown as Client, calls };
+  return { client: client as unknown as Client, calls, blockReads: () => blockReads };
 }
 
 const names = (calls: Call[]): string[] => calls.map((c) => (c.kind === "getCode" ? "getCode" : (c.functionName as string)));
@@ -209,25 +227,47 @@ describe("F4 upgrade path (U0)", () => {
     expect(codeCalls[0]?.address.toLowerCase()).toBe(TOKEN);
   });
 
-  it.each([["undefined", "absent" as const], ["0x", "0x" as Hex]])("throws FieldUnreadableError(4) when the token has no code (%s)", async (_l, code) => {
-    const { client } = mockClient({ admins: addrs("a", 1), code });
-    const err = await readLiveFields(client, specWith(AC)).catch((e: unknown) => e);
+  // The mock's getters fail on a codeless token (like a real client), so this only passes when getCode runs first.
+  it.each([
+    ["undefined", "absent" as const, AC],
+    ["0x", "0x" as Hex, AC],
+    ["undefined, every MVP bit", "absent" as const, F.HAS_EPOCH | F.HAS_MINTERS],
+    ["undefined, ownable", "absent" as const, F.ADMIN_OWNABLE],
+  ])("throws FieldUnreadableError(4) when the token has no code (%s), before any getter call", async (_l, code, mask) => {
+    const { client, calls } = mockClient({ admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n, code });
+    const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(FieldUnreadableError);
     expect((err as FieldUnreadableError).field).toBe(F.F4);
+    expect(names(calls)).toEqual(["getCode"]);
   });
 
-  it.each([1, 2, 3, 4])("throws FieldUnreadableError(4) for upgradeClass %i and makes no client call at all", async (cls) => {
-    const { client, calls } = mockClient({ admins: addrs("a", 1) });
+  it("getCode is the first token call", async () => {
+    const { client, calls } = mockClient({ admins: addrs("a", 1), minters: addrs("m", 1), epoch: 1n });
+    await readLiveFields(client, specWith(ALL_MVP));
+    expect(calls[0]?.kind).toBe("getCode");
+    expect(calls.filter((c) => c.kind === "getCode")).toHaveLength(1);
+  });
+
+  it.each([1, 2, 3, 4, 255])("throws UnreadableUpgradePathError for upgradeClass %i and makes no client call at all", async (cls) => {
+    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 1) });
     const err = await readLiveFields(client, specWith(AC, cls)).catch((e: unknown) => e);
-    expect(err).toBeInstanceOf(FieldUnreadableError);
-    expect((err as FieldUnreadableError).field).toBe(F.F4);
+    expect(err).toBeInstanceOf(UnreadableUpgradePathError);
+    expect(err).not.toBeInstanceOf(FieldUnreadableError);
+    expect((err as Error).message).toMatch(/^UnreadableUpgradePath\(\)/);
+    expect(calls).toHaveLength(0);
+    expect(blockReads()).toBe(0);
+  });
+
+  it("checks the class before the code: a U2 spec on a codeless token throws UnreadableUpgradePathError with zero calls", async () => {
+    const { client, calls } = mockClient({ admins: addrs("a", 1), code: "absent" });
+    await expect(readLiveFields(client, specWith(AC, 2))).rejects.toBeInstanceOf(UnreadableUpgradePathError);
     expect(calls).toHaveLength(0);
   });
 
-  it("checks the class before the code: a U2 spec on a codeless token still throws FieldUnreadableError(4) with zero calls", async () => {
-    const { client, calls } = mockClient({ admins: addrs("a", 1), code: "absent" });
-    await expect(readLiveFields(client, specWith(AC, 2))).rejects.toBeInstanceOf(FieldUnreadableError);
-    expect(calls).toHaveLength(0);
+  it("UnreadableUpgradePathError is an Error with its own name", () => {
+    const e = new UnreadableUpgradePathError();
+    expect(e).toBeInstanceOf(Error);
+    expect(e.name).toBe("UnreadableUpgradePathError");
   });
 });
 
@@ -276,12 +316,13 @@ describe("field masks outside the MVP set", () => {
     ["HAS_SAFE mixed with MVP bits", F.HAS_SAFE | F.HAS_EPOCH],
   ];
   it.each(bad)("throws on %s and makes no client call", async (_n, mask) => {
-    const { client, calls } = mockClient({ admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n });
+    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 1), owner: mixed("o"), minters: addrs("m", 1), epoch: 1n });
     const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UnsupportedTokenError);
     expect(err).not.toBeInstanceOf(FieldUnreadableError);
     expect((err as Error).message).toMatch(/fieldMask/i);
     expect(calls).toHaveLength(0);
+    expect(blockReads()).toBe(0);
   });
 
   it("does not run the full validateSpec: a spec that breaks other rules (T = 0) still reads", async () => {
@@ -368,9 +409,10 @@ describe("MAX_ROLE_MEMBERS = 10 in total", () => {
 // ------------------------------------------------------------------ one block for every read
 
 describe("blockNumber", () => {
-  it("passes the same blockNumber to every readContract and getCode call", async () => {
-    const { client, calls } = mockClient({ admins: addrs("a", 2), minters: addrs("m", 2), epoch: 3n });
+  it("passes the same blockNumber to every readContract and getCode call, and never asks for the latest block", async () => {
+    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 2), minters: addrs("m", 2), epoch: 3n });
     await readLiveFields(client, specWith(ALL_MVP), BLOCK);
+    expect(blockReads()).toBe(0);
     expect(calls.length).toBeGreaterThanOrEqual(1 + 1 + 2 + 1 + 2 + 1); // epoch, admin count+2, minter count+2, code
     expect(calls.some((c) => c.kind === "getCode")).toBe(true);
     expect(calls.some((c) => c.kind === "readContract")).toBe(true);
@@ -385,10 +427,56 @@ describe("blockNumber", () => {
     for (const c of calls) expect(c.blockNumber).toBe(BLOCK);
   });
 
-  it("without a blockNumber no call carries one", async () => {
-    const { client, calls } = mockClient({ admins: addrs("a", 1) });
-    await readLiveFields(client, specWith(AC));
-    for (const c of calls) expect(c.blockNumber).toBeUndefined();
+  it.each([
+    ["AccessControl + epoch + minters", ALL_MVP],
+    ["ownable + epoch", F.ADMIN_OWNABLE | F.HAS_EPOCH],
+  ])("without a blockNumber (%s): getBlockNumber() is called once and every call is pinned to that block", async (_l, mask) => {
+    const { client, calls, blockReads } = mockClient({ admins: addrs("a", 2), minters: addrs("m", 2), owner: mixed("o"), epoch: 3n });
+    await readLiveFields(client, specWith(mask));
+    expect(blockReads()).toBe(1);
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    for (const c of calls) expect(c.blockNumber, `${c.kind} ${c.functionName ?? ""}`).toBe(LATEST);
+  });
+});
+
+// ------------------------------------------------------------------ getter failures are FieldUnreadable(field)
+
+describe("a failing or malformed getter is FieldUnreadableError(field)", () => {
+  const W = { admins: addrs("a", 2), minters: addrs("m", 2), owner: mixed("o"), epoch: 3n };
+
+  const throwing: [string, number, string, Role, number][] = [
+    ["controlEpoch()", F.HAS_EPOCH, "controlEpoch", undefined, F.F0],
+    ["owner()", F.ADMIN_OWNABLE, "owner", undefined, F.F1],
+    ["getRoleMemberCount(DEFAULT_ADMIN_ROLE)", AC, "getRoleMemberCount", "admin", F.F1],
+    ["getRoleMember(DEFAULT_ADMIN_ROLE, i)", AC, "getRoleMember", "admin", F.F1],
+    ["getRoleMemberCount(MINTER_ROLE)", F.HAS_MINTERS, "getRoleMemberCount", "minter", F.F2],
+    ["getRoleMember(MINTER_ROLE, i)", F.HAS_MINTERS, "getRoleMember", "minter", F.F2],
+  ];
+  it.each(throwing)("a reverting %s throws FieldUnreadableError with the original error as cause", async (_l, mask, fn, role, field) => {
+    const revert = new Error(`execution reverted: ${fn}`);
+    const { client } = mockClient({ ...W, hook: (f, r) => (f === fn && r === role ? { throws: revert } : undefined) });
+    const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(FieldUnreadableError);
+    expect((err as FieldUnreadableError).field).toBe(field);
+    expect((err as Error).cause).toBe(revert);
+  });
+
+  const malformed: [string, number, string, Role, unknown, number][] = [
+    ["controlEpoch() as a string", F.HAS_EPOCH, "controlEpoch", undefined, "7", F.F0],
+    ["controlEpoch() as a number", F.HAS_EPOCH, "controlEpoch", undefined, 7, F.F0],
+    ["owner() as a short hex string", F.ADMIN_OWNABLE, "owner", undefined, "0x1234", F.F1],
+    ["owner() as undefined", F.ADMIN_OWNABLE, "owner", undefined, undefined, F.F1],
+    ["admin count as a number", AC, "getRoleMemberCount", "admin", 2, F.F1],
+    ["admin member as non-hex", AC, "getRoleMember", "admin", `0x${"zz".repeat(20)}`, F.F1],
+    ["admin member as undefined (index past the end)", AC, "getRoleMember", "admin", undefined, F.F1],
+    ["minter count as a string", F.HAS_MINTERS, "getRoleMemberCount", "minter", "2", F.F2],
+    ["minter member as a number", F.HAS_MINTERS, "getRoleMember", "minter", 42, F.F2],
+  ];
+  it.each(malformed)("%s throws FieldUnreadableError", async (_l, mask, fn, role, value, field) => {
+    const { client } = mockClient({ ...W, hook: (f, r) => (f === fn && r === role ? { value } : undefined) });
+    const err = await readLiveFields(client, specWith(mask)).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(FieldUnreadableError);
+    expect((err as FieldUnreadableError).field).toBe(field);
   });
 });
 
