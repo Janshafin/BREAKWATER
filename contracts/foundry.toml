@@ -5,6 +5,7 @@
 #             docs/evidence/m3/expectation-changes.md)
 #   m3      : src + test/m3      -> tests added in M3 (library fuzz, ported gate tests, gas CI)
 #   integration : src + test/integration -> local replay tests (twin pools, no network; reads ./config)
+#   script      : src + script           -> deploy scripts and the local dry-run (see the [profile.script] comment)
 [profile.default]
 src = "src"
 test = "test/m1"
@@ -49,6 +50,22 @@ cache_path = "cache-integration"
 bytecode_hash = "none"
 fs_permissions = [
   { access = "read", path = "./config" },
+]
+
+# script : deploy scripts and the local dry-run (docs/deploy-runbook.md). Built with bytecode_hash = "none", like the
+#   integration profile, because the replay tokens (and the hook) must be compiled the same way as in the replay tests:
+#   the hook's C1 walk refuses a token whose metadata trailer holds a 0xf2 byte (P24 known limit, README "Known limits").
+#   Public Sepolia deployments must use THIS profile (FOUNDRY_PROFILE=script) too. Writes only under ./deployments.
+[profile.script]
+script = "script"
+test = "script"
+out = "out-script"
+cache_path = "cache-script"
+bytecode_hash = "none"
+fs_permissions = [
+  { access = "read", path = "./config" },
+  { access = "read", path = "./src/BreakwaterHook.sol" },
+  { access = "read-write", path = "./deployments" },
 ]
 
 [fuzz]
