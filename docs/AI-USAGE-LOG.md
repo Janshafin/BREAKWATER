@@ -190,6 +190,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ## 2026-12-04 — Task B (D3): mock-chain (Claude Opus 5.5)
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Planning and prompts (all my D3 entries: Task A read.ts, the interfaces docs fixes, Task B):** each step was planned and its prompt drafted with Claude (claude.ai chat, Claude Opus 5.5), then reviewed by me before running it in Claude Code. I checked every result myself before committing.
 - **Scope:** `packages/mock-chain`, a package of MOCK fixtures and demo scenarios for the UI to use before any contract is deployed. This entry covers **steps 1–2 only** (scaffold, and the generated ABI with its sync test). Fixtures, types and scenarios come in later steps. A read-only planning pass came first, using `docs/interfaces.md`, `README.md`, `abi/IBreakwaterHook.json`, `IBreakwaterHook.sol`, the pending tests S2/S3/S4/S5 and `docs/gates.md` §T12.
 
 ### What the AI generated
@@ -237,3 +238,41 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ### Not done by the AI
 - No keys, deployments or transactions. No git operations. No new third-party dependencies.
 - No team approval claimed. The log-line shapes and the `unverifiableDiff` mapping remain PROPOSED.
+
+### 2026-12-04 — Steps 3–4: fake values, types and labels (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** steps 3 and 4 of the plan only. No fixtures yet, and `src/index.ts` is unchanged (exports are step 10).
+
+#### What the AI generated
+- `src/fake.ts`: `fakeAddress(n)`, `fakeHash(n)` and `fakeTxHash(n)` for `n` 0–255 (addresses `0x1111…11NN`, hashes `0xaaaa…aaNN`, tx hashes `0xeeee…eeNN`), with a regex and an `isFake…` guard for each. It also exports `ZERO_HASH`: bytes32(0) is the protocol's masked-field and empty-pending-slot value, not a fake value.
+- `test/fake.test.ts`, with 6 tests:
+  - the exact patterns, and that viem accepts them as well-formed;
+  - all 256 addresses are distinct, and each guard matches only its own kind;
+  - out-of-range and non-integer indices are refused;
+  - the guards reject the real Sepolia RootRegistry address, uppercase hex, wrong lengths and non-strings.
+- `src/types.ts`:
+  - `Status`, `HookEvent` and `HookError` are derived from the generated ABI with viem's type helpers, not retyped. `bigint` values are written as decimal strings.
+  - `State` and `Mode` are name lists with their numeric ids from `IBreakwaterHook.sol`.
+  - `KeeperLogLine` and `LpAgentLogLine` have exactly the fields from the task sheet and the Figma brief (PROPOSED).
+  - Also: `FieldRow`, `BoardRow`, `MvpTrigger`, the 15 fixture ids and `Fixture`.
+- `src/labels.ts`: the four scenario labels word for word from the approved plan (only the plan's bold markdown is dropped), the "THEORETICAL — P23 OPEN" tag, the PLANNED claim status, a MOCK banner and the trigger notes. The `unverifiableDiff` and F7 notes are AI-worded and marked PROPOSED. The `implementationChanged` note is the approved wording.
+
+#### Human decisions (field types the task sheet left open)
+1. **`KeeperLogLine`:** `ts` (Unix seconds; the UI formats it) and `block` are decimal strings. `state` is the state name, not its number.
+2. **`LpAgentLogLine`:** `rule` is one of the four MVP triggers, or `null` for the F7 observation. `received` is a decimal string in base units. `impact` is a number in basis points.
+3. **Small integers:** 8-bit values (`field`, `reason`, `Status.state`) stay JSON numbers, as viem decodes them. This departs from the plan's "every uint is a decimal string".
+4. **Trigger notes:** the two AI-worded notes (`unverifiableDiff`, F7) are marked PROPOSED.
+
+#### Temporary type probe
+- A clean typecheck does not show that the derived types resolve as intended (they could widen to `unknown`). A temporary file, `test/zz-temp-type-probe.test.ts`, asserted 10 expected types, for example `ControlDrift` args `[number, hex, hex]`, `Reopened.newSupply` as a string and `MvpTrigger` as the four MVP triggers. It also held one deliberately wrong assertion as a negative control.
+- `npm run typecheck -w @breakwater/mock-chain` failed only on that negative control (`TS2344 … "Expected: bigint, Actual: string"`, line 23). The file was then deleted.
+
+#### Verification (from the repo root, 2026-12-04)
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 2 test files, **9 passed, 0 failed** (3 ABI sync + 6 fake values).
+- Both were rerun after the probe was deleted, and again after the PROPOSED marking, with the same results.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 5–10: the 15 state fixtures and their loader, the 4 scenarios, the guard tests and the final exports.
