@@ -10,6 +10,7 @@
 src = "src"
 test = "test/m1"
 script = "script"
+skip = ["*/script/**"]            # the deploy scripts are built only by [profile.script] (see there)
 out = "out"
 cache_path = "cache"
 libs = ["lib"]
@@ -59,6 +60,7 @@ fs_permissions = [
 [profile.script]
 script = "script"
 test = "script"
+skip = []                           # undo the default profile's skip of script/**
 out = "out-script"
 cache_path = "cache-script"
 bytecode_hash = "none"
