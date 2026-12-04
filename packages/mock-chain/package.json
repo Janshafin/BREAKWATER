@@ -8,7 +8,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "gen:abi": "tsx scripts/gen-abi.ts"
+    "gen:abi": "tsx scripts/gen-abi.ts",
+    "gen:fixtures": "tsx scripts/gen-fixtures.ts"
   },
   "dependencies": {
     "@breakwater/fingerprint": "0.1.0",
