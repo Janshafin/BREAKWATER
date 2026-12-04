@@ -113,3 +113,40 @@ The user answered these when asked (2026-12-03):
 - `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
 - `npm test -w @breakwater/fingerprint`: 8 test files, **455 passed, 0 failed** (was 434).
 - No network calls and no git operations.
+
+### 2026-12-04 — Interfaces review (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Review:** a read-only review of `docs/interfaces.md` against `packages/fingerprint` (including `read.ts`, `vectors.json`, the schemas and `abi/IBreakwaterHook.json`) found 10 inconsistencies, not counting the already-known V1–V10 / V1–V12 / V1–V14 range drift.
+- **Human decision:** fix the 4 that were in my code (items 4, 5, 6 and 10), writing the tests first. Report the other 6 to jan without changing them. These fixes replace decisions 3 and 5 above, and fix 4 of the previous review.
+
+#### Fixed (in my code)
+- **4.** V1 (mask bits 6–15) and V2 (`ADMIN_OWNABLE` + `HAS_MINTERS`) now throw the new `InvalidSpecError` (mirrors `InvalidSpec()`). Only `HAS_SAFE`, `HAS_OAPP` and `HAS_CUSTODY` throw `UnsupportedTokenError`. Both still happen before any client call.
+- **5.** `upgradeClass` 1–4 throws `UnreadableUpgradePathError`; 5 or above throws `InvalidSpecError` (V7). Both still happen before any client call.
+- **6.** A token with no code throws `UnreadableUpgradePathError` (mirrors C1 at deploy), not `FieldUnreadableError(4)`. It is still thrown after the single `getCode`, with no other call.
+- **10.** `packages/fingerprint/README.md` gains a Files-table row for `src/read.ts`. Nothing else in the README changed.
+- **Check order** (all pure): class 1–4 → `UnreadableUpgradePath` (the §2 L125 exception), then V7/V1/V2 → `InvalidSpec`, then non-MVP bits → `UnsupportedToken`.
+- `InvalidSpecError` is exported from `src/index.ts`. The `read.ts` header now lists the errors in check order.
+- **Tests** (`test/read.test.ts`):
+  - the 4 no-code cases now expect `UnreadableUpgradePathError`;
+  - the class test now covers 1–4, plus a new test for classes 5, 6 and 255 → `InvalidSpecError`;
+  - the mask test is split into 4 `UnsupportedTokenError` cases and 3 `InvalidSpecError` cases;
+  - 5 new precedence cases;
+  - 1 test for `InvalidSpecError`'s name and message.
+
+  All the spec-check tests assert zero client calls and zero `getBlockNumber()` calls.
+- **Files changed:** `src/read.ts`, `src/index.ts`, `test/read.test.ts`, `README.md`. No other file.
+
+#### Reported to jan, not changed
+- **1.** §4 row 14: the MVP `pinnedCodehashes` value `[tokenCodehash, auxCodehash, 0]` contradicts U0-only, where V7 requires `[1] == 0`.
+- **2.** §4 row 8: U2 (`aux` = ProxyAdmin) is missing from the `aux` column.
+- **3.** §1 F2: "required for AccessControl tokens" contradicts C4 and vector case 1 (masked F2, `mvpDeployable: true`).
+- **7.** P2 and P3 each mean two different things in the doc: the M2 proposal IDs vs the F8-variant and LayerZero-cut labels.
+- **8.** `src/manifest.ts:12` says §3.5 lacks P21, but §3.5 now has it.
+- **9.** The U2 vectors and a schema example are still named "mvp-ankr-*", though they are not MVP-deployable.
+
+#### Verification (from the repo root, 2026-12-04)
+- **Red first:** the new tests run against the old `read.ts` gave **20 failed, 55 passed** in `read.test.ts`.
+- `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (was 455).
+- No network calls and no git operations.
