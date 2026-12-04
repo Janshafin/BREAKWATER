@@ -1,0 +1,858 @@
+# Reproduction of the CI job 'contracts (M1 gate, must be green)' on d1/deploy-scripts-v2 (dc1fc08), default profile (FOUNDRY_PROFILE unset), clean build.
+# CI steps (.github/workflows/ci.yml, contracts-m1): cd contracts && forge fmt --check src test/m1 ; forge build --sizes ; forge test -vv
+# $ forge --version
+forge Version: 1.9.0-Homebrew
+Commit SHA: 6056c5845d34205a83cf7108042adb137325c9df
+Build Timestamp: 2026-11-02T18:15:17.000000000Z (1793643317)
+Build Profile: release
+# CI pins foundry-toolchain version v1.9.0
+cleaned: out cache
+
+################ a. forge fmt --check src test/m1
+$ (cd contracts && forge fmt --check src test/m1)
+[exit code: 0]
+
+################ b. forge build --sizes
+$ (cd contracts && forge build --sizes)
+Compiling 134 files with Solc 0.8.26
+Solc 0.8.26 finished in 4.76s
+Compiler run successful!
+
+╭--------------------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract                       | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++==================================================================================================================+
+| BalanceDeltaLibrary            | 132              | 182               | 24,444             | 48,970              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| BeforeSwapDeltaLibrary         | 132              | 182               | 24,444             | 48,970              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| BreakwaterHook                 | 19,950           | 32,329            | 4,626              | 16,823              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| CurrencyLibrary                | 155              | 205               | 24,421             | 48,947              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| FingerprintEncodingHarness     | 1,482            | 1,510             | 23,094             | 47,642              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| FlawedGateway                  | 582              | 713               | 23,994             | 48,439              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| LPFeeLibrary                   | 198              | 249               | 24,378             | 48,903              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| MockUSD                        | 2,451            | 2,937             | 22,125             | 46,215              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| PoolManager                    | 26,988           | 27,182            | -2,412             | 21,970              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| PoolModifyLiquidityTest        | 7,068            | 7,270             | 17,508             | 41,882              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| PoolSwapTest                   | 7,963            | 8,150             | 16,613             | 41,002              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ProbeHook                      | 3,134            | 3,815             | 21,442             | 45,337              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ProtocolFeeLibrary             | 139              | 189               | 24,437             | 48,963              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReceiveLibraryTimeoutShapeMock | 551              | 579               | 24,025             | 48,573              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayDOT                      | 5,164            | 6,203             | 19,412             | 42,949              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayDOTAttacker              | 3,079            | 3,354             | 21,497             | 45,798              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayGALA                     | 5,033            | 5,993             | 19,543             | 43,159              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayGALAMinter               | 2,176            | 2,390             | 22,400             | 46,762              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| StateLibrary                   | 225              | 276               | 24,351             | 48,876              |
+╰--------------------------------+------------------+-------------------+--------------------+---------------------╯
+
+Error: some contracts exceed the runtime size limit (EIP-170: 24576 bytes)
+[exit code: 1]
+
+################ c. forge test -vv
+$ (cd contracts && forge test -vv)
+No files changed, compilation skipped
+
+Ran 16 tests for test/m1/InterfaceSelectors.t.sol:InterfaceSelectorsTest
+[PASS] test_beaconSelectors() (gas: 482)
+[PASS] test_controlEpochSelector() (gas: 325)
+[PASS] test_endpointV2SubsetSelectors() (gas: 633)
+[PASS] test_ensTextProfileSelector() (gas: 369)
+[PASS] test_ensV2RegistryMatchesUpstreamInterfaceId() (gas: 294)
+[PASS] test_ensV2RegistrySelectors() (gas: 404)
+[PASS] test_glassProxySelectors() (gas: 360)
+[PASS] test_lzConfigTypeConstants() (gas: 302)
+[PASS] test_oappPeersSelector() (gas: 324)
+[PASS] test_proxyAdmin49Selectors() (gas: 415)
+[PASS] test_receiveLibraryTimeoutReturnShape() (gas: 285213)
+[PASS] test_resolverResolveSelector() (gas: 303)
+[PASS] test_safeSentinel() (gas: 279)
+[PASS] test_safeStorageSlots() (gas: 552)
+[PASS] test_safeSubsetSelectors() (gas: 608)
+[PASS] test_timelockSubsetSelectors() (gas: 360)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 13.74ms (3.52ms CPU time)
+
+Ran 2 tests for test/m1/EncodingGas.t.sol:EncodingGasTest
+[PASS] test_gas_f4U2_and_swapHash() (gas: 5485)
+Logs:
+  hashF4U2: 264
+  swapHash (eids = []): 645
+
+[PASS] test_gas_setHash() (gas: 34793)
+Logs:
+  hashF1Admins n=3 sorted: 1901
+  hashF1Admins n=8 sorted: 4379
+  hashF1Admins n=8 reverse (worst): 16505
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 13.36ms (3.12ms CPU time)
+
+Ran 3 tests for test/m1/HookFlagsProbe.t.sol:HookFlagsProbeTest
+[PASS] test_baseHookAcceptsExactCoreFlagAddress() (gas: 33083)
+[PASS] test_baseHookRejectsAddressWithExtraAfterSwapBit() (gas: 29861)
+[PASS] test_coreFlagBitsMatchPlanV3() (gas: 245)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 13.77ms (6.85ms CPU time)
+
+Ran 8 tests for test/m1/FieldIds.t.sol:FieldIdsTest
+[PASS] testFuzz_isAuthoritativeFalseForUndefinedIds(uint8) (runs: 1000, μ: 3947, ~: 3776)
+Logs:
+  Bound result 16
+
+[PASS] test_authoritativeBitmap() (gas: 324)
+[PASS] test_caps() (gas: 702)
+[PASS] test_fieldIds() (gas: 1074)
+[PASS] test_fieldMaskBits() (gas: 782)
+[PASS] test_isAuthoritativeEveryId() (gas: 17248)
+[PASS] test_protocolConstants() (gas: 4070)
+[PASS] test_upgradeClasses() (gas: 472)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 32.17ms (21.83ms CPU time)
+
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+[PASS] test_goldenVectors() (gas: 25383378)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 737.94ms (727.70ms CPU time)
+
+Ran 2 tests for test/m1/HookMinerFeasibility.t.sol:HookMinerFeasibilityTest
+[PASS] test_X3_minedSaltDeploysWithExactCoreFlags() (gas: 19831231)
+[PASS] test_X3_saltExistsForCanonicalCreate2Deployer() (gas: 104892069)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.74s (544.78ms CPU time)
+
+Ran 21 tests for test/m1/FingerprintEncoding.t.sol:FingerprintEncodingTest
+[PASS] testFuzz_addressSetHashesArePermutationInvariant(address[8],uint256,uint256) (runs: 1000, μ: 43420, ~: 35713)
+Logs:
+  Bound result 6
+
+[PASS] testFuzz_addressSetHashesArePermutationInvariantWithDuplicates(uint8[8],uint256) (runs: 1000, μ: 17531, ~: 12755)
+[PASS] testFuzz_dynamicTupleIsOffsetPlusFlat(uint256,uint32[],address,bytes32[3],address[]) (runs: 1000, μ: 2189325, ~: 2189826)
+[PASS] testFuzz_sortAddressesIsAscendingPermutation(address[8],uint256) (runs: 1000, μ: 21295, ~: 19142)
+Logs:
+  Bound result 8
+
+[PASS] testFuzz_sortAddressesKeepsDuplicates(uint8[8]) (runs: 1000, μ: 13623, ~: 7306)
+[PASS] testFuzz_specHashSkipsOnlyTheOffsetWord(uint32[],address[],uint256[],uint256,uint16) (runs: 1000, μ: 3481870, ~: 3455478)
+[PASS] testFuzz_staticTupleEncodesInline(uint256,address,bytes32[3],uint16) (runs: 1000, μ: 5474, ~: 5474)
+[PASS] test_cast_hashF0Max() (gas: 469)
+[PASS] test_cast_hashF1AdminsSortsCopy() (gas: 6471)
+[PASS] test_cast_hashF3SortsOwnersAndModules() (gas: 5541)
+[PASS] test_cast_hashF4U2() (gas: 624)
+[PASS] test_cast_hashF6() (gas: 3607)
+[PASS] test_cast_hashT1Entry() (gas: 1134)
+[PASS] test_cast_specHashFull() (gas: 7265)
+[PASS] test_cast_specHashMvp() (gas: 5823)
+[PASS] test_cast_swapHash() (gas: 1562)
+[PASS] test_cast_tripHashMvpConstant() (gas: 1004)
+[PASS] test_emptySetHashIsNonZeroAndCanonical() (gas: 1973)
+[PASS] test_hashF4TuplesMatchDocsParameterLists() (gas: 2425)
+[PASS] test_hashF6RevertsOnLengthMismatch() (gas: 67566)
+[PASS] test_sortAddressesKeepsDuplicatesAndReturnsFreshArray() (gas: 4668)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 3.15s (11.24s CPU time)
+
+Ran 7 test suites in 3.16s (5.70s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+[exit code: 0]
+
+
+==================================================================================================
+# AFTER THE FIX: contracts/foundry.toml, [profile.default] gets skip = ["*/script/**"], [profile.script] gets skip = []
+# (the deploy scripts are no longer compiled in the DEFAULT profile; the script profile still compiles them).
+==================================================================================================
+
+---- the change
+$ git diff -- contracts/foundry.toml
+diff --git a/contracts/foundry.toml b/contracts/foundry.toml
+index 9a83280..065c8cd 100644
+--- a/contracts/foundry.toml
++++ b/contracts/foundry.toml
+@@ -10,6 +10,7 @@
+ src = "src"
+ test = "test/m1"
+ script = "script"
++skip = ["*/script/**"]            # the deploy scripts are built only by [profile.script] (see there)
+ out = "out"
+ cache_path = "cache"
+ libs = ["lib"]
+@@ -59,6 +60,7 @@ fs_permissions = [
+ [profile.script]
+ script = "script"
+ test = "script"
++skip = []                           # undo the default profile's skip of script/**
+ out = "out-script"
+ cache_path = "cache-script"
+ bytecode_hash = "none"
+(cleaned contracts/out contracts/cache)
+
+################ gate a. forge fmt --check src test/m1
+$ (cd contracts && forge fmt --check src test/m1)
+[exit code: 0]
+
+################ gate b. forge build --sizes
+$ (cd contracts && forge build --sizes)
+Compiling 96 files with Solc 0.8.26
+Solc 0.8.26 finished in 2.93s
+Compiler run successful!
+
+╭--------------------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract                       | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++==================================================================================================================+
+| BalanceDeltaLibrary            | 132              | 182               | 24,444             | 48,970              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| BeforeSwapDeltaLibrary         | 132              | 182               | 24,444             | 48,970              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| BreakwaterHook                 | 19,950           | 32,329            | 4,626              | 16,823              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| CurrencyLibrary                | 155              | 205               | 24,421             | 48,947              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| FingerprintEncodingHarness     | 1,482            | 1,510             | 23,094             | 47,642              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| FlawedGateway                  | 582              | 713               | 23,994             | 48,439              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| LPFeeLibrary                   | 198              | 249               | 24,378             | 48,903              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| MockUSD                        | 2,451            | 2,937             | 22,125             | 46,215              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ProbeHook                      | 3,134            | 3,815             | 21,442             | 45,337              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReceiveLibraryTimeoutShapeMock | 551              | 579               | 24,025             | 48,573              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayDOT                      | 5,164            | 6,203             | 19,412             | 42,949              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayDOTAttacker              | 3,079            | 3,354             | 21,497             | 45,798              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayGALA                     | 5,033            | 5,993             | 19,543             | 43,159              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| ReplayGALAMinter               | 2,176            | 2,390             | 22,400             | 46,762              |
+|--------------------------------+------------------+-------------------+--------------------+---------------------|
+| StateLibrary                   | 225              | 276               | 24,351             | 48,876              |
+╰--------------------------------+------------------+-------------------+--------------------+---------------------╯
+
+warning[missing-events-arithmetic]: `_bucket` is changed without an event but is used in arithmetic
+    ╭▸ src/BreakwaterHook.sol:213:30
+    │
+213 │         if (newWord != word) _bucket = newWord;
+    │                              ━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-events-arithmetic
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:241:17
+    │
+241 │             if (block.timestamp >= uint256(c.quarantinedAt) + QUARANTINE_Q) {
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:268:61
+    │
+268 │                 pending != bytes32(0) && live == pending && block.timestamp >= uint256(c.pendingFirstSeen) + NOTICE_T;
+    │                                                             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:378:13
+    │
+378 │             emit ManifestCancelled(msg.sender, pending, EXPIRED);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:385:17
+    │
+385 │                 emit ManifestCancelled(msg.sender, pending, REVERTED_TO_ACTIVE);
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:396:17
+    │
+396 │                 emit ManifestPending(msg.sender, pending, m.tripHash, uint64(block.timestamp));
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:401:36
+    │
+401 │         if (pending != bytes32(0)) emit ManifestCancelled(msg.sender, pending, REPLACED);
+    │                                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:407:9
+    │
+407 │         emit ManifestPending(msg.sender, m.swapHash, m.tripHash, uint64(block.timestamp));
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:442:9
+    │
+442 │         emit Quarantined(msg.sender, field, expected, live);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:425:9
+    │
+425 │         emit ManifestActivated(msg.sender, pending, trip);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:293:13
+    │
+293 │         if (block.timestamp >= deadline) revert ReopenWindowClosed(uint64(deadline));
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:297:13
+    │
+297 │         if (block.timestamp < due) revert NoticeNotElapsed(uint64(due - block.timestamp));
+    │             ━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:302:49
+    │
+302 │         if (!(m.ok && m.swapHash == pending) || block.timestamp - c.pendingLastSeen > HEARTBEAT_P) {
+    │                                                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/BreakwaterHook.sol:316:9
+    │
+316 │         emit Reopened(msg.sender, pending, uint64(block.timestamp), oldSupply, supply);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:293:68
+    │
+293 │         if (block.timestamp >= deadline) revert ReopenWindowClosed(uint64(deadline));
+    │                                                                    ━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:297:60
+    │
+297 │         if (block.timestamp < due) revert NoticeNotElapsed(uint64(due - block.timestamp));
+    │                                                            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:315:23
+    │
+315 │         _reopenedAt = uint64(block.timestamp);
+    │                       ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:316:44
+    │
+316 │         emit Reopened(msg.sender, pending, uint64(block.timestamp), oldSupply, supply);
+    │                                            ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:376:20
+    │
+376 │                 && block.timestamp > uint256(c.pendingFirstSeen) + NOTICE_T + GRACE_G
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:394:49
+    │
+394 │             if (c.state != State.QUARANTINED && block.timestamp - c.pendingLastSeen > HEARTBEAT_P) {
+    │                                                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:395:38
+    │
+395 │                 c.pendingFirstSeen = uint64(block.timestamp);
+    │                                      ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:396:71
+    │
+396 │                 emit ManifestPending(msg.sender, pending, m.tripHash, uint64(block.timestamp));
+    │                                                                       ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:398:33
+    │
+398 │             c.pendingLastSeen = uint64(block.timestamp);
+    │                                 ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:404:30
+    │
+404 │         c.pendingFirstSeen = uint64(block.timestamp);
+    │                              ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:405:29
+    │
+405 │         c.pendingLastSeen = uint64(block.timestamp);
+    │                             ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:407:66
+    │
+407 │         emit ManifestPending(msg.sender, m.swapHash, m.tripHash, uint64(block.timestamp));
+    │                                                                  ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:439:27
+    │
+439 │         c.quarantinedAt = uint64(block.timestamp);
+    │                           ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/BreakwaterHook.sol:476:17
+    │
+476 │             if (block.timestamp < due) revert NoticeNotElapsed(uint64(due - block.timestamp));
+    │                 ━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:476:64
+    │
+476 │             if (block.timestamp < due) revert NoticeNotElapsed(uint64(due - block.timestamp));
+    │                                                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/BreakwaterHook.sol:488:37
+    │
+488 │             if (a != fh[i]) return (uint8(i), a, fh[i]);
+    │                                     ━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint8' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/BreakwaterHook.sol:527:96
+    │
+527 │             (ok, minters) = _readRole(token, FieldIds.MINTER_ROLE, FieldIds.MAX_ROLE_MEMBERS - used);
+    │                                                                                                ━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/LeakyBucket.sol:34:51
+   │
+34 │         return MARKER | (supply << 128) | uint256(uint32(timestamp));
+   │                                                   ━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/LeakyBucket.sol:66:21
+   │
+66 │         uint32 ts = uint32(word);
+   │                     ━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/LeakyBucket.sol:71:27
+   │
+71 │                 elapsed = uint32(uint32(timestamp) - ts);
+   │                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/LeakyBucket.sol:71:34
+   │
+71 │                 elapsed = uint32(uint32(timestamp) - ts);
+   │                                  ━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/LeakyBucket.sol:80:90
+   │
+80 │         newWord = MARKER | (supply << 128) | (minted << 32) | uint256(minted == 0 ? ts : uint32(timestamp));
+   │                                                                                          ━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/ManifestReader.sol:56:52
+   │
+56 │             dnsName = bytes.concat(dnsName, bytes1(uint8(l.length)), l);
+   │                                                    ━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint8' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/lib/ManifestReader.sol:193:20
+    │
+193 │             acc = (acc << 4) | nibble;
+    │                    ━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+[exit code: 0]
+
+################ gate c. forge test -vv
+$ (cd contracts && forge test -vv)
+No files changed, compilation skipped
+
+Ran 2 tests for test/m1/EncodingGas.t.sol:EncodingGasTest
+[PASS] test_gas_f4U2_and_swapHash() (gas: 5485)
+Logs:
+  hashF4U2: 264
+  swapHash (eids = []): 645
+
+[PASS] test_gas_setHash() (gas: 34793)
+Logs:
+  hashF1Admins n=3 sorted: 1901
+  hashF1Admins n=8 sorted: 4379
+  hashF1Admins n=8 reverse (worst): 16505
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 10.90ms (2.44ms CPU time)
+
+Ran 16 tests for test/m1/InterfaceSelectors.t.sol:InterfaceSelectorsTest
+[PASS] test_beaconSelectors() (gas: 482)
+[PASS] test_controlEpochSelector() (gas: 325)
+[PASS] test_endpointV2SubsetSelectors() (gas: 633)
+[PASS] test_ensTextProfileSelector() (gas: 369)
+[PASS] test_ensV2RegistryMatchesUpstreamInterfaceId() (gas: 294)
+[PASS] test_ensV2RegistrySelectors() (gas: 404)
+[PASS] test_glassProxySelectors() (gas: 360)
+[PASS] test_lzConfigTypeConstants() (gas: 302)
+[PASS] test_oappPeersSelector() (gas: 324)
+[PASS] test_proxyAdmin49Selectors() (gas: 415)
+[PASS] test_receiveLibraryTimeoutReturnShape() (gas: 285213)
+[PASS] test_resolverResolveSelector() (gas: 303)
+[PASS] test_safeSentinel() (gas: 279)
+[PASS] test_safeStorageSlots() (gas: 552)
+[PASS] test_safeSubsetSelectors() (gas: 608)
+[PASS] test_timelockSubsetSelectors() (gas: 360)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 11.39ms (2.93ms CPU time)
+
+Ran 8 tests for test/m1/FieldIds.t.sol:FieldIdsTest
+[PASS] testFuzz_isAuthoritativeFalseForUndefinedIds(uint8) (runs: 1000, μ: 3958, ~: 3776)
+Logs:
+  Bound result 249
+
+[PASS] test_authoritativeBitmap() (gas: 324)
+[PASS] test_caps() (gas: 702)
+[PASS] test_fieldIds() (gas: 1074)
+[PASS] test_fieldMaskBits() (gas: 782)
+[PASS] test_isAuthoritativeEveryId() (gas: 17248)
+[PASS] test_protocolConstants() (gas: 4070)
+[PASS] test_upgradeClasses() (gas: 472)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 35.20ms (26.45ms CPU time)
+
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+[PASS] test_goldenVectors() (gas: 25383378)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 824.01ms (815.53ms CPU time)
+
+Ran 2 tests for test/m1/HookMinerFeasibility.t.sol:HookMinerFeasibilityTest
+[PASS] test_X3_minedSaltDeploysWithExactCoreFlags() (gas: 19831231)
+[PASS] test_X3_saltExistsForCanonicalCreate2Deployer() (gas: 104892069)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.34s (672.51ms CPU time)
+
+Ran 3 tests for test/m1/HookFlagsProbe.t.sol:HookFlagsProbeTest
+[PASS] test_baseHookAcceptsExactCoreFlagAddress() (gas: 33083)
+[PASS] test_baseHookRejectsAddressWithExtraAfterSwapBit() (gas: 29861)
+[PASS] test_coreFlagBitsMatchPlanV3() (gas: 245)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 3.57s (3.78ms CPU time)
+
+Ran 21 tests for test/m1/FingerprintEncoding.t.sol:FingerprintEncodingTest
+[PASS] testFuzz_addressSetHashesArePermutationInvariant(address[8],uint256,uint256) (runs: 1000, μ: 43883, ~: 36289)
+Logs:
+  Bound result 3
+
+[PASS] testFuzz_addressSetHashesArePermutationInvariantWithDuplicates(uint8[8],uint256) (runs: 1000, μ: 17416, ~: 12755)
+[PASS] testFuzz_dynamicTupleIsOffsetPlusFlat(uint256,uint32[],address,bytes32[3],address[]) (runs: 1000, μ: 2239625, ~: 2221077)
+[PASS] testFuzz_sortAddressesIsAscendingPermutation(address[8],uint256) (runs: 1000, μ: 20184, ~: 15258)
+Logs:
+  Bound result 2
+
+[PASS] testFuzz_sortAddressesKeepsDuplicates(uint8[8]) (runs: 1000, μ: 13630, ~: 10573)
+[PASS] testFuzz_specHashSkipsOnlyTheOffsetWord(uint32[],address[],uint256[],uint256,uint16) (runs: 1000, μ: 3420314, ~: 3446491)
+[PASS] testFuzz_staticTupleEncodesInline(uint256,address,bytes32[3],uint16) (runs: 1000, μ: 5474, ~: 5474)
+[PASS] test_cast_hashF0Max() (gas: 469)
+[PASS] test_cast_hashF1AdminsSortsCopy() (gas: 6471)
+[PASS] test_cast_hashF3SortsOwnersAndModules() (gas: 5541)
+[PASS] test_cast_hashF4U2() (gas: 624)
+[PASS] test_cast_hashF6() (gas: 3607)
+[PASS] test_cast_hashT1Entry() (gas: 1134)
+[PASS] test_cast_specHashFull() (gas: 7265)
+[PASS] test_cast_specHashMvp() (gas: 5823)
+[PASS] test_cast_swapHash() (gas: 1562)
+[PASS] test_cast_tripHashMvpConstant() (gas: 1004)
+[PASS] test_emptySetHashIsNonZeroAndCanonical() (gas: 1973)
+[PASS] test_hashF4TuplesMatchDocsParameterLists() (gas: 2425)
+[PASS] test_hashF6RevertsOnLengthMismatch() (gas: 67566)
+[PASS] test_sortAddressesKeepsDuplicatesAndReturnsFreshArray() (gas: 4668)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 3.57s (7.61s CPU time)
+
+Ran 7 test suites in 3.57s (9.36s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+[exit code: 0]
+
+################ script profile, clean build: FOUNDRY_PROFILE=script forge build
+$ (cd contracts && FOUNDRY_PROFILE=script forge build 2>&1 | grep -vE '^(warning|note|\s)' | grep -E 'Compiling|Compiler run|Error|error' )
+Compiling 121 files with Solc 0.8.26
+Compiler run successful!
+[exit code: 0]
+
+################ script artifacts present in out-script (7 scripts expected)
+$ (cd contracts && ls out-script | grep -E '^(LocalBootstrap|DeployReplays|MineHookSalt|DeployHook|CreateTwinPools|AttackDOT|AttackGALA)\.s\.sol$')
+AttackDOT.s.sol
+AttackGALA.s.sol
+CreateTwinPools.s.sol
+DeployHook.s.sol
+DeployReplays.s.sol
+LocalBootstrap.s.sol
+MineHookSalt.s.sol
+[exit code: 0]
+
+################ forge test --profile default (summary line)
+$ (cd contracts && forge test --profile default 2>&1 | grep -E 'tests passed|FAIL|Error' ; exit ${PIPESTATUS[0]})
+Ran 7 test suites in 3.97s (8.96s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+[exit code: 0]
+
+################ forge test --profile pending (summary line)
+$ (cd contracts && forge test --profile pending 2>&1 | grep -E 'tests passed|FAIL|Error' ; exit ${PIPESTATUS[0]})
+Ran 10 test suites in 3.09s (3.95s CPU time): 121 tests passed, 0 failed, 0 skipped (121 total tests)
+[exit code: 0]
+
+################ forge test --profile m3 (summary line)
+$ (cd contracts && forge test --profile m3 2>&1 | grep -E 'tests passed|FAIL|Error' ; exit ${PIPESTATUS[0]})
+Ran 7 test suites in 4.16s (11.83s CPU time): 56 tests passed, 0 failed, 0 skipped (56 total tests)
+[exit code: 0]
+
+################ forge test --profile integration (summary line)
+$ (cd contracts && forge test --profile integration 2>&1 | grep -E 'tests passed|FAIL|Error' ; exit ${PIPESTATUS[0]})
+Ran 3 test suites in 17.05ms (39.74ms CPU time): 16 tests passed, 0 failed, 0 skipped (16 total tests)
+[exit code: 0]
+(note: the m3 run rewrites the tracked file hook-stage2-invariant-coverage.txt; restored with git checkout)
+
+################ git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md (must be empty)
+$ git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md
+[exit code: 0]
+
+################ git diff origin/main --name-status | grep -v '^A' (non-added files)
+$ git diff origin/main --name-status | grep -v '^A'
+M	.gitignore
+M	contracts/foundry.toml
+M	docs/AI-USAGE-LOG.md
+[exit code: 0]
+
+################ scripts/local-dryrun.sh on a fresh loopback anvil (chain 31337, not a fork)
+$ anvil --disable-code-size-limit --host 127.0.0.1 --port 8545 & ; SIDE_OBS=1 scripts/local-dryrun.sh
+[exit code: 0]  (full output not repeated here; it equals the format of deploy-dryrun-B-fresh-chain-protected-first.txt)
+-- step headings and per-command exit codes:
+## 1. LocalBootstrap (PoolManager, PoolSwapTest, PoolModifyLiquidityTest; local only)
+## Setting up 1 EVM.
+exit=0
+## 2. DeployReplays
+## Setting up 1 EVM.
+exit=0
+## 3. DOT: MineHookSalt (no broadcast), DeployHook, CreateTwinPools
+exit=0
+## Setting up 1 EVM.
+exit=0
+## Setting up 1 EVM.
+exit=0
+## 3. GALA: MineHookSalt (no broadcast), DeployHook, CreateTwinPools
+exit=0
+## Setting up 1 EVM.
+exit=0
+## Setting up 1 EVM.
+exit=0
+## 4. PROTECTED attacks FIRST (they revert and are mined with status 0; nothing changes on chain)
+exit=1
+exit=1
+## 5. THEN the hookless drains (AFTER_PROTECTED=1 confirms step 4 ran)
+## Setting up 1 EVM.
+exit=0
+## Setting up 1 EVM.
+exit=0
+## 6. SIDE OBSERVATION (not the headline result): the protected attacks again, AFTER the hookless drains
+exit=1
+exit=1
+-- key results:
+   6     reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+   6     reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+   4 status               0 (failed)
+   2   ReplayGALA totalSupply         : 449609785842369039708560 [4.496e23]
+   2   ReplayDOT totalSupply          : 5430000000000000000000000 [5.43e24]
+   2     inner error: ControlDrift, field = 1
+   2     cap                                  = 3921957168473807941712
+   2     address low 14 bits: 10368
+   2     address low 14 bits    : 10368
+   1 ## 4. PROTECTED attacks FIRST (they revert and are mined with status 0; nothing changes on chain)
+   1   ReplayGALA totalSupply         : 430000000000000000000000 [4.3e23]
+   1   ReplayDOT totalSupply          : 430000000000000000000000 [4.3e23]
+   1     share of the mUSD reserve taken, basis points: 9621
+   1     share of the mUSD reserve taken, basis points: 906
+   1     inner error: VelocityExceeded, moved = 39219571684738079417120
+   1     inner error: VelocityExceeded, moved = 19609785842369039708560
+   1     hook address (== mined): 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+   1     hook address (== mined): 0x1572528F922dF632073B41De31015706806Ae880

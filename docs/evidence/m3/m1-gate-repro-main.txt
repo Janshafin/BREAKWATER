@@ -1,0 +1,80 @@
+# Baseline: the same three CI gate commands on a scratch worktree of origin/main (5d9d721), default profile (FOUNDRY_PROFILE unset), clean build.
+# Deviation from 'copy nothing': contracts/lib is vendored and git-ignored (scripts/vendor-deps.sh needs the network), so it is a SYMLINK to the existing contracts/lib (deps pinned by deps.lock, identical for both branches). No source file was copied into the worktree.
+# For each command: exit code and the last 30 lines of its output.
+
+################ a. forge fmt --check src test/m1
+$ (cd /tmp/bw-main/contracts && forge fmt --check src test/m1)
+[exit code: 0]  (last 30 lines follow)
+
+################ b. forge build --sizes
+$ (cd /tmp/bw-main/contracts && forge build --sizes)
+[exit code: 0]  (last 30 lines follow)
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint32' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/lib/ManifestReader.sol:56:52
+   │
+56 │             dnsName = bytes.concat(dnsName, bytes1(uint8(l.length)), l);
+   │                                                    ━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint8' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/lib/ManifestReader.sol:193:20
+    │
+193 │             acc = (acc << 4) | nibble;
+    │                    ━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+
+################ c. forge test -vv
+$ (cd /tmp/bw-main/contracts && forge test -vv)
+[exit code: 0]  (last 30 lines follow)
+[PASS] testFuzz_addressSetHashesArePermutationInvariant(address[8],uint256,uint256) (runs: 1000, μ: 44264, ~: 35713)
+Logs:
+  Bound result 2
+
+[PASS] testFuzz_addressSetHashesArePermutationInvariantWithDuplicates(uint8[8],uint256) (runs: 1000, μ: 17617, ~: 13693)
+[PASS] testFuzz_dynamicTupleIsOffsetPlusFlat(uint256,uint32[],address,bytes32[3],address[]) (runs: 1000, μ: 2167968, ~: 2130521)
+[PASS] testFuzz_sortAddressesIsAscendingPermutation(address[8],uint256) (runs: 1000, μ: 20718, ~: 18348)
+Logs:
+  Bound result 2
+
+[PASS] testFuzz_sortAddressesKeepsDuplicates(uint8[8]) (runs: 1000, μ: 13210, ~: 7306)
+[PASS] testFuzz_specHashSkipsOnlyTheOffsetWord(uint32[],address[],uint256[],uint256,uint16) (runs: 1000, μ: 3375499, ~: 3377761)
+[PASS] testFuzz_staticTupleEncodesInline(uint256,address,bytes32[3],uint16) (runs: 1000, μ: 5474, ~: 5474)
+[PASS] test_cast_hashF0Max() (gas: 469)
+[PASS] test_cast_hashF1AdminsSortsCopy() (gas: 6471)
+[PASS] test_cast_hashF3SortsOwnersAndModules() (gas: 5541)
+[PASS] test_cast_hashF4U2() (gas: 624)
+[PASS] test_cast_hashF6() (gas: 3607)
+[PASS] test_cast_hashT1Entry() (gas: 1134)
+[PASS] test_cast_specHashFull() (gas: 7265)
+[PASS] test_cast_specHashMvp() (gas: 5823)
+[PASS] test_cast_swapHash() (gas: 1562)
+[PASS] test_cast_tripHashMvpConstant() (gas: 1004)
+[PASS] test_emptySetHashIsNonZeroAndCanonical() (gas: 1973)
+[PASS] test_hashF4TuplesMatchDocsParameterLists() (gas: 2425)
+[PASS] test_hashF6RevertsOnLengthMismatch() (gas: 67566)
+[PASS] test_sortAddressesKeepsDuplicatesAndReturnsFreshArray() (gas: 4668)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 3.30s (10.13s CPU time)
+
+Ran 7 test suites in 3.31s (9.82s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+
+################ (added) full 'forge build --sizes' contract list on origin/main, to compare with the branch
+contracts and runtime sizes (B) on main:
+Contract=RuntimeSize(B) BalanceDeltaLibrary=132 BeforeSwapDeltaLibrary=132 BreakwaterHook=19,950 CurrencyLibrary=155 FingerprintEncodingHarness=1,482 FlawedGateway=582 LPFeeLibrary=198 MockUSD=2,451 ProbeHook=3,134 ReceiveLibraryTimeoutShapeMock=551 ReplayDOT=5,164 ReplayDOTAttacker=3,079 ReplayGALA=5,033 ReplayGALAMinter=2,176 StateLibrary=225 
+PoolManager rows on main: 0
