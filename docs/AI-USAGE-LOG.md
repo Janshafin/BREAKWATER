@@ -310,3 +310,30 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 ## 2026-12-04 — D3 approval of docs/interfaces.md
 - 2026-12-04 — D3 approved docs/interfaces.md after the agreed corrections (PR #3) were merged; the P2/P3 naming and the mvp-ankr-* case names remain with jan. Planning and prompts drafted with Claude (claude.ai chat), reviewed by me.
+
+### 2026-12-05 — Gas CI on the real hook, P18/P19 prototypes, F7 cap versus depth (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d1/gas-ci` from main at ccfdf68.
+- **Decisions by jan (task prompt):** measure the REAL hook with the G7 method; do not change `BreakwaterHook.sol`, interfaces, `FieldIds.sol`, `docs/interfaces.md`, vectors, schemas or ABI; target 105,000 unchanged; P18/P19 only as a test-only prototype copy (ESTIMATE); F7 cap table at 1/2/5/10% of the rDOT reserve without editing `dot.json`; open a PR to main.
+- **Generated:**
+  - `contracts/test/m3/HookGas.t.sol` (one asserting gate test, one log-only matrix, and a test-only ERC-6909 claims router for the "not in pool" path);
+  - `contracts/test/m3/proto/HookP18P19Proto.sol` (copy of the hook, changes marked PROTO) and `contracts/test/m3/HookP18P19Gas.t.sol`;
+  - `contracts/test/integration/ReplayDOTCapDepth.t.sol`;
+  - `docs/gas-report.md`.
+- **Verification (raw output in `docs/evidence/m3/gas-*.txt`):**
+  - **Baseline:** default 53/53, pending 121/121, m3 52/52, integration 8/8.
+  - **Gate (MEASURED):** worst case at the cap (0+10, descending, not in pool) is 86,566 steady and 89,546 with an F7 write. **PASS ≤ 105,000.**
+  - **Prototype (ESTIMATE):**
+    - P19: +5,749 steady; 95,296 with an F7 write.
+    - P18: +62 steady.
+    - P18 after a shrink: 102,536; with an F7 write, **105,518 (over)**. The first P18 layout (sorted list) reached 131,964.
+    - Both features, shrunk + F7 write: 111,204.
+  - **F7 cap versus depth:** 98 / 195 / 474 / 906 bps of the mUSD reserve at 1 / 2 / 5 / 10%.
+  - **Final runs:** default 53, pending 121, m3 56 (52 + 4 new), integration 9 (8 + 1 new). Without the new files: m3 52, integration 8.
+  - `forge fmt --check` is clean on the touched files, and `scripts/check-secrets.sh` is clean.
+- **Interpretations (listed in `docs/gas-report.md`):**
+  - The literal "token not in pool" cell cannot be built: the real hook refuses such a pool. It is measured with ERC-6909 claims settlement; not-in-pool minus in-pool is 2,498–2,500, against 2,516 on the stub.
+  - The F7 write is measured as a separate case.
+  - P19 uses a second storage word (the F7 word has no free bits) and counts exact-input sells only.
+- **Found:** CI does not run the m3 profile (where the gas gate lives) or integration. The workflow was not edited.
+- **Not done by the AI:** no deployment, key, fork, RPC or salt mining. The only network calls were git and `gh pr create` (requested). No decision on P18/P19. No change to `BreakwaterHook.sol` or to anything else on the not-approved list. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git each time.
