@@ -85,6 +85,25 @@ contract HookStage1Test is BreakwaterFixture {
         }
     }
 
+    /// The floor follows `block.chainid`, never `spec.chainId` (proposal P25 records the difference with the TS
+    /// validator). Both directions are pinned with `vm.chainId`.
+    function test_V13_floorFollowsBlockChainidNotSpecChainId() public {
+        _prepare(TokenKind.ACCESS_CONTROL, SNAPSHOT);
+        // Deployed on local (31337), spec claims mainnet: the testnet floor still applies.
+        spec.chainId = 1;
+        spec.T = 60;
+        spec.P = 1;
+        spec.Q = 62;
+        hook = IBreakwaterHook(this.deployHookExternal());
+        _assertState(IBreakwaterHook.State.ACTIVE);
+        // Deployed on mainnet, spec claims Sepolia: the mainnet floor applies and the deploy reverts.
+        vm.chainId(1);
+        spec.chainId = 11155111;
+        _expectDeployRevert(IBreakwaterHook.InvalidSpec.selector);
+        spec.chainId = 1; // control: the same T and P are refused on chain 1 whatever the spec says
+        _expectDeployRevert(IBreakwaterHook.InvalidSpec.selector);
+    }
+
     // ------------------------------------------------------------------ V14 and the MVP cut parameters
     function test_V14_velocityCapAtTwoPow96IsInvalidSpec() public {
         _prepare(TokenKind.ACCESS_CONTROL, SNAPSHOT);
