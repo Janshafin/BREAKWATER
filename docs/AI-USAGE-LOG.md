@@ -298,3 +298,5 @@ The user answered these when asked (2026-12-03):
 - **Also found:** with `HAS_EPOCH` in the spec the hook reports field 0 for the forged grant, not field 1 (lowest differing field). The test uses two protected pools to show both; needs jan's confirmation.
 - **Not covered / not done:** none of the 9 tests has run past `setUp`, so there are no replay numbers; `docs/replays.md` and the PR are not written; no gas CI, salt mining, deployment, key or network call (other than git).
 
+## 2026-12-04 — D3 approval of docs/interfaces.md
+- 2026-12-04 — D3 approved docs/interfaces.md after the agreed corrections (PR #3) were merged; the P2/P3 naming and the mvp-ankr-* case names remain with jan. Planning and prompts drafted with Claude (claude.ai chat), reviewed by me.
