@@ -196,6 +196,7 @@ The user answered these when asked (2026-12-03):
 - **Tooling:** a `forge` stall (stale ABI-cache lock after I killed forge processes) cost several minutes; fixed by deleting the gitignored ABI cache folders. I also once started two mutation runs in parallel on the same file; I stopped both, restored the file from a backup and re-ran them one at a time.
 - **Not covered:** gas, salt mining, replay, fork tests; P18 and P19 (deferred; F2 is an exact compare); a fuzz of the whole state machine beyond the invariant campaign.
 - **Not done:** no network call other than git, no deployment, key or broadcast. The M2 and M3-library sessions are still not in this log.
+- **Merge with main:** on 2026-12-04 `origin/main` (f7f9eac) was merged into `d1/hook-core` (merge commit b9d005a; no rebase, no force-push). The only conflict was in this file (append against append) and it was resolved by keeping both sides and deleting only the three marker lines. Test counts after the merge: contracts default 53/53, pending 121/121, m3 52/52; fingerprint 463/463; mock-chain 3/3 (`docs/evidence/m3/merge-main-*.txt`).
 
 ### 2026-12-04 — D3 interfaces docs fixes (Claude Opus 5.5)
 
