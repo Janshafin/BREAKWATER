@@ -1,0 +1,24 @@
+# ReplayDOT vs the hook's C1 opcode walk (read-only diagnostic: UpgradePath.scan on a freshly deployed ReplayDOT)
+# 1) default build settings (bytecode_hash = ipfs):
+  runtime length: 5164
+  codehash:
+  0x1cc5404ca28bb1586f36b6c2e252f625ba0a07118b6415940077afcbb3a276dd
+  isDelegationDesignator: false
+  walk found DELEGATECALL/CALLCODE: true
+  offset: 5124
+  opcode at offset: 242
+  CBOR trailer length (from the last 2 bytes): 51
+  trailer starts at offset: 5111
+  flagged byte is inside the metadata trailer: true
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.78ms (9.01ms CPU time)
+Ran 1 test suite in 22.56ms (16.78ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+# 2) same code built with FOUNDRY_BYTECODE_HASH=none (env override only, no config change; option (b) of the report):
+  runtime length: 5123
+  codehash:
+  0x3eb9ba351cb5c77f920fa4617fb1ad638ce8c900a8e818ac2146657117e9f1e7
+  isDelegationDesignator: false
+  walk found DELEGATECALL/CALLCODE: false
+  offset: 5123
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.06ms (850.21µs CPU time)
+Ran 1 test suite in 2.98ms (1.06ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
