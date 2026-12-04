@@ -1,5 +1,7 @@
 # ReplayDOT (local): BLOCKED on the P24 known limit
 
+> **Resolved 2026-12-04** by Jan's decision: option (b), `bytecode_hash = "none"` in `[profile.integration]` only. Integration run 8/8 (`replaydot-integration-run.txt`); results in `docs/replays.md`. The text below is the original record.
+
 Branch `d1/replay-dot`. The task said: if the hook's C1 opcode walk refuses ReplayDOT, STOP and report, and do not weaken the walk. It does refuse it.
 
 ## Evidence (`replaydot-walk-refusal.txt`, `replaydot-blocked-integration.txt`)
