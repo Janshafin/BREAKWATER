@@ -367,3 +367,35 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - After the window it succeeded again (191 bps; 383 bps over the two windows).
   - LP exit worked, and the hook was not called.
 - **Not covered:** Sepolia, deployment, transaction hashes, salt mining, gas CI, `poke`/`reopen` after the F7 trip, other caps or depths, exact-output swaps. No network call other than git. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git.
+
+### 2026-12-05 — Deploy scripts, salt mining and a local dry-run (D1/D2; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/deploy-scripts`.
+- **Decisions by jan:**
+  - the hook is frozen (no P18, no P19);
+  - local plain anvil only: no key, no public RPC, no fork, no Sepolia;
+  - after the first dry-run, the ordering rule: run the protected-pool attack first, then the hookless drain, with the rule written into the scripts and the runbook;
+  - push the branch now and after each step.
+- **Generated:**
+  - `[profile.script]` in `contracts/foundry.toml` (`bytecode_hash = "none"`; no other profile touched);
+  - `contracts/script/`: `LocalBootstrap`, `DeployReplays`, `MineHookSalt`, `DeployHook`, `CreateTwinPools`, `AttackDOT`, `AttackGALA`, plus `lib/ReplayScriptBase.sol` and `lib/GitBlobHash.sol` (a script-only SHA-1);
+  - `scripts/local-dryrun.sh` (local entry point);
+  - `contracts/config/gala-managed.example.json` (fake registry);
+  - `docs/deploy-runbook.md`;
+  - the evidence files `docs/evidence/m3/deploy-*.txt` and `deploy-dryrun-INDEX.md`.
+- **Seen (TESTED (LOCAL), raw output in `docs/evidence/m3/deploy-dryrun-*.txt`):**
+  - Salts 1784 (DOT) and 35665 (GALA); mined address == deployed address; hook low 14 bits 0x2880 for both. The Solidity SHA-1 matched `git hash-object` on three inputs.
+  - A combined hookless + protected `forge script --broadcast` run aborted ("Simulated execution failed") and nothing was mined (checked on chain). The attacks are therefore separate runs; the reverting one is mined with `--skip-simulation` and an explicit `GAS_LIMIT` (status 0 in the receipt).
+  - Protected first, fresh chain: DOT `ControlDrift` field 1; GALA `VelocityExceeded` moved 19609785842369039708560 (= 5 x cap), cap 3921957168473807941712. Both equal the integration tests.
+  - Side observation, protected after the hookless drain: DOT the same `ControlDrift`; GALA moved 39219571684738079417120 (= 10 x cap), because the hookless mint is on the shared token.
+  - Hookless drains: DOT 949895586242 raw (9621 bps), GALA 89506265119 raw (906 bps).
+  - Refusals: `POOL_MANAGER` unset, hookless before protected, and MANAGED with no manifest all refused; signer nonce unchanged.
+  - **Final runs:** default 53, pending 121, m3 56, integration 16 (all equal the baseline).
+- **Errors found and fixed during the work:**
+  - `CreateTwinPools` missed a `PoolId` import;
+  - stack-too-deep in the attack scripts (split into helpers);
+  - my first bits check overflowed shell arithmetic and printed a false NO (redone on the last 4 hex digits; the Solidity output was right all along);
+  - the secrets gate flagged a sentence in the runbook (reworded, gate not weakened).
+- **Found:** the local `origin/main` (8499d9a) and this branch share no common ancestor (`git merge-base` fails; 231 and 235 commits apart, same commit titles under different hashes). Not changed; a PR cannot be compared until jan decides.
+- **Branch:** This branch was re-created from GitHub main by applying a patch, because the local history had diverged from GitHub main. No history was rewritten and no content other than the deploy work was carried over.
+- **Not covered:** Sepolia, deployment, public RPC, the N1 gas procedure (`GAS_LIMIT=1000000` is an arbitrary local value), MANAGED against a real registry, `LocalBootstrap` on another chain id, whether Sepolia lists PoolSwapTest and PoolModifyLiquidityTest. No change to `BreakwaterHook.sol` or anything else on the not-approved list. No network call other than git and the local loopback anvil. The m3 run rewrites `hook-stage2-invariant-coverage.txt`; it was restored from git.
