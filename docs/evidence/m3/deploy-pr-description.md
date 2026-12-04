@@ -1,5 +1,8 @@
 # D1: deploy scripts and local dry-run (re-based on main)
 
+PR title: "D1: deploy scripts and local dry-run (re-based on main)". Base `main`, head `d1/deploy-scripts-v2`.
+The PR could not be opened from this session (GitHub tool: 403 "Resource not accessible by integration"; `gh` not logged in), so the text is saved here.
+
 TESTED (LOCAL) only. Nothing is DEMONSTRATED (SEPOLIA). Local anvil (chain 31337, not a fork); no key, no public RPC.
 
 ## What was added
@@ -17,7 +20,14 @@ TESTED (LOCAL) only. Nothing is DEMONSTRATED (SEPOLIA). Local anvil (chain 31337
 - Salts 1784 (DOT) and 35665 (GALA); mined address == deployed address; hook address low 14 bits 0x2880 for both.
 - Protected attack first, fresh chain: DOT `ControlDrift` field 1; GALA `VelocityExceeded` moved = 5 x cap. Equal to the integration tests.
 - Protected after the hookless drain (side observation): GALA moved = 10 x cap, DOT unchanged.
-- Test counts: see `docs/evidence/m3/deploy-v2-*.txt` (default, pending, m3, integration).
+
+## Real test counts on this branch (raw output in `docs/evidence/m3/deploy-v2-*.txt`)
+- default: 53 passed
+- pending: 121 passed
+- m3: 56 passed
+- integration: 16 passed
+- `forge fmt --check` on the script files: clean. `scripts/check-secrets.sh`: clean.
+- Diff against main: additions only, 0 deleted lines (`deploy-v2-diff-stat.txt`).
 
 ## Not changed
 No contract source (`contracts/src`), interface, `docs/interfaces.md`, test file, vector, schema or ABI changed.
