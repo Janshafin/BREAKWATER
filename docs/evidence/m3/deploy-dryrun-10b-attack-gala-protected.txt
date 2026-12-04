@@ -1,0 +1,33 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ POOL=protected GAS_LIMIT=1000000 POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/AttackGALA.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --skip-simulation --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  AttackGALA: velocityCap (2% of the token reserve, raw): 3921957168473807941712
+  AttackGALA: mint amount (5 x cap, raw): 19609785842369039708560
+  AttackGALA: PROTECTED pool, BEFORE
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+    GAS_LIMIT for the call (0 = none): 1000000
+  AttackGALA: PROTECTED pool, AFTER
+    reserves (token raw, mUSD raw): 196097858423690397085632 987262184075
+  AttackGALA: the attack REVERTED on the protected pool, as expected
+    revert data (raw):
+  0x90bfb8650000000000000000000000001572528f922df632073b41de31015706806ae880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b5494500000000000000000000000000000000000000000000084e18e4cd12a5a863200000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError: target (the hook) = 0x1572528F922dF632073B41De31015706806Ae880
+    wrapped selector:
+  0x575e24b4
+    inner error: VelocityExceeded, moved = 39219571684738079417120
+    cap                                  = 3921957168473807941712
+    attacker mUSD balance (simulated; includes the hookless attack if it was mined first): 89506265119
+
+SKIPPING ON CHAIN SIMULATION.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/AttackGALA.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/AttackGALA.s.sol/31337/run-latest.json
+
+Error: Transaction Failure: [local anvil tx hash omitted; receipt in deploy-dryrun-10c]
+exit=1

@@ -1,0 +1,11 @@
+# TESTED (LOCAL): receipt and state check of the mined protected DOT attack (local anvil, chain 31337). The transaction hash is left out on purpose.
+$ cast receipt <tx of the protected attack> --rpc-url http://127.0.0.1:8545 | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          23
+gasUsed              158038
+status               0 (failed)
+to                   0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+$ cast call <MockUSD> 'balanceOf(address)(uint256)' <ReplayDOTAttacker>
+949895586242 [9.498e11]
+$ cast call <ReplayDOT> 'totalSupply()(uint256)'
+5430000000000000000000000 [5.43e24]
+# initial supply minted by DeployReplays: 2*210000e18 + 10000e18 = 430000e18; plus the 5e24 hookless mint = 5.43e24, so the protected mint was rolled back

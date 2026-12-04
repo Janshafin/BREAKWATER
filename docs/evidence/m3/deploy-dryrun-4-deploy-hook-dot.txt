@@ -1,0 +1,46 @@
+# TESTED (LOCAL): plain local anvil, chain 31337, not a fork
+$ REPLAY=DOT POOL_MANAGER=0x5FbDB2315678afecb367f032d93F642f64180aa3 POOL_SWAP_TEST=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 POOL_MODIFY_LIQUIDITY_TEST=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 FOUNDRY_PROFILE=script forge script script/DeployHook.s.sol --disable-code-size-limit --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --rpc-url http://127.0.0.1:8545
+No files changed, compilation skipped
+Warning: Detected artifacts built from source files that no longer exist. Run `forge clean` to make sure builds are in sync with project files.
+ - /Users/janshafin/Desktop/breakwater/contracts/script/TmpSha1Check.s.sol
+Script ran successfully.
+
+== Logs ==
+  DeployHook for DOT
+    hook address (== mined): 0x7ddd57e9c096fFEd81Ac89F51a00d591e12c6880
+    salt (bytes32):
+  0x00000000000000000000000000000000000000000000000000000000000006f8
+    init-code hash:
+  0x6b8c6b073b7f1c80f560fea3f8c26c625ace338d88504e6b77c25a98f2683095
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0x0e3f56ea51bff963c20cfd0c43742b9f113e07b1ef07f1974e4210eb8dcc3dcd
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 31337
+
+Estimated max fee per gas: 0.403211237 gwei
+Estimated base fee per gas: 0.201605618 gwei
+Estimated max priority fee per gas: 0.000000001 gwei
+
+Estimated total gas used for script: 6955521
+
+Estimated amount required: 0.002804544226389477 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/breakwater/contracts/broadcast/DeployHook.s.sol/31337/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/breakwater/contracts/cache-script/DeployHook.s.sol/31337/run-latest.json
+
+exit=0
