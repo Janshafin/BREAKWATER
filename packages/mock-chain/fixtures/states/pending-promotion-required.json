@@ -1,0 +1,221 @@
+{
+  "mock": true,
+  "id": "pending-promotion-required",
+  "title": "Pending: notice matured, promotion required",
+  "label": "Announced change (mock) — PLANNED (S4/S5)",
+  "claimStatus": "PLANNED",
+  "tag": null,
+  "board": {
+    "symbol": "MOCK",
+    "token": "0x1111111111111111111111111111111111111101",
+    "hook": "0x1111111111111111111111111111111111111102",
+    "poolId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+    "state": "PENDING",
+    "mode": "MANAGED",
+    "claimStatus": "PLANNED",
+    "pendingRemaining": "0",
+    "lastEvent": "ManifestPending",
+    "quarantineField": null
+  },
+  "status": {
+    "state": 1,
+    "activeSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+    "activeTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+    "pendingTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingFirstSeen": "1800000600",
+    "pendingLastSeen": "1800000870",
+    "quarantinedAt": "0",
+    "reopenedAt": "0"
+  },
+  "fields": [
+    {
+      "key": "F0",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "optional",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F1",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "drift": false
+    },
+    {
+      "key": "F2",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa23",
+      "drift": true
+    },
+    {
+      "key": "F3",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F4",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "drift": false
+    },
+    {
+      "key": "F5",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F6",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F7",
+      "kind": "rule",
+      "label": "rule",
+      "tier": "rule",
+      "scope": "core",
+      "masked": false,
+      "activeHash": null,
+      "liveHash": null,
+      "drift": false
+    },
+    {
+      "key": "T1",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T2",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T3",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    }
+  ],
+  "events": [
+    {
+      "eventName": "ManifestPending",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a",
+        "swapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12",
+        "tripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+        "firstSeen": "1800000600"
+      },
+      "blockNumber": "7000050",
+      "logIndex": 0,
+      "timestamp": "1800000600",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee10"
+    }
+  ],
+  "lastSwap": {
+    "ok": false,
+    "error": {
+      "errorName": "PromotionRequired",
+      "args": []
+    }
+  },
+  "keeperLog": [
+    {
+      "ts": "1800000600",
+      "block": "7000050",
+      "state": "PENDING",
+      "action": "poke",
+      "reason": "new manifest seen on ENS: ManifestPending, notice clock T = 300 s starts",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee10"
+    },
+    {
+      "ts": "1800000740",
+      "block": "7000062",
+      "state": "PENDING",
+      "action": "poke",
+      "reason": "heartbeat poke: pending manifest still on ENS (P = 150 s); live == active",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee13"
+    },
+    {
+      "ts": "1800000870",
+      "block": "7000072",
+      "state": "PENDING",
+      "action": "poke",
+      "reason": "heartbeat poke: pending manifest still on ENS (P = 150 s); live == active",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee14"
+    },
+    {
+      "ts": "1800000905",
+      "block": "7000075",
+      "state": "PENDING",
+      "action": "none",
+      "reason": "swap reverted PromotionRequired: notice matured at 900 and the new minter was granted at or after 900 (after maturity), so live == pending; the next poke promotes",
+      "txHash": null
+    }
+  ],
+  "lpAgentLog": [
+    {
+      "rule": "newMinter",
+      "decision": "exit",
+      "withdrawTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee30",
+      "swapTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee31",
+      "quoteId": "mock-quote-0001",
+      "received": "2450000000",
+      "impact": 18
+    }
+  ]
+}

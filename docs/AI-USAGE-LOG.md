@@ -237,6 +237,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ## 2026-12-04 — Task B (D3): mock-chain (Claude Opus 5.5)
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Planning and prompts (all my D3 entries: Task A read.ts, the interfaces docs fixes, Task B):** each step was planned and its prompt drafted with Claude (claude.ai chat, Claude Opus 5.5), then reviewed by me before running it in Claude Code. I checked every result myself before committing.
 - **Scope:** `packages/mock-chain`, a package of MOCK fixtures and demo scenarios for the UI to use before any contract is deployed. This entry covers **steps 1–2 only** (scaffold, and the generated ABI with its sync test). Fixtures, types and scenarios come in later steps. A read-only planning pass came first, using `docs/interfaces.md`, `README.md`, `abi/IBreakwaterHook.json`, `IBreakwaterHook.sol`, the pending tests S2/S3/S4/S5 and `docs/gates.md` §T12.
 
 ### What the AI generated
@@ -368,6 +369,98 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - LP exit worked, and the hook was not called.
 - **Not covered:** Sepolia, deployment, transaction hashes, salt mining, gas CI, `poke`/`reopen` after the F7 trip, other caps or depths, exact-output swaps. No network call other than git. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git.
 
+### 2026-12-04 — Steps 3–4: fake values, types and labels (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** steps 3 and 4 of the plan only. No fixtures yet, and `src/index.ts` is unchanged (exports are step 10).
+
+#### What the AI generated
+- `src/fake.ts`: `fakeAddress(n)`, `fakeHash(n)` and `fakeTxHash(n)` for `n` 0–255 (addresses `0x1111…11NN`, hashes `0xaaaa…aaNN`, tx hashes `0xeeee…eeNN`), with a regex and an `isFake…` guard for each. It also exports `ZERO_HASH`: bytes32(0) is the protocol's masked-field and empty-pending-slot value, not a fake value.
+- `test/fake.test.ts`, with 6 tests:
+  - the exact patterns, and that viem accepts them as well-formed;
+  - all 256 addresses are distinct, and each guard matches only its own kind;
+  - out-of-range and non-integer indices are refused;
+  - the guards reject the real Sepolia RootRegistry address, uppercase hex, wrong lengths and non-strings.
+- `src/types.ts`:
+  - `Status`, `HookEvent` and `HookError` are derived from the generated ABI with viem's type helpers, not retyped. `bigint` values are written as decimal strings.
+  - `State` and `Mode` are name lists with their numeric ids from `IBreakwaterHook.sol`.
+  - `KeeperLogLine` and `LpAgentLogLine` have exactly the fields from the task sheet and the Figma brief (PROPOSED).
+  - Also: `FieldRow`, `BoardRow`, `MvpTrigger`, the 15 fixture ids and `Fixture`.
+- `src/labels.ts`: the four scenario labels word for word from the approved plan (only the plan's bold markdown is dropped), the "THEORETICAL — P23 OPEN" tag, the PLANNED claim status, a MOCK banner and the trigger notes. The `unverifiableDiff` and F7 notes are AI-worded and marked PROPOSED. The `implementationChanged` note is the approved wording.
+
+#### Human decisions (field types the task sheet left open)
+1. **`KeeperLogLine`:** `ts` (Unix seconds; the UI formats it) and `block` are decimal strings. `state` is the state name, not its number.
+2. **`LpAgentLogLine`:** `rule` is one of the four MVP triggers, or `null` for the F7 observation. `received` is a decimal string in base units. `impact` is a number in basis points.
+3. **Small integers:** 8-bit values (`field`, `reason`, `Status.state`) stay JSON numbers, as viem decodes them. This departs from the plan's "every uint is a decimal string".
+4. **Trigger notes:** the two AI-worded notes (`unverifiableDiff`, F7) are marked PROPOSED.
+
+#### Temporary type probe
+- A clean typecheck does not show that the derived types resolve as intended (they could widen to `unknown`). A temporary file, `test/zz-temp-type-probe.test.ts`, asserted 10 expected types, for example `ControlDrift` args `[number, hex, hex]`, `Reopened.newSupply` as a string and `MvpTrigger` as the four MVP triggers. It also held one deliberately wrong assertion as a negative control.
+- `npm run typecheck -w @breakwater/mock-chain` failed only on that negative control (`TS2344 … "Expected: bigint, Actual: string"`, line 23). The file was then deleted.
+
+#### Verification (from the repo root, 2026-12-04)
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 2 test files, **9 passed, 0 failed** (3 ABI sync + 6 fake values).
+- Both were rerun after the probe was deleted, and again after the PROPOSED marking, with the same results.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 5–10: the 15 state fixtures and their loader, the 4 scenarios, the guard tests and the final exports.
+
+### 2026-12-04 — Step 5: state fixtures 1–7 and the loader (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 5 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### What the AI generated
+- `fixtures/states/*.json`, 7 files: `active`, `active-snapshot`, `pending`, `pending-notice-not-elapsed`, `pending-promotion-required`, `pending-cancelled`, `activated`.
+  - One storyline on the demo values from §4 (T = 300 s, P = 150 s). Times count from Unix 1800000000, and the notice clock starts at +600.
+  - `pending` (+660, 240 s left) branches three ways:
+    - `pending-notice-not-elapsed`: the minter is granted early at +700, so a swap reverts `NoticeNotElapsed(200)`;
+    - `pending-promotion-required` (+905), then `activated` (+910, a poke promotes the pending manifest);
+    - `pending-cancelled`: the issuer reverts the ENS record at +700, giving `ManifestCancelled(reason 0)`.
+- `scripts/fixtures-render.ts` and `scripts/gen-fixtures.ts` (`npm run gen:fixtures -w @breakwater/mock-chain`): generate the JSON. Values come from `src/fake.ts` and labels from `src/labels.ts`, and each fixture is typed as `Fixture`, so `tsc` checks it.
+- `src/fixtures.ts`: validates every file when it loads. Unknown keys are rejected, and event args, error args and `status` are checked against the generated ABI. It exports `STATE_FIXTURES`, `getStateFixture(id)` (throws for a fixture not built yet) and `parseFixture`.
+  - Conventions, stated in the file header: the last keeper line's `ts` is the moment the fixture shows; `keeperLog[].state` is the pool state after that line; `lastSwap` is the outcome of a swap tried at that moment; events and logs are the storyline's history up to then.
+- `test/fixtures.states.test.ts`, with 74 tests:
+  - the files and the loaded fixtures match;
+  - 18 kinds of malformed fixture are rejected;
+  - events and errors survive an encode/decode round trip through viem against the ABI;
+  - every hex value is fake (or bytes32(0));
+  - the field rows match `FIELDS` from `@breakwater/fingerprint`;
+  - board, status and the notice countdown are consistent with T and P;
+  - the branches of the storyline agree with each other.
+- `test/gen-fixtures.test.ts`, with 9 tests: the generator covers exactly the committed files, each of the 7 files is byte-identical to its output, and the loader serves the same fixtures.
+- `src/fixtures.ts` header and the package `README.md`: an "ASSUMED: to confirm against the hook (D1)" note listing the two assumed behaviours (decision 2).
+
+#### Human decisions
+1. **LP exit:** keep the real LP exit in the fixtures (`rule: "newMinter"`, both tx hashes, a quote ID, `received`, `impact`). It is the demo story, and the data is mock. The MVP default policy's `dryRun: true` is not shown.
+2. **Assumed behaviour:** keep it, marked "ASSUMED: to confirm against the hook (D1)" in `src/fixtures.ts` and the README:
+   - heartbeat pokes appear only where live == active;
+   - `pendingFirstSeen` and `pendingLastSeen` reset to 0 after a cancel or a promotion.
+3. **AI wording:** the fixture titles and the keeper `reason` strings are accepted. `active` and `active-snapshot` use the MOCK banner as their label; states 3–7 use the approved "Announced change" label word for word.
+4. **Authoring script:** move it into the repo with a byte-identical test. The JSON was first written by a throwaway script in the session scratchpad. It was moved to `scripts/gen-fixtures.ts`, rewritten in typed TypeScript, and the scratchpad copy was deleted.
+
+#### Verification (from the repo root, 2026-12-04)
+- **First pass (scratchpad script):**
+  - the first `npm run typecheck -w @breakwater/mock-chain` failed (`TS2352`, a readonly-array type in the new test). After the fix: no errors (exit 0);
+  - `npm test -w @breakwater/mock-chain`: 3 test files, 83 passed, 0 failed;
+  - mutation check: `pending.json` was edited temporarily (countdown 240 → 241, and a fake address replaced by a real one). Exactly the two expected tests failed: "every hex value is fake" and "board, status and timeline agree". The file was restored from a backup and confirmed byte-identical.
+- **Script move:**
+  - the SHA-256 of the 7 files was recorded before the move. After `npm run gen:fixtures`, all 7 hashes were unchanged;
+  - mutation check: one space was appended to `active.json`. Exactly one test failed ("active.json is byte-identical to the generator output"). `gen:fixtures` restored the file, and all 7 hashes matched again.
+- **Final results:**
+  - `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0);
+  - `npm test -w @breakwater/mock-chain`: 4 test files, **92 passed, 0 failed** (3 ABI sync + 6 fake values + 74 fixtures + 9 generator).
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 6–10: state fixtures 8–15, the 4 scenarios, the guard tests and the final exports.
+
+## 2026-12-04 — D3 decision: keeper policy
+- 2026-12-04 — D3 decided the keeper pokes normally even when live == an immature pending change, and must not hold off: quarantining there is the intended protection (A-H4). Recorded in packages/mock-chain/README.md.
+- 2026-12-04 — Following this decision, fixture 4 (pending-notice-not-elapsed) is now labelled the moment just before a quarantine (the next poke, due by 750, quarantines), and fixture 5 (pending-promotion-required) states the new minter was granted at or after 900, after maturity; fixtures regenerated, mock-chain typecheck and 92 tests pass.
+
 ### 2026-12-05 — Deploy scripts, salt mining and a local dry-run (D1/D2; Claude Sonnet 5.5)
 
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/deploy-scripts`.
@@ -396,6 +489,6 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - stack-too-deep in the attack scripts (split into helpers);
   - my first bits check overflowed shell arithmetic and printed a false NO (redone on the last 4 hex digits; the Solidity output was right all along);
   - the secrets gate flagged a sentence in the runbook (reworded, gate not weakened).
-- **Found:** the local `origin/main` (8499d9a) and this branch share no common ancestor (`git merge-base` fails; 231 and 235 commits apart, same commit titles under different hashes). Not changed; a PR cannot be compared until jan decides.
+- **Found:** the local `origin/main` (8499d9a) and this branch share no common ancestor (`git merge-base` fails; 231 and 235 commits apart, same commit titles under different hashes). Not changed; a PR cannot be compared until jan decides. Resolved: this branch (d1/deploy-scripts-v2) was cut from GitHub main and carries the deploy work as a patch; the old local history is not used.
 - **Branch:** This branch was re-created from GitHub main by applying a patch, because the local history had diverged from GitHub main. No history was rewritten and no content other than the deploy work was carried over.
 - **Not covered:** Sepolia, deployment, public RPC, the N1 gas procedure (`GAS_LIMIT=1000000` is an arbitrary local value), MANAGED against a real registry, `LocalBootstrap` on another chain id, whether Sepolia lists PoolSwapTest and PoolModifyLiquidityTest. No change to `BreakwaterHook.sol` or anything else on the not-approved list. No network call other than git and the local loopback anvil. The m3 run rewrites `hook-stage2-invariant-coverage.txt`; it was restored from git.
