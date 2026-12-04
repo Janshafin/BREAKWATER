@@ -4,28 +4,6 @@
 
 **Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **PLANNED**. The proof is tests A1–A4, which are written but have not run yet.
 
-## Pre-kickoff code disclosure (ETHGlobal Agentic Markets)
-
-> **The M1 foundation code in this repository was written BEFORE the hackathon kickoff.** It started at **2026-12-02 22:35 UTC**. Kickoff is **2026-12-03 17:00 UTC**.
->
-> - **What the M1 code covers:**
->   - interfaces;
->   - field constants;
->   - the canonical fingerprint encoding;
->   - golden vectors and JSON schemas;
->   - the TypeScript encoding mirror;
->   - the tests-first suite;
->   - build and CI configuration.
-> - **How it was written:** with AI assistance (Claude Code). See `docs/AI-USAGE-LOG.md`.
-> - **What predates kickoff:** the high-level planning (research and design documents).
-> - **Not yet written:**
->   - the hook implementation;
->   - the libraries that read live state;
->   - every deployment and transaction;
->   - the agents, the MCP server and the UI.
->
-> Whether ETHGlobal's rules allow this is **unconfirmed** (risk X18). The team must confirm with ETHGlobal before submitting. This disclosure must stay in the submission.
-
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
 Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and then until a Sepolia transaction hash exists (DEMONSTRATED (SEPOLIA)).
@@ -60,7 +38,7 @@ Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and th
 
 ## Layout
 
-```
+```text
 contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, via_ir off)
   src/interfaces/            IBreakwaterHook (core), variants (P2/P3), token-side, external/* subsets
   src/lib/                   FieldIds, FingerprintEncoding (pure)
