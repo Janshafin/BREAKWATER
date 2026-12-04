@@ -284,3 +284,18 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ### Not done by the AI
 - No keys, deployments or transactions. No git operations. No new third-party dependencies.
 - No team approval claimed. The log-line shapes and the `unverifiableDiff` mapping remain PROPOSED.
+
+### 2026-12-04 — ReplayDOT, local twin pools (D1; Claude Sonnet 5.5) — BLOCKED
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), single session, no sub-agents. Branch `d1/replay-dot` from main at 91f3f50.
+- **Decisions by jan (task prompt):** local tests only; follow Plan v3 for the router (the attacker takes the router address and no `PoolSwapTest` source is copied, noted for the PR); ReplayDOT must be a plain U0 token; if the C1 walk refuses it, stop and report and do not weaken the walk; no change to the hook, interfaces, `FieldIds`, vectors, schemas, ABI or existing test expectations.
+- **Generated:** `contracts/src/replay/{MockUSD,ReplayDOT,FlawedGateway,ReplayDOTAttacker}.sol`, `contracts/config/dot.json`, the `integration` profile in `contracts/foundry.toml`, `contracts/test/integration/ReplayDOT.t.sol` (9 tests), and `docs/evidence/m3/replaydot-blocked.md`.
+- **Verification (raw output in `docs/evidence/m3/replaydot-*.txt`):**
+  - baseline before any edit: default 53/53, pending 121/121, m3 52/52;
+  - `dot.json` passes the TypeScript `validateSpec` in both variants (offline), and the mainnet control fails V13 as expected;
+  - after adding the files: default 53/53, `forge fmt --check` clean;
+  - the integration suite fails in `setUp` with `UnreadableUpgradePath()`: the walk flags a `0xf2` byte inside ReplayDOT's metadata trailer (offset 5124, trailer from 5111). That is the P24 known limit. With `bytecode_hash = "none"` the walk passes (checked by environment override only).
+- **Stopped, as instructed:** no workaround was applied. Options are in `replaydot-blocked.md`.
+- **Also found:** with `HAS_EPOCH` in the spec the hook reports field 0 for the forged grant, not field 1 (lowest differing field). The test uses two protected pools to show both; needs jan's confirmation.
+- **Not covered / not done:** none of the 9 tests has run past `setUp`, so there are no replay numbers; `docs/replays.md` and the PR are not written; no gas CI, salt mining, deployment, key or network call (other than git).
+
