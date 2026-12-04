@@ -1,0 +1,12 @@
+# ENS symbols in src/BreakwaterHook.sol (stage 1). ManifestReader/ROOT_REGISTRY/_labels must appear only in the constructor.
+16:import {ManifestReader} from "./lib/ManifestReader.sol";
+59:    address internal immutable ROOT_REGISTRY;
+94:    string[] internal _labels;
+126:            (bool ok, bytes32 mSwap, bytes32 mTrip, bytes32 mSpec) = ManifestReader.read(s.rootRegistry, labels);
+130:                _labels.push(labels[i]);
+141:        ROOT_REGISTRY = s.rootRegistry;
+405:            (bool nameOk,, bytes32 node) = ManifestReader.encodeName(labels); // C6 (<= 3 labels) and C5
+
+# constructor line range:
+108:    constructor(IPoolManager manager, FingerprintEncoding.SpecParams memory s, string[] memory labels)
+156:    // v4 hook callbacks

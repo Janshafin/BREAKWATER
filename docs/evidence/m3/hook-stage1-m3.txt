@@ -1,0 +1,48 @@
+Compiling 3 files with Solc 0.8.26
+Solc 0.8.26 finished in 5.11s
+Compiler run successful!
+
+Ran 26 tests for test/m3/HookStage1.t.sol:HookStage1Test
+[PASS] test_C1_delegatecallInCodeIsRefused_pushDataIsSkipped() (gas: 26299497)
+[PASS] test_C1_eip7702DelegationDesignatorIsRefused() (gas: 25957310)
+[PASS] test_C1_knownLimit_honestTokenWithF4InTrailerIsRefused() (gas: 26219457)
+[PASS] test_C1_tokenWithoutCodeIsRefused() (gas: 25956155)
+[PASS] test_C2_classesU1U3U4RevertUnreadableUpgradePath_class5IsInvalidSpec() (gas: 26424888)
+[PASS] test_C3_elevenAdminsAreUnsupportedToken() (gas: 27329559)
+[PASS] test_C3_elevenMembersInTotalAreUnsupportedToken() (gas: 27229246)
+[PASS] test_C3_tenMembersInTotalDeploy_elevenAreUnsupportedToken() (gas: 27358610)
+[PASS] test_C4_maskedF2WithALiveMinterIsUnsupportedToken() (gas: 26270168)
+[PASS] test_C5_ensNodeMustBeTheNamehashOfTheLabels() (gas: 29974848)
+[PASS] test_C6_moreThanThreeLabelsIsInvalidSpec() (gas: 29059137)
+[PASS] test_C7_supplyAtTwoPow127IsFieldUnreadable7AtDeploy() (gas: 26363076)
+[PASS] test_C7_supplyAtTwoPow127IsFieldUnreadable7AtSwap() (gas: 30363717)
+[PASS] test_F0_epochTokenIsReadAndChangesTheSwapHash() (gas: 28040155)
+[PASS] test_F0_tokenWithoutTheGetterIsFieldUnreadable0() (gas: 26291148)
+[PASS] test_F4_codeChangeRevertsControlDriftWithFieldHashes() (gas: 30485680)
+[PASS] test_F7_swapWithoutSupplyMovementDoesNotWriteTheBucket() (gas: 30381813)
+[PASS] test_P13_adminSetAboveCapIsField1() (gas: 31323988)
+[PASS] test_P13_swapTimeRoleCap() (gas: 31526116)
+[PASS] test_V13_mainnetFloorsApply() (gas: 26941202)
+[PASS] test_V13_sepoliaAndLocalFloorIs60Seconds() (gas: 27407760)
+[PASS] test_V14_velocityCapAtTwoPow96IsInvalidSpec() (gas: 26637739)
+[PASS] test_cutParametersAreInvalidSpec() (gas: 26578948)
+[PASS] test_modeBindingsV8() (gas: 29171177)
+[PASS] test_nonMvpFieldMaskBitsAreUnsupportedToken() (gas: 25991718)
+[PASS] test_views_afterDeploy() (gas: 26152123)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 128.50ms (253.20ms CPU time)
+
+Ran 11 tests for test/m3/LeakyBucket.t.sol:LeakyBucketTest
+[PASS] testFuzz_acceptedIncreaseIsRateBounded(uint256,uint256,uint256[6]) (runs: 1000, μ: 59060, ~: 59190)
+[PASS] testFuzz_burnLowersCheckpointOnly(uint256,uint256,uint256,uint256) (runs: 1000, μ: 21287, ~: 21109)
+[PASS] testFuzz_capAtOrAboveTwoPow96IsInvalidSpec(uint256) (runs: 1000, μ: 12442, ~: 12762)
+[PASS] testFuzz_freshBucketAcceptsExactlyCapAtAnyTime(uint256,uint256,uint256,uint256,uint32,uint32) (runs: 1000, μ: 16304, ~: 16417)
+[PASS] testFuzz_fullBucketDrainsInOneWindow(uint256,uint256) (runs: 1000, μ: 10113, ~: 10146)
+[PASS] testFuzz_initPacksCheckpointAndEmptyLevel(uint256,uint32) (runs: 1000, μ: 4435, ~: 4230)
+[PASS] testFuzz_noMovementOnEmptyBucketKeepsTheWord(uint256,uint256,uint256,uint32) (runs: 1000, μ: 12178, ~: 11987)
+[PASS] testFuzz_partialLeakIsLinear(uint256,uint256,uint256,uint32) (runs: 1000, μ: 13214, ~: 13447)
+[PASS] testFuzz_supplyAtOrAboveTwoPow127IsFieldUnreadable7(uint256,uint256,uint256) (runs: 1000, μ: 29524, ~: 29666)
+[PASS] test_timestampWrapAcross2Pow32() (gas: 1812)
+[PASS] test_zeroCapRefusesAnyMint() (gas: 1234)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 128.48ms (580.19ms CPU time)
+
+Ran 2 test suites in 138.18ms (256.98ms CPU time): 37 tests passed, 0 failed, 0 skipped (37 total tests)

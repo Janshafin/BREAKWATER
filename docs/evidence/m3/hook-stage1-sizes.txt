@@ -1,0 +1,2 @@
+| Contract                       | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
+| BreakwaterHook                 | 9,438            | 21,662            | 15,138             | 27,490              |
