@@ -8,7 +8,7 @@
 > |---|---|
 > | D1 | pending |
 > | D2 | pending |
-> | D3 | pending |
+> | D3 | approved (2026-12-04) |
 > | D4 | pending |
 >
 > Until then, any change is allowed, but every change must regenerate the vectors and keep all three implementations green (Solidity, TypeScript/viem, `cast`).
