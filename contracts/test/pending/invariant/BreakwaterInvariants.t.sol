@@ -46,7 +46,10 @@ contract BreakwaterInvariantsPendingTest is BreakwaterFixture {
         IERC20(token).transfer(address(handler), 2_000_000e18);
         IERC20(Currency.unwrap(pairedCurrency)).transfer(address(handler), 1e30);
 
-        bytes4[] memory selectors = new bytes4[](11);
+        // M3 (stage 2, item 5): two guided scenarios so that I2-I4 see promotions, quarantines and reopens.
+        bytes4[] memory selectors = new bytes4[](13);
+        selectors[11] = PoolHandler.scenarioPromotion.selector;
+        selectors[12] = PoolHandler.scenarioReopen.selector;
         selectors[0] = PoolHandler.swap.selector;
         selectors[1] = PoolHandler.addLiquidity.selector;
         selectors[2] = PoolHandler.removeLiquidity.selector;

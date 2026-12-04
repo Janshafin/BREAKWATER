@@ -1,0 +1,120 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 3.46s
+Compiler run successful!
+
+Ran 6 tests for test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[FAIL: NotImplementedYet()] test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending() (gas: 30451810)
+[FAIL: NotImplementedYet()] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 30334360)
+[FAIL: NotImplementedYet()] test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing() (gas: 30334436)
+[FAIL: NotImplementedYet()] test_M4_R4_liveDiffersFromPendingRevertsLiveNotPending() (gas: 30334366)
+[FAIL: NotImplementedYet()] test_M4_R5_noPokeAfterQThenReopenReverts() (gas: 30334432)
+[FAIL: NotImplementedYet()] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 30530909)
+Suite result: FAILED. 0 passed; 6 failed; 0 skipped; finished in 39.59ms (27.75ms CPU time)
+
+Ran 4 tests for test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+[PASS] test_M3_A2_hookNeverCalledDuringRemovalActive() (gas: 30553785)
+[PASS] test_M3_A3_pausedTokenClearPathRecoversPairedAsset() (gas: 32010794)
+[FAIL: NotImplementedYet()] test_M4_A1_removalWorksInEveryState() (gas: 31149470)
+[FAIL: NotImplementedYet()] test_M4_A2b_hookNeverCalledDuringRemovalExitOnly() (gas: 30334435)
+Suite result: FAILED. 2 passed; 2 failed; 0 skipped; finished in 40.18ms (28.34ms CPU time)
+
+Ran 12 tests for test/pending/hook/HookConstructor.t.sol:HookConstructorPendingTest
+[PASS] test_M3_CT01_qBelowTPlus2PRevertsInvalidSpec() (gas: 26636300)
+[PASS] test_M3_CT02_codehashMismatchRevertsUnreadableUpgradePath() (gas: 26639494)
+[PASS] test_M3_CT02b_u2ProxyIsRefusedAtDeploy() (gas: 27990360)
+[PASS] test_M3_CT03_managedWithoutManifestRevertsManifestMalformed() (gas: 29518954)
+[PASS] test_M3_CT04_managedWithUnparseableManifestRevertsManifestMalformed() (gas: 29677524)
+[PASS] test_M3_CT05_managedWithForeignSpecHashRevertsSpecMismatch() (gas: 29719361)
+[PASS] test_M3_CT06_managedWithNonLiveSwapHashRevertsSpecMismatch() (gas: 29781104)
+[PASS] test_M3_CT07_managedWithMatchingManifestDeploysActive() (gas: 29968525)
+[PASS] test_M3_CT07b_u2ManagedIsRefusedAtDeploy() (gas: 30975912)
+[PASS] test_M3_CT08_zeroNoticeOrHeartbeatRevertsInvalidSpec() (gas: 26100226)
+[PASS] test_M3_CT09_u2ZeroAuxRevertsInvalidSpec() (gas: 27839403)
+[PASS] test_M3_CT10_zeroTokenPinRevertsInvalidSpec() (gas: 25930139)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 50.11ms (47.54ms CPU time)
+
+Ran 7 tests for test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+[PASS] test_M3_D1_resolverRevertsSwapOutputUnchanged() (gas: 30614813)
+[PASS] test_M3_D2_malformedRecordSwapOutputUnchanged() (gas: 30623433)
+[PASS] test_M3_D3_poisonedEnsActiveSwapsSucceed() (gas: 30730100)
+[PASS] test_M3_D4_noEnsCallDuringSwaps() (gas: 30562107)
+[FAIL: NotImplementedYet()] test_M4_D5_maturedUnpromotedPendingRevertsPromotionRequired() (gas: 30475533)
+[FAIL: NotImplementedYet()] test_M4_D6_permissionlessPokePromotesAfterEnsReread() (gas: 30475560)
+[FAIL: NotImplementedYet()] test_M4_D7_nextSwapFollowsTheNewActiveState() (gas: 30475581)
+Suite result: FAILED. 4 passed; 3 failed; 0 skipped; finished in 50.26ms (39.28ms CPU time)
+
+Ran 9 tests for test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+[PASS] test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4() (gas: 30975919)
+[PASS] test_M3_S2_dotForgedAdminRevertsControlDriftF1() (gas: 30900534)
+[PASS] test_M3_S6_snapshotModeRunsWithEnsAbsent() (gas: 26516296)
+[PASS] test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded() (gas: 30607293)
+[PASS] test_M4_S3b_unusedAllowanceIsNotBanked() (gas: 30364529)
+[FAIL: NotImplementedYet()] test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed() (gas: 30455220)
+[FAIL: NotImplementedYet()] test_M4_S5a_flipFlopRestartsTheNoticeClock() (gas: 30475569)
+[FAIL: NotImplementedYet()] test_M4_S5b_heartbeatLapseRestartsTheNoticeClock() (gas: 30451784)
+[FAIL: NotImplementedYet()] test_M4_S6b_snapshotDriftQuarantinesThenExitOnly() (gas: 26073540)
+Suite result: FAILED. 5 passed; 4 failed; 0 skipped; finished in 50.87ms (56.03ms CPU time)
+
+Ran 16 tests for test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+[PASS] test_M3_SM13_wrongFeeRevertsSpecMismatch() (gas: 29895731)
+[PASS] test_M3_SM14_secondPoolRevertsSpecMismatch() (gas: 30235180)
+[PASS] test_M3_SM15_poolWithoutTheTokenRevertsSpecMismatch() (gas: 31286977)
+[PASS] test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags() (gas: 30202664)
+[FAIL: NotImplementedYet()] test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending() (gas: 30334463)
+[FAIL: NotImplementedYet()] test_M4_SM02_graceExpiryCancelsPendingAndResumesAdds() (gas: 30451826)
+[FAIL: NotImplementedYet()] test_M4_SM03_newManifestReplacesThePendingSlot() (gas: 30451849)
+[FAIL: NotImplementedYet()] test_M4_SM04_addsPausedWhilePending() (gas: 30607814)
+[FAIL: NotImplementedYet()] test_M4_SM05_addsPausedWhileQuarantined() (gas: 30334342)
+[FAIL: NotImplementedYet()] test_M4_SM06_exitOnlyBlocksSwapsAndAdds() (gas: 30334366)
+[FAIL: NotImplementedYet()] test_M4_SM07_quarantinedBlocksSwapsEvenWhenLiveEqualsActive() (gas: 30359102)
+[FAIL: NotImplementedYet()] test_M4_SM08_isQuarantinedTrueOnlyForQuarantinedAndExitOnly() (gas: 30463390)
+[FAIL: NotImplementedYet()] test_M4_SM09_pokeQuarantinesOnUnannouncedDrift() (gas: 30423353)
+[FAIL: NotImplementedYet()] test_M4_SM10_pokeIsFailFrozenOnBadEns() (gas: 30342551)
+[FAIL: Error != expected error: NotImplementedYet() != NotQuarantined()] test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined() (gas: 30224291)
+[FAIL: NotImplementedYet()] test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() (gas: 31254500)
+Suite result: FAILED. 4 passed; 12 failed; 0 skipped; finished in 50.88ms (100.14ms CPU time)
+
+Ran 6 test suites in 58.65ms (281.90ms CPU time): 27 tests passed, 27 failed, 0 skipped (54 total tests)
+
+Failing tests:
+Encountered 3 failing tests in test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+[FAIL: NotImplementedYet()] test_M4_D5_maturedUnpromotedPendingRevertsPromotionRequired() (gas: 30475533)
+[FAIL: NotImplementedYet()] test_M4_D6_permissionlessPokePromotesAfterEnsReread() (gas: 30475560)
+[FAIL: NotImplementedYet()] test_M4_D7_nextSwapFollowsTheNewActiveState() (gas: 30475581)
+
+Encountered 2 failing tests in test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+[FAIL: NotImplementedYet()] test_M4_A1_removalWorksInEveryState() (gas: 31149470)
+[FAIL: NotImplementedYet()] test_M4_A2b_hookNeverCalledDuringRemovalExitOnly() (gas: 30334435)
+
+Encountered 6 failing tests in test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[FAIL: NotImplementedYet()] test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending() (gas: 30451810)
+[FAIL: NotImplementedYet()] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 30334360)
+[FAIL: NotImplementedYet()] test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing() (gas: 30334436)
+[FAIL: NotImplementedYet()] test_M4_R4_liveDiffersFromPendingRevertsLiveNotPending() (gas: 30334366)
+[FAIL: NotImplementedYet()] test_M4_R5_noPokeAfterQThenReopenReverts() (gas: 30334432)
+[FAIL: NotImplementedYet()] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 30530909)
+
+Encountered 12 failing tests in test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+[FAIL: NotImplementedYet()] test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending() (gas: 30334463)
+[FAIL: NotImplementedYet()] test_M4_SM02_graceExpiryCancelsPendingAndResumesAdds() (gas: 30451826)
+[FAIL: NotImplementedYet()] test_M4_SM03_newManifestReplacesThePendingSlot() (gas: 30451849)
+[FAIL: NotImplementedYet()] test_M4_SM04_addsPausedWhilePending() (gas: 30607814)
+[FAIL: NotImplementedYet()] test_M4_SM05_addsPausedWhileQuarantined() (gas: 30334342)
+[FAIL: NotImplementedYet()] test_M4_SM06_exitOnlyBlocksSwapsAndAdds() (gas: 30334366)
+[FAIL: NotImplementedYet()] test_M4_SM07_quarantinedBlocksSwapsEvenWhenLiveEqualsActive() (gas: 30359102)
+[FAIL: NotImplementedYet()] test_M4_SM08_isQuarantinedTrueOnlyForQuarantinedAndExitOnly() (gas: 30463390)
+[FAIL: NotImplementedYet()] test_M4_SM09_pokeQuarantinesOnUnannouncedDrift() (gas: 30423353)
+[FAIL: NotImplementedYet()] test_M4_SM10_pokeIsFailFrozenOnBadEns() (gas: 30342551)
+[FAIL: Error != expected error: NotImplementedYet() != NotQuarantined()] test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined() (gas: 30224291)
+[FAIL: NotImplementedYet()] test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() (gas: 31254500)
+
+Encountered 4 failing tests in test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+[FAIL: NotImplementedYet()] test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed() (gas: 30455220)
+[FAIL: NotImplementedYet()] test_M4_S5a_flipFlopRestartsTheNoticeClock() (gas: 30475569)
+[FAIL: NotImplementedYet()] test_M4_S5b_heartbeatLapseRestartsTheNoticeClock() (gas: 30451784)
+[FAIL: NotImplementedYet()] test_M4_S6b_snapshotDriftQuarantinesThenExitOnly() (gas: 26073540)
+
+Encountered a total of 27 failing tests, 27 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 27 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

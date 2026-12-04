@@ -3,67 +3,24 @@ pragma solidity 0.8.26;
 
 import {BreakwaterFixture} from "../utils/BreakwaterFixture.sol";
 import {Ref} from "../utils/Ref.sol";
-import {OwnerWallet} from "../mocks/Actors.sol";
-import {IMintable, MaliciousTokenImplV2, MockOwnableToken} from "../mocks/MockTokens.sol";
+import {IMintable, MockOwnableToken} from "../mocks/MockTokens.sol";
 import {IBreakwaterHook} from "src/interfaces/IBreakwaterHook.sol";
-import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
-import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
-import {ProxyAdmin} from "oz49/proxy/transparent/ProxyAdmin.sol";
-import {ITransparentUpgradeableProxy} from "oz49/proxy/transparent/TransparentUpgradeableProxy.sol";
 
 /// @title Swap path and state (Plan v3 §J S1–S6)
 contract HookSwapPathPendingTest is BreakwaterFixture {
-    /// @notice S1 (MUST-1.10, ANKR): ProxyAdmin.upgrade + mint + approve + swap in ONE transaction reverts with
-    ///         `WrappedError(hook, beforeSwap, ControlDrift(4, activeFh4, liveFh4), HookCallFailed())`.
+    /// @notice S1 (MUST-1.10, ANKR): the ANKR-shaped token (OZ transparent proxy, upgradable through a ProxyAdmin)
+    ///         cannot be protected by the MVP hook, because the ProxyAdmin owner can make every U2 read return the
+    ///         pinned values (reviewer S finding S-1). The hook therefore refuses it at deploy.
+    /// @dev    M3 expectation change (U2-a, P15; docs/evidence/m3/expectation-changes.md). Before: the atomic
+    ///         ProxyAdmin.upgrade + mint + approve + swap reverted `ControlDrift(4, activeFh4, liveFh4)`. Now: the
+    ///         deploy reverts `UnreadableUpgradePath()`. The atomic attack on a U0 token (code replaced) is covered
+    ///         by test/m3 (HookSwapStage1.t.sol).
     function test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4() public {
-        _setUpPool(TokenKind.U2_PROXY, MANAGED);
-        _swapSellToken(); // control: the protected pool trades before the attack
-
-        address implV2 = address(new MaliciousTokenImplV2());
-        bytes32 activeFh4 = _liveFieldHashes()[4];
-        // §3.2 U2 tuple after the upgrade: same proxy codehash, new implementation.
-        bytes32 liveFh4 =
-            Ref.fhU2(token.codehash, address(proxyAdmin), implV2, address(proxyAdmin), address(adminWallet));
-        assertTrue(activeFh4 != liveFh4, "fixture: fh4 must change");
-
-        uint256 dump = 5_000_000e18;
-        bool zeroForOne = tokenIsCurrency0;
-        OwnerWallet.Call[] memory calls = new OwnerWallet.Call[](4);
-        calls[0] = OwnerWallet.Call(
-            address(proxyAdmin), abi.encodeCall(ProxyAdmin.upgrade, (ITransparentUpgradeableProxy(token), implV2))
-        );
-        calls[1] =
-            OwnerWallet.Call(token, abi.encodeCall(MaliciousTokenImplV2.exploitMint, (address(adminWallet), dump)));
-        calls[2] = OwnerWallet.Call(token, abi.encodeCall(IERC20.approve, (address(swapRouter), type(uint256).max)));
-        calls[3] = OwnerWallet.Call(
-            address(swapRouter),
-            abi.encodeCall(
-                PoolSwapTest.swap,
-                (
-                    key,
-                    SwapParams({
-                        zeroForOne: zeroForOne,
-                        amountSpecified: -int256(dump),
-                        sqrtPriceLimitX96: zeroForOne ? MIN_PRICE_LIMIT : MAX_PRICE_LIMIT
-                    }),
-                    PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false}),
-                    ZERO_BYTES
-                )
-            )
-        );
-
-        uint256 pairedInPool = pairedCurrency.balanceOf(address(manager));
-        uint256 supply = IERC20(token).totalSupply();
-
-        expectHookRevert(_errControlDrift(Ref.F4, activeFh4, liveFh4));
-        vm.prank(issuerAdmin); // the compromised key behind the ProxyAdmin owner
-        adminWallet.execute(calls);
-
-        assertEq(pairedCurrency.balanceOf(address(manager)), pairedInPool, "reserves moved");
-        assertEq(IERC20(token).totalSupply(), supply, "mint survived the revert");
-        assertEq(proxyAdmin.getProxyImplementation(ITransparentUpgradeableProxy(token)), implV1, "upgrade survived");
+        _prepare(TokenKind.U2_PROXY, MANAGED);
+        vm.expectRevert(_err(IBreakwaterHook.UnreadableUpgradePath.selector));
+        this.deployHookExternal();
     }
 
     /// @notice S2 (DOT): a forged admin is drift on F1 (the first differing field, even though F2 moved too).

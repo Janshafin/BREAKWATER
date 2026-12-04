@@ -152,6 +152,53 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (was 455).
 - No network calls and no git operations.
 
+### 2026-12-04 — Core hook, stage 1 (D1; Claude Opus 5.5 and Claude Sonnet 5.5)
+
+- **Tool:** Claude Code, no sub-agents. The first draft of `BreakwaterHook.sol` was written earlier the same day by Claude Opus 5.5 (before a usage-limit break). Claude Sonnet 5.5 then cut it to stage-1 scope, tested it, and wrote this entry. Branch `d1/hook-core`.
+- **Not in this log yet:** the earlier M2 sessions and the M3 library session (BoundedCall, UpgradePath, ManifestReader, LeakyBucket and their tests, pushed to `main` before this branch). They need their own entries from jan.
+- **Generated:**
+  - `contracts/src/BreakwaterHook.sol` (stage 1: constructor V1–V14 and C1–C7, three permissions, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, the five views; `poke()` and `reopen()` are stubs that revert `NotImplementedYet()`);
+  - the body of `BreakwaterFixture._deployHook`;
+  - `contracts/test/m3/HookStage1.t.sol` (26 tests) and a copy of the frozen G5 trailer fixture in `contracts/test/m3/fixtures/`;
+  - the expectation changes in `docs/evidence/m3/expectation-changes.md` (CT02, CT07, S1, SM12, plus the new CT02b and CT07b);
+  - `docs/evidence/m3/hook-stage1-findings.md`.
+- **Decisions by jan (in the task prompt):** work on branch `d1/hook-core` and open a PR; stage 1 first, then report; exact F2 compare only (P18 and P19 deferred); U0 only, no trailer skipping (P24 option a); the only approved edits to pending tests are the listed expectation changes. jan did not decide F0 (kept, flagged) or the I1 handler (left red, flagged).
+- **Verification (from `contracts/`, raw output under `docs/evidence/m3/hook-stage1-*.txt`):**
+  - baseline before any edit: default 53/53; pending 66 passed, 53 failed (119); m3 11/11;
+  - after stage 1: default 53/53; pending 93 passed, 28 failed (121 tests; 27 failures are the `NotImplementedYet` stubs, 1 is invariant I1, see finding HK-1); m3 37/37;
+  - hook runtime 9,438 bytes (limit 24,576); `forge fmt --check` clean on the touched files;
+  - mutation check: raising the mainnet T floor and the C3 cap each made a stage-1 test fail; both mutations were reverted.
+- **Not covered:** `poke`, `reopen`, the F7 exit, events (stage 2); gas, salt mining, replay, fork tests; fuzz or invariant tests of the hook. I2–I4 pass vacuously until stage 2.
+- **Not done:** anything outside the hook. No network call other than git; no deployment, key or broadcast.
+
+#### Stage 2 (same session and branch, after jan accepted stage 1; Claude Sonnet 5.5)
+- **Decisions by jan:**
+  - I1 / HK-1: approved a harness-only fix with a documented floor; router panics are not to be treated as "not hook-caused" in general.
+  - The beforeSwap order matched Plan v3 §F.2; jan pasted the §F.2 poke and reopen text (Plan v3 is not on this machine).
+  - F0 stays; a named test must cover the HAS_EPOCH / F7-c path.
+  - V13 stays on `block.chainid`, with no `spec.chainId == block.chainid` check; write a proposal for the TS/chain difference but do not apply it (P25).
+  - I2-I4 must be shown non-vacuous with per-handler counts.
+- **Generated:**
+  - `poke()`, `reopen()`, pending slot (heartbeat P, grace G), promotion, quarantine, the F7 exit and the events in `contracts/src/BreakwaterHook.sol`;
+  - `contracts/test/m3/HookStage2.t.sol` (12 tests, one fuzz of 1,000 runs) and `InvariantCoverage.t.sol`;
+  - one added test in `HookStage1.t.sol` (V13 follows `block.chainid`);
+  - the I1 floor, coverage counters and two guided scenarios in `PoolHandler.sol`, with the selector list in `BreakwaterInvariants.t.sol`;
+  - proposal P25 in `docs/m2-proposed-interface-changes.md`; `hook-stage2-findings.md`; new rows in `expectation-changes.md`.
+- **Verification (from `contracts/`, raw output in `docs/evidence/m3/hook-stage2-*.txt`):**
+  - default 53/53; pending 121/121 (first stage 2 run was 119/121, R2 and R6 red, see HK-3); m3 52/52;
+  - hook runtime 19,950 bytes (limit 24,576); `forge fmt --check` clean;
+  - five mutation checks (four hook behaviours and the handler floor), each caught by a named test and reverted;
+  - invariant campaign (seed 20261204): PENDING, QUARANTINED, EXIT_ONLY, successful reopens and promotions all reached.
+- **Judgement calls to review (not decided by jan):**
+  - HK-3: no heartbeat restart while QUARANTINED, because pending tests R2 and R6 require it;
+  - HK-4: `reopen` needs a fresh pending heartbeat and reverts `ManifestNotConfirmed()` otherwise;
+  - HK-5: grace expiry does not wait for ENS to be readable;
+  - HK-6: the `Quarantined` payload for field 7 is `(cap, level)`.
+- **Tooling:** a `forge` stall (stale ABI-cache lock after I killed forge processes) cost several minutes; fixed by deleting the gitignored ABI cache folders. I also once started two mutation runs in parallel on the same file; I stopped both, restored the file from a backup and re-ran them one at a time.
+- **Not covered:** gas, salt mining, replay, fork tests; P18 and P19 (deferred; F2 is an exact compare); a fuzz of the whole state machine beyond the invariant campaign.
+- **Not done:** no network call other than git, no deployment, key or broadcast. The M2 and M3-library sessions are still not in this log.
+- **Merge with main:** on 2026-12-04 `origin/main` (f7f9eac) was merged into `d1/hook-core` (merge commit b9d005a; no rebase, no force-push). The only conflict was in this file (append against append) and it was resolved by keeping both sides and deleting only the three marker lines. Test counts after the merge: contracts default 53/53, pending 121/121, m3 52/52; fingerprint 463/463; mock-chain 3/3 (`docs/evidence/m3/merge-main-*.txt`).
+
 ### 2026-12-04 — D3 interfaces docs fixes (Claude Opus 5.5)
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
