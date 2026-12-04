@@ -23,13 +23,24 @@ contract HookConstructorPendingTest is BreakwaterFixture {
         _assertState(IBreakwaterHook.State.ACTIVE);
     }
 
-    /// @notice A pinned codehash that does not match the token (or the ProxyAdmin) is refused at deploy.
+    /// @notice A pinned codehash that does not match the token is refused at deploy.
+    /// @dev    M3 expectation change (U2-a, P15; docs/evidence/m3/expectation-changes.md): the fixture token moves from
+    ///         the U2 proxy to a U0 token, so the mismatch itself is what is refused. The U2 refusal has its own test
+    ///         (CT02b).
     function test_M3_CT02_codehashMismatchRevertsUnreadableUpgradePath() public {
-        _prepare(TokenKind.U2_PROXY, SNAPSHOT);
+        _prepare(TokenKind.ACCESS_CONTROL, SNAPSHOT);
         bytes32 tokenPin = spec.pinnedCodehashes[0];
         spec.pinnedCodehashes[0] = keccak256("bw.pending.wrong-token-codehash");
         _expectDeployRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
-        spec.pinnedCodehashes[0] = tokenPin;
+        spec.pinnedCodehashes[0] = tokenPin; // control: the matching pin deploys
+        hook = IBreakwaterHook(this.deployHookExternal());
+        _assertState(IBreakwaterHook.State.ACTIVE);
+    }
+
+    /// @notice CT02b (U2-a, P15): an upgrade class other than U0 is refused at deploy, with correct pins too.
+    function test_M3_CT02b_u2ProxyIsRefusedAtDeploy() public {
+        _prepare(TokenKind.U2_PROXY, SNAPSHOT);
+        _expectDeployRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
         spec.pinnedCodehashes[1] = keccak256("bw.pending.wrong-proxyadmin-codehash");
         _expectDeployRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
     }
@@ -92,8 +103,10 @@ contract HookConstructorPendingTest is BreakwaterFixture {
     }
 
     /// @notice MANAGED happy path: views reflect the §3/§4 formulas and nothing is pending.
+    /// @dev    M3 expectation change (U2-a, P15): the fixture token moves from the U2 proxy to a U0 token. The U2
+    ///         MANAGED refusal is CT07b.
     function test_M3_CT07_managedWithMatchingManifestDeploysActive() public {
-        _prepare(TokenKind.U2_PROXY, MANAGED);
+        _prepare(TokenKind.ACCESS_CONTROL, MANAGED);
         hook = IBreakwaterHook(this.deployHookExternal());
         assertEq(uint8(hook.mode()), uint8(IBreakwaterHook.Mode.MANAGED));
         assertEq(hook.specHash(), _specHash());
@@ -105,5 +118,11 @@ contract HookConstructorPendingTest is BreakwaterFixture {
         assertEq(st.pendingSwapHash, bytes32(0));
         assertEq(st.quarantinedAt, 0);
         assertEq(st.reopenedAt, 0);
+    }
+
+    /// @notice CT07b (U2-a, P15): the ANKR-shaped U2 token is refused in MANAGED mode as well.
+    function test_M3_CT07b_u2ManagedIsRefusedAtDeploy() public {
+        _prepare(TokenKind.U2_PROXY, MANAGED);
+        _expectDeployRevert(IBreakwaterHook.UnreadableUpgradePath.selector);
     }
 }

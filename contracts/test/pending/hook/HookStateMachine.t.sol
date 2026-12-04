@@ -179,11 +179,14 @@ contract HookStateMachinePendingTest is BreakwaterFixture {
         hook.reopen();
     }
 
-    /// @notice More than MAX_ROLE_MEMBERS (8) minters: swaps fail closed with FieldUnreadable(2); poke quarantines.
+    /// @notice More than MAX_ROLE_MEMBERS (10, in total) members: swaps fail closed with FieldUnreadable(2); poke
+    ///         quarantines.
+    /// @dev    M3 expectation change (P13; docs/evidence/m3/expectation-changes.md): the cap is 10 admins + minters in
+    ///         total, so 9 extra minters (1 admin + 1 + 9 = 11 members) are needed, where 8 extra were for the old cap.
     function test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() public {
         _setUpPool(TokenKind.ACCESS_CONTROL, MANAGED);
-        for (uint256 i = 0; i < 8; i++) {
-            _grantMinter(makeAddr(string.concat("extraMinter", vm.toString(i)))); // 1 + 8 = 9 members
+        for (uint256 i = 0; i < 9; i++) {
+            _grantMinter(makeAddr(string.concat("extraMinter", vm.toString(i)))); // 1 admin + 1 + 9 = 11 members
         }
         expectHookRevert(abi.encodeWithSelector(IBreakwaterHook.FieldUnreadable.selector, Ref.F2));
         _swapSellToken();
