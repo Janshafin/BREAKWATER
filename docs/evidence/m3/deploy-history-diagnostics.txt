@@ -1,0 +1,53 @@
+# Deploy-history diagnostics (read-only git commands). Run after: git fetch origin
+
+$ git merge-base origin/main d1/deploy-scripts
+(rc=1)
+
+$ git log --oneline -12 d1/deploy-scripts
+19653b9 Add the final profile runs, the AI-log entry and the PR text (53, 121, 56, 16)
+f230154 Add docs/deploy-runbook.md (order, inputs, salt rule, protected-first rule, SNAPSHOT/MANAGED, mined reverts)
+5e9d1a3 Add the fresh-chain dry-run (protected first), the refusal tests, the hook bits check and an evidence index
+a650bc4 Make the order explicit: protected attack first, then the hookless drain
+712cec2 Add the first local dry-run outputs (chain A: hookless attack first, then protected)
+098e44d Add the deploy scripts: LocalBootstrap, DeployReplays, MineHookSalt, DeployHook, CreateTwinPools, AttackDOT, AttackGALA
+127dd95 Add [profile.script] (bytecode_hash none), deployments folder and the shared script library
+92cccc4 Add the deploy-scripts baseline outputs (default 53, pending 121, m3 56, integration 16)
+4666540 Merge pull request #9 from Janshafin/d1/replay-gala
+f511990 Add the final profile runs after ReplayGALA (53, 121, 56, 16)
+6b24cc7 Add the ReplayGALA (local test) section of docs/replays.md and the PR text
+4786b65 Add the ReplayGALA integration run (-vvv)
+
+$ git log --oneline -12 origin/main
+8499d9a Merge pull request #9 from Janshafin/d1/replay-gala
+239b32b Add the final profile runs after ReplayGALA (53, 121, 56, 16)
+585462e Add the ReplayGALA (local test) section of docs/replays.md and the PR text
+200c6ac Add the ReplayGALA integration run (-vvv)
+71f07a1 Add the ReplayGALA integration test (7 tests, twin pools, F7 only)
+4692f88 Add the ReplayGALA token, the minter and gala.json (test only)
+8ab776b Add the ReplayGALA baseline outputs (default 53, pending 121, m3 56, integration 9)
+9e5ea01 Removed unwanted content from README.
+3e14e17 Merge pull request #8 from Janshafin/d1/gas-ci
+7152995 Add the proposed PR description for d1/gas-ci (PR creation was not possible here)
+71061f2 Save the derived gas arithmetic; name the unasserted HAS_EPOCH cell (92,450)
+111f1fd Log the gas CI task in the AI usage log
+
+$ git reflog | head -80
+19653b9 HEAD@{0}: commit: Add the final profile runs, the AI-log entry and the PR text (53, 121, 56, 16)
+f230154 HEAD@{1}: commit: Add docs/deploy-runbook.md (order, inputs, salt rule, protected-first rule, SNAPSHOT/MANAGED, mined reverts)
+5e9d1a3 HEAD@{2}: commit: Add the fresh-chain dry-run (protected first), the refusal tests, the hook bits check and an evidence index
+a650bc4 HEAD@{3}: commit: Make the order explicit: protected attack first, then the hookless drain
+712cec2 HEAD@{4}: commit: Add the first local dry-run outputs (chain A: hookless attack first, then protected)
+098e44d HEAD@{5}: commit: Add the deploy scripts: LocalBootstrap, DeployReplays, MineHookSalt, DeployHook, CreateTwinPools, AttackDOT, AttackGALA
+127dd95 HEAD@{6}: commit: Add [profile.script] (bytecode_hash none), deployments folder and the shared script library
+
+$ git grep -i -c kickoff origin/main -- docs README.md
+origin/main:docs/AI-USAGE-LOG.md:2
+origin/main:docs/gates.md:3
+origin/main:docs/m1-integration-report.md:6
+origin/main:docs/m2-assessment.md:2
+origin/main:docs/m2-decisions-needed.md:16
+origin/main:docs/m2-proposed-interface-changes.md:1
+origin/main:docs/m2-review-findings.md:4
+origin/main:docs/m3-prompt-recommended.md:1
+
+$ git grep -i -c kickoff d1/deploy-scripts -- docs README.md

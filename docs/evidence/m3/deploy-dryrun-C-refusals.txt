@@ -1,0 +1,17 @@
+# TESTED (LOCAL): refusal paths of the scripts, run on the final fresh anvil (31337) after the full dry-run. Each case must refuse; the signer nonce is compared at the end to show that nothing was sent.
+
+## 1. POOL_MANAGER unset -> must refuse
+$ REPLAY=DOT FOUNDRY_PROFILE=script forge script script/MineHookSalt.s.sol --rpc-url http://127.0.0.1:8545   (POOL_MANAGER not set)
+Error: script failed: POOL_MANAGER is not set. Set it to the Uniswap v4 PoolManager of this chain (official Uniswap v4 deployments page). Nothing is hard-coded.
+
+## 2. hookless attack without the ordering confirmation -> must refuse (the check runs before anything is sent)
+$ POOL=hookless POOL_MANAGER=... POOL_SWAP_TEST=... FOUNDRY_PROFILE=script forge script script/AttackDOT.s.sol --rpc-url http://127.0.0.1:8545   (AFTER_PROTECTED not set)
+Error: script failed: ORDER: run the PROTECTED attack first (POOL=protected: it reverts, so it changes nothing), then this hookless drain with AFTER_PROTECTED=1. A hookless attack changes the shared token and would distort a later protected run.
+
+## 3. MANAGED config with no published manifest -> DeployHook must abort before sending anything (run WITH --broadcast --unlocked on purpose)
+$ REPLAY=GALA SPEC_FILE=config/gala-managed.example.json POOL_MANAGER=... FOUNDRY_PROFILE=script forge script script/DeployHook.s.sol --unlocked --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --broadcast --rpc-url http://127.0.0.1:8545
+Error: script failed: DeployHook ABORTED (MANAGED): the breakwater.manifest record is NOT published (or is malformed) for the issuer name in config .labels on this chain. The hook constructor is strict: publish the manifest first. Nothing was sent.
+
+## 4. LocalBootstrap on a chain id other than 31337 is refused in code (require(block.chainid == 31337)). Not run: no other chain is available (no fork, no public RPC).
+
+## signer nonce before: 34, after: 34 (equal = nothing was sent)

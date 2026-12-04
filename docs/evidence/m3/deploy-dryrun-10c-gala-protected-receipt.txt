@@ -1,0 +1,13 @@
+# TESTED (LOCAL): receipt and state check of the mined protected GALA attack (local anvil, chain 31337). The transaction hash is left out on purpose.
+$ cast receipt <tx of the protected attack> | grep -E '^(status|blockNumber|gasUsed|to) '
+blockNumber          32
+gasUsed              130722
+status               0 (failed)
+to                   0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+$ cast call <MockUSD> 'balanceOf(address)(uint256)' <ReplayGALAMinter>
+89506265119 [8.95e10]
+$ cast call <ReplayGALA> 'balanceOf(address)(uint256)' <ReplayGALAMinter>
+0
+$ cast call <ReplayGALA> 'totalSupply()(uint256)'
+449609785842369039708560 [4.496e23]
+# initial supply 430000e18 + the 5 x cap hookless mint 19609785842369039708560 = 4.3e23 + 1.96e22 -> expected 449609785842369039708560 if the protected mint rolled back
