@@ -8,8 +8,10 @@ import {ReplayGALAMinter} from "src/replay/ReplayGALAMinter.sol";
 import {ReplayScriptBase} from "./lib/ReplayScriptBase.sol";
 
 /// @title AttackGALA: the ReplayGALA attack (a bulk mint by a minter that already holds the role) on the twin pools.
-/// @notice `POOL=hookless` or `POOL=protected` (required; run the hookless pool first, then the protected one, as TWO
-///         separate invocations: a combined run cannot work, see below).
+/// @notice `POOL=protected` or `POOL=hookless` (required), as TWO separate invocations (a combined run cannot work, see
+///         below). ORDER: run the PROTECTED attack FIRST (it reverts, so nothing changes on chain), THEN the hookless drain
+///         (`AFTER_PROTECTED=1`). F7 counts all supply growth on the token, and a hookless attack leaves the minted supply
+///         in place, so a protected attack run after it sees `moved` = 10 x cap instead of 5 x cap (side observation only).
 ///         The amount minted is 5 x `velocityCap`, where the cap is 2% of the token reserve of the pool (same formula as the
 ///         tests and `DeployHook`).
 ///         - Hookless: the attack succeeds and drains part of the pool.
@@ -37,7 +39,10 @@ contract AttackGALA is ReplayScriptBase {
         console2.log("AttackGALA: velocityCap (2% of the token reserve, raw):", _velocityCap(gala < usd));
         console2.log("AttackGALA: mint amount (5 x cap, raw):", amount);
 
-        if (_eq(pool, "hookless")) _hookless(attacker, gala, usd, amount);
+        if (_eq(pool, "hookless")) {
+            _requireProtectedFirst();
+            _hookless(attacker, gala, usd, amount);
+        }
         if (_eq(pool, "protected")) _protected(attacker, gala, usd, amount, gasLimit);
     }
 
@@ -59,6 +64,12 @@ contract AttackGALA is ReplayScriptBase {
         internal
     {
         (PoolKey memory k, bool tokenIs0) = _poolKey(gala, usd, _dep("hookGALA"));
+        if (IERC20(gala).totalSupply() != INITIAL_SUPPLY) {
+            console2.log(
+                "  NOTE: token supply differs from the supply at hook deploy (an earlier hookless mint). F7 will count it."
+            );
+            console2.log("  This run is a SIDE OBSERVATION, not the headline protected result.");
+        }
         _logReserves("AttackGALA: PROTECTED pool, BEFORE", k, tokenIs0);
         console2.log("  GAS_LIMIT for the call (0 = none):", gasLimit);
         (bool ok, bytes memory ret) =

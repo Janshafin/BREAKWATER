@@ -23,6 +23,9 @@ contract DeployHook is ReplayScriptBase {
     function run() external {
         string memory replay = _replay();
         IPoolManager manager = _manager();
+        (FingerprintEncoding.SpecParams memory s, string[] memory labels) = _spec(replay);
+        // MANAGED: the constructor is strict, so check the published manifest FIRST and abort before anything else.
+        if (s.mode == 0) _requireManifestPublished(s, labels);
         string memory depKey = _eq(replay, "DOT") ? "hookDOT" : "hookGALA";
         address existing = _depOr(depKey);
         require(
@@ -35,8 +38,6 @@ contract DeployHook is ReplayScriptBase {
             )
         );
 
-        (FingerprintEncoding.SpecParams memory s, string[] memory labels) = _spec(replay);
-        if (s.mode == 0) _requireManifestPublished(s, labels);
         (bytes32 salt, address predicted, bytes32 initCodeHash,) = _mine(s, labels);
 
         vm.startBroadcast();

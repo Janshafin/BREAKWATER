@@ -243,6 +243,23 @@ abstract contract ReplayScriptBase is Script {
         (tokenR, usdR) = tokenIs0 ? (a0, a1) : (a1, a0);
     }
 
+    /// @dev Supply minted by `DeployReplays` for each token (LP funding for both pools, before any hook exists). It is
+    ///      the F7 checkpoint of the hook; any supply above it is growth the hook has not seen yet.
+    uint256 internal constant INITIAL_SUPPLY = 2 * POOL_TOKEN + EXTRA_TOKEN;
+
+    /// @dev ORDERING RULE (docs/deploy-runbook.md): run the PROTECTED-pool attack FIRST, THEN the hookless drain.
+    ///      F7 counts ALL supply growth on the token, and a hookless attack leaves the token changed (for DOT the attacker
+    ///      keeps the admin and minter roles, for GALA the minted supply stays), so a protected attack run after it
+    ///      is not the headline result. The protected attack reverts, so running it first changes nothing on chain.
+    ///      The hookless run therefore refuses unless the operator confirms with `AFTER_PROTECTED=1` that the protected attack
+    ///      already ran.
+    function _requireProtectedFirst() internal view {
+        require(
+            vm.envOr("AFTER_PROTECTED", false),
+            "ORDER: run the PROTECTED attack first (POOL=protected: it reverts, so it changes nothing), then this hookless drain with AFTER_PROTECTED=1. A hookless attack changes the shared token and would distort a later protected run."
+        );
+    }
+
     /// @dev Sends `data` to `target` inside a broadcast with a LOW-LEVEL call, so a call that reverts does not revert the
     ///      script. `gasLimit` 0 = no cap. In broadcast mode a gas limit is REQUIRED: forge cannot estimate gas for a
     ///      transaction that reverts, and it is only sent (and mined with status 0) under `--skip-simulation` with an

@@ -4,12 +4,15 @@ pragma solidity 0.8.26;
 import {console2} from "forge-std/Script.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {ReplayDOT} from "src/replay/ReplayDOT.sol";
 import {ReplayDOTAttacker} from "src/replay/ReplayDOTAttacker.sol";
 import {ReplayScriptBase} from "./lib/ReplayScriptBase.sol";
 
 /// @title AttackDOT: the ReplayDOT attack (forged admin, self-granted minter, mint, swap) on the twin pools.
-/// @notice `POOL=hookless` or `POOL=protected` (required; run the hookless pool first, then the protected one, as TWO
-///         separate invocations: a combined run cannot work, see below).
+/// @notice `POOL=protected` or `POOL=hookless` (required), as TWO separate invocations (a combined run cannot work, see
+///         below). ORDER: run the PROTECTED attack FIRST (it reverts, so nothing changes on chain), THEN the hookless drain
+///         (`AFTER_PROTECTED=1`). F7 counts all supply growth on the token, and a hookless attack leaves the token changed
+///         (the attacker keeps the admin and minter roles), so a protected attack run after it is only a side observation.
 ///         - Hookless: the attack succeeds and drains the pool.
 ///         - Protected: the attack must REVERT in the hook's `beforeSwap` (ControlDrift, field 1 with the no-epoch hook).
 ///         MINING A REVERT. `forge script --broadcast` simulates every transaction first and aborts ("Simulated execution
@@ -31,7 +34,10 @@ contract AttackDOT is ReplayScriptBase {
         address dot = _dep("replayDOT");
         address usd = _dep("mockUSD");
 
-        if (_eq(pool, "hookless")) _hookless(attacker, dot, usd);
+        if (_eq(pool, "hookless")) {
+            _requireProtectedFirst();
+            _hookless(attacker, dot, usd);
+        }
         if (_eq(pool, "protected")) _protected(attacker, dot, usd, gasLimit);
     }
 
@@ -52,6 +58,12 @@ contract AttackDOT is ReplayScriptBase {
 
     function _protected(ReplayDOTAttacker attacker, address dot, address usd, uint256 gasLimit) internal {
         (PoolKey memory k, bool tokenIs0) = _poolKey(dot, usd, _dep("hookDOT"));
+        if (ReplayDOT(dot).hasRole(DEFAULT_ADMIN_ROLE, address(attacker))) {
+            console2.log(
+                "  NOTE: the attacker already holds the admin role (an earlier hookless attack changed the token)."
+            );
+            console2.log("  This run is a SIDE OBSERVATION, not the headline protected result.");
+        }
         _logReserves("AttackDOT: PROTECTED pool, BEFORE", k, tokenIs0);
         console2.log("  GAS_LIMIT for the call (0 = none):", gasLimit);
         (bool ok, bytes memory ret) =
