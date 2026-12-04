@@ -9,7 +9,7 @@
  *  - integers must be canonical decimal strings or bigints, within their declared ABI width;
  *  - addresses, bytes32 and bytes must be lowercase `0x` hex;
  *  - object keys must be exact.
- * Values are never truncated or normalised. The validity rules V1–V12 and the consistency rule
+ * Values are never truncated or normalised. The validity rules V1–V14 and the consistency rule
  * C-F4 are NOT enforced here (§2, §5); see validate.ts. Hashing uses `raw` values only and never
  * substitutes `spec` values (§5). swapHash/tripHash bind the constant FP_VERSION; specHash
  * encodes `spec.fpVersion` as given.
