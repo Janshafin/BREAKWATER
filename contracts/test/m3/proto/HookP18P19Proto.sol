@@ -76,6 +76,7 @@ contract HookP18P19Proto is BaseHook, IBreakwaterHook {
     bool internal immutable P18_ON;
     bool internal immutable P19_ON;
     uint256 internal immutable SELL_CAP;
+    uint256 internal immutable PINNED_MINTERS; // PROTO (P18): size of the pinned minter set
 
     /// @dev PROTO (P19): an exact-input sell would take the window's sold amount above SELL_CAP.
     error SellCapExceeded(uint256 level, uint256 cap);
@@ -103,9 +104,10 @@ contract HookP18P19Proto is BaseHook, IBreakwaterHook {
     bytes32[7] internal _activeFh;
     /// @dev Issuer name, leaf-first (MANAGED only).
     string[] internal _labels;
-    /// @dev PROTO (P18): the pinned minter set, sorted ascending, one storage slot per member (the hook stores only
-    ///      fh2, and a subset check needs the members). Declared after the original storage so `_bucket` keeps slot 2.
-    address[] internal _pinnedMinters;
+    /// @dev PROTO (P18): the pinned minter set as a membership mapping, one slot per member (the hook stores only fh2,
+    ///      and a subset check needs the members). Declared after the original storage so `_bucket` keeps slot 2.
+    ///      (The first prototype kept a sorted list instead: docs/evidence/m3/gas-proto-p18-sortedlist.txt.)
+    mapping(address => bool) internal _isPinnedMinter;
     /// @dev PROTO (P19): sell bucket, a second word (the F7 word has no free bits): bit 255 marker (set in the
     ///      constructor, so a sell writes nonzero -> nonzero) | bits 32..127 level | bits 0..31 last fill.
     uint256 internal _sellBucket;
@@ -145,14 +147,7 @@ contract HookP18P19Proto is BaseHook, IBreakwaterHook {
             if (sellCap == 0 || sellCap > LeakyBucket.LEVEL_MASK) revert InvalidSpec();
             _sellBucket = LeakyBucket.MARKER | uint256(uint32(block.timestamp));
         }
-        if (p18 && s.fieldMask & FieldIds.HAS_MINTERS != 0) {
-            (bool okM, address[] memory pinned) = _readRole(s.token, FieldIds.MINTER_ROLE, FieldIds.MAX_ROLE_MEMBERS);
-            if (!okM) revert FieldUnreadable(FieldIds.F2);
-            pinned = FingerprintEncoding.sortAddresses(pinned);
-            for (uint256 i; i < pinned.length; ++i) {
-                _pinnedMinters.push(pinned[i]);
-            }
-        }
+        PINNED_MINTERS = p18 && s.fieldMask & FieldIds.HAS_MINTERS != 0 ? _pinMinters(s.token) : 0;
 
         _checkPure(s, labels);
         if (s.upgradeClass != FieldIds.U0) revert UnreadableUpgradePath(); // C2 (P15)
@@ -249,6 +244,16 @@ contract HookP18P19Proto is BaseHook, IBreakwaterHook {
         return (this.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
     }
 
+    /// @dev PROTO (P18): records the constructor-time minter set; returns its size.
+    function _pinMinters(address token) internal returns (uint256) {
+        (bool okM, address[] memory pinned) = _readRole(token, FieldIds.MINTER_ROLE, FieldIds.MAX_ROLE_MEMBERS);
+        if (!okM) revert FieldUnreadable(FieldIds.F2);
+        for (uint256 i; i < pinned.length; ++i) {
+            _isPinnedMinter[pinned[i]] = true;
+        }
+        return pinned.length;
+    }
+
     /// @dev The original state and drift checks of `_beforeSwap`, plus the P18 exception.
     function _checkControlPlane() internal view {
         Core memory c = _core;
@@ -262,22 +267,18 @@ contract HookP18P19Proto is BaseHook, IBreakwaterHook {
     }
 
     /// @dev PROTO (P18). True iff every field except F2 equals the active one and the live minters are a STRICT subset
-    ///      of the pinned minters. Cost: one swapHash, a re-sort of the live minters, and one cold SLOAD per pinned
-    ///      member (plus the length). Only the swap path is prototyped; `poke` would still quarantine on a shrink.
+    ///      of the pinned minters. Live members are distinct (EnumerableSet), so "all live members pinned and fewer
+    ///      of them" is a strict subset. Cost: one swapHash, the active fh2 and one cold SLOAD per LIVE member; no
+    ///      sort. Only the swap path is prototyped; `poke` would still quarantine on a shrink.
     function _f2StrictSubsetOnly(bytes32[7] memory fh, address[] memory minters) internal view returns (bool) {
         bytes32 liveFh2 = fh[2];
         fh[2] = _activeFh[2];
         bytes32 othersEqual = FingerprintEncoding.swapHash(fh, new uint32[](0));
         fh[2] = liveFh2;
         if (othersEqual != _activeSwapHash) return false;
-        uint256 n = _pinnedMinters.length;
-        if (minters.length >= n) return false;
-        address[] memory sorted = FingerprintEncoding.sortAddresses(minters);
-        uint256 j;
-        for (uint256 i; i < sorted.length; ++i) {
-            while (j < n && _pinnedMinters[j] < sorted[i]) ++j;
-            if (j == n || _pinnedMinters[j] != sorted[i]) return false;
-            ++j;
+        if (minters.length >= PINNED_MINTERS) return false;
+        for (uint256 i; i < minters.length; ++i) {
+            if (!_isPinnedMinter[minters[i]]) return false;
         }
         return true;
     }
