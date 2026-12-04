@@ -1,0 +1,23 @@
+{
+  "name": "@breakwater/mock-chain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MOCK fixtures and demo scenarios for the Breakwater UI. No contract is deployed; every value is fake.",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "gen:abi": "tsx scripts/gen-abi.ts"
+  },
+  "dependencies": {
+    "@breakwater/fingerprint": "0.1.0",
+    "viem": "2.58.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
