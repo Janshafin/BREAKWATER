@@ -209,7 +209,7 @@ function errMsg(e: unknown): string {
  * proxyAdmin or timelock != spec.aux); any field hash, specHash, swapHash or tripHash fails to
  * recompute; the manifest is malformed; or the record's hashes differ from the manifest's.
  * Also rejects: top-level `chainId` or `fpVersion` != the hashed `spec` values (the top-level copies
- * are not covered by any hash), and any spec validity rule V1–V12 failure (`validateSpec`).
+ * are not covered by any hash), and any spec validity rule V1–V14 failure (`validateSpec`).
  *
  * Callers MUST still compare `hashes.specHash` with the live `hook.specHash()` and pass the expected
  * `chainId`/`hook`/`poolId` in `opts`: `hook` and `poolId` are not bound by any hash.
