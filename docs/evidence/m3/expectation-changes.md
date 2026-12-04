@@ -36,3 +36,21 @@ by a labels-only library, so the interface change came first (P9 is on the appro
 | every `h.read(...)` call (MR11, MR13, `_read`) | four arguments | two arguments | P9 |
 | `test_M3_MR14_wrongNodeIsNotOk` | passes a wrong `node` argument | stores the record only under another node; the read must be not-ok | P9: node is derived, so the test proves the derived node is the one asked for |
 | `test_M3_MR15_wrongDnsNameIsNotOk` | passes a wrong `dnsName` argument | the resolver requires another DNS name, so the read is not-ok; control with the derived name is ok | P9 |
+
+## hook/ suites and the fixture (hook stage 1, branch d1/hook-core)
+
+Run before the hook existed: `hook-baseline-pending.txt`. After stage 1: `hook-stage1-pending.txt`
+(`hook-stage1-pending-run1.txt` is the first run with the hook, before these edits).
+
+| Test / file | Old | New | Reason |
+|---|---|---|---|
+| `BreakwaterFixture._deployHook` | reverts "M3: BreakwaterHook not implemented" | deploys `BreakwaterHook(manager, spec, labels)` at `_nextHookAddress()` with `_deployCodeToBubbling` | The fixture's one M3 deliverable. `dnsName` is not passed (P9, C5) |
+| `HookConstructor` CT02 | U2 token; wrong pins refused | U0 token; wrong token pin refused, matching pin deploys | U2-a (R1). The U2 refusal moves to the new CT02b |
+| `HookConstructor` CT02b (new) | n/a | U2 token refused with correct and with wrong pins | U2-a |
+| `HookConstructor` CT07 | U2 token, MANAGED happy path | U0 token, MANAGED happy path | U2-a. The U2 MANAGED refusal is the new CT07b |
+| `HookConstructor` CT07b (new) | n/a | U2 MANAGED refused `UnreadableUpgradePath()` | U2-a |
+| `HookSwapPath` S1 | atomic `ProxyAdmin.upgrade` + mint + swap reverts `ControlDrift(4, …)` | the ANKR-shaped token is refused at deploy with `UnreadableUpgradePath()` | U2-a. The U0 analogue (code change gives `ControlDrift(4, fhU0, fhU0)`) is `test/m3/HookStage1.t.sol::test_F4_codeChangeRevertsControlDriftWithFieldHashes` |
+| `HookStateMachine` SM12 | 8 extra minters (9 members) give `FieldUnreadable(2)` | 9 extra minters (11 members) | P13: the cap is 10 admins + minters in total |
+
+Not edited although red: `invariant_M4_I1_removalNeverBlocked` (finding HK-1 in `hook-stage1-findings.md`).
+CT08 (V13) and the other `T`/`P` fixture values needed no edit: the demo values T=300, P=150 pass V13 on chain 31337.

@@ -150,3 +150,22 @@ The user answered these when asked (2026-12-03):
 - `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
 - `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (was 455).
 - No network calls and no git operations.
+
+### 2026-12-04 — Core hook, stage 1 (D1; Claude Opus 5.5 and Claude Sonnet 5.5)
+
+- **Tool:** Claude Code, no sub-agents. The first draft of `BreakwaterHook.sol` was written earlier the same day by Claude Opus 5.5 (before a usage-limit break). Claude Sonnet 5.5 then cut it to stage-1 scope, tested it, and wrote this entry. Branch `d1/hook-core`.
+- **Not in this log yet:** the earlier M2 sessions and the M3 library session (BoundedCall, UpgradePath, ManifestReader, LeakyBucket and their tests, pushed to `main` before this branch). They need their own entries from jan.
+- **Generated:**
+  - `contracts/src/BreakwaterHook.sol` (stage 1: constructor V1–V14 and C1–C7, three permissions, `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap`, the five views; `poke()` and `reopen()` are stubs that revert `NotImplementedYet()`);
+  - the body of `BreakwaterFixture._deployHook`;
+  - `contracts/test/m3/HookStage1.t.sol` (26 tests) and a copy of the frozen G5 trailer fixture in `contracts/test/m3/fixtures/`;
+  - the expectation changes in `docs/evidence/m3/expectation-changes.md` (CT02, CT07, S1, SM12, plus the new CT02b and CT07b);
+  - `docs/evidence/m3/hook-stage1-findings.md`.
+- **Decisions by jan (in the task prompt):** work on branch `d1/hook-core` and open a PR; stage 1 first, then report; exact F2 compare only (P18 and P19 deferred); U0 only, no trailer skipping (P24 option a); the only approved edits to pending tests are the listed expectation changes. jan did not decide F0 (kept, flagged) or the I1 handler (left red, flagged).
+- **Verification (from `contracts/`, raw output under `docs/evidence/m3/hook-stage1-*.txt`):**
+  - baseline before any edit: default 53/53; pending 66 passed, 53 failed (119); m3 11/11;
+  - after stage 1: default 53/53; pending 93 passed, 28 failed (121 tests; 27 failures are the `NotImplementedYet` stubs, 1 is invariant I1, see finding HK-1); m3 37/37;
+  - hook runtime 9,438 bytes (limit 24,576); `forge fmt --check` clean on the touched files;
+  - mutation check: raising the mainnet T floor and the C3 cap each made a stage-1 test fail; both mutations were reverted.
+- **Not covered:** `poke`, `reopen`, the F7 exit, events (stage 2); gas, salt mining, replay, fork tests; fuzz or invariant tests of the hook. I2–I4 pass vacuously until stage 2.
+- **Not done:** anything outside the hook. No network call other than git; no deployment, key or broadcast.
