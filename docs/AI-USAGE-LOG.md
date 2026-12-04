@@ -81,3 +81,36 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ### Not done by the AI
 - No keys, deployments or transactions. No git operations. No dependencies added.
 - No team approval claimed: the interfaces remain PROPOSED.
+
+### 2026-12-04 — Review and fixes (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Review:** a read-only review of `read.ts` and its tests against `docs/interfaces.md` and `encode.ts` found 3 bugs and 1 nit:
+  1. **Failing getters escaped as viem errors.** A reverting `controlEpoch()`, `owner()` or `getRoleMember*` threw viem's `ContractFunctionExecutionError`, not `FieldUnreadableError(field)`.
+  2. **The no-code check was unreachable with a real client.** `getCode` ran last, so on a token with no code the first getter failed with viem's "returned no data" error before `FieldUnreadableError(4)` could be thrown. The old test passed only because the mock answered getters on a token with no code.
+  3. **Unpinned reads could span blocks.** Without `blockNumber`, the member count and the member reads could hit different blocks, which gives an out-of-range `getRoleMember` revert or a set mixed from two states.
+  4. **Nit: the error name for a non-U0 class.** The reader threw `FieldUnreadableError(4)`; the hook gives `UnreadableUpgradePath()` (§2 C2).
+- **Human decision:** fix all four, writing the tests first. These fixes replace decisions 1, 2, 3 and 5 above.
+
+#### What was fixed, and the tests for each
+1. **Getter failures.** Every `readContract` call now goes through one wrapper. Any failure becomes `FieldUnreadableError(field)`, with the original error kept as `cause`. Return-type checks were already in place.
+   - Tests: 6 reverting getters (`controlEpoch()` → 0, `owner()` → 1, `getRoleMemberCount` and `getRoleMember` for each role → 1 or 2), each checking `cause`. Plus 9 malformed return values: epoch as a string or a number, a short or `undefined` owner, a count that isn't a bigint, a non-hex, `undefined` or numeric member.
+2. **`getCode` first.** `getCode` is now the first read on the token.
+   - The mock's getters now fail on a token with no code, as viem does on a `0x` result.
+   - Tests: the no-code test now covers `undefined` and `"0x"` code and the ownable and all-bits masks (4 cases). Each asserts that `getCode` is the only call made, so the old call order fails it. A new test asserts `getCode` is the first call.
+3. **One block always.** `ReadClient` gains `getBlockNumber()`. Without `blockNumber`, it is called once and every read is pinned to the block it returns.
+   - Tests: the old "no call carries a block" test is replaced by 2 cases (AccessControl and ownable) that assert one `getBlockNumber()` call and every call pinned to its block.
+   - The pinned-block test and the unsupported-mask and unsupported-class tests now assert that `getBlockNumber()` is never called.
+   - `read.types.test.ts` also checks that a `PublicClient` has `getBlockNumber`.
+4. **`UnreadableUpgradePathError`.** A non-U0 class now throws `UnreadableUpgradePathError` (message `UnreadableUpgradePath()…`), before any client call. It is exported from `src/index.ts`. The `read.ts` header now lists each error and what is not checked.
+   - Tests: classes 1–4 and 255. A U2 spec on a token with no code still makes zero calls. One test checks the error's name.
+- **Choices:**
+  - `getBlockNumber()` runs before `getCode`, so `getCode` uses the same block.
+  - If `getCode` or `getBlockNumber()` itself fails (an RPC error), the error passes through unchanged and is not wrapped.
+- **Files changed:** `src/read.ts`, `src/index.ts`, `test/read.test.ts`, `test/read.types.test.ts`. No other file.
+
+#### Verification (from the repo root, 2026-12-04)
+- **Red first:** the new tests run against the old `read.ts` gave **20 failed, 47 passed** in `read.test.ts`. The 9 malformed-value tests already passed, because the old code checked return types; they stay as regression guards.
+- `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
+- `npm test -w @breakwater/fingerprint`: 8 test files, **455 passed, 0 failed** (was 434).
+- No network calls and no git operations.
