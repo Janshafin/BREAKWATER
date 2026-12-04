@@ -1,0 +1,227 @@
+Compiling 25 files with Solc 0.8.26
+Solc 0.8.26 finished in 10.40s
+Compiler run successful!
+
+Ran 1 test for test/pending/invariant/BreakwaterInvariants.t.sol:BreakwaterInvariantsPendingTest
+[FAIL: M3: BreakwaterHook not implemented] setUp() (gas: 0)
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 23.25ms (0.00ns CPU time)
+
+Ran 4 tests for test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_A2_hookNeverCalledDuringRemovalActive() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_A3_pausedTokenClearPathRecoversPairedAsset() (gas: 28941042)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_A1_removalWorksInEveryState() (gas: 28879902)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_A2b_hookNeverCalledDuringRemovalExitOnly() (gas: 28879903)
+Suite result: FAILED. 0 passed; 4 failed; 0 skipped; finished in 29.82ms (19.31ms CPU time)
+
+Ran 6 tests for test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending() (gas: 28879881)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing() (gas: 28879860)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R4_liveDiffersFromPendingRevertsLiveNotPending() (gas: 28879883)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R5_noPokeAfterQThenReopenReverts() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 28879903)
+Suite result: FAILED. 0 passed; 6 failed; 0 skipped; finished in 40.85ms (30.51ms CPU time)
+
+Ran 7 tests for test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D1_resolverRevertsSwapOutputUnchanged() (gas: 28879879)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D2_malformedRecordSwapOutputUnchanged() (gas: 28879857)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D3_poisonedEnsActiveSwapsSucceed() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D4_noEnsCallDuringSwaps() (gas: 28879881)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D5_maturedUnpromotedPendingRevertsPromotionRequired() (gas: 28879858)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D6_permissionlessPokePromotesAfterEnsReread() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D7_nextSwapFollowsTheNewActiveState() (gas: 28879904)
+Suite result: FAILED. 0 passed; 7 failed; 0 skipped; finished in 43.76ms (33.35ms CPU time)
+
+Ran 9 tests for test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4() (gas: 30822811)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S2_dotForgedAdminRevertsControlDriftF1() (gas: 28879882)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S6_snapshotModeRunsWithEnsAbsent() (gas: 25176249)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded() (gas: 28879904)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S3b_unusedAllowanceIsNotBanked() (gas: 28879858)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed() (gas: 28879860)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S5a_flipFlopRestartsTheNoticeClock() (gas: 28879924)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S5b_heartbeatLapseRestartsTheNoticeClock() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S6b_snapshotDriftQuarantinesThenExitOnly() (gas: 25176249)
+Suite result: FAILED. 0 passed; 9 failed; 0 skipped; finished in 59.87ms (34.79ms CPU time)
+
+Ran 16 tests for test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM13_wrongFeeRevertsSpecMismatch() (gas: 28879856)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM14_secondPoolRevertsSpecMismatch() (gas: 28879893)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM15_poolWithoutTheTokenRevertsSpecMismatch() (gas: 28879901)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags() (gas: 28879936)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending() (gas: 28879870)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM02_graceExpiryCancelsPendingAndResumesAdds() (gas: 28879892)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM03_newManifestReplacesThePendingSlot() (gas: 28879915)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM04_addsPausedWhilePending() (gas: 28879915)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM05_addsPausedWhileQuarantined() (gas: 28879872)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM06_exitOnlyBlocksSwapsAndAdds() (gas: 28879894)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM07_quarantinedBlocksSwapsEvenWhenLiveEqualsActive() (gas: 28879914)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM08_isQuarantinedTrueOnlyForQuarantinedAndExitOnly() (gas: 28879913)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM09_pokeQuarantinesOnUnannouncedDrift() (gas: 28879871)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM10_pokeIsFailFrozenOnBadEns() (gas: 28879916)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined() (gas: 28879892)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() (gas: 28879936)
+Suite result: FAILED. 0 passed; 16 failed; 0 skipped; finished in 218.61ms (70.56ms CPU time)
+
+Ran 24 tests for test/pending/unit/BoundedCall.t.sol:BoundedCallPendingTest
+[PASS] testFuzz_M3_B3_revertCarriesTheFieldId(uint8) (runs: 1000, μ: 19152, ~: 19152)
+[PASS] testFuzz_M3_B_tryReadNeverRevertsAndRespectsMaxRet(bytes,uint16) (runs: 1000, μ: 20920, ~: 21913)
+[PASS] test_M3_B1_callerKeepsAtLeast63of64OfItsGas() (gas: 47424)
+[PASS] test_M3_B1_loopingGetterRevertsFieldUnreadable() (gas: 48698)
+[PASS] test_M3_B1_tryReadOnLoopKeeps63of64AndDoesNotRevert() (gas: 44479)
+[PASS] test_M3_B2_oneMegabyteReturnRevertsFieldUnreadable() (gas: 2214427)
+[PASS] test_M3_B2_oversizedReturnIsNotCopied() (gas: 2213134)
+[PASS] test_M3_B2_returnOfExactlyMaxRetIsReturnedVerbatim() (gas: 141328)
+[PASS] test_M3_B2_returnOfMaxRetPlusOneRevertsFieldUnreadable() (gas: 141596)
+[PASS] test_M3_B3_revertDataBombIsBoundedAndNotCopied() (gas: 2210179)
+[PASS] test_M3_B3_revertingGetterRevertsFieldUnreadable() (gas: 19027)
+[PASS] test_M3_B4_cleanAddressDecodes() (gas: 14628)
+[PASS] test_M3_B4_codelessTargetIsFieldUnreadableForAddress() (gas: 15954)
+[PASS] test_M3_B4_dirtyAddressBit160RevertsFieldUnreadable() (gas: 17672)
+[PASS] test_M3_B4_dirtyAddressTopByteRevertsFieldUnreadable() (gas: 17663)
+[PASS] test_M3_B_gasCapIsTheParameterNotAConstant() (gas: 109259)
+[PASS] test_M3_B_getterThatWritesStateIsFieldUnreadable() (gas: 46585)
+[PASS] test_M3_B_readBoolRejectsNonCanonicalWord() (gas: 17563)
+[PASS] test_M3_B_readReturnsExactlyTheReturndata() (gas: 18530)
+[PASS] test_M3_B_readUintAndReadBoolDecode() (gas: 38649)
+[PASS] test_M3_B_readWordRejectsShortAndLongReturns() (gas: 78390)
+[PASS] test_M3_B_tryReadNeverRevertsOnHostileGetters() (gas: 2440200)
+[PASS] test_M3_B_tryReadOnCodelessTargetIsOkAndEmpty() (gas: 15983)
+[PASS] test_M3_B_tryReadReturnsDataOnSuccess() (gas: 18458)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 218.62ms (382.96ms CPU time)
+
+Ran 15 tests for test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+[PASS] test_M3_U0_codeReplacedAfterPinningRevertsControlDrift4() (gas: 1793102)
+[PASS] test_M3_U0_pinnedCodehashMismatchRevertsControlDrift4() (gas: 19973)
+[PASS] test_M3_U0_readIsKeccakOfTokenCodehash() (gas: 16473)
+[PASS] test_M3_U2_changeProxyAdminMakesF4Unreadable() (gas: 60305)
+[PASS] test_M3_U2_proxyAdminOwnershipTransferChangesF4() (gas: 54139)
+[PASS] test_M3_U2_proxyAdminUpgradeChangesF4() (gas: 89116)
+[PASS] test_M3_U2_proxyCodeReplacedRevertsControlDrift4() (gas: 29109)
+[PASS] test_M3_U2_readMatchesTheSpecTuple() (gas: 49545)
+[PASS] test_M3_U2_tokenCodehashIsCheckedFirst() (gas: 21352)
+[PASS] test_M3_U_assertReadableAcceptsU0AndU2() (gas: 334560)
+[PASS] test_M3_U_assertReadableRefusesAProxyAdminThatDoesNotAdministerTheToken() (gas: 589093)
+[PASS] test_M3_U_assertReadableRefusesEveryNonMvpClass() (gas: 75591)
+[PASS] test_M3_U_assertReadableRefusesProxyAdminCodehashMismatch() (gas: 21388)
+[PASS] test_M3_U_assertReadableRefusesTokenCodehashMismatch() (gas: 38329)
+[PASS] test_M3_U_assertReadableRefusesUupsToken() (gas: 21194)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 179.39ms (5.32ms CPU time)
+
+Ran 10 tests for test/pending/hook/HookConstructor.t.sol:HookConstructorPendingTest
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT01_qBelowTPlus2PRevertsInvalidSpec() (gas: 25875448)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()] test_M3_CT02_codehashMismatchRevertsUnreadableUpgradePath() (gas: 27764203)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()] test_M3_CT03_managedWithoutManifestRevertsManifestMalformed() (gas: 29016492)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()] test_M3_CT04_managedWithUnparseableManifestRevertsManifestMalformed() (gas: 29146413)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()] test_M3_CT05_managedWithForeignSpecHashRevertsSpecMismatch() (gas: 29107977)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()] test_M3_CT06_managedWithNonLiveSwapHashRevertsSpecMismatch() (gas: 29169633)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_CT07_managedWithMatchingManifestDeploysActive() (gas: 30890907)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT08_zeroNoticeOrHeartbeatRevertsInvalidSpec() (gas: 25875134)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT09_u2ZeroAuxRevertsInvalidSpec() (gas: 27764247)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT10_zeroTokenPinRevertsInvalidSpec() (gas: 25875003)
+Suite result: FAILED. 0 passed; 10 failed; 0 skipped; finished in 229.55ms (53.19ms CPU time)
+
+Ran 27 tests for test/pending/unit/ManifestReader.t.sol:ManifestReaderPendingTest
+[PASS] testFuzz_M3_MR23_anySingleInvalidCharIsNotOk(uint8,bytes1) (runs: 1000, μ: 243313, ~: 260102)
+[PASS] testFuzz_M3_MR27_neverRevertsOnArbitraryResolverReturndata(bytes) (runs: 1000, μ: 198719, ~: 190717)
+[PASS] test_M3_MR01_validManifestParsesToTheThreeHashes() (gas: 179774)
+[PASS] test_M3_MR02_leadingZerosAndEveryHexDigitParse() (gas: 301251)
+[PASS] test_M3_MR03_valueWrittenInTheSameBlockIsRead() (gas: 460810)
+[PASS] test_M3_MR04_resolverNeedingMoreThanGetterGasIsRead() (gas: 281978)
+[PASS] test_M3_MR05_expiredParentNameIsNotOk() (gas: 94358)
+[PASS] test_M3_MR06_expiredNameIsNotOk() (gas: 104968)
+[PASS] test_M3_MR07_missingResolverIsNotOk() (gas: 85225)
+[PASS] test_M3_MR08_resolverRevertIsNotOk() (gas: 112754)
+[PASS] test_M3_MR09_offchainLookupIsNotOk() (gas: 113975)
+[PASS] test_M3_MR10_registryRevertIsNotOk() (gas: 90875)
+[PASS] test_M3_MR11_zeroOrCodelessRootIsNotOk() (gas: 51358)
+[PASS] test_M3_MR12_poisonedEnsContractsAreNotOk() (gas: 335540)
+[PASS] test_M3_MR13_loopingResolverIsNotOkAndBounded() (gas: 229824)
+[PASS] test_M3_MR14_wrongNodeIsNotOk() (gas: 356888)
+[PASS] test_M3_MR15_wrongDnsNameIsNotOk() (gas: 305343)
+[PASS] test_M3_MR16_emptyRecordIsNotOk() (gas: 133966)
+[PASS] test_M3_MR17_length203IsNotOk() (gas: 201792)
+[PASS] test_M3_MR18_length205IsNotOk() (gas: 166842)
+[PASS] test_M3_MR19_uppercaseHexIsNotOk() (gas: 1860429)
+[PASS] test_M3_MR20_uppercase0XPrefixIsNotOk() (gas: 598083)
+[PASS] test_M3_MR21_wrongSeparatorOrPrefixIsNotOk() (gas: 1384857)
+[PASS] test_M3_MR22_nonHexDigitIsNotOk() (gas: 1052614)
+[PASS] test_M3_MR24_rawPlumbingControlAcceptsTheCanonicalEncoding() (gas: 537358)
+[PASS] test_M3_MR25_oversizedReturndataIsNotOk() (gas: 600051)
+[PASS] test_M3_MR26_malformedAbiIsNotOk() (gas: 2021694)
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 201.83ms (376.38ms CPU time)
+
+Ran 10 test suites in 248.95ms (1.25s CPU time): 66 tests passed, 53 failed, 0 skipped (119 total tests)
+
+Failing tests:
+Encountered 10 failing tests in test/pending/hook/HookConstructor.t.sol:HookConstructorPendingTest
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT01_qBelowTPlus2PRevertsInvalidSpec() (gas: 25875448)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != UnreadableUpgradePath()] test_M3_CT02_codehashMismatchRevertsUnreadableUpgradePath() (gas: 27764203)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()] test_M3_CT03_managedWithoutManifestRevertsManifestMalformed() (gas: 29016492)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != ManifestMalformed()] test_M3_CT04_managedWithUnparseableManifestRevertsManifestMalformed() (gas: 29146413)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()] test_M3_CT05_managedWithForeignSpecHashRevertsSpecMismatch() (gas: 29107977)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != SpecMismatch()] test_M3_CT06_managedWithNonLiveSwapHashRevertsSpecMismatch() (gas: 29169633)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_CT07_managedWithMatchingManifestDeploysActive() (gas: 30890907)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT08_zeroNoticeOrHeartbeatRevertsInvalidSpec() (gas: 25875134)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT09_u2ZeroAuxRevertsInvalidSpec() (gas: 27764247)
+[FAIL: Error != expected error: M3: BreakwaterHook not implemented != InvalidSpec()] test_M3_CT10_zeroTokenPinRevertsInvalidSpec() (gas: 25875003)
+
+Encountered 7 failing tests in test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D1_resolverRevertsSwapOutputUnchanged() (gas: 28879879)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D2_malformedRecordSwapOutputUnchanged() (gas: 28879857)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D3_poisonedEnsActiveSwapsSucceed() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_D4_noEnsCallDuringSwaps() (gas: 28879881)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D5_maturedUnpromotedPendingRevertsPromotionRequired() (gas: 28879858)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D6_permissionlessPokePromotesAfterEnsReread() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_D7_nextSwapFollowsTheNewActiveState() (gas: 28879904)
+
+Encountered 4 failing tests in test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_A2_hookNeverCalledDuringRemovalActive() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_A3_pausedTokenClearPathRecoversPairedAsset() (gas: 28941042)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_A1_removalWorksInEveryState() (gas: 28879902)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_A2b_hookNeverCalledDuringRemovalExitOnly() (gas: 28879903)
+
+Encountered 6 failing tests in test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending() (gas: 28879881)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 28879880)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing() (gas: 28879860)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R4_liveDiffersFromPendingRevertsLiveNotPending() (gas: 28879883)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R5_noPokeAfterQThenReopenReverts() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 28879903)
+
+Encountered 16 failing tests in test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM13_wrongFeeRevertsSpecMismatch() (gas: 28879856)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM14_secondPoolRevertsSpecMismatch() (gas: 28879893)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM15_poolWithoutTheTokenRevertsSpecMismatch() (gas: 28879901)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags() (gas: 28879936)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending() (gas: 28879870)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM02_graceExpiryCancelsPendingAndResumesAdds() (gas: 28879892)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM03_newManifestReplacesThePendingSlot() (gas: 28879915)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM04_addsPausedWhilePending() (gas: 28879915)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM05_addsPausedWhileQuarantined() (gas: 28879872)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM06_exitOnlyBlocksSwapsAndAdds() (gas: 28879894)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM07_quarantinedBlocksSwapsEvenWhenLiveEqualsActive() (gas: 28879914)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM08_isQuarantinedTrueOnlyForQuarantinedAndExitOnly() (gas: 28879913)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM09_pokeQuarantinesOnUnannouncedDrift() (gas: 28879871)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM10_pokeIsFailFrozenOnBadEns() (gas: 28879916)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined() (gas: 28879892)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() (gas: 28879936)
+
+Encountered 9 failing tests in test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4() (gas: 30822811)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S2_dotForgedAdminRevertsControlDriftF1() (gas: 28879882)
+[FAIL: M3: BreakwaterHook not implemented] test_M3_S6_snapshotModeRunsWithEnsAbsent() (gas: 25176249)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded() (gas: 28879904)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S3b_unusedAllowanceIsNotBanked() (gas: 28879858)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed() (gas: 28879860)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S5a_flipFlopRestartsTheNoticeClock() (gas: 28879924)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S5b_heartbeatLapseRestartsTheNoticeClock() (gas: 28879859)
+[FAIL: M3: BreakwaterHook not implemented] test_M4_S6b_snapshotDriftQuarantinesThenExitOnly() (gas: 25176249)
+
+Encountered 1 failing test in test/pending/invariant/BreakwaterInvariants.t.sol:BreakwaterInvariantsPendingTest
+[FAIL: M3: BreakwaterHook not implemented] setUp() (gas: 0)
+
+Encountered a total of 53 failing tests, 66 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 53 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

@@ -1,0 +1,197 @@
+Compiling 3 files with Solc 0.8.26
+Solc 0.8.26 finished in 4.06s
+Compiler run successful!
+
+Ran 4 tests for test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+[PASS] test_M3_A2_hookNeverCalledDuringRemovalActive() (gas: 30591366)
+[PASS] test_M3_A3_pausedTokenClearPathRecoversPairedAsset() (gas: 32048367)
+[PASS] test_M4_A1_removalWorksInEveryState() (gas: 32850507)
+[PASS] test_M4_A2b_hookNeverCalledDuringRemovalExitOnly() (gas: 30892483)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 38.79ms (29.64ms CPU time)
+
+Ran 12 tests for test/pending/hook/HookConstructor.t.sol:HookConstructorPendingTest
+[PASS] test_M3_CT01_qBelowTPlus2PRevertsInvalidSpec() (gas: 26699162)
+[PASS] test_M3_CT02_codehashMismatchRevertsUnreadableUpgradePath() (gas: 26702546)
+[PASS] test_M3_CT02b_u2ProxyIsRefusedAtDeploy() (gas: 28044584)
+[PASS] test_M3_CT03_managedWithoutManifestRevertsManifestMalformed() (gas: 29546281)
+[PASS] test_M3_CT04_managedWithUnparseableManifestRevertsManifestMalformed() (gas: 29704851)
+[PASS] test_M3_CT05_managedWithForeignSpecHashRevertsSpecMismatch() (gas: 29746688)
+[PASS] test_M3_CT06_managedWithNonLiveSwapHashRevertsSpecMismatch() (gas: 29808431)
+[PASS] test_M3_CT07_managedWithMatchingManifestDeploysActive() (gas: 30004457)
+[PASS] test_M3_CT07b_u2ManagedIsRefusedAtDeploy() (gas: 31003224)
+[PASS] test_M3_CT08_zeroNoticeOrHeartbeatRevertsInvalidSpec() (gas: 26154230)
+[PASS] test_M3_CT09_u2ZeroAuxRevertsInvalidSpec() (gas: 27866402)
+[PASS] test_M3_CT10_zeroTokenPinRevertsInvalidSpec() (gas: 25957153)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 49.96ms (40.77ms CPU time)
+
+Ran 9 tests for test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+[PASS] test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4() (gas: 31003231)
+[PASS] test_M3_S2_dotForgedAdminRevertsControlDriftF1() (gas: 30938115)
+[PASS] test_M3_S6_snapshotModeRunsWithEnsAbsent() (gas: 26552732)
+[PASS] test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded() (gas: 30644874)
+[PASS] test_M4_S3b_unusedAllowanceIsNotBanked() (gas: 30402110)
+[PASS] test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed() (gas: 31201112)
+[PASS] test_M4_S5a_flipFlopRestartsTheNoticeClock() (gas: 31899980)
+[PASS] test_M4_S5b_heartbeatLapseRestartsTheNoticeClock() (gas: 31233375)
+[PASS] test_M4_S6b_snapshotDriftQuarantinesThenExitOnly() (gas: 26456856)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 60.19ms (51.00ms CPU time)
+
+Ran 15 tests for test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+[PASS] test_M3_U0_codeReplacedAfterPinningRevertsControlDrift4() (gas: 1793102)
+[PASS] test_M3_U0_pinnedCodehashMismatchRevertsControlDrift4() (gas: 19973)
+[PASS] test_M3_U0_readIsKeccakOfTokenCodehash() (gas: 16473)
+[PASS] test_M3_U2_changeProxyAdminMakesF4Unreadable() (gas: 60305)
+[PASS] test_M3_U2_proxyAdminOwnershipTransferChangesF4() (gas: 54139)
+[PASS] test_M3_U2_proxyAdminUpgradeChangesF4() (gas: 89116)
+[PASS] test_M3_U2_proxyCodeReplacedRevertsControlDrift4() (gas: 29109)
+[PASS] test_M3_U2_readMatchesTheSpecTuple() (gas: 49545)
+[PASS] test_M3_U2_tokenCodehashIsCheckedFirst() (gas: 21352)
+[PASS] test_M3_U_assertReadableAcceptsU0AndU2() (gas: 334560)
+[PASS] test_M3_U_assertReadableRefusesAProxyAdminThatDoesNotAdministerTheToken() (gas: 589093)
+[PASS] test_M3_U_assertReadableRefusesEveryNonMvpClass() (gas: 75591)
+[PASS] test_M3_U_assertReadableRefusesProxyAdminCodehashMismatch() (gas: 21388)
+[PASS] test_M3_U_assertReadableRefusesTokenCodehashMismatch() (gas: 38329)
+[PASS] test_M3_U_assertReadableRefusesUupsToken() (gas: 21194)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 1.82ms (1.11ms CPU time)
+
+Ran 6 tests for test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[PASS] test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending() (gas: 31642510)
+[FAIL: NoticeNotElapsed(250)] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 31642504)
+[PASS] test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing() (gas: 33268886)
+[PASS] test_M4_R4_liveDiffersFromPendingRevertsLiveNotPending() (gas: 32101702)
+[PASS] test_M4_R5_noPokeAfterQThenReopenReverts() (gas: 32353825)
+[FAIL: Error != expected error: NoticeNotElapsed(250) != ManifestNotConfirmed()] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 31962178)
+Suite result: FAILED. 4 passed; 2 failed; 0 skipped; finished in 62.81ms (53.63ms CPU time)
+
+Ran 24 tests for test/pending/unit/BoundedCall.t.sol:BoundedCallPendingTest
+[PASS] testFuzz_M3_B3_revertCarriesTheFieldId(uint8) (runs: 1000, μ: 19152, ~: 19152)
+[PASS] testFuzz_M3_B_tryReadNeverRevertsAndRespectsMaxRet(bytes,uint16) (runs: 1000, μ: 20811, ~: 21913)
+[PASS] test_M3_B1_callerKeepsAtLeast63of64OfItsGas() (gas: 47424)
+[PASS] test_M3_B1_loopingGetterRevertsFieldUnreadable() (gas: 48698)
+[PASS] test_M3_B1_tryReadOnLoopKeeps63of64AndDoesNotRevert() (gas: 44479)
+[PASS] test_M3_B2_oneMegabyteReturnRevertsFieldUnreadable() (gas: 2214427)
+[PASS] test_M3_B2_oversizedReturnIsNotCopied() (gas: 2213134)
+[PASS] test_M3_B2_returnOfExactlyMaxRetIsReturnedVerbatim() (gas: 141328)
+[PASS] test_M3_B2_returnOfMaxRetPlusOneRevertsFieldUnreadable() (gas: 141596)
+[PASS] test_M3_B3_revertDataBombIsBoundedAndNotCopied() (gas: 2210179)
+[PASS] test_M3_B3_revertingGetterRevertsFieldUnreadable() (gas: 19027)
+[PASS] test_M3_B4_cleanAddressDecodes() (gas: 14628)
+[PASS] test_M3_B4_codelessTargetIsFieldUnreadableForAddress() (gas: 15954)
+[PASS] test_M3_B4_dirtyAddressBit160RevertsFieldUnreadable() (gas: 17672)
+[PASS] test_M3_B4_dirtyAddressTopByteRevertsFieldUnreadable() (gas: 17663)
+[PASS] test_M3_B_gasCapIsTheParameterNotAConstant() (gas: 109259)
+[PASS] test_M3_B_getterThatWritesStateIsFieldUnreadable() (gas: 46585)
+[PASS] test_M3_B_readBoolRejectsNonCanonicalWord() (gas: 17563)
+[PASS] test_M3_B_readReturnsExactlyTheReturndata() (gas: 18530)
+[PASS] test_M3_B_readUintAndReadBoolDecode() (gas: 38649)
+[PASS] test_M3_B_readWordRejectsShortAndLongReturns() (gas: 78390)
+[PASS] test_M3_B_tryReadNeverRevertsOnHostileGetters() (gas: 2440200)
+[PASS] test_M3_B_tryReadOnCodelessTargetIsOkAndEmpty() (gas: 15983)
+[PASS] test_M3_B_tryReadReturnsDataOnSuccess() (gas: 18458)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 72.54ms (61.04ms CPU time)
+
+Ran 7 tests for test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+[PASS] test_M3_D1_resolverRevertsSwapOutputUnchanged() (gas: 30652394)
+[PASS] test_M3_D2_malformedRecordSwapOutputUnchanged() (gas: 30661014)
+[PASS] test_M3_D3_poisonedEnsActiveSwapsSucceed() (gas: 30767681)
+[PASS] test_M3_D4_noEnsCallDuringSwaps() (gas: 30599688)
+[PASS] test_M4_D5_maturedUnpromotedPendingRevertsPromotionRequired() (gas: 31521939)
+[PASS] test_M4_D6_permissionlessPokePromotesAfterEnsReread() (gas: 31846311)
+[PASS] test_M4_D7_nextSwapFollowsTheNewActiveState() (gas: 32099400)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 149.66ms (53.62ms CPU time)
+
+Ran 16 tests for test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+[PASS] test_M3_SM13_wrongFeeRevertsSpecMismatch() (gas: 29930964)
+[PASS] test_M3_SM14_secondPoolRevertsSpecMismatch() (gas: 30272761)
+[PASS] test_M3_SM15_poolWithoutTheTokenRevertsSpecMismatch() (gas: 31324558)
+[PASS] test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags() (gas: 30240245)
+[PASS] test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending() (gas: 32367547)
+[PASS] test_M4_SM02_graceExpiryCancelsPendingAndResumesAdds() (gas: 32166636)
+[PASS] test_M4_SM03_newManifestReplacesThePendingSlot() (gas: 31255290)
+[PASS] test_M4_SM04_addsPausedWhilePending() (gas: 30992379)
+[PASS] test_M4_SM05_addsPausedWhileQuarantined() (gas: 30681807)
+[PASS] test_M4_SM06_exitOnlyBlocksSwapsAndAdds() (gas: 30877678)
+[PASS] test_M4_SM07_quarantinedBlocksSwapsEvenWhenLiveEqualsActive() (gas: 30875746)
+[PASS] test_M4_SM08_isQuarantinedTrueOnlyForQuarantinedAndExitOnly() (gas: 31237711)
+[PASS] test_M4_SM09_pokeQuarantinesOnUnannouncedDrift() (gas: 30682194)
+[PASS] test_M4_SM10_pokeIsFailFrozenOnBadEns() (gas: 31714744)
+[PASS] test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined() (gas: 30821954)
+[PASS] test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines() (gas: 31495499)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 149.68ms (109.31ms CPU time)
+
+Ran 27 tests for test/pending/unit/ManifestReader.t.sol:ManifestReaderPendingTest
+[PASS] testFuzz_M3_MR23_anySingleInvalidCharIsNotOk(uint8,bytes1) (runs: 1000, μ: 242548, ~: 259401)
+[PASS] testFuzz_M3_MR27_neverRevertsOnArbitraryResolverReturndata(bytes) (runs: 1000, μ: 201112, ~: 190717)
+[PASS] test_M3_MR01_validManifestParsesToTheThreeHashes() (gas: 179774)
+[PASS] test_M3_MR02_leadingZerosAndEveryHexDigitParse() (gas: 301251)
+[PASS] test_M3_MR03_valueWrittenInTheSameBlockIsRead() (gas: 460810)
+[PASS] test_M3_MR04_resolverNeedingMoreThanGetterGasIsRead() (gas: 281978)
+[PASS] test_M3_MR05_expiredParentNameIsNotOk() (gas: 94358)
+[PASS] test_M3_MR06_expiredNameIsNotOk() (gas: 104968)
+[PASS] test_M3_MR07_missingResolverIsNotOk() (gas: 85225)
+[PASS] test_M3_MR08_resolverRevertIsNotOk() (gas: 112754)
+[PASS] test_M3_MR09_offchainLookupIsNotOk() (gas: 113975)
+[PASS] test_M3_MR10_registryRevertIsNotOk() (gas: 90875)
+[PASS] test_M3_MR11_zeroOrCodelessRootIsNotOk() (gas: 51358)
+[PASS] test_M3_MR12_poisonedEnsContractsAreNotOk() (gas: 335540)
+[PASS] test_M3_MR13_loopingResolverIsNotOkAndBounded() (gas: 229824)
+[PASS] test_M3_MR14_wrongNodeIsNotOk() (gas: 356888)
+[PASS] test_M3_MR15_wrongDnsNameIsNotOk() (gas: 305343)
+[PASS] test_M3_MR16_emptyRecordIsNotOk() (gas: 133966)
+[PASS] test_M3_MR17_length203IsNotOk() (gas: 201792)
+[PASS] test_M3_MR18_length205IsNotOk() (gas: 166842)
+[PASS] test_M3_MR19_uppercaseHexIsNotOk() (gas: 1860429)
+[PASS] test_M3_MR20_uppercase0XPrefixIsNotOk() (gas: 598083)
+[PASS] test_M3_MR21_wrongSeparatorOrPrefixIsNotOk() (gas: 1384857)
+[PASS] test_M3_MR22_nonHexDigitIsNotOk() (gas: 1052614)
+[PASS] test_M3_MR24_rawPlumbingControlAcceptsTheCanonicalEncoding() (gas: 537358)
+[PASS] test_M3_MR25_oversizedReturndataIsNotOk() (gas: 600051)
+[PASS] test_M3_MR26_malformedAbiIsNotOk() (gas: 2021694)
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 99.63ms (184.15ms CPU time)
+
+Ran 1 test for test/pending/invariant/BreakwaterInvariants.t.sol:BreakwaterInvariantsPendingTest
+[PASS]
+BreakwaterInvariantsPendingTest invariants:
+[PASS] invariant_M4_I1_removalNeverBlocked
+[PASS] invariant_M4_I2_noSwapUnlessLiveMatchesActiveOrMaturedPending
+[PASS] invariant_M4_I3_exitOnlyIsAbsorbing
+[PASS] invariant_M4_I4_activationNeverBeforeFirstSeenPlusT
+ BreakwaterInvariantsPendingTest invariants (runs: 256, calls: 16384, reverts: 0)
+
+╭-------------+-----------------+-------+---------+----------╮
+| Contract    | Selector        | Calls | Reverts | Discards |
++============================================================+
+| PoolHandler | addLiquidity    | 1505  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | grantMinter     | 1498  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | mint            | 1487  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | poke            | 1480  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | publish         | 1473  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | removeLiquidity | 2974  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | reopen          | 1490  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | revokeMinter    | 1546  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | swap            | 1451  | 0       | 0        |
+|-------------+-----------------+-------+---------+----------|
+| PoolHandler | warp            | 1480  | 0       | 0        |
+╰-------------+-----------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.47s (2.45s CPU time)
+
+Ran 10 test suites in 2.49s (3.16s CPU time): 119 tests passed, 2 failed, 0 skipped (121 total tests)
+
+Failing tests:
+Encountered 2 failing tests in test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+[FAIL: NoticeNotElapsed(250)] test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed() (gas: 31642504)
+[FAIL: Error != expected error: NoticeNotElapsed(250) != ManifestNotConfirmed()] test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies() (gas: 31962178)
+
+Encountered a total of 2 failing tests, 119 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 2 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger
