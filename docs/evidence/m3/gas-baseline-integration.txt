@@ -1,0 +1,14 @@
+No files changed, compilation skipped
+
+Ran 8 tests for test/integration/ReplayDOT.t.sol:ReplayDOTTest
+[PASS] test_attack_hooklessPoolIsDrained() (gas: 561537)
+[PASS] test_attack_protectedPoolRevertsControlDriftOnAdminSet() (gas: 624917)
+[PASS] test_attack_protectedPoolWithEpochReportsTheLowestField_F0() (gas: 538328)
+[PASS] test_control_smallSwapsSucceedOnEveryPool() (gas: 1146934)
+[PASS] test_lpExit_stillWorksAfterTheRevertedAttack() (gas: 535445)
+[PASS] test_replay1b_epochOnlyCatchesTheRestore() (gas: 1112905)
+[PASS] test_replay1b_withoutEpochOnlyTheF7CapBoundsIt() (gas: 722444)
+[PASS] test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook() (gas: 172937)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 13.38ms (12.73ms CPU time)
+
+Ran 1 test suite in 13.96ms (13.38ms CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)
