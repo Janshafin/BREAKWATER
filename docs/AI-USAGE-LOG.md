@@ -286,6 +286,89 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - No keys, deployments or transactions. No git operations. No new third-party dependencies.
 - No team approval claimed. The log-line shapes and the `unverifiableDiff` mapping remain PROPOSED.
 
+### 2026-12-04 — ReplayDOT, local twin pools (D1; Claude Sonnet 5.5, unblocked with Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), single session, no sub-agents. Branch `d1/replay-dot` from main at 91f3f50.
+- **Decisions by jan (task prompt):** local tests only; follow Plan v3 for the router (the attacker takes the router address and no `PoolSwapTest` source is copied, noted for the PR); ReplayDOT must be a plain U0 token; if the C1 walk refuses it, stop and report and do not weaken the walk; no change to the hook, interfaces, `FieldIds`, vectors, schemas, ABI or existing test expectations.
+- **Generated:** `contracts/src/replay/{MockUSD,ReplayDOT,FlawedGateway,ReplayDOTAttacker}.sol`, `contracts/config/dot.json`, the `integration` profile in `contracts/foundry.toml`, `contracts/test/integration/ReplayDOT.t.sol` (9 tests), and `docs/evidence/m3/replaydot-blocked.md`.
+- **Verification (raw output in `docs/evidence/m3/replaydot-*.txt`):**
+  - baseline before any edit: default 53/53, pending 121/121, m3 52/52;
+  - `dot.json` passes the TypeScript `validateSpec` in both variants (offline), and the mainnet control fails V13 as expected;
+  - after adding the files: default 53/53, `forge fmt --check` clean;
+  - the integration suite fails in `setUp` with `UnreadableUpgradePath()`: the walk flags a `0xf2` byte inside ReplayDOT's metadata trailer (offset 5124, trailer from 5111). That is the P24 known limit. With `bytecode_hash = "none"` the walk passes (checked by environment override only).
+- **Stopped, as instructed:** no workaround was applied. Options are in `replaydot-blocked.md`.
+- **Also found:** with `HAS_EPOCH` in the spec the hook reports field 0 for the forged grant, not field 1 (lowest differing field). The test uses two protected pools to show both; needs jan's confirmation.
+- **Not covered / not done:** none of the 9 tests has run past `setUp`, so there are no replay numbers; `docs/replays.md` and the PR are not written; no gas CI, salt mining, deployment, key or network call (other than git).
+- **Unblocked (second session, Claude Code with Claude Opus 5.5, single session, no sub-agents).** The lines above are the first session's record, kept as written.
+  - **Merge:** `origin/main` merged into the branch (merge commit `ada5f21`, no rebase). The only conflict was this file (append vs append); both sides were kept. Default 53/53 after the merge (`replaydot-merge-main-default.txt`).
+  - **What was unblocked, and how (Jan's decision 1):** `bytecode_hash = "none"` in `[profile.integration]` only, with a comment on the P24 known limit. The walk, the hook and the token source are unchanged. `docs/replays.md` records that the Sepolia deployment of the replay token must use the same setting.
+  - **Jan's decision 2:** the two-protected-pool reading is confirmed (headline: no-epoch hook, field 1; Replay 1b: HAS_EPOCH hook, field 0).
+  - **Jan's decision 3:** bump the epoch only on an actual role change. This was already the case in `ReplayDOT.sol`, so no code change. The ambiguity in the `IControlEpoch` comment is noted for the PR; the interface is unchanged.
+  - **Results (raw output in `docs/evidence/m3/`):** integration **8 passed, 0 failed** (`replaydot-integration-run.txt`). The suite has 8 tests, not the 9 written above. Then default 53/53, pending 121/121, m3 52/52 (`replaydot-final-*.txt`). No test expectation was edited. The m3 run rewrites `hook-stage2-invariant-coverage.txt`, which was restored from git (not part of this task).
+  - **Written:** `docs/replays.md` ("ReplayDOT (local test)", TESTED (LOCAL)), using numbers from those runs only, and `docs/evidence/m3/replaydot-pr-description.md`.
+  - **Observed:** Replay 1b on the no-epoch pool reverts `VelocityExceeded(cap + 1, cap)` above the cap. At exactly the cap the swap succeeds and takes 8356 bps of the mUSD reserve (P7: bounded, not blocked).
+  - **Not done by the AI:** no deployment, key, fork, RPC, or GitHub API call (git only). PR #6 not merged. No team approval claimed.
+
+## 2026-12-04 — D3 approval of docs/interfaces.md
+- 2026-12-04 — D3 approved docs/interfaces.md after the agreed corrections (PR #3) were merged; the P2/P3 naming and the mvp-ankr-* case names remain with jan. Planning and prompts drafted with Claude (claude.ai chat), reviewed by me.
+
+### 2026-12-05 — Gas CI on the real hook, P18/P19 prototypes, F7 cap versus depth (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d1/gas-ci` from main at ccfdf68.
+- **Decisions by jan (task prompt):** measure the REAL hook with the G7 method; do not change `BreakwaterHook.sol`, interfaces, `FieldIds.sol`, `docs/interfaces.md`, vectors, schemas or ABI; target 105,000 unchanged; P18/P19 only as a test-only prototype copy (ESTIMATE); F7 cap table at 1/2/5/10% of the rDOT reserve without editing `dot.json`; open a PR to main.
+- **Generated:**
+  - `contracts/test/m3/HookGas.t.sol` (one asserting gate test, one log-only matrix, and a test-only ERC-6909 claims router for the "not in pool" path);
+  - `contracts/test/m3/proto/HookP18P19Proto.sol` (copy of the hook, changes marked PROTO) and `contracts/test/m3/HookP18P19Gas.t.sol`;
+  - `contracts/test/integration/ReplayDOTCapDepth.t.sol`;
+  - `docs/gas-report.md` (derived figures in `gas-derived-arithmetic.txt`).
+- **Verification (raw output in `docs/evidence/m3/gas-*.txt`):**
+  - **Baseline:** default 53/53, pending 121/121, m3 52/52, integration 8/8.
+  - **Gate (MEASURED):** worst case at the cap (0+10, descending, not in pool) is 86,566 steady and 89,546 with an F7 write. **PASS ≤ 105,000.**
+  - **Highest measured MVP cell:** HAS_EPOCH, 0+10 descending, F7 write: **92,450**. Within the target, but logged only (not asserted).
+  - **Prototype (ESTIMATE):**
+    - P19: +5,749 steady; 95,296 with an F7 write.
+    - P18: +62 steady.
+    - P18 after a shrink: 102,536; with an F7 write, **105,518 (over)**. The first P18 layout (sorted list) reached 131,964.
+    - Both features, shrunk + F7 write: 111,204.
+  - **F7 cap versus depth:** 98 / 195 / 474 / 906 bps of the mUSD reserve at 1 / 2 / 5 / 10%.
+  - **Final runs:** default 53, pending 121, m3 56 (52 + 4 new), integration 9 (8 + 1 new). Without the new files: m3 52, integration 8.
+  - `forge fmt --check` is clean on the touched files, and `scripts/check-secrets.sh` is clean.
+- **Interpretations (listed in `docs/gas-report.md`):**
+  - The literal "token not in pool" cell cannot be built: the real hook refuses such a pool. It is measured with ERC-6909 claims settlement; not-in-pool minus in-pool is 2,498–2,500, against 2,516 on the stub.
+  - The F7 write is measured as a separate case.
+  - P19 uses a second storage word (the F7 word has no free bits) and counts exact-input sells only.
+- **Found:** CI does not run the m3 profile (where the gas gate lives) or integration. The workflow was not edited.
+- **Not done by the AI:** no deployment, key, fork, RPC or salt mining. The only network calls were git and `gh pr create` (requested). No decision on P18/P19. No change to `BreakwaterHook.sol` or to anything else on the not-approved list. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git each time.
+
+### 2026-12-05 — ReplayGALA, local twin pools (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), single session, no sub-agents. Branch `d1/replay-gala` from main at 9e5ea01.
+- **Decisions by jan (task prompt):**
+  - local tests only;
+  - the compromised key is a minter from the start, no `controlEpoch`, no role change during the attack;
+  - `velocityCap` = 2% of the pool's token reserve (jan's default; jan may change it);
+  - the integration profile keeps `bytecode_hash = "none"`;
+  - no change to the hook, interfaces, `FieldIds`, vectors, schemas, ABI or existing test expectations.
+- **Generated:**
+  - `contracts/src/replay/ReplayGALA.sol` and `ReplayGALAMinter.sol`;
+  - `contracts/config/gala.json`;
+  - `contracts/test/integration/ReplayGALA.t.sol` (7 tests);
+  - the "ReplayGALA (local test)" section of `docs/replays.md`;
+  - `docs/evidence/m3/replaygala-pr-description.md`.
+- **Verification (raw output in `docs/evidence/m3/replaygala-*.txt`):**
+  - **Baseline** (main now includes the gas-ci PR): default 53, pending 121, m3 56, integration 9.
+  - **Integration, ReplayGALA:** 7 passed, 0 failed (`replaygala-integration-run.txt`).
+  - **Final runs:** default 53, pending 121, m3 56 (unchanged); integration 16 (9 + 7 new).
+  - `gala.json` passes `validateSpec` offline (`replaygala-gala-json-validate.txt`), with the mainnet control failing V13 as expected.
+  - `forge fmt --check` is clean on the touched files, and `scripts/check-secrets.sh` is clean.
+- **Seen (TESTED (LOCAL)):**
+  - On the hookless pool, a 5 x cap mint took 906 bps of the mUSD reserve.
+  - On the protected pool it reverted with `VelocityExceeded` (moved = the whole mint, cap = `velocityCap`), not `ControlDrift`, and everything rolled back.
+  - A mint of exactly the cap succeeded (195 bps): bounded, not blocked, not described as caught.
+  - After the window it succeeded again (191 bps; 383 bps over the two windows).
+  - LP exit worked, and the hook was not called.
+- **Not covered:** Sepolia, deployment, transaction hashes, salt mining, gas CI, `poke`/`reopen` after the F7 trip, other caps or depths, exact-output swaps. No network call other than git. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git.
+
 ### 2026-12-04 — Steps 3–4: fake values, types and labels (Claude Opus 5.5)
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.

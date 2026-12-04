@@ -1,0 +1,14 @@
+# Conversions used in docs/replays.md (ReplayGALA): raw values from replaygala-integration-run.txt, python integer/decimal arithmetic
+rGALA reserve before: 196097858423690397085633 = 196,097.86 rGALA
+mUSD reserve before: 987262184075 = 987,262.18 mUSD
+velocityCap: 3921957168473807941712 = 3,921.96 rGALA
+cap * 100 / reserve: 2.0 % (integer check 2%)
+5 x cap (minted above cap): 19609785842369039708560 = 19,609.79 rGALA
+hookless rGALA reserve after: 215648814908532329675065 = 215,648.81
+hookless mUSD reserve after: 897755918956 = 897,755.92
+mUSD taken above cap: 89506265119 = 89,506.27
+mUSD taken exactly cap, window 1: 19301143155 = 19,301.14
+mUSD taken exactly cap, window 2: 18560933142 = 18,560.93
+window1 + window2 raw: 37862076297 = 37,862.08
+second mint same window: moved 7843914336947615883424 = 2 x cap? True
+window2 / window1 (mUSD): 0.9616

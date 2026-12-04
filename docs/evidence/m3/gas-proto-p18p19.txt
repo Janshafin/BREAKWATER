@@ -1,0 +1,84 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 551.19ms
+Compiler run successful!
+
+Ran 2 tests for test/m3/HookP18P19Gas.t.sol:HookP18P19GasTest
+[PASS] test_proto_p18_shrinkIsDriftOnTheRealHookOnly() (gas: 543264)
+[PASS] test_proto_p18p19_worstCaseAtCap_logOnly() (gas: 8192188)
+Logs:
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121211
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 207777
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 86566
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121211
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 210757
+  GAS|REAL|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 89546
+  PROTO|REAL steady|OVERHEAD 86566
+  PROTO|REAL steady|minus REAL steady 0
+  PROTO|REAL steady|headroom to 105,000 18434
+  PROTO|REAL F7 write|OVERHEAD 89546
+  PROTO|REAL F7 write|minus REAL steady 2980
+  PROTO|REAL F7 write|headroom to 105,000 15454
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121216
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 207855
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 86639
+  PROTO|PROTO-off steady (copy drift)|OVERHEAD 86639
+  PROTO|PROTO-off steady (copy drift)|minus REAL steady 73
+  PROTO|PROTO-off steady (copy drift)|headroom to 105,000 18361
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121224
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 210844
+  GAS|PROTO-off|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 89620
+  PROTO|PROTO-off F7 write (copy drift)|OVERHEAD 89620
+  PROTO|PROTO-off F7 write (copy drift)|minus REAL steady 3054
+  PROTO|PROTO-off F7 write (copy drift)|headroom to 105,000 15380
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121223
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 207851
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 86628
+  PROTO|P18 steady (no shrink)|OVERHEAD 86628
+  PROTO|P18 steady (no shrink)|minus REAL steady 62
+  PROTO|P18 steady (no shrink)|headroom to 105,000 18372
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121233
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 213548
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 92315
+  PROTO|P19 steady|OVERHEAD 92315
+  PROTO|P19 steady|minus REAL steady 5749
+  PROTO|P19 steady|headroom to 105,000 12685
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121237
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 216533
+  GAS|PROTO-P19|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 95296
+  PROTO|P19 F7 write|OVERHEAD 95296
+  PROTO|P19 F7 write|minus REAL steady 8730
+  PROTO|P19 F7 write|headroom to 105,000 9704
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121235
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 213550
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 92315
+  PROTO|P18+P19 steady|OVERHEAD 92315
+  PROTO|P18+P19 steady|minus REAL steady 5749
+  PROTO|P18+P19 steady|headroom to 105,000 12685
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121239
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 216535
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 95296
+  PROTO|P18+P19 F7 write|OVERHEAD 95296
+  PROTO|P18+P19 F7 write|minus REAL steady 8730
+  PROTO|P18+P19 F7 write|headroom to 105,000 9704
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121243
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 223779
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 102536
+  PROTO|P18 shrunk (9 of 10 pinned)|OVERHEAD 102536
+  PROTO|P18 shrunk (9 of 10 pinned)|minus REAL steady 15970
+  PROTO|P18 shrunk (9 of 10 pinned)|headroom to 105,000 2464
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121247
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 226765
+  GAS|PROTO-P18|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 105518
+  PROTO|P18 shrunk + F7 write|OVERHEAD 105518
+  PROTO|P18 shrunk + F7 write|minus REAL steady 18952
+  PROTO|P18 shrunk + F7 write|headroom to 105,000 -518
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121251
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 232455
+  GAS|PROTO-P18+P19|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 111204
+  PROTO|P18+P19 shrunk + F7 write|OVERHEAD 111204
+  PROTO|P18+P19 shrunk + F7 write|minus REAL steady 24638
+  PROTO|P18+P19 shrunk + F7 write|headroom to 105,000 -6204
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 36.80ms (12.36ms CPU time)
+
+Ran 1 test suite in 42.80ms (36.80ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

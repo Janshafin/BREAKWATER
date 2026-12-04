@@ -1,0 +1,106 @@
+No files changed, compilation skipped
+
+Ran 2 tests for test/m3/HookGas.t.sol:HookGasTest
+[PASS] test_gas_matrix_logOnly() (gas: 17966148)
+Logs:
+  GAS|ascending|members=1+2|path=in-pool|f7write=0|twin 141211
+  GAS|ascending|members=1+2|path=in-pool|f7write=0|hooked 177258
+  GAS|ascending|members=1+2|path=in-pool|f7write=0|OVERHEAD 36047
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=0|twin 121211
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=0|hooked 159757
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=0|OVERHEAD 38546
+  GAS|ascending|members=1+2|not-in-pool minus in-pool 2499
+  GAS|ascending|members=1+2|path=in-pool|f7write=1|twin 141221
+  GAS|ascending|members=1+2|path=in-pool|f7write=1|hooked 180248
+  GAS|ascending|members=1+2|path=in-pool|f7write=1|OVERHEAD 39027
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=1|twin 121218
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=1|hooked 162746
+  GAS|ascending|members=1+2|path=not-in-pool(claims)|f7write=1|OVERHEAD 41528
+  GAS|ascending|members=1+8|path=in-pool|f7write=0|twin 141231
+  GAS|ascending|members=1+8|path=in-pool|f7write=0|hooked 201401
+  GAS|ascending|members=1+8|path=in-pool|f7write=0|OVERHEAD 60170
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=0|twin 121224
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=0|hooked 183893
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=0|OVERHEAD 62669
+  GAS|ascending|members=1+8|not-in-pool minus in-pool 2499
+  GAS|ascending|members=1+8|path=in-pool|f7write=1|twin 141244
+  GAS|ascending|members=1+8|path=in-pool|f7write=1|hooked 204394
+  GAS|ascending|members=1+8|path=in-pool|f7write=1|OVERHEAD 63150
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=1|twin 121231
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=1|hooked 186881
+  GAS|ascending|members=1+8|path=not-in-pool(claims)|f7write=1|OVERHEAD 65650
+  GAS|ascending|members=2+8|path=in-pool|f7write=0|twin 141243
+  GAS|ascending|members=2+8|path=in-pool|f7write=0|hooked 205422
+  GAS|ascending|members=2+8|path=in-pool|f7write=0|OVERHEAD 64179
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=0|twin 121225
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=0|hooked 187904
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=0|OVERHEAD 66679
+  GAS|ascending|members=2+8|not-in-pool minus in-pool 2500
+  GAS|ascending|members=2+8|path=in-pool|f7write=1|twin 141262
+  GAS|ascending|members=2+8|path=in-pool|f7write=1|hooked 208422
+  GAS|ascending|members=2+8|path=in-pool|f7write=1|OVERHEAD 67160
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=1|twin 121240
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=1|hooked 190899
+  GAS|ascending|members=2+8|path=not-in-pool(claims)|f7write=1|OVERHEAD 69659
+  GAS|ascending|members=0+10|path=in-pool|f7write=0|twin 141277
+  GAS|ascending|members=0+10|path=in-pool|f7write=0|hooked 205535
+  GAS|ascending|members=0+10|path=in-pool|f7write=0|OVERHEAD 64258
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121250
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 188007
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 66757
+  GAS|ascending|members=0+10|not-in-pool minus in-pool 2499
+  GAS|ascending|members=0+10|path=in-pool|f7write=1|twin 141289
+  GAS|ascending|members=0+10|path=in-pool|f7write=1|hooked 208528
+  GAS|ascending|members=0+10|path=in-pool|f7write=1|OVERHEAD 67239
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121257
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 190995
+  GAS|ascending|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 69738
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=0|twin 141310
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=0|hooked 225376
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=0|OVERHEAD 84066
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121263
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 207829
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 86566
+  GAS|DESCENDING|members=0+10|not-in-pool minus in-pool 2500
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=1|twin 141313
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=1|hooked 228360
+  GAS|DESCENDING|members=0+10|path=in-pool|f7write=1|OVERHEAD 87047
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121270
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 210817
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 89547
+  GAS|DESCENDING|members=10+0|path=in-pool|f7write=0|twin 147194
+  GAS|DESCENDING|members=10+0|path=in-pool|f7write=0|hooked 231261
+  GAS|DESCENDING|members=10+0|path=in-pool|f7write=0|OVERHEAD 84067
+  GAS|DESCENDING|members=10+0|path=not-in-pool(claims)|f7write=0|twin 127157
+  GAS|DESCENDING|members=10+0|path=not-in-pool(claims)|f7write=0|hooked 213722
+  GAS|DESCENDING|members=10+0|path=not-in-pool(claims)|f7write=0|OVERHEAD 86565
+  GAS|DESCENDING|members=10+0|not-in-pool minus in-pool 2498
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=0|twin 141335
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=0|hooked 228305
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=0|OVERHEAD 86970
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121284
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 210753
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 89469
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|not-in-pool minus in-pool 2499
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=1|twin 141348
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=1|hooked 231299
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=in-pool|f7write=1|OVERHEAD 89951
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121291
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 213741
+  GAS|DESCENDING+HAS_EPOCH|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 92450
+
+[PASS] test_gas_worstCaseAtCap_notInPool_within105k() (gas: 1368271)
+Logs:
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|twin 121211
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|hooked 207777
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=0|OVERHEAD 86566
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|twin 121211
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|hooked 210757
+  GAS|DESCENDING|members=0+10|path=not-in-pool(claims)|f7write=1|OVERHEAD 89546
+  GAS|GATE|worst case at the cap, not in pool, steady|OVERHEAD 86566
+  GAS|GATE|worst case at the cap, not in pool, F7 write|OVERHEAD 89546
+  GAS|GATE|target 105000
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 33.36ms (17.71ms CPU time)
+
+Ran 1 test suite in 33.99ms (33.36ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
