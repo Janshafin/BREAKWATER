@@ -109,7 +109,7 @@ These runs used mints of cap + 1 and of exactly the cap. The 5,000,000 rDOT head
 - **Mint of exactly the cap (1,000,000 rDOT): the swap succeeded.**
   - The attacker received **824995527879 raw mUSD (≈824,995.53 mUSD)**. That is 8356 basis points of the 987262184075 reserve, computed from those two numbers.
   - This is the documented limit (P7, `docs/interfaces.md` section 11): without HAS_EPOCH, restore-before-swap is **bounded by the F7 cap, not blocked**.
-  - With this pool's depth, the cap still allows most of the mUSD to be taken. The cap must be sized against pool depth; see open questions.
+  - With this pool's depth, the cap still allows most of the mUSD to be taken. See open question 1.
 
 **6. LP exit after the reverted attack** (`test_lpExit_stillWorksAfterTheRevertedAttack`).
 
@@ -122,6 +122,11 @@ These runs used mints of cap + 1 and of exactly the cap. The 5,000,000 rDOT head
 
 - **Test count.** The suite has 8 tests, not 9 as earlier notes said. The file has eight `test_` functions, and forge ran eight.
 - **Reserve arithmetic.** On the hookless pool the mUSD reserve fell by 949895586244 raw against a payout of 949895586242 (rounding of the position-reserve view). The rDOT reserve rose by 4,984,999.999… rDOT: the 5,000,000 minted less the 0.3% fee, which stays outside the position reserves.
+
+### Open questions (for Jan)
+
+1. **F7 cap against pool depth.** Without HAS_EPOCH, a restore-before-swap mint of exactly the cap (1,000,000 rDOT) took 8356 bps of this pool's mUSD. Should the demo cap, or deploy guidance, size `velocityCap` against pool depth?
+2. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
 
 ### Not covered
 
