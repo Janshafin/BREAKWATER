@@ -283,3 +283,6 @@ The user answered these when asked (2026-12-03):
 ### Not done by the AI
 - No keys, deployments or transactions. No git operations. No new third-party dependencies.
 - No team approval claimed. The log-line shapes and the `unverifiableDiff` mapping remain PROPOSED.
+
+## 2026-12-04 — D3 approval of docs/interfaces.md
+- 2026-12-04 — D3 approved docs/interfaces.md after the agreed corrections (PR #3) were merged; the P2/P3 naming and the mvp-ankr-* case names remain with jan. Planning and prompts drafted with Claude (claude.ai chat), reviewed by me.
