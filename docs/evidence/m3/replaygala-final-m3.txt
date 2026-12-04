@@ -1,0 +1,152 @@
+Compiling 9 files with Solc 0.8.26
+Solc 0.8.26 finished in 24.67s
+Compiler run successful!
+
+Ran 2 tests for test/m3/HookP18P19Gas.t.sol:HookP18P19GasTest
+[PASS] test_proto_p18_shrinkIsDriftOnTheRealHookOnly() (gas: 543264)
+[PASS] test_proto_p18p19_worstCaseAtCap_logOnly() (gas: 8192188)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 75.42ms (28.91ms CPU time)
+
+Ran 2 tests for test/m3/HookGas.t.sol:HookGasTest
+[PASS] test_gas_matrix_logOnly() (gas: 17966148)
+[PASS] test_gas_worstCaseAtCap_notInPool_within105k() (gas: 1368271)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 114.96ms (46.11ms CPU time)
+
+Ran 27 tests for test/m3/HookStage1.t.sol:HookStage1Test
+[PASS] test_C1_delegatecallInCodeIsRefused_pushDataIsSkipped() (gas: 26379099)
+[PASS] test_C1_eip7702DelegationDesignatorIsRefused() (gas: 25983844)
+[PASS] test_C1_knownLimit_honestTokenWithF4InTrailerIsRefused() (gas: 26245991)
+[PASS] test_C1_tokenWithoutCodeIsRefused() (gas: 25982689)
+[PASS] test_C2_classesU1U3U4RevertUnreadableUpgradePath_class5IsInvalidSpec() (gas: 26531024)
+[PASS] test_C3_elevenAdminsAreUnsupportedToken() (gas: 27356093)
+[PASS] test_C3_elevenMembersInTotalAreUnsupportedToken() (gas: 27255780)
+[PASS] test_C3_tenMembersInTotalDeploy_elevenAreUnsupportedToken() (gas: 27393979)
+[PASS] test_C4_maskedF2WithALiveMinterIsUnsupportedToken() (gas: 26296702)
+[PASS] test_C5_ensNodeMustBeTheNamehashOfTheLabels() (gas: 30036947)
+[PASS] test_C6_moreThanThreeLabelsIsInvalidSpec() (gas: 29085950)
+[PASS] test_C7_supplyAtTwoPow127IsFieldUnreadable7AtDeploy() (gas: 26389610)
+[PASS] test_C7_supplyAtTwoPow127IsFieldUnreadable7AtSwap() (gas: 30400669)
+[PASS] test_F0_epochTokenIsReadAndChangesTheSwapHash() (gas: 28076576)
+[PASS] test_F0_tokenWithoutTheGetterIsFieldUnreadable0() (gas: 26317682)
+[PASS] test_F4_codeChangeRevertsControlDriftWithFieldHashes() (gas: 30521563)
+[PASS] test_F7_swapWithoutSupplyMovementDoesNotWriteTheBucket() (gas: 30418765)
+[PASS] test_P13_adminSetAboveCapIsField1() (gas: 31360940)
+[PASS] test_P13_swapTimeRoleCap() (gas: 31561930)
+[PASS] test_V13_floorFollowsBlockChainidNotSpecChainId() (gas: 26848502)
+[PASS] test_V13_mainnetFloorsApply() (gas: 27056173)
+[PASS] test_V13_sepoliaAndLocalFloorIs60Seconds() (gas: 27531588)
+[PASS] test_V14_velocityCapAtTwoPow96IsInvalidSpec() (gas: 26699642)
+[PASS] test_cutParametersAreInvalidSpec() (gas: 26711618)
+[PASS] test_modeBindingsV8() (gas: 29224589)
+[PASS] test_nonMvpFieldMaskBitsAreUnsupportedToken() (gas: 26018252)
+[PASS] test_views_afterDeploy() (gas: 26187925)
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 2.37s (190.33ms CPU time)
+
+Ran 12 tests for test/m3/HookStage2.t.sol:HookStage2Test
+[PASS] testFuzz_pokeNeverRevertsOnArbitraryResolverReturndata(bytes) (runs: 1000, μ: 30519397, ~: 30511650)
+[PASS] test_F7_noReconfirmationEndsInExitOnlyAndRemovalWorks() (gas: 31079122)
+[PASS] test_F7_pokeWithinCapKeepsActive() (gas: 30826084)
+[PASS] test_F7c_hasEpoch_epochBumpIsDriftOnField0() (gas: 32606946)
+[PASS] test_F7c_hasEpoch_overCapMintQuarantinesThenReopensAfterReconfirmation() (gas: 34250890)
+[PASS] test_HK3_quarantinedPokeAfterGapKeepsFirstSeen_reopenNeedsFreshHeartbeat() (gas: 31883627)
+[PASS] test_events_everyHookEventCarriesTheCallerAsIndexedTopic() (gas: 34251371)
+[PASS] test_poke_graceDoesNotExpireAPendingThatIsLive() (gas: 31573231)
+[PASS] test_poke_graceExpiryFiresEvenWhenEnsIsUnreadable() (gas: 31106377)
+[PASS] test_poke_unreadableFieldQuarantinesWithZeroLive() (gas: 32115041)
+[PASS] test_reopen_checkOrder() (gas: 30670744)
+[PASS] test_reopen_failureLeavesTheStateUntouched() (gas: 31776067)
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 3.70s (3.83s CPU time)
+
+Ran 11 tests for test/m3/LeakyBucket.t.sol:LeakyBucketTest
+[PASS] testFuzz_acceptedIncreaseIsRateBounded(uint256,uint256,uint256[6]) (runs: 1000, μ: 59023, ~: 59031)
+[PASS] testFuzz_burnLowersCheckpointOnly(uint256,uint256,uint256,uint256) (runs: 1000, μ: 21313, ~: 21109)
+[PASS] testFuzz_capAtOrAboveTwoPow96IsInvalidSpec(uint256) (runs: 1000, μ: 12445, ~: 12762)
+[PASS] testFuzz_freshBucketAcceptsExactlyCapAtAnyTime(uint256,uint256,uint256,uint256,uint32,uint32) (runs: 1000, μ: 16281, ~: 16417)
+[PASS] testFuzz_fullBucketDrainsInOneWindow(uint256,uint256) (runs: 1000, μ: 10145, ~: 10146)
+[PASS] testFuzz_initPacksCheckpointAndEmptyLevel(uint256,uint32) (runs: 1000, μ: 4435, ~: 4230)
+[PASS] testFuzz_noMovementOnEmptyBucketKeepsTheWord(uint256,uint256,uint256,uint32) (runs: 1000, μ: 12207, ~: 11987)
+[PASS] testFuzz_partialLeakIsLinear(uint256,uint256,uint256,uint32) (runs: 1000, μ: 13248, ~: 13447)
+[PASS] testFuzz_supplyAtOrAboveTwoPow127IsFieldUnreadable7(uint256,uint256,uint256) (runs: 1000, μ: 29529, ~: 29635)
+[PASS] test_timestampWrapAcross2Pow32() (gas: 1812)
+[PASS] test_zeroCapRefusesAnyMint() (gas: 1234)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 3.70s (6.17s CPU time)
+
+Ran 1 test for test/pending/invariant/BreakwaterInvariants.t.sol:BreakwaterInvariantsPendingTest
+[PASS]
+BreakwaterInvariantsPendingTest invariants:
+[PASS] invariant_M4_I1_removalNeverBlocked
+[PASS] invariant_M4_I2_noSwapUnlessLiveMatchesActiveOrMaturedPending
+[PASS] invariant_M4_I3_exitOnlyIsAbsorbing
+[PASS] invariant_M4_I4_activationNeverBeforeFirstSeenPlusT
+ BreakwaterInvariantsPendingTest invariants (runs: 256, calls: 16384, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| PoolHandler | addLiquidity      | 1273  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | grantMinter       | 1249  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | mint              | 1248  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | poke              | 1364  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | publish           | 1218  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | removeLiquidity   | 2450  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | reopen            | 1244  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | revokeMinter      | 1277  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioPromotion | 1259  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioReopen    | 1277  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | swap              | 1264  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | warp              | 1261  | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 7.88s (7.84s CPU time)
+
+Ran 1 test for test/m3/InvariantCoverage.t.sol:InvariantCoverageTest
+[PASS]
+InvariantCoverageTest invariants:
+[PASS] invariant_M4_I1_removalNeverBlocked
+[PASS] invariant_M4_I2_noSwapUnlessLiveMatchesActiveOrMaturedPending
+[PASS] invariant_M4_I3_exitOnlyIsAbsorbing
+[PASS] invariant_M4_I4_activationNeverBeforeFirstSeenPlusT
+ InvariantCoverageTest invariants (runs: 256, calls: 16384, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| PoolHandler | addLiquidity      | 1273  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | grantMinter       | 1249  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | mint              | 1248  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | poke              | 1364  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | publish           | 1218  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | removeLiquidity   | 2450  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | reopen            | 1244  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | revokeMinter      | 1277  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioPromotion | 1259  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioReopen    | 1277  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | swap              | 1264  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | warp              | 1261  | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 8.07s (8.03s CPU time)
+
+Ran 7 test suites in 8.10s (25.89s CPU time): 56 tests passed, 0 failed, 0 skipped (56 total tests)
