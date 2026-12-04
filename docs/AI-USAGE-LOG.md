@@ -337,3 +337,32 @@ The user answered these when asked (2026-12-03):
   - P19 uses a second storage word (the F7 word has no free bits) and counts exact-input sells only.
 - **Found:** CI does not run the m3 profile (where the gas gate lives) or integration. The workflow was not edited.
 - **Not done by the AI:** no deployment, key, fork, RPC or salt mining. The only network calls were git and `gh pr create` (requested). No decision on P18/P19. No change to `BreakwaterHook.sol` or to anything else on the not-approved list. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git each time.
+
+### 2026-12-05 — ReplayGALA, local twin pools (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), single session, no sub-agents. Branch `d1/replay-gala` from main at 9e5ea01.
+- **Decisions by jan (task prompt):**
+  - local tests only;
+  - the compromised key is a minter from the start, no `controlEpoch`, no role change during the attack;
+  - `velocityCap` = 2% of the pool's token reserve (jan's default; jan may change it);
+  - the integration profile keeps `bytecode_hash = "none"`;
+  - no change to the hook, interfaces, `FieldIds`, vectors, schemas, ABI or existing test expectations.
+- **Generated:**
+  - `contracts/src/replay/ReplayGALA.sol` and `ReplayGALAMinter.sol`;
+  - `contracts/config/gala.json`;
+  - `contracts/test/integration/ReplayGALA.t.sol` (7 tests);
+  - the "ReplayGALA (local test)" section of `docs/replays.md`;
+  - `docs/evidence/m3/replaygala-pr-description.md`.
+- **Verification (raw output in `docs/evidence/m3/replaygala-*.txt`):**
+  - **Baseline** (main now includes the gas-ci PR): default 53, pending 121, m3 56, integration 9.
+  - **Integration, ReplayGALA:** 7 passed, 0 failed (`replaygala-integration-run.txt`).
+  - **Final runs:** default 53, pending 121, m3 56 (unchanged); integration 16 (9 + 7 new).
+  - `gala.json` passes `validateSpec` offline (`replaygala-gala-json-validate.txt`), with the mainnet control failing V13 as expected.
+  - `forge fmt --check` is clean on the touched files, and `scripts/check-secrets.sh` is clean.
+- **Seen (TESTED (LOCAL)):**
+  - On the hookless pool, a 5 x cap mint took 906 bps of the mUSD reserve.
+  - On the protected pool it reverted with `VelocityExceeded` (moved = the whole mint, cap = `velocityCap`), not `ControlDrift`, and everything rolled back.
+  - A mint of exactly the cap succeeded (195 bps): bounded, not blocked, not described as caught.
+  - After the window it succeeded again (191 bps; 383 bps over the two windows).
+  - LP exit worked, and the hook was not called.
+- **Not covered:** Sepolia, deployment, transaction hashes, salt mining, gas CI, `poke`/`reopen` after the F7 trip, other caps or depths, exact-output swaps. No network call other than git. The m3 runs rewrite `hook-stage2-invariant-coverage.txt`; it was restored from git.
