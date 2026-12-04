@@ -1,0 +1,25 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 3.79s
+Compiler run successful!
+
+Ran 1 test for test/integration/ReplayDOTCapDepth.t.sol:ReplayDOTCapDepthTest
+[PASS] test_capDepth_restoreBeforeSwapAtExactlyTheCap_logOnly() (gas: 1652446)
+Logs:
+  CAPDEPTH|pool rDOT reserve (raw, 18 dec) 196097858423690397085633
+  CAPDEPTH|pool mUSD reserve (raw, 6 dec) 987262184075
+  CAPDEPTH|cap=1% of the rDOT reserve|velocityCap (raw rDOT) 1960978584236903970856
+  CAPDEPTH|cap=1% of the rDOT reserve|mUSD taken (raw) 9745837970
+  CAPDEPTH|cap=1% of the rDOT reserve|bps of the mUSD reserve 98
+  CAPDEPTH|cap=2% of the rDOT reserve|velocityCap (raw rDOT) 3921957168473807941712
+  CAPDEPTH|cap=2% of the rDOT reserve|mUSD taken (raw) 19301143155
+  CAPDEPTH|cap=2% of the rDOT reserve|bps of the mUSD reserve 195
+  CAPDEPTH|cap=5% of the rDOT reserve|velocityCap (raw rDOT) 9804892921184519854281
+  CAPDEPTH|cap=5% of the rDOT reserve|mUSD taken (raw) 46878144378
+  CAPDEPTH|cap=5% of the rDOT reserve|bps of the mUSD reserve 474
+  CAPDEPTH|cap=10% of the rDOT reserve|velocityCap (raw rDOT) 19609785842369039708563
+  CAPDEPTH|cap=10% of the rDOT reserve|mUSD taken (raw) 89506265119
+  CAPDEPTH|cap=10% of the rDOT reserve|bps of the mUSD reserve 906
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 32.28ms (4.81ms CPU time)
+
+Ran 1 test suite in 40.77ms (32.28ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
