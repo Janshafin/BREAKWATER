@@ -319,10 +319,11 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - `contracts/test/m3/HookGas.t.sol` (one asserting gate test, one log-only matrix, and a test-only ERC-6909 claims router for the "not in pool" path);
   - `contracts/test/m3/proto/HookP18P19Proto.sol` (copy of the hook, changes marked PROTO) and `contracts/test/m3/HookP18P19Gas.t.sol`;
   - `contracts/test/integration/ReplayDOTCapDepth.t.sol`;
-  - `docs/gas-report.md`.
+  - `docs/gas-report.md` (derived figures in `gas-derived-arithmetic.txt`).
 - **Verification (raw output in `docs/evidence/m3/gas-*.txt`):**
   - **Baseline:** default 53/53, pending 121/121, m3 52/52, integration 8/8.
   - **Gate (MEASURED):** worst case at the cap (0+10, descending, not in pool) is 86,566 steady and 89,546 with an F7 write. **PASS ≤ 105,000.**
+  - **Highest measured MVP cell:** HAS_EPOCH, 0+10 descending, F7 write: **92,450**. Within the target, but logged only (not asserted).
   - **Prototype (ESTIMATE):**
     - P19: +5,749 steady; 95,296 with an F7 write.
     - P18: +62 steady.

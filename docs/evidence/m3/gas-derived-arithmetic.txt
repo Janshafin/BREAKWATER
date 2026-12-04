@@ -1,0 +1,17 @@
+# Derived figures used in docs/gas-report.md (ESTIMATE: shell integer arithmetic on MEASURED values)
+# Sources: gas-hook-matrix.txt (matrix/gate), gas-proto-p18p19.txt (prototype), gas-f7-cap-depth.txt (reserve)
+date: 2026-12-04T19:40Z
+per member, not in pool, steady: (66679 - 38546) / 7 = 4019
+worst sort order at the cap: 86566 - 66757 = 19809
+HAS_EPOCH extra, steady: 89469 - 86566 = 2903
+F7 write extra (gate): 89546 - 86566 = 2980
+headroom gate steady: 105000 - 86566 = 18434
+headroom gate F7 write: 105000 - 89546 = 15454
+headroom HAS_EPOCH F7 write: 105000 - 92450 = 12550
+real minus stub at 2+8 (steady): 66679 - 67572 = -893
+real minus stub worst (steady): 86566 - 87508 = -942
+real minus stub worst (F7 write): 89546 - 87508 = 2038
+P19 over proto-off, F7 write: 95296 - 89620 = 5676
+P19 with HAS_EPOCH estimate: 92450 + 5676 = 98126
+headroom P19 with HAS_EPOCH estimate: 105000 - 98126 = 6874
+demo cap as % of the rDOT reserve: 1000000e18 * 100 / 196097858423690397085633 = 509

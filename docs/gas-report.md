@@ -44,6 +44,10 @@ Branch `d1/gas-ci`, 2026-12-05. Local Foundry runs only: no network, no deployme
 | steady | **86,566** | 105,000 | **PASS** | 18,434 |
 | F7 write | **89,546** | 105,000 | **PASS** | 15,454 |
 
+**The highest MEASURED MVP cell is not the asserted one.** HAS_EPOCH, 0+10 descending, not in pool, with an F7 write costs **92,450** (headroom 12,550).
+- It is within 105,000, but only the matrix logs it; no test asserts it.
+- HAS_EPOCH is a supported deploy policy (P17).
+
 **Matrix:** `test_gas_matrix_logOnly`, report only. Overhead in gas, from the same run.
 
 | Members (admins + minters) | Order | In pool, steady | Not in pool, steady | In pool, F7 write | Not in pool, F7 write |
@@ -58,7 +62,7 @@ Branch `d1/gas-ci`, 2026-12-05. Local Foundry runs only: no network, no deployme
 
 The matrix's own F7-write measurement of the worst cell (89,547) differs by 1 gas from the gate test's (89,546). Both are in the same file.
 
-**Derived (ESTIMATE, arithmetic on the table above, not in pool, steady):**
+**Derived (ESTIMATE, arithmetic on the table above, not in pool, steady; every formula is in `gas-derived-arithmetic.txt`):**
 
 | Quantity | Value | How it is computed |
 |---|---|---|
@@ -100,7 +104,7 @@ The matrix's own F7-write measurement of the worst cell (89,547) differs by 1 ga
 
 - **P18 costs nothing until a minter leaves.** In the shrunk state every swap pays one cold SLOAD per live member, the active fh2 and one extra swapHash. The real hook reverts `ControlDrift(2)` in that state; the S-5 outage is asserted in `test_proto_p18_shrinkIsDriftOnTheRealHookOnly`.
 - **The first P18 layout** stored the pinned minters as a sorted list and re-sorted the live set. In the shrunk state it cost **131,964 (+45,398)** (`gas-proto-p18-sortedlist.txt`). So the layout decides whether P18 is affordable.
-- **P19 with HAS_EPOCH** (ESTIMATE, arithmetic): the worst HAS_EPOCH cell with an F7 write (92,450), plus P19's cost over the prototype with both off (95,296 − 89,620 = 5,676), gives about **98,126**, a headroom of about 6,874. This combination was not measured directly.
+- **P19 with HAS_EPOCH** (ESTIMATE, arithmetic in `gas-derived-arithmetic.txt`): the worst HAS_EPOCH cell with an F7 write (92,450), plus P19's cost over the prototype with both off (95,296 − 89,620 = 5,676), gives about **98,126**, a headroom of about 6,874. This combination was not measured directly.
 
 ## (c) F7 cap versus pool depth (local, ReplayDOT setup)
 
@@ -115,7 +119,7 @@ The matrix's own F7-write measurement of the worst cell (89,547) differs by 1 ga
 | 2% | 3,921,957,168,473,807,941,712 | 19,301,143,155 | **195 bps** |
 | 5% | 9,804,892,921,184,519,854,281 | 46,878,144,378 | **474 bps** |
 | 10% | 19,609,785,842,369,039,708,563 | 89,506,265,119 | **906 bps** |
-| *for reference:* the demo cap, 1,000,000 rDOT (≈510% of the reserve) | 1,000,000e18 | 824,995,527,879 | **8,356 bps** (`docs/replays.md`) |
+| *for reference:* the demo cap, 1,000,000 rDOT (about 509% of the reserve) | 1,000,000e18 | 824,995,527,879 | **8,356 bps** (`docs/replays.md`) |
 
 Each figure is **per window**. The attack can be repeated every `velocityWindow`: bounded, not blocked (P7).
 
@@ -126,9 +130,9 @@ The numbers are at the cap, worst sort order, not in pool. This section gives no
 | Option | Gas cost (from the tables above) | Security effect | What the numbers allow |
 |---|---|---|---|
 | **Adopt P18** (F2 strict subset) | Free while nothing changed (+62, within copy drift). After a shrink: +15,970 steady, **105,518 with an F7 write in the same swap** (mapping layout, ESTIMATE) | Removes the S-5 outage: one `renounceRole` no longer pauses swaps. Removal only reduces power. No effect on a HAS_EPOCH token whose epoch moves on revoke, because F0 differs first (ReplayDOT is such a token). `poke` and the spec text must also change; only the swap path was prototyped | **Does not strictly fit** at the cap: the worst path (shrunk + F7 write) is 518 over 105,000. It fits (headroom 2,464) only if that combination is excluded or the layout gets cheaper |
-| **Adopt P19** (per-window sell cap) | +5,749 steady; **95,296 with an F7 write** (ESTIMATE); about 98,126 with HAS_EPOCH (arithmetic) | Rate-bounds what a restore-before-swap or a balance credit can extract through THIS pool per window, whatever happens to `totalSupply`. It needs no `afterSwap`. It throttles large honest sells, does nothing for other venues, and in this prototype does not count exact-output sells | **Fits**: headroom **9,704** (about 6,874 with HAS_EPOCH). Needs a new spec parameter (an interface change, not approved here) |
+| **Adopt P19** (per-window sell cap) | +5,749 steady; **95,296 with an F7 write** (ESTIMATE); about 98,126 with HAS_EPOCH (arithmetic) | Rate-bounds what a restore-before-swap or a balance credit can extract through THIS pool per window, whatever happens to `totalSupply`. It needs no `afterSwap`. It throttles large honest sells, does nothing for other venues, and in this prototype does not count exact-output sells | **Fits**: headroom **9,704** without HAS_EPOCH, about **6,874** with HAS_EPOCH (arithmetic). Needs a new spec parameter (an interface change, not approved here) |
 | **Adopt both** | 95,296 without a shrink; **111,204** shrunk + F7 write (ESTIMATE) | The sum of both effects | **Does not fit** at the cap on the shrunk path (6,204 over) |
-| **Adopt neither; document the limit** | 0. The real hook stays at **86,566 / 89,546** (MEASURED) | S-5 (a single renounce pauses swaps for at least T) and T12 / S-10 ("bounded, not blocked", repeatable each window) stay documented limits | Headroom **15,454** stays free |
+| **Adopt neither; document the limit** | 0. The real hook stays at **86,566 / 89,546** (MEASURED) | S-5 (a single renounce pauses swaps for at least T) and T12 / S-10 ("bounded, not blocked", repeatable each window) stay documented limits | Headroom stays free: **15,454** without HAS_EPOCH, **12,550** with HAS_EPOCH (both MEASURED cells) |
 | **Resize the demo cap and pool depth only** | 0 gas; a parameter change in the demo spec and pool | Lowers the per-window extraction in proportion to cap / depth: 98 / 195 / 474 / 906 bps at 1 / 2 / 5 / 10% of the rDOT reserve, against 8,356 bps at the current demo cap. Still repeatable each window; does nothing for S-5 | Always allowed. It can be combined with any option above |
 
 ## Open questions for Jan
