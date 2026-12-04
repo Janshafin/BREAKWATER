@@ -54,3 +54,15 @@ Run before the hook existed: `hook-baseline-pending.txt`. After stage 1: `hook-s
 
 Not edited although red: `invariant_M4_I1_removalNeverBlocked` (finding HK-1 in `hook-stage1-findings.md`).
 CT08 (V13) and the other `T`/`P` fixture values needed no edit: the demo values T=300, P=150 pass V13 on chain 31337.
+
+## invariant/ handler and suite (hook stage 2, approved by jan 2026-12-04)
+
+| Test / file | Old | New | Reason |
+|---|---|---|---|
+| `PoolHandler.removeLiquidity` (feeds `invariant_M4_I1_removalNeverBlocked`) | removes any `l` in `[0, liquidity]`, including a few wei | skips a removal with `0 < l < REMOVAL_FLOOR` (1e12) and counts it; everything else is unchanged, including the `catch` that sets `ghostRemovalBlocked` | The v4 test router `PoolModifyLiquidityTest` asserts a non-zero delta (`:82-86`), and a removal of a few wei returns deltas `(0, 0)`, so the router panics. The hook is not called in that trace. Finding HK-1, approved by jan 2026-12-04 as a harness-only fix |
+| `PoolHandler` coverage counters (new, item 5) | none | public counters per action (calls, reverts, dust skips, successful reopens, promotions) and `ghostPendingSeen` / `ghostQuarantinedSeen` | Non-vacuity report for I2-I4 (`hook-stage2-invariant-coverage.txt`) |
+| `PoolHandler.scenarioPromotion`, `scenarioReopen` (new, item 5) and `BreakwaterInvariants.setUp` selector list (11 -> 13) | random single actions only | two guided multi-step scenarios with random branches, registered as handler selectors | Without them the first campaign (seed 20261204) showed 0 reopens and 0 promotions, so I4 and the reopen path were never exercised. Assertions of I1-I4 are unchanged |
+
+Checked both ways (output in the stage 2 findings): with `REMOVAL_FLOOR = 0` I1 fails again with the `Panic(1)` trace of HK-1; with the floor
+it passes (256 runs, 16,384 calls). The floor does not hide a hook call on a removal (I1 still records any revert), and A2 / A2b assert
+`vm.expectCall(hook, "", 0)` on removals.

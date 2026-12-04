@@ -170,3 +170,30 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - mutation check: raising the mainnet T floor and the C3 cap each made a stage-1 test fail; both mutations were reverted.
 - **Not covered:** `poke`, `reopen`, the F7 exit, events (stage 2); gas, salt mining, replay, fork tests; fuzz or invariant tests of the hook. I2–I4 pass vacuously until stage 2.
 - **Not done:** anything outside the hook. No network call other than git; no deployment, key or broadcast.
+
+#### Stage 2 (same session and branch, after jan accepted stage 1; Claude Sonnet 5.5)
+- **Decisions by jan:**
+  - I1 / HK-1: approved a harness-only fix with a documented floor; router panics are not to be treated as "not hook-caused" in general.
+  - The beforeSwap order matched Plan v3 §F.2; jan pasted the §F.2 poke and reopen text (Plan v3 is not on this machine).
+  - F0 stays; a named test must cover the HAS_EPOCH / F7-c path.
+  - V13 stays on `block.chainid`, with no `spec.chainId == block.chainid` check; write a proposal for the TS/chain difference but do not apply it (P25).
+  - I2-I4 must be shown non-vacuous with per-handler counts.
+- **Generated:**
+  - `poke()`, `reopen()`, pending slot (heartbeat P, grace G), promotion, quarantine, the F7 exit and the events in `contracts/src/BreakwaterHook.sol`;
+  - `contracts/test/m3/HookStage2.t.sol` (12 tests, one fuzz of 1,000 runs) and `InvariantCoverage.t.sol`;
+  - one added test in `HookStage1.t.sol` (V13 follows `block.chainid`);
+  - the I1 floor, coverage counters and two guided scenarios in `PoolHandler.sol`, with the selector list in `BreakwaterInvariants.t.sol`;
+  - proposal P25 in `docs/m2-proposed-interface-changes.md`; `hook-stage2-findings.md`; new rows in `expectation-changes.md`.
+- **Verification (from `contracts/`, raw output in `docs/evidence/m3/hook-stage2-*.txt`):**
+  - default 53/53; pending 121/121 (first stage 2 run was 119/121, R2 and R6 red, see HK-3); m3 52/52;
+  - hook runtime 19,950 bytes (limit 24,576); `forge fmt --check` clean;
+  - five mutation checks (four hook behaviours and the handler floor), each caught by a named test and reverted;
+  - invariant campaign (seed 20261204): PENDING, QUARANTINED, EXIT_ONLY, successful reopens and promotions all reached.
+- **Judgement calls to review (not decided by jan):**
+  - HK-3: no heartbeat restart while QUARANTINED, because pending tests R2 and R6 require it;
+  - HK-4: `reopen` needs a fresh pending heartbeat and reverts `ManifestNotConfirmed()` otherwise;
+  - HK-5: grace expiry does not wait for ENS to be readable;
+  - HK-6: the `Quarantined` payload for field 7 is `(cap, level)`.
+- **Tooling:** a `forge` stall (stale ABI-cache lock after I killed forge processes) cost several minutes; fixed by deleting the gitignored ABI cache folders. I also once started two mutation runs in parallel on the same file; I stopped both, restored the file from a backup and re-ran them one at a time.
+- **Not covered:** gas, salt mining, replay, fork tests; P18 and P19 (deferred; F2 is an exact compare); a fuzz of the whole state machine beyond the invariant campaign.
+- **Not done:** no network call other than git, no deployment, key or broadcast. The M2 and M3-library sessions are still not in this log.
