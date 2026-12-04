@@ -1,0 +1,16 @@
+# validateSpec from packages/fingerprint on contracts/config/gala.json (offline, no network)
+# script:
+#   import { readFileSync } from "node:fs";
+#   import { validateSpec, isMvpDeployable } from "/Users/janshafin/Desktop/breakwater/packages/fingerprint/src/index.ts";
+#   
+#   const cfg = JSON.parse(readFileSync("/Users/janshafin/Desktop/breakwater/contracts/config/gala.json", "utf8"));
+#   const failed = validateSpec(cfg.spec);
+#   const mvp = isMvpDeployable(cfg.spec);
+#   console.log(`spec (HAS_MINTERS, fieldMask 4): validateSpec failures = [${failed.join(", ")}], isMvpDeployable = ${mvp}`);
+#   const main = validateSpec({ ...cfg.spec, chainId: "1" });
+#   console.log(`control, chainId 1: validateSpec failures = [${main.join(", ")}] (V13 expected)`);
+#   process.exit(failed.length || !mvp ? 1 : 0);
+# output:
+spec (HAS_MINTERS, fieldMask 4): validateSpec failures = [], isMvpDeployable = true
+control, chainId 1: validateSpec failures = [V13] (V13 expected)
+exit=0
