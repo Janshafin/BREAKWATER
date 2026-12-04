@@ -197,3 +197,89 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Tooling:** a `forge` stall (stale ABI-cache lock after I killed forge processes) cost several minutes; fixed by deleting the gitignored ABI cache folders. I also once started two mutation runs in parallel on the same file; I stopped both, restored the file from a backup and re-ran them one at a time.
 - **Not covered:** gas, salt mining, replay, fork tests; P18 and P19 (deferred; F2 is an exact compare); a fuzz of the whole state machine beyond the invariant campaign.
 - **Not done:** no network call other than git, no deployment, key or broadcast. The M2 and M3-library sessions are still not in this log.
+
+### 2026-12-04 — D3 interfaces docs fixes (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** docs and comments only, fixing items 1, 2, 3, 8 and 9 of the interfaces review above, plus the V-range drift. The fixes were approved by jan. Plan v3, `vectors.json` and `validate.ts` are the source of truth. No hash, vector value, schema rule, ABI or code behaviour was changed.
+
+#### Fixed
+- **1.** `docs/interfaces.md` §4 row 14: the MVP `pinnedCodehashes` is now `[tokenCodehash, 0, 0]` (U0; V7), matching `vectors.json:33`.
+- **2.** `docs/interfaces.md` §4 row 8: adds U2 (`aux` = ProxyAdmin) and states that U2 stays in the encoding but is not MVP-deployable (P15).
+- **3.** `docs/interfaces.md` §1 F2: F2 is required (`HAS_MINTERS`) for AccessControl tokens with minters, may be masked on an AccessControl token only when it has 0 minters (C4, vector case 1), and is always masked for Ownable (V2).
+- **8.** `src/manifest.ts:10-12`: the comment now says P21 was applied to §3.5 on 2026-12-04.
+- **V-range.** Changed to V1–V14 in `docs/interfaces.md` (lines 383 and 454), `packages/fingerprint/README.md:52`, the `src/encode.ts:12` header and `src/canonical.ts:212`. `verifyFields` calls `validateSpec`, which runs all 14 rules.
+- **9 (prose only).** `docs/interfaces.md:309` and the `scripts/gen-vectors.ts:218` comment now call case 2 "the ANKR shape (not MVP-deployable since P15)".
+- **Files changed:** `docs/interfaces.md`, `packages/fingerprint/README.md`, `src/manifest.ts`, `src/encode.ts`, `src/canonical.ts`, `scripts/gen-vectors.ts`. Each code-file change is a comment change.
+
+#### Deliberately not changed, and why
+- The README Files table was not touched, by instruction.
+- The `gen-vectors.ts:225` description string was not changed: `gen:vectors` copies it into `vectors.json`, which had to stay byte-identical.
+- No case name or example file name was renamed. The names feed no hash (synthetic values use their own `bw.vector.ankr.*` labels), but `vectors.json` (`name`, `sameHashesAs`), `test/vectors.test.ts`, `test/canonical.test.ts`, `test/schemas.test.ts`, `gen-vectors.ts` and `contracts/test/pending/README.md` refer to them.
+
+#### Reported to jan, not changed
+- **7.** The P2/P3 naming conflict (M2 proposal IDs vs the F8-variant and LayerZero-cut labels).
+- **9 (labels).** Renaming the `mvp-ankr-*` case labels and `fields.case-2-mvp-ankr-u2-minters.json` would change `vectors.json` and break the test references.
+- **9 (description).** Case 2's description text ("MVP ANKR shape…") would change `vectors.json`.
+- `packages/fingerprint/README.md:30` (`validateSpec` "V1–V10" in the Files table) overlaps PR #1.
+- The V-range comments in `contracts/src/interfaces/IBreakwaterHook.sol:103` (V1–V12), `contracts/src/lib/FingerprintEncoding.sol:16` (V1–V12) and `contracts/test/m1/FingerprintEncoding.t.sol:194` (V1–V10) are in jan's contract files.
+
+#### Verification (from the repo root, 2026-12-04)
+- `npm run typecheck -w @breakwater/fingerprint`: no errors (exit 0).
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (unchanged).
+- `npm run gen:vectors -w @breakwater/fingerprint` (exit 0; 15 cases, 67327 bytes; 3 valid and 15 invalid fields examples). Compared with a copy taken before any edit:
+  - `vectors.json` SHA-256 is identical before and after: `D77FBA843461125B8EF978CD9B161D0F44E45D1E06913E0460F24CB182C48124`;
+  - `schemas/examples` has 36 files before and after, each with the same SHA-256.
+- The checks were run twice, after each round of edits, with the same results.
+- No network calls and no git operations.
+
+## 2026-12-04 — Task B (D3): mock-chain (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** `packages/mock-chain`, a package of MOCK fixtures and demo scenarios for the UI to use before any contract is deployed. This entry covers **steps 1–2 only** (scaffold, and the generated ABI with its sync test). Fixtures, types and scenarios come in later steps. A read-only planning pass came first, using `docs/interfaces.md`, `README.md`, `abi/IBreakwaterHook.json`, `IBreakwaterHook.sol`, the pending tests S2/S3/S4/S5 and `docs/gates.md` §T12.
+
+### What the AI generated
+- `packages/mock-chain/package.json`: `@breakwater/mock-chain`, `type: module`, `main: src/index.ts`, scripts `typecheck`, `test` and `gen:abi`. No new third-party dependencies. The pins are the same as `packages/fingerprint`'s: `viem 2.58.4`, `typescript 5.9.3`, `vitest 4.1.12`, `tsx 4.23.15`, `@types/node 24.19.4`, plus `@breakwater/fingerprint 0.1.0`.
+- `tsconfig.json` and `vitest.config.ts`: copies of `packages/fingerprint`'s.
+- `scripts/abi-render.ts` and `scripts/gen-abi.ts`: they generate `src/abi.generated.ts` from `packages/fingerprint/abi/IBreakwaterHook.json` by wrapping the JSON `as const`, so viem keeps its literal types. The ABI is not retyped by hand.
+- `src/abi.generated.ts`: generated with `npm run gen:abi -w @breakwater/mock-chain`.
+- `test/abi-sync.test.ts`, with 3 tests:
+  - the generated ABI deep-equals the JSON;
+  - the generated file is byte-identical to the generator's output, so a hand edit fails;
+  - viem sees the exact event and function names as literal types. This check is enforced by `tsc`, so it runs under `typecheck`.
+- `src/index.ts`: exports `breakwaterHookAbi`.
+- `README.md`: a MOCK banner (`"mock": true`; addresses `0x1111…11NN`, hashes `0xaaaa…aaNN`, tx hashes `0xeeee…eeNN`; every claim PLANNED), the MVP scope, and a side-by-side table of the demo values: `interfaces.md` §4, which the fixtures use, against the old BUILD_PLAN §0 (values supplied by the user).
+
+### Human decisions (on the plan's 6 open items)
+1. **Consumption:** keep both `main: src/index.ts` and the plain JSON fixture files. The UI is in Figma for now.
+2. **Fake addresses:** `0x1111…11NN` (the last byte varies).
+3. **Triggers:** map `unverifiableDiff` to `FieldUnreadable` and to a malformed or absent manifest, marked PROPOSED. F7 `VelocityExceeded` is observation-only (`trigger: null`), marked "flag for team".
+4. **Log shapes:** no new shapes. Use the PROPOSED ones from the task sheet and the Figma brief:
+   - `KeeperLogLine = { ts, block, state, action: "poke"|"trip"|"reopen"|"none", reason, txHash }`;
+   - `LpAgentLogLine = { rule, decision: "exit"|"hold", withdrawTx, swapTx, quoteId, received, impact }`.
+
+   `txHash`, `withdrawTx`, `swapTx` and `quoteId` may be `null` when nothing was sent.
+5. **F7 quarantine:** keep the `quarantined-f7` fixture, tagged "THEORETICAL — P23 OPEN".
+6. **Records:** fixtures are UI rows, not `breakwater.fields` records. The fake hashes would fail `verifyFields`.
+- Also decided: no `emit.ts` streaming CLI. Demo values come from `interfaces.md` §4, with the BUILD_PLAN differences noted in the package README.
+
+### Install
+- `npm install --ignore-scripts` at the repo root, run after explicit approval. Result: "added 1 package, audited 74 packages", exit 0.
+- `package-lock.json`, compared with a copy taken before the install: **19 lines added, 1 line changed**, nothing else.
+  - Added: a `node_modules/@breakwater/mock-chain` link entry (4 lines) and a `packages/mock-chain` entry (15 lines).
+  - Changed: the root `engines.node` went from `">=22"` to `">=24"`. npm synced the stale lockfile with root `package.json`, which already says `>=24`.
+- npm reported **2 high-severity vulnerabilities**. They were not investigated or changed (no `npm audit fix`), and are left for jan.
+
+### Verification (from the repo root, 2026-12-04)
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 1 test file, **3 passed, 0 failed**.
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (unchanged).
+- All three were run before and after the install, with the same results.
+- No network calls other than `npm install`, and no git operations.
+
+### Not covered yet
+- Steps 3–10 of the plan: the fake-value helpers, the types, the 15 state fixtures, the 4 scenarios, the guard tests and the final exports.
+
+### Not done by the AI
+- No keys, deployments or transactions. No git operations. No new third-party dependencies.
+- No team approval claimed. The log-line shapes and the `unverifiableDiff` mapping remain PROPOSED.

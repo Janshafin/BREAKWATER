@@ -7,9 +7,9 @@
  * at offsets 4, 71 and 138. Any deviation means "no manifest" (fail-frozen): `parseManifest`
  * returns null. Callers compare the decoded hashes, never the strings.
  *
- * Proposal P21 (reviewer S finding S-8; mirrors gates/g2/src/G2ManifestReader.sol): a manifest in which any of
- * the three hashes is all-zero is malformed, because bytes32(0) is the "none" sentinel. `parseManifest` returns
- * null for it and `formatManifest` refuses to produce it. The interface text (§3.5) is unchanged until P21 is approved.
+ * P21 (reviewer S finding S-8; mirrors gates/g2/src/G2ManifestReader.sol; applied to §3.5 on 2026-12-04): a
+ * manifest in which any of the three hashes is all-zero is malformed, because bytes32(0) is the "none" sentinel.
+ * `parseManifest` returns null for it and `formatManifest` refuses to produce it.
  */
 import type { Hex, ParsedManifest } from "./types.ts";
 

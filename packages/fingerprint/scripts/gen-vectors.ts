@@ -215,7 +215,7 @@ function caseInputs(): CaseInput[] {
     }),
   };
 
-  // 2. The MVP ANKR shape: U2, AccessControl, HAS_MINTERS, MANAGED, ensNode = namehash("ankr.issuer.eth").
+  // 2. The ANKR shape (not MVP-deployable since P15): U2, AccessControl, HAS_MINTERS, MANAGED, ensNode = namehash("ankr.issuer.eth").
   const ankrAux = addr("ankr.proxyAdmin");
   const ankrAdmins = sortAddresses(addrs("ankr.admin", 3));
   const ankrMinters = sortAddresses(addrs("ankr.minter", 3));
