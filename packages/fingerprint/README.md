@@ -49,6 +49,6 @@ outputs by hand.
 - Two exceptions, per §5:
   - raw entries of masked fields are ignored entirely, not even validated;
   - for `raw.f1`, only the key that `ADMIN_OWNABLE` selects is read, and the other key is ignored.
-- The validity rules V1–V10 and the consistency rule C-F4 are not enforced by the encoders; see
+- The validity rules V1–V14 and the consistency rule C-F4 are not enforced by the encoders; see
   `validate.ts`. `verifyFields` does enforce C-F4. `validateSpec` throws `EncodingError` on a
   malformed spec, such as a bad hex shape or an out-of-width integer, instead of returning a rule id.
