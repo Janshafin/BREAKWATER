@@ -276,3 +276,53 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Not covered yet
 - Steps 5–10: the 15 state fixtures and their loader, the 4 scenarios, the guard tests and the final exports.
+
+### 2026-12-04 — Step 5: state fixtures 1–7 and the loader (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 5 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### What the AI generated
+- `fixtures/states/*.json`, 7 files: `active`, `active-snapshot`, `pending`, `pending-notice-not-elapsed`, `pending-promotion-required`, `pending-cancelled`, `activated`.
+  - One storyline on the demo values from §4 (T = 300 s, P = 150 s). Times count from Unix 1800000000, and the notice clock starts at +600.
+  - `pending` (+660, 240 s left) branches three ways:
+    - `pending-notice-not-elapsed`: the minter is granted early at +700, so a swap reverts `NoticeNotElapsed(200)`;
+    - `pending-promotion-required` (+905), then `activated` (+910, a poke promotes the pending manifest);
+    - `pending-cancelled`: the issuer reverts the ENS record at +700, giving `ManifestCancelled(reason 0)`.
+- `scripts/fixtures-render.ts` and `scripts/gen-fixtures.ts` (`npm run gen:fixtures -w @breakwater/mock-chain`): generate the JSON. Values come from `src/fake.ts` and labels from `src/labels.ts`, and each fixture is typed as `Fixture`, so `tsc` checks it.
+- `src/fixtures.ts`: validates every file when it loads. Unknown keys are rejected, and event args, error args and `status` are checked against the generated ABI. It exports `STATE_FIXTURES`, `getStateFixture(id)` (throws for a fixture not built yet) and `parseFixture`.
+  - Conventions, stated in the file header: the last keeper line's `ts` is the moment the fixture shows; `keeperLog[].state` is the pool state after that line; `lastSwap` is the outcome of a swap tried at that moment; events and logs are the storyline's history up to then.
+- `test/fixtures.states.test.ts`, with 74 tests:
+  - the files and the loaded fixtures match;
+  - 18 kinds of malformed fixture are rejected;
+  - events and errors survive an encode/decode round trip through viem against the ABI;
+  - every hex value is fake (or bytes32(0));
+  - the field rows match `FIELDS` from `@breakwater/fingerprint`;
+  - board, status and the notice countdown are consistent with T and P;
+  - the branches of the storyline agree with each other.
+- `test/gen-fixtures.test.ts`, with 9 tests: the generator covers exactly the committed files, each of the 7 files is byte-identical to its output, and the loader serves the same fixtures.
+- `src/fixtures.ts` header and the package `README.md`: an "ASSUMED: to confirm against the hook (D1)" note listing the two assumed behaviours (decision 2).
+
+#### Human decisions
+1. **LP exit:** keep the real LP exit in the fixtures (`rule: "newMinter"`, both tx hashes, a quote ID, `received`, `impact`). It is the demo story, and the data is mock. The MVP default policy's `dryRun: true` is not shown.
+2. **Assumed behaviour:** keep it, marked "ASSUMED: to confirm against the hook (D1)" in `src/fixtures.ts` and the README:
+   - heartbeat pokes appear only where live == active;
+   - `pendingFirstSeen` and `pendingLastSeen` reset to 0 after a cancel or a promotion.
+3. **AI wording:** the fixture titles and the keeper `reason` strings are accepted. `active` and `active-snapshot` use the MOCK banner as their label; states 3–7 use the approved "Announced change" label word for word.
+4. **Authoring script:** move it into the repo with a byte-identical test. The JSON was first written by a throwaway script in the session scratchpad. It was moved to `scripts/gen-fixtures.ts`, rewritten in typed TypeScript, and the scratchpad copy was deleted.
+
+#### Verification (from the repo root, 2026-12-04)
+- **First pass (scratchpad script):**
+  - the first `npm run typecheck -w @breakwater/mock-chain` failed (`TS2352`, a readonly-array type in the new test). After the fix: no errors (exit 0);
+  - `npm test -w @breakwater/mock-chain`: 3 test files, 83 passed, 0 failed;
+  - mutation check: `pending.json` was edited temporarily (countdown 240 → 241, and a fake address replaced by a real one). Exactly the two expected tests failed: "every hex value is fake" and "board, status and timeline agree". The file was restored from a backup and confirmed byte-identical.
+- **Script move:**
+  - the SHA-256 of the 7 files was recorded before the move. After `npm run gen:fixtures`, all 7 hashes were unchanged;
+  - mutation check: one space was appended to `active.json`. Exactly one test failed ("active.json is byte-identical to the generator output"). `gen:fixtures` restored the file, and all 7 hashes matched again.
+- **Final results:**
+  - `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0);
+  - `npm test -w @breakwater/mock-chain`: 4 test files, **92 passed, 0 failed** (3 ABI sync + 6 fake values + 74 fixtures + 9 generator).
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 6–10: state fixtures 8–15, the 4 scenarios, the guard tests and the final exports.

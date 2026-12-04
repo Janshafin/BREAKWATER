@@ -1,0 +1,252 @@
+// State fixtures 1–7 (plan step 5) and the src/fixtures.ts loader.
+import { readdirSync, readFileSync } from "node:fs";
+import { FIELD_KEYS, FIELDS, MVP_TRIGGERS } from "@breakwater/fingerprint";
+import {
+  type Abi,
+  type AbiParameter,
+  decodeErrorResult,
+  decodeEventLog,
+  encodeAbiParameters,
+  encodeErrorResult,
+  encodeEventTopics,
+} from "viem";
+import { describe, expect, it } from "vitest";
+import { breakwaterHookAbi } from "../src/abi.generated.ts";
+import { FAKE_ADDRESS_RE, FAKE_HASH_RE, FAKE_TX_HASH_RE, ZERO_HASH } from "../src/fake.ts";
+import { FixtureFormatError, STATE_FIXTURES, getStateFixture, parseFixture } from "../src/fixtures.ts";
+import { MOCK_BANNER, SCENARIO_LABELS } from "../src/labels.ts";
+import { FIXTURE_IDS, STATES, type Fixture } from "../src/types.ts";
+
+// Demo spec values, docs/interfaces.md §4.
+const T = 300n;
+const P = 150n;
+
+const ABI = breakwaterHookAbi as unknown as Abi;
+type AbiEntry = { type: string; name?: string; inputs?: readonly (AbiParameter & { indexed?: boolean })[] };
+const entry = (type: string, name: string): AbiEntry => {
+  const e = (breakwaterHookAbi as readonly AbiEntry[]).find((x) => x.type === type && x.name === name);
+  if (!e) throw new Error(`${type} ${name} not in ABI`);
+  return e;
+};
+
+const BUILT = ["active", "active-snapshot", "pending", "pending-notice-not-elapsed", "pending-promotion-required", "pending-cancelled", "activated"] as const;
+const STATES_DIR = new URL("../fixtures/states/", import.meta.url);
+
+/** JSON form → viem form: decimal strings for uint > 48 bits become bigint. */
+const toViem = (type: string, v: unknown): unknown => {
+  const m = /^uint(\d+)$/.exec(type);
+  return m && Number(m[1]) > 48 ? BigInt(v as string) : v;
+};
+/** viem form → JSON form: bigint to decimal string, hex lowercased (viem checksums decoded addresses). */
+const toJson = (v: unknown): unknown => {
+  if (typeof v === "bigint") return v.toString();
+  if (typeof v === "string" && v.startsWith("0x")) return v.toLowerCase();
+  if (Array.isArray(v)) return v.map(toJson);
+  if (typeof v === "object" && v !== null) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, toJson(x)]));
+  return v;
+};
+const clone = (f: Fixture): Record<string, unknown> => JSON.parse(JSON.stringify(f)) as Record<string, unknown>;
+const now = (f: Fixture): bigint => BigInt(f.keeperLog.at(-1)!.ts);
+
+describe("loader", () => {
+  it("loads exactly the step-5 fixtures, in FIXTURE_IDS order", () => {
+    expect(STATE_FIXTURES.map((f) => f.id)).toEqual([...BUILT]);
+    expect(FIXTURE_IDS.slice(0, BUILT.length)).toEqual([...BUILT]);
+  });
+
+  it("every file in fixtures/states is loaded, and every loaded fixture has a file", () => {
+    const files = readdirSync(STATES_DIR).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+    expect(files).toEqual([...BUILT].sort());
+  });
+
+  it("getStateFixture returns a built fixture and throws for one not built yet", () => {
+    expect(getStateFixture("pending").id).toBe("pending");
+    expect(() => getStateFixture("exit-only")).toThrow(/not built yet/);
+  });
+
+  it("files are 2-space JSON with a trailing newline (as the loader sees them)", () => {
+    for (const id of BUILT) {
+      const text = readFileSync(new URL(`${id}.json`, STATES_DIR), "utf8");
+      expect(text).toBe(`${JSON.stringify(JSON.parse(text), null, 2)}\n`);
+    }
+  });
+
+  describe("rejects malformed fixtures", () => {
+    const base = getStateFixture("pending-notice-not-elapsed");
+    const cases: [string, (o: any) => void, RegExp][] = [
+      ["mock false", (o) => (o.mock = false), /mock: must be true/],
+      ["unknown top-level key", (o) => (o.extra = 1), /expected keys/],
+      ["unknown fixture id", (o) => (o.id = "nope"), /\.id: expected one of/],
+      ["claim not PLANNED", (o) => (o.claimStatus = "TESTED (LOCAL)"), /claimStatus/],
+      ["unknown tag", (o) => (o.tag = "THEORETICAL"), /\.tag/],
+      ["status uint64 as number", (o) => (o.status.pendingFirstSeen = 1800000600), /status\.pendingFirstSeen: expected a decimal string/],
+      ["status state out of enum", (o) => (o.status.state = 4), /status\.state: expected an integer 0-3/],
+      ["status missing key", (o) => delete o.status.reopenedAt, /status: expected keys/],
+      ["event not in ABI", (o) => (o.events[0].eventName = "Paused"), /not an event in the ABI/],
+      ["event arg renamed", (o) => ((o.events[0].args.first = o.events[0].args.firstSeen), delete o.events[0].args.firstSeen), /args: expected keys/],
+      ["uppercase hex", (o) => (o.events[0].args.swapHash = o.events[0].args.swapHash.toUpperCase().replace("0X", "0x")), /swapHash: expected lowercase/],
+      ["error args wrong length", (o) => (o.lastSwap.error.args = []), /expected 1 args, got 0/],
+      ["error not on the swap path", (o) => (o.lastSwap.error.errorName = "InvalidSpec"), /errorName: expected one of/],
+      ["leading-zero decimal", (o) => (o.lastSwap.error.args = ["0200"]), /without leading zeros/],
+      ["keeper action unknown", (o) => (o.keeperLog[0].action = "pause"), /action: expected one of/],
+      ["LP rule is a cut trigger", (o) => (o.lpAgentLog[0].rule = "newPeer"), /rule: expected one of/],
+      ["field key F8", (o) => (o.fields[0].key = "F8"), /fields\[0\]\.key/],
+      ["empty keeper log", (o) => (o.keeperLog = []), /needs at least one line/],
+    ];
+    it.each(cases)("%s", (_name, mutate, message) => {
+      const o = clone(base);
+      mutate(o);
+      expect(() => parseFixture(o, "x")).toThrow(FixtureFormatError);
+      expect(() => parseFixture(o, "x")).toThrow(message);
+    });
+  });
+});
+
+describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
+  it("is mock, PLANNED, untagged, with an approved label", () => {
+    expect(f.mock).toBe(true);
+    expect(f.claimStatus).toBe("PLANNED");
+    expect(f.board.claimStatus).toBe("PLANNED");
+    expect(f.tag).toBeNull();
+    expect([MOCK_BANNER, ...Object.values(SCENARIO_LABELS)]).toContain(f.label);
+  });
+
+  it("every hex value is fake (or bytes32(0)); hashes and tx hashes are not mixed up", () => {
+    const visit = (v: unknown, path: string): void => {
+      if (typeof v === "string" && v.startsWith("0x")) {
+        const ok = FAKE_ADDRESS_RE.test(v) || FAKE_HASH_RE.test(v) || FAKE_TX_HASH_RE.test(v) || v === ZERO_HASH;
+        expect(ok, `${path} = ${v}`).toBe(true);
+        if (/tx(Hash)?$/i.test(path)) expect(FAKE_TX_HASH_RE.test(v), `${path} must be a fake tx hash`).toBe(true);
+      } else if (Array.isArray(v)) v.forEach((x, n) => visit(x, `${path}[${n}]`));
+      else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) visit(x, `${path}.${k}`);
+    };
+    visit(f, f.id);
+  });
+
+  it("events round-trip through viem against the ABI", () => {
+    for (const ev of f.events) {
+      const e = entry("event", ev.eventName);
+      const args = ev.args as Record<string, unknown>;
+      const indexed = Object.fromEntries(e.inputs!.filter((i) => i.indexed).map((i) => [i.name!, toViem(i.type, args[i.name!])]));
+      const data = e.inputs!.filter((i) => !i.indexed);
+      const topics = encodeEventTopics({ abi: ABI, eventName: ev.eventName, args: indexed } as never);
+      const encoded = encodeAbiParameters(data, data.map((i) => toViem(i.type, args[i.name!])) as never);
+      const decoded = decodeEventLog({ abi: ABI, data: encoded, topics: topics as never });
+      expect(decoded.eventName).toBe(ev.eventName);
+      expect(toJson(decoded.args)).toEqual(ev.args);
+    }
+  });
+
+  it("the swap error round-trips through viem against the ABI", () => {
+    if (f.lastSwap === null || f.lastSwap.ok) return;
+    const { errorName, args } = f.lastSwap.error;
+    const inputs = entry("error", errorName).inputs!;
+    const data = encodeErrorResult({ abi: ABI, errorName, args: (args as unknown[]).map((a, n) => toViem(inputs[n]!.type, a)) } as never);
+    const decoded = decodeErrorResult({ abi: ABI, data });
+    expect(decoded.errorName).toBe(errorName);
+    expect(toJson(decoded.args ?? [])).toEqual(args);
+  });
+
+  it("field rows follow the MVP field table (fingerprint FIELDS)", () => {
+    expect(f.fields.map((r) => r.key)).toEqual(["F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "T1", "T2", "T3"]);
+    for (const r of f.fields) {
+      expect(r.drift, r.key).toBe(r.activeHash !== r.liveHash);
+      if (r.key === "F7") {
+        expect(r).toMatchObject({ kind: "rule", label: "rule", tier: "rule", scope: "core", masked: false, activeHash: null, liveHash: null });
+        continue;
+      }
+      const info = FIELDS[r.key as (typeof FIELD_KEYS)[number]];
+      expect(r.kind, r.key).toBe("hash");
+      expect(r.label, r.key).toBe(info.label);
+      expect(r.tier, r.key).toBe(info.tier);
+      const scope = ["F1", "F2", "F4"].includes(r.key) ? "core" : r.key === "F0" ? "optional" : "cut";
+      expect(r.scope, r.key).toBe(scope);
+      if (scope === "cut") expect(r.masked, `${r.key} is cut, so masked`).toBe(true);
+      if (r.masked) expect([r.activeHash, r.liveHash], r.key).toEqual([ZERO_HASH, ZERO_HASH]);
+      else expect([r.activeHash, r.liveHash].every((h) => h !== null && h !== ZERO_HASH), r.key).toBe(true);
+    }
+  });
+
+  it("board, status and timeline agree", () => {
+    const s = f.status;
+    const t = now(f);
+    expect(f.board.state).toBe(STATES[s.state]);
+    expect(f.keeperLog.at(-1)!.state).toBe(f.board.state);
+    expect(f.board.lastEvent).toBe(f.events.at(-1)?.eventName ?? null);
+    expect(f.board.quarantineField).toBeNull();
+    expect(s.quarantinedAt).toBe("0");
+
+    // the trip hash is a constant in the MVP (all trip fields masked)
+    expect(s.activeTripHash).not.toBe(ZERO_HASH);
+    expect([ZERO_HASH, s.activeTripHash]).toContain(s.pendingTripHash);
+
+    if (f.board.state === "PENDING") {
+      expect(s.pendingSwapHash).not.toBe(ZERO_HASH);
+      expect(s.pendingSwapHash).not.toBe(s.activeSwapHash);
+      const first = BigInt(s.pendingFirstSeen);
+      const last = BigInt(s.pendingLastSeen);
+      expect(last >= first && last <= t).toBe(true);
+      expect(t - last <= P, "heartbeat P not lapsed").toBe(true);
+      const remaining = first + T > t ? first + T - t : 0n;
+      expect(f.board.pendingRemaining).toBe(remaining.toString());
+    } else {
+      expect(f.board.pendingRemaining).toBeNull();
+      expect([s.pendingSwapHash, s.pendingTripHash, s.pendingFirstSeen, s.pendingLastSeen]).toEqual([ZERO_HASH, ZERO_HASH, "0", "0"]);
+    }
+
+    if (f.lastSwap && !f.lastSwap.ok) {
+      const e = f.lastSwap.error;
+      if (e.errorName === "NoticeNotElapsed") expect(e.args[0]).toBe(f.board.pendingRemaining);
+      if (e.errorName === "PromotionRequired") expect(f.board.pendingRemaining).toBe("0");
+      // these two errors mean live == pending, so a field must differ from active
+      expect(f.fields.some((r) => r.drift)).toBe(true);
+    }
+  });
+
+  it("logs and events are in order and tied together", () => {
+    const keeper = f.keeperLog;
+    for (let n = 1; n < keeper.length; n++) {
+      expect(BigInt(keeper[n]!.ts) >= BigInt(keeper[n - 1]!.ts)).toBe(true);
+      expect(BigInt(keeper[n]!.block) >= BigInt(keeper[n - 1]!.block)).toBe(true);
+    }
+    for (const l of keeper) expect(l.txHash === null, `${l.action} at ${l.ts}`).toBe(l.action === "none");
+    for (const ev of f.events) {
+      const line = keeper.find((l) => l.txHash === ev.txHash);
+      expect(line, `${ev.eventName} has a keeper line`).toBeDefined();
+      expect([line!.ts, line!.block]).toEqual([ev.timestamp, ev.blockNumber]);
+    }
+    for (const l of f.lpAgentLog) {
+      if (l.rule !== null) expect(MVP_TRIGGERS).toContain(l.rule);
+      expect(l.rule).not.toBe("implementationChanged"); // not reachable under U0 (P15)
+      if (l.decision === "hold") expect([l.withdrawTx, l.swapTx, l.quoteId, l.received, l.impact]).toEqual([null, null, null, null, null]);
+    }
+  });
+});
+
+describe("storyline", () => {
+  it("pending is a branch point: the later states extend its history", () => {
+    const p = getStateFixture("pending");
+    for (const id of ["pending-notice-not-elapsed", "pending-promotion-required", "pending-cancelled", "activated"] as const) {
+      const f = getStateFixture(id);
+      expect(f.events[0]).toEqual(p.events[0]);
+      expect(f.keeperLog[0]).toEqual(p.keeperLog[0]);
+    }
+  });
+
+  it("activated promotes exactly the hash that was pending", () => {
+    const before = getStateFixture("pending-promotion-required");
+    const after = getStateFixture("activated");
+    expect(after.status.activeSwapHash).toBe(before.status.pendingSwapHash);
+    expect(after.keeperLog.slice(0, before.keeperLog.length)).toEqual(before.keeperLog);
+  });
+
+  it("SNAPSHOT and MANAGED pools are distinct pools of the same token", () => {
+    const m = getStateFixture("active");
+    const s = getStateFixture("active-snapshot");
+    expect([m.board.mode, s.board.mode]).toEqual(["MANAGED", "SNAPSHOT"]);
+    expect(s.board.token).toBe(m.board.token);
+    expect(s.board.hook).not.toBe(m.board.hook);
+    expect(s.board.poolId).not.toBe(m.board.poolId);
+    expect(s.events).toEqual([]);
+  });
+});
