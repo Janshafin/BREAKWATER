@@ -89,6 +89,8 @@ abstract contract HookGasBase is BreakwaterFixture {
     Cell[] internal cells;
     ClaimsSwapRouter internal claims;
     address[] internal coolList;
+    mapping(address => PoolKey) internal twinOf;
+    mapping(address => bool) internal hasTwin;
 
     function _baseSetUp() internal {
         vm.warp(START_TS);
@@ -149,12 +151,17 @@ abstract contract HookGasBase is BreakwaterFixture {
         s = spec;
     }
 
-    /// @dev Hooked pool and hookless twin for `t`, same fee, price and liquidity (Deployers LIQUIDITY_PARAMS).
+    /// @dev Hooked pool and hookless twin for `t`, same fee, price and liquidity (Deployers LIQUIDITY_PARAMS). Several
+    ///      hooks on one token share one twin (a second hookless pool with the same key cannot be initialised).
     function _pools(address t, address hk) internal returns (PoolKey memory hooked, PoolKey memory twin, bool tokIs0) {
         tokIs0 = t < Currency.unwrap(pairedCurrency);
         (Currency c0, Currency c1) = tokIs0 ? (Currency.wrap(t), pairedCurrency) : (pairedCurrency, Currency.wrap(t));
         (hooked,) = initPoolAndAddLiquidity(c0, c1, IHooks(hk), FEE, SQRT_PRICE_1_1);
-        (twin,) = initPoolAndAddLiquidity(c0, c1, IHooks(address(0)), FEE, SQRT_PRICE_1_1);
+        if (!hasTwin[t]) {
+            (twinOf[t],) = initPoolAndAddLiquidity(c0, c1, IHooks(address(0)), FEE, SQRT_PRICE_1_1);
+            hasTwin[t] = true;
+        }
+        twin = twinOf[t];
     }
 
     /// @dev Adds a cell with the REAL hook, deployed by the fixture helper `_deployHook`.
@@ -184,16 +191,19 @@ abstract contract HookGasBase is BreakwaterFixture {
         vm.warp(_now() + 12); // U-1: the measured swap is in a later block than the hook's constructor (its "pin")
     }
 
+    /// @dev Exact-input sell of SWAP_IN of the protected token.
+    function _sellParams(bool tokIs0) internal pure returns (SwapParams memory) {
+        return SwapParams({
+            zeroForOne: tokIs0, amountSpecified: -SWAP_IN, sqrtPriceLimitX96: tokIs0 ? MIN_PRICE_LIMIT : MAX_PRICE_LIMIT
+        });
+    }
+
     function _swapCold(PoolKey memory k, bool tokIs0, Path p, address hk) internal returns (uint256 used) {
         for (uint256 i; i < coolList.length; ++i) {
             vm.cool(coolList[i]);
         }
         vm.cool(hk);
-        SwapParams memory sp = SwapParams({
-            zeroForOne: tokIs0, // sell the token
-            amountSpecified: -SWAP_IN,
-            sqrtPriceLimitX96: tokIs0 ? MIN_PRICE_LIMIT : MAX_PRICE_LIMIT
-        });
+        SwapParams memory sp = _sellParams(tokIs0);
         PoolSwapTest.TestSettings memory ts = PoolSwapTest.TestSettings({takeClaims: false, settleUsingBurn: false});
         uint256 g0 = gasleft();
         if (p == Path.IN_POOL) swapRouter.swap(k, sp, ts, ZERO_BYTES);
