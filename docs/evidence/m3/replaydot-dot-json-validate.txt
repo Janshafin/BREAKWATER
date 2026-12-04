@@ -1,0 +1,26 @@
+# validateSpec from packages/fingerprint on contracts/config/dot.json (offline, no network)
+# script:
+#   import { readFileSync } from "node:fs";
+#   import { validateSpec, isMvpDeployable } from "/Users/janshafin/Desktop/breakwater/packages/fingerprint/src/index.ts";
+#   
+#   const cfg = JSON.parse(readFileSync("/Users/janshafin/Desktop/breakwater/contracts/config/dot.json", "utf8"));
+#   const variants: Record<string, any> = {
+#     "spec (HAS_EPOCH | HAS_MINTERS, fieldMask 5)": cfg.spec,
+#     "spec + variants.noEpoch (HAS_MINTERS, fieldMask 4)": { ...cfg.spec, ...cfg.variants.noEpoch },
+#   };
+#   let bad = 0;
+#   for (const [name, s] of Object.entries(variants)) {
+#     const failed = validateSpec(s);
+#     const mvp = isMvpDeployable(s);
+#     console.log(`${name}: validateSpec failures = [${failed.join(", ")}], isMvpDeployable = ${mvp}`);
+#     if (failed.length || !mvp) bad++;
+#   }
+#   // the negative control: the same spec on mainnet must fail V13 (T=300 < 3600)
+#   const main = validateSpec({ ...cfg.spec, chainId: "1" });
+#   console.log(`control, chainId 1: validateSpec failures = [${main.join(", ")}] (V13 expected)`);
+#   process.exit(bad ? 1 : 0);
+
+spec (HAS_EPOCH | HAS_MINTERS, fieldMask 5): validateSpec failures = [], isMvpDeployable = true
+spec + variants.noEpoch (HAS_MINTERS, fieldMask 4): validateSpec failures = [], isMvpDeployable = true
+control, chainId 1: validateSpec failures = [V13] (V13 expected)
+exit 0

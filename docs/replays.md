@@ -1,0 +1,134 @@
+# Replays
+
+Each replay rebuilds a past exploit shape against twin pools: one hookless pool and one protected by `BreakwaterHook`.
+Status values: **TESTED (LOCAL)** (a local Foundry run, no network, no transaction hashes) and **DEMONSTRATED (SEPOLIA)**
+(a recorded testnet run with transaction hashes). No replay is DEMONSTRATED (SEPOLIA) yet.
+
+## ReplayDOT (local test)
+
+**Status: TESTED (LOCAL), 2026-12-04.** 8 passed, 0 failed (`docs/evidence/m3/replaydot-integration-run.txt`).
+No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATED (SEPOLIA).
+
+- **Run:** `cd contracts && forge test --profile integration -vvv`
+- **Test:** `contracts/test/integration/ReplayDOT.t.sol`
+- **Contracts (test only):** `contracts/src/replay/{MockUSD,ReplayDOT,FlawedGateway,ReplayDOTAttacker}.sol`
+- **Spec:** `contracts/config/dot.json`
+
+### Compiler setting (required, also for Sepolia)
+
+- **The setting.** ReplayDOT is compiled with `bytecode_hash = "none"`, set in `[profile.integration]` of `contracts/foundry.toml` and in no other profile.
+- **Why.** With the default metadata hash, ReplayDOT's trailer contained a `0xf2` byte. The hook's C1 opcode walk refused the token, and `setUp` reverted `UnreadableUpgradePath()` (`docs/evidence/m3/replaydot-blocked.md`, `replaydot-walk-refusal.txt`).
+  - This is the P24 known limit (README "Known limits", R29).
+- **What it is not.** This is a documented workaround for our own replay token. It does not remove the limit, and the walk, the hook and the token source are unchanged.
+- **Requirement for the Sepolia deploy task.** The Sepolia deployment of the replay token must use the same setting (`bytecode_hash = "none"`). Otherwise the hook may refuse it at deploy.
+- **Side effect.** The profile setting applies to everything built in that profile, including the hook. The hook's codehash in this run therefore differs from the default build. Its behaviour does not.
+
+### Setup
+
+- **Tokens.** rDOT (`ReplayDOT`) is ERC-20 plus `AccessControlEnumerable`, 18 decimals, a plain U0 token. Its pair is mUSD (`MockUSD`), 6 decimals with an open mint.
+- **Roles at start.**
+  - Admins: `issuerAdmin` and `FlawedGateway`.
+  - Minter: `issuerMinter`.
+  - `controlEpoch` = 3 (three role grants).
+- **Pools.** Three pools with the same key apart from `hooks`: fee 3000, tickSpacing 60, the same `sqrtPriceX96`, and the same full-range liquidity (4.4e17).
+  - **Hookless:** `hooks = 0`.
+  - **Protected, no epoch:** `hooks = hookF1`, with spec `variants.noEpoch`, fieldMask 4 = HAS_MINTERS.
+  - **Protected, with epoch:** `hooks = hookF0`, with the spec as given, fieldMask 5 = HAS_EPOCH | HAS_MINTERS.
+- **Why two protected pools.** The hook reports the lowest differing field. Decision (Jan, 2026-12-04):
+  - The headline replay uses the no-epoch hook and expects `ControlDrift` field 1 (ADMIN_SET).
+  - Replay 1b uses the HAS_EPOCH hook and expects field 0.
+- **Router.** The attacker takes the swap router address as a constructor argument. The test passes the v4-core `PoolSwapTest` that the fixture deploys. No `PoolSwapTest` source is copied into `src/`; the attacker declares the one function it calls from its ABI.
+- **Attack (one transaction).** `ReplayDOTAttacker.run`:
+  1. A forged message to `FlawedGateway.handle` grants the attacker DEFAULT_ADMIN_ROLE.
+  2. The attacker grants itself MINTER_ROLE.
+  3. It mints 5,000,000 rDOT (5x the F7 cap of 1,000,000 rDOT).
+  4. It swaps all of it for mUSD.
+- **Replay 1b.** `runRestore` does the same, but renounces both roles before the swap.
+- **Epoch bump.** `controlEpoch` moves only when a role actually changes (OpenZeppelin's `_grantRole`/`_revokeRole` return true). This was decided by Jan. The `IControlEpoch` comment ("every role grant/revoke") is ambiguous on this point. The interface is unchanged.
+
+### Reserves (position reserves at the current price, unclaimed fees excluded)
+
+| Pool | When | rDOT (raw, 18 dec) | mUSD (raw, 6 dec) |
+|---|---|---|---|
+| Hookless | before the attack | 196097858423690397085633 (≈196,097.86) | 987262184075 (≈987,262.18) |
+| Hookless | after the attack | 5181097858423690397085628 (≈5,181,097.86) | 37366597831 (≈37,366.60) |
+| Protected, no epoch (`hookF1`) | before the attack | 196097858423690397085633 | 987262184075 |
+| Protected, no epoch (`hookF1`) | after the reverted attack | 196097858423690397085633 | 987262184075 |
+
+The three pools start with identical reserves, asserted by `test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook`.
+
+### Results
+
+**1. Hookless pool: drained** (`test_attack_hooklessPoolIsDrained`).
+
+- The attacker received **949895586242 raw mUSD (≈949,895.59 mUSD)**, which is **9621 basis points** of the pool's mUSD reserve (logged).
+- The attacker ends as admin and minter of the token.
+
+**2. Protected pool, no epoch: reverted with `ControlDrift` field 1, all rolled back** (`test_attack_protectedPoolRevertsControlDriftOnAdminSet`).
+
+- **Outer error:** `WrappedError` (`0x90bfb865`), from the PoolManager.
+  - `target` = `hookF1` (`0xe8627bA7b460bb34cC9EC399bEAb226F91E2A880`).
+  - `selector` = `beforeSwap` (`0x575e24b4`).
+  - `details` = `HookCallFailed()` (`0xa9e35b2f`).
+- **Inner error:** `ControlDrift(field, expected, live)` (`0x373f8580`):
+  - **field = 1** (ADMIN_SET);
+  - expected = `0x936ed400fbb6d0e920dcda3fc015d96389e75cf17ef10daaf8f6c1211dbd5b2a`, the hash of {issuerAdmin, gateway};
+  - live = `0x07d021e017146149696f6fc061c671fc9617b0fe972da576e3f1ae2e17cd10df`, the same set plus the attacker.
+- **Rolled back** (asserted): the attacker has no role, the admin count is 2 and the minter count is 1, `controlEpoch` and `totalSupply` are unchanged, the attacker holds 0 rDOT and 0 mUSD, and both reserves are unchanged (table above).
+- The headline mint is 5x the F7 cap, and the hook reported drift (field 1), not `VelocityExceeded`.
+
+**3. Protected pool with HAS_EPOCH, same attack: `ControlDrift` field 0** (`test_attack_protectedPoolWithEpochReportsTheLowestField_F0`).
+
+- `WrappedError` target = `hookF0` (`0xDe6F53a237c2d237F8fF1767278195aB85D42880`), `beforeSwap`, `HookCallFailed()`.
+- Inner error `ControlDrift`, **field = 0**:
+  - expected = `0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b` (epoch 3);
+  - live = `0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0` (epoch 5: two grants).
+- Everything rolled back (same assertions as result 2).
+
+**4. Replay 1b, restore before the swap** (`test_replay1b_epochOnlyCatchesTheRestore`).
+
+- **On the hookless pool, it still drains.**
+  - The attacker received **949895586242 raw mUSD (9621 basis points)**.
+  - Afterwards the admin set and the minter set are exactly the original ones. Only `controlEpoch` moved, **from 3 to 7** (two grants, two renounces).
+  - At that point `hookF1.liveSwapHash()` equals its active hash (no change visible without HAS_EPOCH), while `hookF0.liveSwapHash()` differs.
+- **On the HAS_EPOCH pool, from the same starting state: reverted.**
+  - `WrappedError` target = `hookF0`, `beforeSwap`, `HookCallFailed()`.
+  - Inner error `ControlDrift`, **field = 0**:
+    - expected = `0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b` (epoch 3);
+    - live = `0xa66cc928b5edb82af9bd49922954155ab7b0942694bea4ce44661d9a8736c688` (epoch 7).
+  - Everything rolled back (same assertions as result 2).
+
+**5. Extra observation: Replay 1b on the no-epoch pool** (`test_replay1b_withoutEpochOnlyTheF7CapBoundsIt`, trace in `docs/evidence/m3/replaydot-integration-1b-noepoch-trace.txt`).
+
+These runs used mints of cap + 1 and of exactly the cap. The 5,000,000 rDOT headline amount was not run on this pool.
+
+- **Mint of cap + 1 (1,000,000.000000000000000001 rDOT): reverted.**
+  - `WrappedError` target = `hookF1`, `beforeSwap`, `HookCallFailed()`.
+  - Inner error **`VelocityExceeded(1000000000000000000000001, 1000000000000000000000000)`** (`0x98b54945`), which is the full movement and the cap.
+  - There is no `ControlDrift`, because the sets are restored and this hook does not read the epoch.
+- **Mint of exactly the cap (1,000,000 rDOT): the swap succeeded.**
+  - The attacker received **824995527879 raw mUSD (≈824,995.53 mUSD)**. That is 8356 basis points of the 987262184075 reserve, computed from those two numbers.
+  - This is the documented limit (P7, `docs/interfaces.md` section 11): without HAS_EPOCH, restore-before-swap is **bounded by the F7 cap, not blocked**.
+  - With this pool's depth, the cap still allows most of the mUSD to be taken. See open question 1.
+
+**6. LP exit after the reverted attack** (`test_lpExit_stillWorksAfterTheRevertedAttack`).
+
+- Removing the full position from `hookF1`'s pool returned **196097858423690397085633 raw rDOT** and **987262184075 raw mUSD**, which is all of it.
+- `vm.expectCall(hookF1, "", 0)`: the hook was not called.
+
+**7. Control** (`test_control_smallSwapsSucceedOnEveryPool`): a 100 rDOT sell and a 100 mUSD buy succeed on all three pools.
+
+### Notes
+
+- **Test count.** The suite has 8 tests, not 9 as earlier notes said. The file has eight `test_` functions, and forge ran eight.
+- **Reserve arithmetic.** On the hookless pool the mUSD reserve fell by 949895586244 raw against a payout of 949895586242 (rounding of the position-reserve view). The rDOT reserve rose by 4,984,999.999… rDOT: the 5,000,000 minted less the 0.3% fee, which stays outside the position reserves.
+
+### Open questions (for Jan)
+
+1. **F7 cap against pool depth.** Without HAS_EPOCH, a restore-before-swap mint of exactly the cap (1,000,000 rDOT) took 8356 bps of this pool's mUSD. Should the demo cap, or deploy guidance, size `velocityCap` against pool depth?
+2. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
+
+### Not covered
+
+- Sepolia (DEMONSTRATED) runs, transaction hashes, gas measurements, and salt mining for a deployable hook address.
+- P18 (F2 strict subset) and P19 (per-window sell cap) are not decided. The hook compares F2 exactly.
