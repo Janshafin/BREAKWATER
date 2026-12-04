@@ -1,0 +1,168 @@
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 4.47s
+Compiler run successful!
+
+Ran 7 tests for test/integration/ReplayGALA.t.sol:ReplayGALATest
+[PASS] test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow() (gas: 718150)
+Logs:
+  Window 1, mint of exactly the cap: mUSD received (raw): 19301143155
+    basis points of the mUSD reserve at the start: 195
+  Same window, a second mint of exactly the cap: reverted, revert data (raw):
+  0x90bfb865000000000000000000000000e8627ba7b460bb34cc9ec399beab226f91e2a880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b549450000000000000000000000000000000000000000000001a9382dc29d5454e0a00000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError target (hook): 0xe8627bA7b460bb34cC9EC399bEAb226F91E2A880
+    wrapped selector (beforeSwap):
+  0x575e24b4
+    inner error: VelocityExceeded, moved = 7843914336947615883424
+    cap                                 = 3921957168473807941712
+  Window 2 (after warping the window), mint of exactly the cap: mUSD received (raw): 18560933142
+    basis points of the mUSD reserve at the start of window 2: 191
+    basis points of the ORIGINAL mUSD reserve: 188
+    total over the two windows, basis points of the original reserve: 383
+
+[PASS] test_attack_hooklessPoolIsDrained_aboveCap() (gas: 369873)
+Logs:
+  HOOKLESS pool, reserves BEFORE the attack
+    rGALA reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):   987262184075
+  HOOKLESS pool, reserves AFTER the attack
+    rGALA reserve (raw, 18 decimals): 215648814908532329675065
+    mUSD reserve (raw, 6 decimals):   897755918956
+  rGALA minted by the minter (raw, 5 x cap): 19609785842369039708560
+  minter mUSD received (raw, 6 decimals):    89506265119
+  share of the pool's mUSD reserve taken, in basis points: 906
+
+[PASS] test_attack_protectedPoolAllowsAMintOfExactlyTheCap() (gas: 304218)
+Logs:
+  Mint of exactly the cap (raw rGALA): 3921957168473807941712
+    swap succeeded, mUSD received (raw): 19301143155
+    share of the mUSD reserve, basis points: 195
+
+[PASS] test_attack_protectedPoolRevertsVelocityExceeded_aboveCap() (gas: 416020)
+Logs:
+  PROTECTED pool, reserves BEFORE
+    rGALA reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):   987262184075
+  revert data (raw):
+  0x90bfb865000000000000000000000000e8627ba7b460bb34cc9ec399beab226f91e2a880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b549450000000000000000000000000000000000000000000004270c72668952d431900000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError target (hook): 0xe8627bA7b460bb34cC9EC399bEAb226F91E2A880
+    wrapped selector (beforeSwap):
+  0x575e24b4
+    inner error: VelocityExceeded, moved = 19609785842369039708560
+    cap                                 = 3921957168473807941712
+  PROTECTED pool, reserves AFTER the reverted attack
+    rGALA reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):   987262184075
+
+[PASS] test_control_smallSwapsSucceedOnBothPools() (gas: 735818)
+[PASS] test_lpExit_stillWorksAfterTheRevertedAttack() (gas: 369669)
+Logs:
+  LP exit after the reverted attack: rGALA returned (raw): 196097858423690397085633
+  LP exit after the reverted attack: mUSD returned (raw): 987262184075
+
+[PASS] test_setup_twinPoolsAreIdenticalAndTheMinterIsAlreadyPinned() (gas: 208136)
+Logs:
+  rGALA reserve of each pool (raw, 18 decimals): 196097858423690397085633
+  mUSD reserve of each pool (raw, 6 decimals):   987262184075
+  velocityCap = 2% of the token reserve (raw):   3921957168473807941712
+  velocityWindow (s):                            3600
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 35.92ms (23.34ms CPU time)
+
+Ran 8 tests for test/integration/ReplayDOT.t.sol:ReplayDOTTest
+[PASS] test_attack_hooklessPoolIsDrained() (gas: 561537)
+Logs:
+  HOOKLESS pool, reserves BEFORE the attack
+    rDOT reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):  987262184075
+  HOOKLESS pool, reserves AFTER the attack
+    rDOT reserve (raw, 18 decimals): 5181097858423690397085628
+    mUSD reserve (raw, 6 decimals):  37366597831
+  dotAttacker mUSD received (raw, 6 decimals): 949895586242
+  share of the pool's mUSD reserve taken, in basis points: 9621
+  rDOT minted by the dotAttacker (raw): 5000000000000000000000000
+
+[PASS] test_attack_protectedPoolRevertsControlDriftOnAdminSet() (gas: 624917)
+Logs:
+  PROTECTED pool (hook without HAS_EPOCH), reserves BEFORE
+    rDOT reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):  987262184075
+  revert data (raw):
+  0x90bfb865000000000000000000000000e8627ba7b460bb34cc9ec399beab226f91e2a880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000001936ed400fbb6d0e920dcda3fc015d96389e75cf17ef10daaf8f6c1211dbd5b2a07d021e017146149696f6fc061c671fc9617b0fe972da576e3f1ae2e17cd10df000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError target (hook): 0xe8627bA7b460bb34cC9EC399bEAb226F91E2A880
+    wrapped selector (beforeSwap):
+  0x575e24b4
+    inner error: ControlDrift, field = 1
+    expected fh:
+  0x936ed400fbb6d0e920dcda3fc015d96389e75cf17ef10daaf8f6c1211dbd5b2a
+    live fh:
+  0x07d021e017146149696f6fc061c671fc9617b0fe972da576e3f1ae2e17cd10df
+  PROTECTED pool, reserves AFTER the reverted attack
+    rDOT reserve (raw, 18 decimals): 196097858423690397085633
+    mUSD reserve (raw, 6 decimals):  987262184075
+
+[PASS] test_attack_protectedPoolWithEpochReportsTheLowestField_F0() (gas: 538328)
+Logs:
+  PROTECTED pool (hook WITH HAS_EPOCH), same attack: revert data (raw):
+  0x90bfb865000000000000000000000000de6f53a237c2d237f8ff1767278195ab85d42880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000000c2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError target (hook): 0xDe6F53a237c2d237F8fF1767278195aB85D42880
+    wrapped selector (beforeSwap):
+  0x575e24b4
+    inner error: ControlDrift, field = 0
+    expected fh:
+  0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b
+    live fh:
+  0x036b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0
+
+[PASS] test_control_smallSwapsSucceedOnEveryPool() (gas: 1146934)
+[PASS] test_lpExit_stillWorksAfterTheRevertedAttack() (gas: 535445)
+Logs:
+  LP exit after the reverted attack: rDOT returned (raw): 196097858423690397085633
+  LP exit after the reverted attack: mUSD returned (raw): 987262184075
+
+[PASS] test_replay1b_epochOnlyCatchesTheRestore() (gas: 1112905)
+Logs:
+  Replay 1b on the HOOKLESS pool: mUSD received (raw): 949895586242
+    share of the mUSD reserve, basis points: 9621
+    admin set and minter set are back to the original; epoch moved from 3
+    to 7
+  Replay 1b on the PROTECTED pool (hook with HAS_EPOCH): revert data (raw):
+  0x90bfb865000000000000000000000000de6f53a237c2d237f8ff1767278195ab85d42880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000000c2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85ba66cc928b5edb82af9bd49922954155ab7b0942694bea4ce44661d9a8736c688000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+    WrappedError target (hook): 0xDe6F53a237c2d237F8fF1767278195aB85D42880
+    wrapped selector (beforeSwap):
+  0x575e24b4
+    inner error: ControlDrift, field = 0
+    expected fh:
+  0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b
+    live fh:
+  0xa66cc928b5edb82af9bd49922954155ab7b0942694bea4ce44661d9a8736c688
+
+[PASS] test_replay1b_withoutEpochOnlyTheF7CapBoundsIt() (gas: 722444)
+Logs:
+  Replay 1b, hook WITHOUT HAS_EPOCH, mint above the cap: VelocityExceeded(cap + 1, cap)
+  Replay 1b, hook WITHOUT HAS_EPOCH, mint of exactly the cap: swap succeeded, mUSD received (raw):
+  824995527879
+
+[PASS] test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook() (gas: 172937)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 41.76ms (13.98ms CPU time)
+
+Ran 1 test for test/integration/ReplayDOTCapDepth.t.sol:ReplayDOTCapDepthTest
+[PASS] test_capDepth_restoreBeforeSwapAtExactlyTheCap_logOnly() (gas: 1652446)
+Logs:
+  CAPDEPTH|pool rDOT reserve (raw, 18 dec) 196097858423690397085633
+  CAPDEPTH|pool mUSD reserve (raw, 6 dec) 987262184075
+  CAPDEPTH|cap=1% of the rDOT reserve|velocityCap (raw rDOT) 1960978584236903970856
+  CAPDEPTH|cap=1% of the rDOT reserve|mUSD taken (raw) 9745837970
+  CAPDEPTH|cap=1% of the rDOT reserve|bps of the mUSD reserve 98
+  CAPDEPTH|cap=2% of the rDOT reserve|velocityCap (raw rDOT) 3921957168473807941712
+  CAPDEPTH|cap=2% of the rDOT reserve|mUSD taken (raw) 19301143155
+  CAPDEPTH|cap=2% of the rDOT reserve|bps of the mUSD reserve 195
+  CAPDEPTH|cap=5% of the rDOT reserve|velocityCap (raw rDOT) 9804892921184519854281
+  CAPDEPTH|cap=5% of the rDOT reserve|mUSD taken (raw) 46878144378
+  CAPDEPTH|cap=5% of the rDOT reserve|bps of the mUSD reserve 474
+  CAPDEPTH|cap=10% of the rDOT reserve|velocityCap (raw rDOT) 19609785842369039708563
+  CAPDEPTH|cap=10% of the rDOT reserve|mUSD taken (raw) 89506265119
+  CAPDEPTH|cap=10% of the rDOT reserve|bps of the mUSD reserve 906
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 45.38ms (2.07ms CPU time)
+
+Ran 3 test suites in 80.04ms (123.06ms CPU time): 16 tests passed, 0 failed, 0 skipped (16 total tests)
