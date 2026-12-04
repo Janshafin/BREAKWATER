@@ -6,24 +6,30 @@
  * T1-T3 are cut and masked; F7-F9 are rules and are never read.
  *
  * Every read is pinned to one block: `blockNumber` when given, otherwise the block that one
- * `getBlockNumber()` call returns. `getCode` is the first read, so a token without code fails as F4
+ * `getBlockNumber()` call returns. `getCode` is the first read, so a token without code is refused
  * before any getter is called. Addresses are returned lowercase, in the token's own order (the
  * encoder sorts them).
  *
- * Errors, named after the hook's (IBreakwaterHook) errors:
- *  - `UnsupportedTokenError` (`UnsupportedToken()`): a fieldMask outside the MVP set, or
- *    ADMIN_OWNABLE with HAS_MINTERS (V2). Thrown before any client call.
- *  - `UnreadableUpgradePathError` (`UnreadableUpgradePath()`, C2): an upgradeClass other than U0.
- *    Thrown before any client call.
- *  - `FieldUnreadableError(field)` (`FieldUnreadable(field)`): a token with no code (4); a getter that
- *    fails for any reason, kept as `cause` (0, 1 or 2); a getter that returns a value of the wrong type;
- *    or admins + minters above MAX_ROLE_MEMBERS (1 or 2).
+ * Errors, named after the hook's (IBreakwaterHook) errors and chosen as docs/interfaces.md §2 says.
+ * The spec checks are pure and run in this order, before any client call:
+ *  1. `UnreadableUpgradePathError` (`UnreadableUpgradePath()`, C2): upgradeClass U1-U4. Per §2 this
+ *     class rule keeps its error even when the spec also fails a validity rule.
+ *  2. `InvalidSpecError` (`InvalidSpec()`): upgradeClass above 4 (V7), fieldMask bits 6-15 (V1), or
+ *     ADMIN_OWNABLE with HAS_MINTERS (V2).
+ *  3. `UnsupportedTokenError` (`UnsupportedToken()`): a defined fieldMask bit outside the MVP set
+ *     (HAS_SAFE, HAS_OAPP, HAS_CUSTODY).
+ * After the single `getCode`:
+ *  - `UnreadableUpgradePathError`: the token has no code (mirrors C1 at deploy).
+ * During the getter reads:
+ *  - `FieldUnreadableError(field)` (`FieldUnreadable(field)`): a getter that fails for any reason, kept
+ *    as `cause` (0, 1 or 2); a getter that returns a value of the wrong type; or admins + minters above
+ *    MAX_ROLE_MEMBERS (1 or 2).
  * A spec that fails the strict input parsing (non-canonical integers, a non-lowercase token address)
  * throws `EncodingError`. Failures of `getCode` and `getBlockNumber` themselves (RPC errors) are passed
  * through unchanged.
  *
- * Not checked here (constructor-only, §2): C1 (EIP-7702 designator, DELEGATECALL/CALLCODE walk), C4 (no
- * minters when F2 is masked), C5-C7, and the other V rules.
+ * Not checked here (constructor-only, §2): the rest of C1 (EIP-7702 designator, DELEGATECALL/CALLCODE
+ * walk), C4 (no minters when F2 is masked), C5-C7, and the other V rules.
  */
 import { keccak256, parseAbi, type Abi } from "viem";
 import { checkAddress, parseUint } from "./encode.ts";
@@ -33,7 +39,7 @@ import {
   F0,
   F1,
   F2,
-  F4,
+  FIELD_MASK_ALL,
   FIELD_MASK_MVP,
   HAS_EPOCH,
   HAS_MINTERS,
@@ -50,6 +56,14 @@ export class FieldUnreadableError extends Error {
   constructor(field: number, detail?: string, options?: ErrorOptions) {
     super(`FieldUnreadable(${field})${detail === undefined ? "" : `: ${detail}`}`, options);
     this.field = field;
+  }
+}
+
+/** The `InvalidSpec()` revert: the spec fails a validity rule (here V1, V2 or V7). */
+export class InvalidSpecError extends Error {
+  override name = "InvalidSpecError";
+  constructor(detail?: string) {
+    super(`InvalidSpec()${detail === undefined ? "" : `: ${detail}`}`);
   }
 }
 
@@ -125,17 +139,21 @@ async function roleMembers(client: ReadClient, token: Address, block: bigint, ro
   return (await Promise.all(reads)).map((m) => lowerAddress(m, field));
 }
 
-/** Rejects specs outside the MVP: unknown or cut mask bits, ADMIN_OWNABLE with HAS_MINTERS (V2), and any class but U0. */
+/** Rejects specs the MVP reader cannot read, with the §2 error and precedence (see the file header). Returns the mask. */
 function checkSupported(spec: Spec): number {
   const mask = Number(parseUint(spec.fieldMask, 16, "spec.fieldMask"));
+  const cls = parseUint(spec.upgradeClass, 8, "spec.upgradeClass");
+  if (cls !== BigInt(U0) && cls <= 4n) throw new UnreadableUpgradePathError(`upgradeClass ${cls}: only U0 is readable in the MVP (C2)`);
+  if (cls > 4n) throw new InvalidSpecError(`upgradeClass ${cls} is above 4 (V7)`);
+  if ((mask & ~FIELD_MASK_ALL) !== 0) {
+    throw new InvalidSpecError(`fieldMask 0x${mask.toString(16)} sets undefined bits outside 0x${FIELD_MASK_ALL.toString(16)} (V1)`);
+  }
+  if ((mask & ADMIN_OWNABLE) !== 0 && (mask & HAS_MINTERS) !== 0) {
+    throw new InvalidSpecError("fieldMask sets ADMIN_OWNABLE together with HAS_MINTERS (V2)");
+  }
   if ((mask & ~FIELD_MASK_MVP) !== 0) {
     throw new UnsupportedTokenError(`fieldMask 0x${mask.toString(16)} has bits outside the MVP set 0x${FIELD_MASK_MVP.toString(16)}`);
   }
-  if ((mask & ADMIN_OWNABLE) !== 0 && (mask & HAS_MINTERS) !== 0) {
-    throw new UnsupportedTokenError("fieldMask sets ADMIN_OWNABLE together with HAS_MINTERS (V2)");
-  }
-  const cls = parseUint(spec.upgradeClass, 8, "spec.upgradeClass");
-  if (cls !== BigInt(U0)) throw new UnreadableUpgradePathError(`upgradeClass ${cls}: only U0 is readable in the MVP`);
   return mask;
 }
 
@@ -150,9 +168,9 @@ export async function readLiveFields(client: ReadClient, spec: Spec, blockNumber
   const block = blockNumber ?? (await client.getBlockNumber());
   const raw: Raw = {};
 
-  // F4 first: on a token without code every getter would fail, and the right answer is FieldUnreadable(4).
+  // F4 first: on a token without code every getter would fail; the hook refuses such a token at deploy (C1).
   const code = await client.getCode({ address: token, blockNumber: block });
-  if (code === undefined || code === "0x") throw new FieldUnreadableError(F4, "token has no code");
+  if (code === undefined || code === "0x") throw new UnreadableUpgradePathError("token has no code (C1)");
 
   if ((mask & HAS_EPOCH) !== 0) {
     const epoch = await call(client, token, block, F0, "controlEpoch");
