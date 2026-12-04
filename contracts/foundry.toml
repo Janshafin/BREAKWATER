@@ -4,6 +4,7 @@
 #   pending : src + test/pending -> tests-first for M3/M4, written at M1; green from M3 (expectation changes:
 #             docs/evidence/m3/expectation-changes.md)
 #   m3      : src + test/m3      -> tests added in M3 (library fuzz, ported gate tests, gas CI)
+#   integration : src + test/integration -> local replay tests (twin pools, no network; reads ./config)
 [profile.default]
 src = "src"
 test = "test/m1"
@@ -35,6 +36,14 @@ cache_path = "cache-m3"
 fs_permissions = [
   { access = "read", path = "./test/m3/fixtures" },
   { access = "write", path = "../docs/evidence/m3/hook-stage2-invariant-coverage.txt" },
+]
+
+[profile.integration]
+test = "test/integration"
+out = "out-integration"
+cache_path = "cache-integration"
+fs_permissions = [
+  { access = "read", path = "./config" },
 ]
 
 [fuzz]
