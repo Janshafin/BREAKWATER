@@ -1,0 +1,13 @@
+
+> @breakwater/mock-chain@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/breakwater/packages/mock-chain
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:57:40
+   Duration  103ms (transform 19ms, setup 0ms, import 25ms, tests 2ms, environment 0ms)
+
