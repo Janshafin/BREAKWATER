@@ -1055,3 +1055,49 @@ Rules we followed
 
 #### Not covered yet
 - Steps 6–11: snapshot reads, sender (simulate, one in flight, error-name decode), poll loop, CLI, the anvil e2e test and the README.
+
+### 2026-12-05 — Steps 6–8: snapshot reads, sender, poll loop (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build steps 6–8 only, tested with a mocked client. No real RPC, CLI, key handling or e2e yet.
+
+#### What the AI generated
+- `src/snapshot.ts`: `readChainView` (block timestamp, `status()`, `liveSwapHash()` and, with the F7 watch, `totalSupply()`, all with `blockNumber: B`). A `FieldUnreadable(f)` revert, also inside a cause chain, becomes `{ok: false, field}`; any other error is thrown. Also `readHookEvents` (the hook's events in a block range, oldest first) and `latestQuarantineField`.
+- `src/sender.ts`:
+  - simulate first: a revert gives `none`, `skip: simulate reverted <Error>(…)`;
+  - dry-run: `would send <fn>(): …`, never signs;
+  - live: gas estimate + 20 %, fees, balance, spend guard, `pending` nonce, then one send through a `Signer`;
+  - one tx in flight, with a receipt timeout;
+  - `takeSettled(maxBlock)` holds back a receipt mined after the snapshot block.
+- `src/loop.ts`: `createKeeper` with `tick()` and `run()`. HTTP polling only; a repeated block is idle; skipped blocks are not evaluated one by one, but their events are read; memory of lastBlock, quarantineField, supply baseline, lastSent and lastPokeAt; a failed tick logs nothing and is retried.
+- `src/revert.ts` (not in the plan's file list): reduces errors to a decoded revert name or the error class name, never a message, because viem messages can contain the RPC URL.
+- `test/helpers/fake-chain.ts`: a fake chain and signer; its reverts are real viem `ContractFunctionRevertedError`s built from the hook ABI.
+- `test/snapshot.test.ts` (15), `test/sender.test.ts` (20), `test/loop.test.ts` (14). `src/index.ts` exports the new modules.
+
+#### Human decisions (approved by D3)
+1. `src/revert.ts` as a shared module for error reduction.
+2. The key stays outside the sender: the CLI will adapt a viem wallet into a `Signer` with only `address` and `send`.
+3. A mined transaction gets its own log line (with its txHash) in the tick that takes the receipt, besides that block's decision line. The broadcast line has `txHash: null`.
+4. A receipt mined after the snapshot block is kept for a later tick, so `decide` never sees "nothing in flight" with a state that doesn't include the tx yet.
+5. Dry-run records `lastSent`, so after one "would send" line the repeat guard (R0) holds while nothing changes. Dry-run does not run the spend guard (no signer, no balance).
+6. The gas limit is the estimate + 20 %, and the spend guard checks that limit, not the bare estimate.
+7. The receipt timeout defaults to 120 s. After a timeout the keeper may send again, with the nonce from the `pending` tag.
+8. Defaults: `heartbeatLead` 30 s, `deadlineMargin` 24 s (two Sepolia blocks), event lookback 5000 blocks on the first tick.
+9. If the supply baseline re-read after a mined poke fails, the old baseline stays: at worst one extra F7 poke after the repeat guard's P, never a missed one.
+10. `quarantineField` is cleared when the pool is ACTIVE or PENDING again.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed with TS2367 in `run()` (a loop condition narrowed across an `await`); it was rewritten.
+- `npm test -w @breakwater/keeper`: 7 test files, **169 passed, 0 failed** (decide 61, guard 14, log 18, spec 27, snapshot 15, sender 20, loop 14).
+- The first test run had one wrong expectation in the AI's own loop test, fixed in the test: after a failed baseline read the extra F7 poke is held by the repeat guard (R0) until P, not sent at once. The code comment was corrected to match.
+- `bash scripts/check-secrets.sh`: clean.
+- Mutation checks, each reverted and checked by grep:
+  - dropping the hold for a receipt mined after the snapshot block failed exactly 2 tests;
+  - reading `status()` at block + 1 failed exactly 3 tests.
+
+  After both, typecheck and all 169 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 9–11: CLI and `bin/keeper.mjs` (the `KEEPER_PK` + `--yes-live` gate, chain allow-list, `--once`), the anvil e2e test and the README.
+- No check yet that a real viem `PublicClient` fits `KeeperClient`. The CLI step will show it when it wires one.
