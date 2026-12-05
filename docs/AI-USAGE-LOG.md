@@ -579,3 +579,28 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase2-evidence`. jan typed the keystore password himself for every [SEND]; the AI ran only read-only commands and dry runs.
 - **Incident (repeated command):** the hook send (2.3) was meant to be typed with a leading `!`; in jan's own terminal that line printed nothing and did not run. A previously typed `DeployReplays ... --broadcast --slow --start-fresh` command was then run instead, so DeployReplays ran a SECOND time (11 more transactions, 33,485,667 gas, about 0.000018 ETH) and overwrote `docs/evidence/m4-sepolia/2.1-deploy-replays.txt` and `contracts/deployments/11155111.json`. No hook was sent by that command. The first set is ORPHANED: deployed by mistake by a repeated command, not used by any later step; its addresses, 11 transaction hashes and gasUsed are in `docs/evidence/m4-sepolia/2.1-orphaned-first-set.md`. The AI found out only from the pasted terminal text and a read-only check. Decision by jan: continue with the SECOND set; the salt mined for the first set's token was discarded and mined again.
 - **Later in the same run (Phase 3, read-only):** N1 was run as `eth_call` against Sepolia itself (no anvil fork, no `mined_trial`, no transaction): `docs/evidence/m4-sepolia/3-n1-DOT.txt` and `3-n1-GALA.txt`, labelled MEASURED (eth_call on Sepolia, not mined). The sheet's `decode_ok` stopped at first with `no-custom-error` because this cast/node prints the revert as a decoded `WrappedError(...)` text; the revert itself was the expected one. The helper was changed to read the revert data from the node error's `data:` field (all other checks unchanged) and the change is written at the top of both files. Results: DOT G_min 1,051,007, L 2,102,014; GALA G_min 332,402, L 832,402. The deployer nonce stayed at 36. Separately, a helper of mine once printed the full RPC URL (with its key) into a tool output because stderr was not redacted; no saved file contains it; rotate the key.
+## Pre-kickoff planning
+
+| Date | Tool | What it produced | Human review / verification |
+| TBD  | TBD  | Research and planning documents created before kickoff | TBD |
+
+AI usage log
+
+| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
+
+| TBD | EXAMPLE — Smart contract developer | Claude Code | EXAMPLE — contract implementation | EXAMPLE — AI-assisted code draft | EXAMPLE — human reviewed and verified the code; replace with actual details |
+| TBD | EXAMPLE — Documentation writer | ChatGPT | EXAMPLE — README.md | EXAMPLE — documentation draft | EXAMPLE — human checked claims against source documents and corrected unsupported details |
+| TBD | EXAMPLE — Designer | Figma AI features | EXAMPLE — UI design | EXAMPLE — AI-assisted design suggestions | EXAMPLE — human reviewed the suggestions and selected or edited the final design |
+| TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
+
+Important: The three EXAMPLE rows are illustrative only. They are not evidence that those specific tasks occurred. Replace them with actual records or remove them before submission. Update the documentation-writer row to reflect the work actually completed.
+
+Rules we followed
+
+- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
+- Every AI output was reviewed by a human before use.
+- AI was not used in the hook's enforcement path.
+- Agents are deterministic code.
+- AI-generated claims and facts were checked against project source documents.
+- Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
+- Planning research performed before kickoff is disclosed separately.
