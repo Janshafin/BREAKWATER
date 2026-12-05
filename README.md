@@ -50,15 +50,31 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 ## Layout
 
 ```text
-contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, via_ir off)
+contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, via_ir off; profiles below)
+  src/BreakwaterHook.sol     the hook (frozen: P18 and P19 not adopted)
+  src/lib/                   BoundedCall, FieldIds, FingerprintEncoding, LeakyBucket, ManifestReader, UpgradePath
   src/interfaces/            IBreakwaterHook (core), variants (P2/P3), token-side, external/* subsets
-  src/lib/                   FieldIds, FingerprintEncoding (pure)
-  test/m1/                   M1 gate: must be green (default profile)
-  test/pending/              tests-first for M3/M4: expected red (profile `pending`)
+  src/replay/                test-only replay contracts: MockUSD, ReplayDOT, FlawedGateway, ReplayDOTAttacker, ReplayGALA, ReplayGALAMinter
+  script/                    deploy scripts: LocalBootstrap (local chain only), DeployReplays, MineHookSalt, DeployHook,
+                             CreateTwinPools, AttackDOT, AttackGALA, PrintAttackTx (read-only); helpers in script/lib/
+  config/                    hook spec configs: dot.json, gala.json, gala-managed.example.json
+  deployments/               public addresses per chain id (11155111.json = the Sepolia run)
+  test/m1/                   M1 gate (profile default)
+  test/pending/              hook, library and invariant suites written before the code (profile pending)
+  test/m3/                   hook stage 1/2, LeakyBucket, gas gate, P18/P19 prototype (profile m3)
+  test/integration/          ReplayDOT, ReplayDOTCapDepth, ReplayGALA on twin pools (profile integration)
   deps.lock                  pinned dependency commits and content digests
 packages/fingerprint/        TypeScript/viem mirror, vectors.json, JSON schemas
+packages/mock-chain/         MOCK fixtures and demo scenarios for the UI (no contract, every value fake)
+tools/bw-cli/                `bw`, the issuer CLI (offline fingerprint, publish --dry-run; no keys, no network)
+scripts/                     vendor-deps.sh, check-secrets.sh, m1-verify.sh, local-dryrun.sh (local anvil only),
+                             sepolia-preflight.sh (read-only)
 docs/interfaces.md           the canonical spec (fields, mask, encoding, spec params, vectors, JSON formats)
-scripts/                     vendor-deps.sh, check-secrets.sh, m1-verify.sh (runs every M1 gate)
+docs/replays.md              ReplayDOT and ReplayGALA: local tests and the Sepolia run
+docs/deploy-runbook.md       script order, inputs, compile setting, salt mining, SNAPSHOT vs MANAGED
+docs/sepolia-run-sheet.md    the command sheet used for the Sepolia run
+docs/gas-report.md           measured hook gas, P18/P19 prototypes, F7 cap vs pool depth, Sepolia observations
+docs/evidence/               raw outputs behind every number in the docs (m3/ local, m4-sepolia/ Sepolia)
 ```
 
 ## Setup
@@ -66,14 +82,37 @@ scripts/                     vendor-deps.sh, check-secrets.sh, m1-verify.sh (run
 ```bash
 scripts/vendor-deps.sh                 # fetch the pinned Solidity deps into contracts/lib and verify digests (no git)
 npm install --ignore-scripts           # exact-pinned TS deps (viem 2.58.4, typescript 5.9.3, vitest 4.1.12, ...)
+```
 
-cd contracts
-forge build && forge test              # M1 gate (test/m1)
-FOUNDRY_PROFILE=pending forge test     # tests-first suite: EXPECTED to fail until M3/M4
-cd ../packages/fingerprint
+### Foundry profiles
+
+Run from `contracts/`. Counts are from the last full run (`docs/evidence/m3/readme-ci-cleanup-verify.txt`, forge 1.9.0); every test passed.
+
+| Profile | Command | What it covers | Tests |
+|---|---|---|---|
+| default | `forge build && forge test` | the M1 gate (`test/m1`); the build skips `script/` | 53 |
+| pending | `FOUNDRY_PROFILE=pending forge test` | hook, library and invariant suites (`test/pending`) | 121 |
+| m3 | `FOUNDRY_PROFILE=m3 forge test` | hook stage 1/2, LeakyBucket, invariant coverage, the gas gate (`test/m3`) | 56 |
+| integration | `FOUNDRY_PROFILE=integration forge test` | ReplayDOT, ReplayDOTCapDepth, ReplayGALA (`test/integration`) | 16 |
+| script | `FOUNDRY_PROFILE=script forge build` | compiles the deploy scripts (`script/`); no tests | build only |
+
+- `integration` and `script` compile with `bytecode_hash = "none"`, the P24 workaround for our own replay tokens (see "Known limits"). The hook built there has a different codehash from the default build.
+- An `m3` run rewrites the tracked file `docs/evidence/m3/hook-stage2-invariant-coverage.txt`; restore it with `git checkout --` if you did not mean to update it.
+- CI (`.github/workflows/ci.yml`) runs the secrets gate, the default profile (with `forge fmt --check src test/m1` and `forge build --sizes`), the pending, m3 and integration tests, the script build, and the fingerprint package.
+
+### Deploy scripts
+
+The order, the inputs and the rules are in `docs/deploy-runbook.md`. `scripts/local-dryrun.sh` runs the whole order on a local anvil (chain 31337). No script takes a key: signing is done by a human with `--account` (see "Keys and secrets").
+
+### TypeScript packages
+
+```bash
+cd packages/fingerprint
 npm run typecheck && npm test          # TS mirror against vectors.json
 npm run gen:vectors                    # regenerate vectors (must be byte-identical unless the spec changed)
 npm run check:cast                     # independent re-computation with Foundry cast
+cd ../mock-chain && npm run typecheck && npm test
+cd ../../tools/bw-cli && npm run typecheck && npm test
 ```
 
 ## Pinned Solidity dependencies (`contracts/deps.lock`)
