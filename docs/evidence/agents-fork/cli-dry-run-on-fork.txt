@@ -1,0 +1,22 @@
+$ lp-setup (dry-run, owner = deployer, hook ACTIVE)
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"approve","reason":"would send approve 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE to Permit2 (simulated ok)","to":"0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE","calldata":"0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","txHash":null}
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"approve","reason":"would send approve 0x74831703B39D60d45cB3eB4b24132D4ACBB91448 to Permit2 (simulated ok)","to":"0x74831703B39D60d45cB3eB4b24132D4ACBB91448","calldata":"0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","txHash":null}
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"approve","reason":"would send Permit2 approve 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE to PositionManager (simulated ok)","to":"0x000000000022D473030F116dDEE9F6B43aC78BA3","calldata":"0x87517c450000000000000000000000001756ed12a203ff366f86729a4ac9e58b4af7d3fe000000000000000000000000429ba70129df741b2ca2a85bc3a2a3328e5c09b400000000000
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"approve","reason":"would send Permit2 approve 0x74831703B39D60d45cB3eB4b24132D4ACBB91448 to PositionManager (simulated ok)","to":"0x000000000022D473030F116dDEE9F6B43aC78BA3","calldata":"0x87517c4500000000000000000000000074831703b39d60d45cb3eb4b24132d4acbb91448000000000000000000000000429ba70129df741b2ca2a85bc3a2a3328e5c09b400000000000
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"mint","reason":"would send mint position (liquidity 445676950962943, max 1005037816/199618613830607856983) (not simulated: the approvals above must be mined first)","to":"0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4","calldata":"0xdd46508f00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000
+lp-setup: dry-run; nothing was sent
+exit 0
+$ keeper --once (dry-run), in sync
+keeper: dry-run, chain 11155111, hook 0x43651dd473ba23f77581cfd7b8164a1cfbae2880, MANAGED, F7 watch on, once
+{"ts":"1796510424","block":"12278600","state":"ACTIVE","action":"none","reason":"in sync","txHash":null}
+exit 0
+# fork only: unannounced grantRole(MINTER_ROLE, 0x…0bad)
+$ keeper --once (dry-run), after unannounced drift
+keeper: dry-run, chain 11155111, hook 0x43651dd473ba23f77581cfd7b8164a1cfbae2880, MANAGED, F7 watch on, once
+{"ts":"1796510445","block":"12278601","state":"ACTIVE","action":"poke","reason":"would send poke() to 0x43651dd473ba23f77581cfd7b8164a1cfbae2880 calldata 0x18178358: unannounced drift live 0xe3b3b037… != active 0x369f127c… → quarantine (L269-272)","txHash":null}
+exit 0
+$ KEEPER_PK unset, --yes-live
+keeper: --yes-live needs the KEEPER_PK environment variable; nothing was sent
+exit 1
+$ cast call status() after the dry-runs
+0
