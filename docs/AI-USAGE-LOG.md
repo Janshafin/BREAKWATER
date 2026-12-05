@@ -607,5 +607,5 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - `npm test -w @breakwater/bw-cli`: 1 file, **38 passed**;
   - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 38 passed, exit 0;
   - `bash scripts/check-secrets.sh`: clean.
-- **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a `MNEMONIC:` object key (gate line 30).
+- **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a seed-phrase object key named after it (gate line 30).
 - **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
