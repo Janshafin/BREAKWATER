@@ -1,0 +1,49 @@
+{
+  "mock": true,
+  "id": "announced-change",
+  "title": "Announced change: notice, then promotion",
+  "label": "Announced change (mock) — PLANNED (S4/S5)",
+  "claimStatus": "PLANNED",
+  "steps": [
+    {
+      "fixture": "active",
+      "at": "1800000500",
+      "caption": "The pool trades: the live control plane equals the active manifest.",
+      "tag": null
+    },
+    {
+      "fixture": "pending",
+      "at": "1800000660",
+      "caption": "The issuer announces a new minter on ENS. A poke records it and the notice clock T starts; adds pause.",
+      "tag": null
+    },
+    {
+      "fixture": "pending-promotion-required",
+      "at": "1800000905",
+      "caption": "The notice has matured and the new minter is live. Swaps wait for a poke to promote the manifest.",
+      "tag": null
+    },
+    {
+      "fixture": "activated",
+      "at": "1800000910",
+      "caption": "A poke promotes the announced manifest. Swaps follow the new control plane.",
+      "tag": null
+    }
+  ],
+  "branches": [
+    {
+      "after": "pending",
+      "fixture": "pending-notice-not-elapsed",
+      "at": "1800000700",
+      "caption": "Alternative: the minter is granted before the notice elapses. Swaps revert NoticeNotElapsed, and the next poke quarantines.",
+      "tag": null
+    },
+    {
+      "after": "pending",
+      "fixture": "pending-cancelled",
+      "at": "1800000700",
+      "caption": "Alternative: the issuer reverts the ENS record. A poke cancels the pending manifest and the pool is active again.",
+      "tag": null
+    }
+  ]
+}
