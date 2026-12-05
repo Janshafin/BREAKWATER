@@ -760,3 +760,101 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Not done by the AI
 - No team approval claimed. The log shapes, the scenario format, the `unverifiableDiff` mapping and every AI-worded string remain PROPOSED. The ASSUMED behaviours remain open, including the quarantine heartbeat-lapse question with jan.
+
+### 2026-12-05 — Sepolia run, Phase 2: deploy the replay contracts, hooks and twin pools (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase2-evidence`. jan typed the keystore password himself for every [SEND]; the AI ran only read-only commands and dry runs.
+- **Incident (repeated command):** the hook send (2.3) was meant to be typed with a leading `!`; in jan's own terminal that line printed nothing and did not run. A previously typed `DeployReplays ... --broadcast --slow --start-fresh` command was then run instead, so DeployReplays ran a SECOND time (11 more transactions, 33,485,667 gas, about 0.000018 ETH) and overwrote `docs/evidence/m4-sepolia/2.1-deploy-replays.txt` and `contracts/deployments/11155111.json`. No hook was sent by that command. The first set is ORPHANED: deployed by mistake by a repeated command, not used by any later step; its addresses, 11 transaction hashes and gasUsed are in `docs/evidence/m4-sepolia/2.1-orphaned-first-set.md`. The AI found out only from the pasted terminal text and a read-only check. Decision by jan: continue with the SECOND set; the salt mined for the first set's token was discarded and mined again.
+- **Later in the same run (Phase 3, read-only):** N1 was run as `eth_call` against Sepolia itself (no anvil fork, no `mined_trial`, no transaction): `docs/evidence/m4-sepolia/3-n1-DOT.txt` and `3-n1-GALA.txt`, labelled MEASURED (eth_call on Sepolia, not mined). The sheet's `decode_ok` stopped at first with `no-custom-error` because this cast/node prints the revert as a decoded `WrappedError(...)` text; the revert itself was the expected one. The helper was changed to read the revert data from the node error's `data:` field (all other checks unchanged) and the change is written at the top of both files. Results: DOT G_min 1,051,007, L 2,102,014; GALA G_min 332,402, L 832,402. The deployer nonce stayed at 36. Separately, a helper of mine once printed the full RPC URL (with its key) into a tool output because stderr was not redacted; no saved file contains it; rotate the key.
+
+### 2026-12-05 — Task C, steps 1–2: `tools/bw-cli` scaffold and argument parsing (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope (approved by jan):** a trimmed `bw` CLI. Only `bw fingerprint --from-fields` (offline) and `bw publish --name --from-fields --dry-run`. Out of scope: grant-role, mine-hook, deploy-hook, any network call and any key. This session covers build steps 1–2 only: the scaffold and argument parsing.
+- **Decisions by D3:**
+  - the input file is `{spec, raw, hook?, poolId?, policyHints?}` (`FieldsRecordInput`);
+  - `fingerprint` prints a non-MVP spec with a warning on stderr and exits 0, while `publish --dry-run` refuses it;
+  - the dry run prints the call shape only, with no calldata;
+  - publish refuses SNAPSHOT (V8);
+  - the name must be exactly 3 labels, normalised, ending in `.eth` (C6).
+- **What the AI generated:**
+  - `tools/bw-cli/package.json`, `tsconfig.json` (a copy of fingerprint's strict settings) and `vitest.config.ts`;
+  - `src/main.ts`: `parseCommand` uses `node:util` `parseArgs` (strict, no positionals, a repeated option is an error). `main` returns exit codes 0 ok, 1 refused, 2 usage. Usage errors never echo an argv value, and `src/` never reads `process.env`. The `fingerprint` and `publish` commands are stubs ("not implemented yet", exit 1) until steps 3–5;
+  - `test/cli.test.ts`, written first; it failed 37 of 38 against an empty stub before `main.ts` was written.
+- **Dependencies:** no new package. Exact pins reuse versions already in the repo: `@breakwater/fingerprint` 0.1.0, `tsx` 4.23.15, `viem` 2.58.4; dev: `typescript` 5.9.3, `vitest` 4.1.12, `@types/node` 24.19.4.
+  - `npm install --ignore-scripts` (approved by D3) added only the workspace link.
+  - The `package-lock.json` diff:
+    - adds `node_modules/@breakwater/bw-cli` and `tools/bw-cli`;
+    - drops `"dev": true` from `tsx`, `esbuild`, `fsevents` and the `@esbuild/*` platform packages, because `tsx` is now a runtime dependency (for the planned `bin/bw.mjs` shim);
+    - changes no version, `resolved` or integrity value.
+  - npm reported "2 high severity vulnerabilities". These were not investigated and `npm audit fix` was not run.
+- **Reported to jan (not fixed, jan's package):** `packages/fingerprint` lists `ajv` under `devDependencies`, but `src/canonical.ts` imports it at runtime. It works today only because the workspace hoists it.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 1 file, **38 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 38 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean.
+- **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a seed-phrase object key named after it (gate line 30).
+- **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
+### 2026-12-05 — Sepolia run, Phase 4: the four attacks (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase4-evidence`, started in `~/Desktop/bw-sepolia` (the earlier wrong-folder session was not used). jan typed the keystore password himself for every signing step (`cast mktx` twice, the two hookless `forge script --broadcast` runs) and ran each `cast publish` himself; the AI ran only read-only commands, dry runs and offline decodes, and never retried or repeated a signing command.
+- **What the AI did:** B0 pre-attack state (`4.0`: nonce 36, balances, reserves via `extsload` and a Python port of TickMath/SqrtPriceMath written in the scratchpad, hook status); fee and balance preflight and `PrintAttackTx` for each protected attack; checked each signed file offline with `cast decode-tx` (nonce, chain id, gas, fees) before telling jan to publish; fetched receipts; decoded each revert with an `eth_call` at receipt block - 1; dry-ran each hookless drain before jan's real run; read the state after each; wrote the evidence files and this log.
+- **Results (all from receipts):** DOT protected reverted with ControlDrift field 1 (block 12275839, gasUsed 264203); GALA protected reverted with VelocityExceeded (block 12275909, gasUsed 133407); DOT hookless drained 949895586242 raw mUSD = 9621 bps (block 12275930); GALA hookless drained 89506265119 raw mUSD = 906 bps (block 12275950). Both drains equal the local numbers. The four fees equal the burner's balance decrease. Hashes and links: `docs/evidence/m4-sepolia/phase4-summary.md`.
+- **Deviations / honest limits:** no fork rehearsal (4.3) because N1 was `eth_call` on Sepolia; 4.5 is inside the 4.4 files; the forge tee outputs of 4.6 and 4.7 contain no transaction hash, so the hashes were taken from the git-ignored broadcast json and confirmed with `cast receipt`; the reserve reads are my own computation (rounded up) and differ by 1 raw unit from the script's round-down lines; the block-1 decode is a state decode, not a trace of the mined transaction. No unexpected result occurred, so nothing was stopped.
+- **Hygiene:** no helper printed the RPC URL (helper output was redacted); every saved file was grepped for the RPC URL (0). The RPC key still appeared once in a Phase 2 tool output; rotate it. Not committed: `contracts/broadcast/`, `cache-script`, `signed-*.hex`.
+
+### 2026-12-05 — Sepolia claims in the docs, and a catch-up record of the Sepolia run (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/docs-sepolia-claims`, cut from `origin/main` after the Phase 4 PR was merged. Docs only.
+- **What the AI generated:** the sections "Sepolia runs (shared facts)", "ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)" and "Sepolia: totals" in `docs/replays.md`; a rewritten claims table in `README.md` (each claim linked to a test name or a transaction hash, with its label), corrected stale README text (the intro, five Build status rows) and new Known limits bullets; sections (e) Sepolia observations and (f) decisions in `docs/gas-report.md`. Every number comes from `docs/evidence/m4-sepolia/phase2-summary.md`, `phase4-summary.md`, `3-n1-*.txt` and `4.4-protected-DOT.txt`, or is arithmetic on them (the gas-per-byte ratios).
+- **Decisions recorded as Jan's (from his brief; he edits or removes any he disagrees with):** P18 and P19 are not adopted and the hook stays frozen; F7 limits are documented as "bounded, not blocked"; HK-3 is accepted and documented as a known limit; the stale "more than 8 role members" comment in `IBreakwaterHook.sol` is a known stale comment and was not changed.
+- **Catch-up record of the Sepolia run (details in `docs/evidence/m4-sepolia/phase2-summary.md` sections 5 to 7):**
+  - **Delegated-account failure.** The first signer (`0xF181E84FD8273f6fd8bb9C32a67497cfCCdCa039`) had an EIP-7702 delegation. `DeployReplays` failed after two mined transactions (MockUSD and ReplayDOT, 13,519,623 gas) with "in-flight transaction limit reached for delegated accounts". The run moved to a fresh keystore account with no code (`cast code` printed `0x`); the old keystore was renamed `breakwater-sepolia-old`.
+  - **Repeated command, second contract set.** A previously typed `DeployReplays ... --start-fresh` command ran instead of the intended hook send, so all six replay contracts were deployed a second time (11 transactions, 33,485,667 gas). That set is orphaned (`2.1-orphaned-first-set.md`); the current set is the one in `contracts/deployments/11155111.json`. The salt mined for the first set's token was discarded and mined again.
+  - **Another repeated command.** The twin-pool command for DOT (2.4) was run three times: the first run mined and the two repeats reverted in simulation with `PoolAlreadyInitialized()` and sent nothing. The first run's console output was overwritten, so `2.4-twin-pools-dot.txt` was rebuilt from the broadcast json, `cast receipt` and a state read, and says so.
+  - **RPC key exposure.** The RPC key appeared once in a tool output in the chat (an error text printed by `cast`). No saved file contains it. The key should be rotated.
+- **What the AI ran and saw:** read-only. It read the evidence files and the test sources, and confirmed in the saved raw runs that every cited test name passed (`docs/evidence/m3/deploy-v2-pending.txt`, 121 passed; `deploy-v2-m3.txt`, 56; `deploy-v2-integration.txt`, 16; `deploy-v2-default.txt`, 53). It ran no Sepolia call, no signing and no forge or cast against any network.
+- **Not covered:** the Etherscan links were copied from `phase4-summary.md` and not opened. The README Layout and Setup sections still describe the M1 state (for example "EXPECTED to fail until M3/M4") and were not rewritten. The per-byte ratios are whole-transaction arithmetic and do not isolate the code-deposit charge. Nothing here was run again after the evidence was written.
+
+### 2026-12-05 — README Layout/Setup cleanup and three CI jobs (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/readme-ci-cleanup`, cut from `origin/main` (`a46599c`). Docs and CI only.
+- **What the AI generated:** a rewritten README "Layout" and "Setup" (all five Foundry profiles with their commands and the real counts, the `script/`, `config/` and `deployments/` folders, the deploy runbook, the TypeScript packages; the M1-era "EXPECTED to fail until M3/M4" and "expected red" lines are gone); three new jobs in `.github/workflows/ci.yml`: `contracts-script` (`FOUNDRY_PROFILE=script forge build`), `contracts-m3` and `contracts-integration` (`forge test` in those profiles), each with the same checkout, `foundry-toolchain` v1.9.0 and `vendor-deps.sh` steps as the existing jobs.
+- **What Jan decided:** the CI edit is approved; the existing jobs and their names stay unchanged; the claims table and Known limits are not touched.
+- **What the AI ran and saw (raw output in `docs/evidence/m3/readme-ci-cleanup-verify.txt`, forge 1.9.0):** `forge build` exit 0; default 53, pending 121, m3 56, integration 16, all passed; `FOUNDRY_PROFILE=script forge build` exit 0; `check-secrets.sh` clean and its self-test caught 9 of 9; the workflow parses (Ruby Psych), and the four existing jobs are identical to `origin/main`; `git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md` is empty. The first YAML parse failed on a `": "` inside the new m3 job name; the colons in the two new names were replaced and it parsed.
+- **Not covered:** the new CI jobs have not run on GitHub yet. The existing `contracts-pending` job keeps its stale name ("tests expected red") and `continue-on-error`, and the workflow's header comment still says "local file only at M1": both were left as they were, as instructed. The TypeScript commands in Setup were taken from the package files and not re-run here.
+
+### 2026-12-05 — D1 approval recorded and a Next steps section (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/docs-final-d1-future-work`, cut from an up-to-date `main`. Docs only.
+- **What the AI did:** in `docs/interfaces.md`, set the D1 row of the approval table to `approved (2026-12-05)` in the same format as D3, on Jan's instruction; D2 and D4 stay `pending` and the status stays PROPOSED. In `README.md`, added a short "Next steps" section directly below the "Not done" list (left unchanged), with six items, each written as not built yet and carrying no TESTED, MEASURED or DEMONSTRATED label; and changed the Build status phrase "awaiting D1–D4 approval" to "awaiting D2 and D4 approval" (D3 was already approved, D1 now is). No other line was changed.
+- **Not touched:** `contracts/src`, `contracts/test`, `.github`, `contracts/broadcast`, and the untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` (not read, not staged, on Jan's instruction).
+- **Not covered:** nothing was built or run; no test was run for this change.
+
+## Pre-kickoff planning
+
+| Date | Tool | What it produced | Human review / verification |
+| TBD  | TBD  | Research and planning documents created before kickoff | TBD |
+
+AI usage log
+
+| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
+
+| TBD | EXAMPLE — Smart contract developer | Claude Code | EXAMPLE — contract implementation | EXAMPLE — AI-assisted code draft | EXAMPLE — human reviewed and verified the code; replace with actual details |
+| TBD | EXAMPLE — Documentation writer | ChatGPT | EXAMPLE — README.md | EXAMPLE — documentation draft | EXAMPLE — human checked claims against source documents and corrected unsupported details |
+| TBD | EXAMPLE — Designer | Figma AI features | EXAMPLE — UI design | EXAMPLE — AI-assisted design suggestions | EXAMPLE — human reviewed the suggestions and selected or edited the final design |
+| TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
+
+Important: The three EXAMPLE rows are illustrative only. They are not evidence that those specific tasks occurred. Replace them with actual records or remove them before submission. Update the documentation-writer row to reflect the work actually completed.
+
+Rules we followed
+
+- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
+- Every AI output was reviewed by a human before use.
+- AI was not used in the hook's enforcement path.
+- Agents are deterministic code.
+- AI-generated claims and facts were checked against project source documents.
+- Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
+- Planning research performed before kickoff is disclosed separately.

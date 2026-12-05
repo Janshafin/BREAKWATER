@@ -1,0 +1,44 @@
+# NOTE: this file holds the SECOND DeployReplays run (the one in use). The first run (orphaned, deployed by a repeated command) is recorded in docs/evidence/m4-sepolia/2.1-orphaned-first-set.md.
+Compiler run successful!
+Script ran successfully.
+
+== Logs ==
+  DeployReplays on chain 11155111
+    deployer / signer : 0x575A92875ebf31A89674dD6788577572A42252c4
+    MockUSD           : 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE
+    ReplayDOT         : 0x1Aa6324112a57ec8c184B9251963535D238532Dc
+    FlawedGateway     : 0x34E228A4f3B2eD8Ac861E113035249111E4bAe2A
+    ReplayDOTAttacker : 0x997A097C35F9bb2fA4c5FEb4210dc8D803B6702f
+    ReplayGALA        : 0x46552a0762eA72802353476a874549A3AdA657E2
+    ReplayGALAMinter  : 0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A
+    router (constructor arg of both attackers): 0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe
+    ReplayDOT codehash :
+  0x3eb9ba351cb5c77f920fa4617fb1ad638ce8c900a8e818ac2146657117e9f1e7
+    ReplayGALA codehash:
+  0x3f4037358e171cadcaa65e49b5ad933d27f573dce3ead5e77ad168be7c7daac5
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.001086807 gwei
+Estimated base fee per gas: 0.00054236 gwei
+Estimated max priority fee per gas: 0.000002087 gwei
+
+Estimated total gas used for script: 43669925
+
+Estimated amount required: 0.000047460780179475 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/broadcast/DeployReplays.s.sol/11155111/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/cache-script/DeployReplays.s.sol/11155111/run-latest.json
+

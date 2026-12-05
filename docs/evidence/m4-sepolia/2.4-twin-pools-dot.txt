@@ -1,0 +1,19 @@
+# 2.4 CreateTwinPools DOT: record of the MINED run (DEMONSTRATED (SEPOLIA))
+# The console output of this run was overwritten by two repeated runs (tee), which reverted in simulation. This file is rebuilt from
+# contracts/broadcast/CreateTwinPools.s.sol/11155111/run-1796468782923.json (hashes) and 'cast receipt' (gasUsed, block), plus an on-chain state read.
+# The line 'the two pools are identical' printed by the script in that run is NOT in the saved evidence; the dry run (before the send) printed it, and the state read below confirms it.
+
+signer: 0x575A92875ebf31A89674dD6788577572A42252c4
+hookless pool id : 0x5b2407d53b9c7e03adeff42a1cbb0214bf45cfc05f237390e3dc0b41b09acf69
+protected pool id: 0x970eb1c599034b60fe4a0b1c562968bf5357a7949c937428caa829d10932f474
+hook (DOT)       : 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880
+
+tx hash | function | block | gasUsed (cast receipt)
+0xbaa20588832a635735ba760ee4dd7b4968692bec361e8babb4f5adcf16d0f6d1 | approve(DOT) | 12275574 | 128535
+0x2f3d83f52ef3366e454f3636bb1c8d273d083502e6cd6dcca1d9c3896ef94eda | approve(mUSD) | 12275575 | 128550
+0x756da58eabdf37937ee1b24482b3c709439401b150faa3a8a20c845f42a0c546 | initialize(hookless) | 12275576 | 133996
+0x534dda125943c9f3651f043fb3cf11c219b13cab569acefcb3290c9de47207ef | modifyLiquidity(hookless) | 12275577 | 1008568
+0x4d2e3cd235a770c225d6b8f17e4deb1f48a6e12e2542fdcd0162be8eb07c75f3 | initialize(protected) | 12275578 | 249366
+0x2ca0b2d409ccd2f2e094a18b5c527f38a68a6549e2d348d88b122956b364fe8d | modifyLiquidity(protected) | 12275579 | 820008
+
+on-chain state read (PoolManager extsload): both pools slot0 = 0x000000000bb800000003f840000000000006ccecf3724e87be51da638b9e5bf1 ; liquidity both = 440000000000000000

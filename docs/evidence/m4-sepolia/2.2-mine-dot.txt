@@ -1,0 +1,29 @@
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.17s
+Compiler run successful!
+Script ran successfully.
+
+== Logs ==
+  MineHookSalt (no broadcast) for DOT
+    chain id               : 11155111
+    mode (1 SNAPSHOT/0 MANAGED): 1
+    token                  : 0x1Aa6324112a57ec8c184B9251963535D238532Dc
+    PoolManager            : 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543
+    CREATE2 deployer       : 0x4e59b44847b379578588920cA78FbF26c0B4956C
+    flags (required)       : 10368
+    velocityCap (2% of the token reserve): 3921957168473807941712
+    fieldMask              : 4
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000016897
+    salt (decimal)         : 92311
+    predicted hook address : 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880
+    address low 14 bits    : 10368
+    init-code hash (creation code + constructor args):
+  0x6e30a3f0bf77c6d0c58f1882c68ae3ec8f55214b8950dd4825895c1259416c6e
+    constructor-args hash:
+  0x8fad7a78e67ec59c7a606d079d6461eddba6c99da6cb223f6dc492644bdae580
+    creation-code hash (no args):
+  0x90ce79276ceba4431a20d5557dddee32bd0d80792547f705095cf4b1b119b781
+    git blob id of src/BreakwaterHook.sol:
+  0xb5bb2dd041e6131ef4c6b0b3b5c4882c09546095
+    independent recomputation matched the miner: yes (the script reverts otherwise)
