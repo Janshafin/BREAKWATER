@@ -1189,6 +1189,22 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **Not covered:** the four Foundry profiles were not re-run in this session; the `[local]` date refers to the earlier run recorded above. The Etherscan pages and the Uniswap v4 deployments page were still not opened. The segment heading "The hook today" was left as it was.
 - **Hygiene:** only the length of `SEPOLIA_RPC_URL` was checked, never its value; the verifier output was grepped for the URL and its key segment (0 matches each) before any line of it was shown. The diff was scanned for secrets with counts only. The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
 
+### 2026-12-05 to 2026-12-06 — M6: one hook in MANAGED mode on Sepolia, setup A1 to G3 (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/managed-sepolia` (worktree `../bw-managed`), cut from `main` at `f7909a4`. No change to `contracts/src`.
+- **Who signed:** Jan signed all 18 setup transactions (A1 to G3) in his own terminal with the `breakwater-sepolia` keystore. The AI never held a key, never sent a transaction, and never saw the ENS commit secret: the commitment was computed offline in Jan's terminal, and the AI checked the formula against the live `makeCommitment` with a throwaway secret.
+- **What the AI generated:** the per-step command blocks (each with variables at the top, gates and STOP conditions); `contracts/config/gala-managed-sepolia.json`; the worktree's `contracts/deployments/11155111.json` edits (`replayGALA` = the A1 token, `hookGALA` = the MANAGED hook, written by `DeployHook`); `docs/evidence/m6-managed/` (README with every hash, block, gas and read-back; `input-m1.json`; `fingerprint-m1.json`, `fields-m1.json` and `manifest-m1.txt` from `bw fingerprint`; `gate2-deployhook-simulation.txt`; `REMAINING-COMMANDS.md`).
+- **What the AI ran and saw (read-only or offline):**
+  - every receipt and post-state read after each of Jan's steps (statuses, decoded calldata and logs, balances, allowances, nonces, an ETH balance that reconciles to the wei);
+  - E1 `MineHookSalt` (no broadcast): salt 670, hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`;
+  - C1 `bw fingerprint` (offline): M1 swapHash `0x369f…98a7`, specHash `0xc387…73c4`, no warnings;
+  - Gate 2 `DeployHook` simulation (no broadcast): PASS, the production ManifestReader read M1 from live ENS for the first time;
+  - after E3: `mode()` 0, `specHash()` = C1, `status()` ACTIVE with M1's hashes, `liveSwapHash()` = M1 swapHash;
+  - a `CreateTwinPools` simulation, then after F and G3: identical slot0 and liquidity in both pools, the protected pool's `Initialize` log names the hook, hook still ACTIVE with nothing pending. `poke()` was not called;
+  - `python3 -I docs/evidence/m5-verify/verify_sepolia.py` on `main`: `PASS: 200   FAIL: 0`.
+- **Not covered:** the demo steps H (announced change) and I (unannounced change) have not run, so nothing here DEMONSTRATES on Sepolia that the hook allows or blocks a swap. README, demo script and verifier updates for MANAGED mode are a separate task. The PoolManager and router addresses are the ones from the earlier Sepolia run sheet, not re-checked against the Uniswap deployments page.
+- **Hygiene:** the RPC URL was never printed; every command output went through a filter that replaced it, and the evidence files were grepped for it (0 matches). `contracts/broadcast/`, `contracts/cache-script/` and `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` were not staged.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
