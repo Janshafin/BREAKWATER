@@ -1,15 +1,15 @@
 # Demo script and judge Q&A (about 4 minutes)
 
-**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = re-read from Sepolia today (`docs/sepolia-verification.md`, 200 of 200 checks). `[local]` = a named test, re-run green today (default 53, pending 121, m3 56, integration 16). `[doc]` = stated in the repo and **not** re-checked; I say so when I use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
+**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = we re-read it from Sepolia on 2026-12-05 (`docs/sepolia-verification.md`, 200 of 200 checks). `[local]` = a named test that we re-ran on 2026-12-05 and that passed (default 53, pending 121, m3 56, integration 16). `[doc]` = stated in the repo and **not** re-checked; we say so when we use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
 
-Before you start: open the four Etherscan pages in tabs (their hashes were checked against Sepolia, the pages were not opened by me), and have a terminal ready. If you show a terminal, never `echo` or print `SEPOLIA_RPC_URL`; the commands below only name the variable.
+Before you start: open the four Etherscan pages in tabs (we checked their hashes against Sepolia, not the pages themselves), and have a terminal ready. If you show a terminal, never `echo` or print `SEPOLIA_RPC_URL`; the commands below only name the variable.
 
 ## The numbers you may say out loud
 
 | Fact | Value | Source |
 |---|---|---|
 | Chain, date | Sepolia 11155111, run on 2026-12-05 | [chain] |
-| Pool manager | the Uniswap v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`, 24009 bytes of code | [chain]; listed as the Sepolia PoolManager on the Uniswap v4 deployments page (read through a summary; glance at the page yourself before you say "official") |
+| Pool manager | the Uniswap v4 PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`, 24009 bytes of code | [chain]; listed as the Sepolia PoolManager on the Uniswap v4 deployments page (we read it only through a summary; we check the page ourselves before we say "official") |
 | Two hooks | DOT `0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880`, GALA `0xa804c25B26543F47B991fb0EF7145ffe13Ed6880`; each 19,909 bytes; address low 14 bits 10368 | [chain] |
 | Twin pools | per token, one hookless and one protected pool; fee 3000, tickSpacing 60, same price, liquidity 440000000000000000 each | [chain] |
 | DOT attack, hookless pool | tx `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7`, block 12275930, success; 949,895.586242 mUSD taken = **9621 bps (96.21%)** of the pool's mUSD; 5,000,000 tokens minted | [chain] |
@@ -19,7 +19,7 @@ Before you start: open the four Etherscan pages in tabs (their hashes were check
 | Protected pools untouched | reserves of both protected pools equal before and after | [chain] |
 | Same as local | the Sepolia drain numbers equal the local replay numbers | [chain] vs `ReplayDOT.t.sol` / `ReplayGALA.t.sol` [local] |
 | Cost of the four attacks | 398,749,895,828,480 wei in total (about 0.0004 ETH) | [chain] |
-| Hook swap overhead | worst asserted case 86,566 gas steady, 89,546 with an F7 write, target 105,000 | [doc] `gas-report.md` (a); the gate test is in the m3 profile, which passed today |
+| Hook swap overhead | worst asserted case 86,566 gas steady, 89,546 with an F7 write, target 105,000 | [doc] `gas-report.md` (a); the gate test is in the m3 profile, which passed when we re-ran it on 2026-12-05 |
 | Hook deployment | about 32.2M gas each (a 44.5M gas limit was mined) | [chain] |
 | mUSD, tokens | test tokens with no value | [doc] and visible in the code |
 
@@ -33,9 +33,9 @@ Before you start: open the four Etherscan pages in tabs (their hashes were check
 
 **1:30 to 2:30. With the hook (same attack, protected twin pool).** *Show:* the DOT protected tx, status Fail, and the GALA protected tx. *Say:* "The same attack against the identical pool with our hook reverts. DOT: `ControlDrift` on field 1, the admin set. GALA: `VelocityExceeded`, moved 19.6 thousand tokens against a cap of 3.9 thousand. The protected pools' reserves did not change." *Be precise:* "The revert reason is decoded by replaying the same call one block earlier; a mined revert carries no reason in its receipt." [chain] (a reverted receipt carries no revert reason; the decode is an `eth_call` at block - 1)
 
-**2:30 to 3:00. Prove it yourself.** *Run:* `python3 -I docs/evidence/m5-verify/verify_sepolia.py | tail -3` (read-only; prints `PASS: 200   FAIL: 0` and never prints the RPC URL). *Say:* "Every number on the docs pages is re-read from Sepolia by this script."
+**2:30 to 3:00. Prove it yourself.** *Just before recording,* run `python3 -I docs/evidence/m5-verify/verify_sepolia.py | tail -3` in a second terminal (it takes about a minute; read-only, and it never prints the RPC URL). *Show:* switch to that tab and show `PASS: 200   FAIL: 0`. *Say:* "This script re-reads every number in our docs from Sepolia. We ran it just before recording; it takes about a minute."
 
-**3:00 to 3:30. The hook today.** *Say:* "I also read both hooks today, read-only. They are still ACTIVE, because no one called `poke`. For DOT the hook's live fingerprint no longer equals the stored one, which is the condition a swap reverts on. For GALA it is equal, because no role changed; the velocity check is what stopped it." [chain, MEASURED, no transaction]
+**3:00 to 3:30. The hook today.** *Say:* "We also read both hooks on December 5, read-only. They are still ACTIVE, because no one called `poke`. For DOT the hook's live fingerprint no longer equals the stored one, which is the condition a swap reverts on. For GALA it is equal, because no role changed; the velocity check is what stopped it." [chain, MEASURED, no transaction]
 
 **3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "We did not run MANAGED mode on a real chain, no real ENS read or write, no keeper, no LP agent, no `poke` or `reopen` on Sepolia. Every Sepolia run used SNAPSHOT mode, our own tokens and one burner key. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
 
@@ -53,7 +53,7 @@ Before you start: open the four Etherscan pages in tabs (their hashes were check
 
 **Can an attacker get around it?** Yes in three documented ways, and we say so: (1) restore-before-swap: drift undone before the next swap or poke is not seen, and net supply growth is only rate-bounded by the F7 cap per window, so a mint of exactly the cap can repeat each window; (2) tokens whose code calls a replaceable ledger are not covered; (3) a role set grown past 10 pauses swaps. See README "Known limits". [doc]; the F7 limit is [local] only, not exercised on Sepolia.
 
-**What does a swap cost with the hook?** 86,566 gas of overhead in the worst asserted local case (10 minters, not in pool), 89,546 when the F7 word is written, against a 105,000 target. A reverted attack used 264,203 gas (DOT) and 133,407 (GALA) on Sepolia. [doc] for the overhead (its gate test passed today); [chain] for the reverted gas.
+**What does a swap cost with the hook?** 86,566 gas of overhead in the worst asserted local case (10 minters, not in pool), 89,546 when the F7 word is written, against a 105,000 target. A reverted attack used 264,203 gas (DOT) and 133,407 (GALA) on Sepolia. [doc] for the overhead (its gate test passed when we re-ran it on 2026-12-05); [chain] for the reverted gas.
 
 **Deploying the hook cost 32 million gas. Is that a problem?** It is a one-time cost per pool: 32,204,326 and 32,195,006 gas on Sepolia, about 1,617 gas per runtime byte of the 19,909-byte hook, and the nodes mined a 44.5M gas limit. Our local estimate had been about 7M; the real figure is the Sepolia one. We did not investigate why the ratio is that high. [chain]
 
