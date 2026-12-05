@@ -111,10 +111,23 @@ both-phase total with margin is about 0.242 ETH, at 10 gwei about 0.484 ETH. Re-
 prints. The largest single transaction in the table (a hook deployment) is 6,955,521 gas, below the 16,777,216 per-transaction
 cap of EIP-7825 (Osaka) if that fork is active.
 
+**CORRECTION (2026-12-05, after Phase 2; MEASURED):** that sentence applied to the local estimates only and is stale for
+Sepolia. The real hook deployments used about 32.2M gas each and were sent with gas limits of about 44.5M (above 16,777,216);
+both were mined (blocks 12275554 and 12275608), so the per-transaction cap was not enforced on Sepolia at those blocks. This
+is an observation of two transactions, not a statement about Sepolia's rules (`docs/evidence/m4-sepolia/phase2-summary.md`
+section 6). The Phase 3 and Phase 4 gas limits (2,102,014 and 832,402) are far below the cap in any case.
+
 ## 3. Phase 3 [LOCAL, Claude Code]: the N1 rehearsal on a fork of Sepolia (procedure only, NOT executed now)
 
 Run this only **after Phase 2 is finished** (so the fork contains the deployed contracts, the hooks and the pools). It
 decides the gas limit `L` of the reverting protected attacks. No Sepolia transaction is sent in this phase.
+
+**CORRECTION (2026-12-05, after Phase 3 and Phase 4):** N1 was **not** run on a fork. It was done by `eth_call` against
+Sepolia itself (no anvil, no `evm_snapshot`, no `mined_trial`, no transaction), label MEASURED (eth_call on Sepolia, not
+mined), with `decode_ok` reading the revert data from the node error's `data:` field. Results: `3-n1-DOT.txt` (G_min
+1,051,007, L 2,102,014) and `3-n1-GALA.txt` (G_min 332,402, L 832,402). Consequently the fork rehearsal 4.3 was not run and
+no `4.3-rehearsal-*.txt` exists; the 4.5 decode is inside `4.4-protected-DOT.txt` and `4.4-protected-GALA.txt` (an `eth_call`
+at receipt block - 1). The protected attacks were mined with the N1 values; see `docs/evidence/m4-sepolia/phase4-summary.md`.
 
 **3.1 [READ-ONLY] Find Sepolia's active hardfork.** The fork must run with the same hardfork. Mark it **UNVERIFIED** until
 checked:
