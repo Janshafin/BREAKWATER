@@ -579,3 +579,33 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase2-evidence`. jan typed the keystore password himself for every [SEND]; the AI ran only read-only commands and dry runs.
 - **Incident (repeated command):** the hook send (2.3) was meant to be typed with a leading `!`; in jan's own terminal that line printed nothing and did not run. A previously typed `DeployReplays ... --broadcast --slow --start-fresh` command was then run instead, so DeployReplays ran a SECOND time (11 more transactions, 33,485,667 gas, about 0.000018 ETH) and overwrote `docs/evidence/m4-sepolia/2.1-deploy-replays.txt` and `contracts/deployments/11155111.json`. No hook was sent by that command. The first set is ORPHANED: deployed by mistake by a repeated command, not used by any later step; its addresses, 11 transaction hashes and gasUsed are in `docs/evidence/m4-sepolia/2.1-orphaned-first-set.md`. The AI found out only from the pasted terminal text and a read-only check. Decision by jan: continue with the SECOND set; the salt mined for the first set's token was discarded and mined again.
 - **Later in the same run (Phase 3, read-only):** N1 was run as `eth_call` against Sepolia itself (no anvil fork, no `mined_trial`, no transaction): `docs/evidence/m4-sepolia/3-n1-DOT.txt` and `3-n1-GALA.txt`, labelled MEASURED (eth_call on Sepolia, not mined). The sheet's `decode_ok` stopped at first with `no-custom-error` because this cast/node prints the revert as a decoded `WrappedError(...)` text; the revert itself was the expected one. The helper was changed to read the revert data from the node error's `data:` field (all other checks unchanged) and the change is written at the top of both files. Results: DOT G_min 1,051,007, L 2,102,014; GALA G_min 332,402, L 832,402. The deployer nonce stayed at 36. Separately, a helper of mine once printed the full RPC URL (with its key) into a tool output because stderr was not redacted; no saved file contains it; rotate the key.
+
+### 2026-12-05 — Task C, steps 1–2: `tools/bw-cli` scaffold and argument parsing (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope (approved by jan):** a trimmed `bw` CLI. Only `bw fingerprint --from-fields` (offline) and `bw publish --name --from-fields --dry-run`. Out of scope: grant-role, mine-hook, deploy-hook, any network call and any key. This session covers build steps 1–2 only: the scaffold and argument parsing.
+- **Decisions by D3:**
+  - the input file is `{spec, raw, hook?, poolId?, policyHints?}` (`FieldsRecordInput`);
+  - `fingerprint` prints a non-MVP spec with a warning on stderr and exits 0, while `publish --dry-run` refuses it;
+  - the dry run prints the call shape only, with no calldata;
+  - publish refuses SNAPSHOT (V8);
+  - the name must be exactly 3 labels, normalised, ending in `.eth` (C6).
+- **What the AI generated:**
+  - `tools/bw-cli/package.json`, `tsconfig.json` (a copy of fingerprint's strict settings) and `vitest.config.ts`;
+  - `src/main.ts`: `parseCommand` uses `node:util` `parseArgs` (strict, no positionals, a repeated option is an error). `main` returns exit codes 0 ok, 1 refused, 2 usage. Usage errors never echo an argv value, and `src/` never reads `process.env`. The `fingerprint` and `publish` commands are stubs ("not implemented yet", exit 1) until steps 3–5;
+  - `test/cli.test.ts`, written first; it failed 37 of 38 against an empty stub before `main.ts` was written.
+- **Dependencies:** no new package. Exact pins reuse versions already in the repo: `@breakwater/fingerprint` 0.1.0, `tsx` 4.23.15, `viem` 2.58.4; dev: `typescript` 5.9.3, `vitest` 4.1.12, `@types/node` 24.19.4.
+  - `npm install --ignore-scripts` (approved by D3) added only the workspace link.
+  - The `package-lock.json` diff:
+    - adds `node_modules/@breakwater/bw-cli` and `tools/bw-cli`;
+    - drops `"dev": true` from `tsx`, `esbuild`, `fsevents` and the `@esbuild/*` platform packages, because `tsx` is now a runtime dependency (for the planned `bin/bw.mjs` shim);
+    - changes no version, `resolved` or integrity value.
+  - npm reported "2 high severity vulnerabilities". These were not investigated and `npm audit fix` was not run.
+- **Reported to jan (not fixed, jan's package):** `packages/fingerprint` lists `ajv` under `devDependencies`, but `src/canonical.ts` imports it at runtime. It works today only because the workspace hoists it.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 1 file, **38 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 38 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean.
+- **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a `MNEMONIC:` object key (gate line 30).
+- **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
