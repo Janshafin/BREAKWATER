@@ -37,7 +37,7 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **3:00 to 3:30. The hook today.** *Say:* "We also read both hooks on December 5, read-only. They are still ACTIVE, because no one called `poke`. For DOT the hook's live fingerprint no longer equals the stored one, which is the condition a swap reverts on. For GALA it is equal, because no role changed; the velocity check is what stopped it." [chain, MEASURED, no transaction]
 
-**3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "We did not run MANAGED mode on a real chain, no real ENS read or write, no keeper, no LP agent, no `poke` or `reopen` on Sepolia. Every Sepolia run used SNAPSHOT mode, our own tokens and one burner key. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
+**3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "The attacks you saw ran in SNAPSHOT mode, with our own tokens and one burner key. We also set up a MANAGED hook on Sepolia: we registered breakwater-demo.eth, wrote the manifest to it, and the hook read that manifest when it was deployed. We have not yet run the live MANAGED demo of an announced and an unannounced change, and no `poke` or `reopen` has run on Sepolia. Our keeper is built and unit-tested but has never run on a real chain; the LP-exit agent is still in progress. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
 
 ## Judge Q&A
 
@@ -47,9 +47,16 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **What exactly does the hook check?** Before each swap it compares the token's current admin and minter sets and its code against the issuer's recorded fingerprint, and rate-limits net supply growth per window (F7). A mismatch reverts with `ControlDrift` (which field changed) or `VelocityExceeded`. [doc] README claims table; the DOT and GALA behaviours are [chain].
 
-**Where does ENS come in?** The design: in MANAGED mode the issuer's notice is a text record in ENSv2, and the hook reads it in `poke`, `reopen` and the constructor, never in the swap path. What exists: that design, built and tested against **local ENS mocks only**, including "ENS is never read in the swap path" and the notice-period tests. What does not: no real ENS read or write, and no MANAGED hook on Sepolia. Say this plainly. [doc] README claims table and "Not done"; [local] tests pass.
+**Where does ENS come in?** The design: in MANAGED mode the issuer's notice is a text record in ENSv2, and the hook reads it in `poke`, `reopen` and the constructor, never in the swap path. What exists:
+- **TESTED (LOCAL), against local ENS mocks:** that design, including "ENS is never read in the swap path" and the notice-period tests.
+- **MEASURED (SEPOLIA):** the MANAGED setup (steps A1 to G3).
+  - The issuer name `breakwater-demo.eth` was registered.
+  - `breakwater.fields` and `breakwater.manifest` were written: txs `0x4075e3820799dbbabe96e2ec1b1703d05e63989b491ccc20c8f983b9b691f8ab` and `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`.
+  - The MANAGED hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` read the manifest from ENS in its constructor: deploy tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`, followed by a read-only check that it is ACTIVE with the manifest's hashes.
 
-**Why did the notice period tests only run locally?** They need a clock and manifest changes; Sepolia ran SNAPSHOT mode only. Nothing on Sepolia shows or disproves them. [doc]
+What does not exist yet: the live demo steps H (an announced change promoted after T) and I (an unannounced change reverting). Slots: step H tx *not run yet*; step I tx *not run yet*. Say this plainly. [doc] `docs/evidence/m6-managed/README.md`, `contracts/deployments/11155111-managed.json`; [local] tests pass.
+
+**Why did the notice period tests only run locally?** They need a clock and manifest changes. The SNAPSHOT runs cannot show them. The MANAGED hook is set up on Sepolia (MEASURED (SEPOLIA), `docs/evidence/m6-managed/README.md`), but the steps that exercise the notice period (H and I) have not run, so nothing on Sepolia shows or disproves them yet. [doc]
 
 **Can an attacker get around it?** Yes in three documented ways, and we say so: (1) restore-before-swap: drift undone before the next swap or poke is not seen, and net supply growth is only rate-bounded by the F7 cap per window, so a mint of exactly the cap can repeat each window; (2) tokens whose code calls a replaceable ledger are not covered; (3) a role set grown past 10 pauses swaps. See README "Known limits". [doc]; the F7 limit is [local] only, not exercised on Sepolia.
 
@@ -65,13 +72,20 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **Is the hook audited?** No audit is claimed anywhere in the repo. The repo has internal reviews and registered findings (`docs/m2-review-findings.md`). [doc]
 
-**What would you do next?** The six items in the README "Next steps", none built: MANAGED mode on a real chain with a live ENS read, real ENS reads and writes for the manifest, a keeper that calls `poke` and `reopen`, an LP agent, a Sepolia `poke` and `reopen` run, and a gas regression check in CI. [doc]
+**What would you do next?** The items in the README "Next steps":
+- the MANAGED live demo on Sepolia (steps H and I); its setup is done and MEASURED (SEPOLIA);
+- a keeper run on a real chain; the keeper is built and TESTED (LOCAL), with 211 unit tests;
+- the LP-exit agent, in progress on `d1/agents`;
+- re-reading the hook state after the Sepolia attacks;
+- a gas regression check in CI. [doc]
 
 **How do I know the numbers are not made up?** `docs/sepolia-verification.md`: a read-only script re-reads 200 facts from Sepolia (receipts, balances, pool state, supplies, revert data) and every one matches. Run it yourself. [chain]
 
 ## Do not say
 
-- "ENS integration works" or "MANAGED mode runs": only the local-mock tests exist.
+- "ENS integration works" or "MANAGED mode runs" as if the live demo had run. What exists on Sepolia is the MANAGED setup (MEASURED (SEPOLIA)): the hook read its manifest once, at deploy. No `poke`, promotion or MANAGED revert has run there.
+- "DEMONSTRATED (SEPOLIA)" for anything MANAGED, until a step H or I tx hash exists.
+- "The keeper protects the pools": it is built and unit-tested, never run on a real chain.
 - "Audited", "production ready", "protects real tokens": none is claimed in the repo.
 - "Blocks all mints": the F7 limit is bounded, not blocked.
 - That the revert reason was read from the mined transaction.

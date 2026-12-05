@@ -1,6 +1,6 @@
 # Breakwater
 
-**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. Keeper and LP agents are planned and **not done**.
+**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. A deterministic keeper (`agents/keeper/`) is built: **TESTED (LOCAL)**, 211 unit tests passed (`docs/evidence/submission-docs/keeper-unit-tests.txt`). It has never run on a real chain. An LP-exit agent is in progress on the branch `d1/agents` and is not on `main`. How AI was used: [`docs/AI-USAGE-LOG.md`](docs/AI-USAGE-LOG.md).
 
 **Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). Not shown on Sepolia.
 
@@ -22,8 +22,15 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 
 **Not done (no evidence in this repo):**
 
-- **MANAGED mode on a real chain**, and any **real ENS read or write**: only the local mocks above. Every Sepolia run used SNAPSHOT mode.
-- **Keeper** and **LP agent**: not built.
+- **The MANAGED live demo on Sepolia (steps H and I)** has not run. Step H is an announced change promoted by `poke` after T; step I is an unannounced change that reverts. So nothing on Sepolia shows the notice period, promotion or a MANAGED revert yet. Slots for the tx hashes: step H *not run yet*; step I *not run yet*.
+  - **What exists is the MANAGED setup (steps A1 to G3), MEASURED (SEPOLIA)** (`docs/evidence/m6-managed/README.md`; addresses in `contracts/deployments/11155111-managed.json`):
+    - the name `breakwater-demo.eth` was registered (tx `0x04f44d93013b3c496316e91796d8e24a56997c54e175173dbf95a3d90742981d`);
+    - **real ENS writes:** `breakwater.fields` (tx `0x4075e3820799dbbabe96e2ec1b1703d05e63989b491ccc20c8f983b9b691f8ab`) and `breakwater.manifest` (tx `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`);
+    - **a real ENS read:** the MANAGED hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` was deployed (tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`). Its constructor read the manifest from ENS through the production `ManifestReader`, and read-only checks afterwards gave `mode()` 0 and ACTIVE with the manifest's hashes;
+    - twin pools were created (F1 to F6), and the swap router was approved (G3).
+  - The SNAPSHOT attack runs above are separate.
+- **Keeper on a real chain:** the keeper is built and unit-tested (211 passed), but it has never sent a transaction on Sepolia, and its anvil end-to-end test has never run.
+- **LP-exit agent:** in progress on `d1/agents`; not on `main`.
 - **Hook state after the Sepolia attacks:** not re-read (`poke` and `reopen` were not run on Sepolia).
 - **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
 
@@ -31,10 +38,9 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 
 Not built yet:
 
-- MANAGED mode on a real chain: the hook reading its notice live from ENS instead of the deploy-time snapshot.
-- Real ENS reads and writes for the issuer's manifest.
-- Keeper: a bot that calls poke and reopen on schedule.
-- LP agent: automatic LP reaction when the pool is quarantined.
+- The MANAGED live demo on Sepolia (steps H and I): `poke` reading an announced change from ENS and promoting it after T, and an unannounced change reverting. The setup is in place (see "Not done").
+- Keeper: a run on a real chain. It is built and unit-tested, never run live.
+- LP-exit agent: automatic LP reaction when the pool is quarantined. In progress on `d1/agents`.
 - Re-reading the hook state after the Sepolia attacks (not yet recorded).
 - Gas regression check in CI.
 
@@ -55,8 +61,11 @@ Not built yet:
 | `BoundedCall`, `UpgradePath`, `ManifestReader`, `LeakyBucket` (`contracts/src/lib/`) | M3/M4 | built; covered by the pending and m3 suites (TESTED (LOCAL)) |
 | `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 56 passed (`deploy-v2-m3.txt`) |
 | Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`deploy-v2-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
-| Keeper, LP agent, MCP server, web UI | M3–M8 | not built |
-| Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode only |
+| Keeper (`agents/keeper/`) | M3–M8 | built; TESTED (LOCAL): 211 unit tests passed (`docs/evidence/submission-docs/keeper-unit-tests.txt`); anvil e2e never run; never run on a real chain |
+| LP-exit agent | M3–M8 | in progress on `d1/agents`; not on `main` |
+| MCP server, web UI | M3–M8 | not built |
+| Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode |
+| Sepolia MANAGED setup (M6) | M6 | MEASURED (SEPOLIA), 2026-12-05 to 2026-12-06: setup steps A1 to G3, including the ENS name, the two text-record writes, the MANAGED hook reading its manifest at deploy, and the twin pools (hashes in `docs/evidence/m6-managed/README.md`, addresses in `contracts/deployments/11155111-managed.json`). The live demo steps H and I have **not** run |
 
 ## Layout
 
@@ -69,7 +78,7 @@ contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, 
   script/                    deploy scripts: LocalBootstrap (local chain only), DeployReplays, MineHookSalt, DeployHook,
                              CreateTwinPools, AttackDOT, AttackGALA, PrintAttackTx (read-only); helpers in script/lib/
   config/                    hook spec configs: dot.json, gala.json, gala-managed.example.json
-  deployments/               public addresses per chain id (11155111.json = the Sepolia run)
+  deployments/               public addresses per chain id (11155111.json = the SNAPSHOT Sepolia run; 11155111-managed.json = the MANAGED setup)
   test/m1/                   M1 gate (profile default)
   test/pending/              hook, library and invariant suites written before the code (profile pending)
   test/m3/                   hook stage 1/2, LeakyBucket, gas gate, P18/P19 prototype (profile m3)
