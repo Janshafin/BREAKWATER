@@ -39,15 +39,18 @@ const FH1_FORGED = H(0x25); // F1 after the unannounced admin change (DOT patter
 export const VELOCITY_CAP = 1_000_000n * 10n ** 18n;
 /** GALA pattern: 10 × cap minted at once (as in pending test S3). With an empty bucket, `minted` = the movement (A-H2). */
 export const GALA_MINTED = 10n * VELOCITY_CAP;
+/** ASSUMED: `totalSupply` before the GALA mint (the F7 checkpoint `reopen()` reports as `oldSupply`). */
+export const SUPPLY_BEFORE_MINT = 50_000_000n * 10n ** 18n;
 
 // ------------------------------------------------------------------ field rows
 const masked = (key: FieldRow["key"], label: FieldRow["label"], tier: FieldRow["tier"]): FieldRow => ({
   key, kind: "hash", label, tier, scope: "cut", masked: true, activeHash: Z, liveHash: Z, drift: false,
 });
-const present = (key: FieldRow["key"], label: FieldRow["label"], active: `0x${string}`, live: `0x${string}`): FieldRow => ({
+/** `live` null = the field could not be read (ASSUMED UI form of `FieldUnreadable`; the hook has no live hash). */
+const present = (key: FieldRow["key"], label: FieldRow["label"], active: `0x${string}`, live: `0x${string}` | null): FieldRow => ({
   key, kind: "hash", label, tier: "swap", scope: "core", masked: false, activeHash: active, liveHash: live, drift: active !== live,
 });
-const fields = (f2Active: `0x${string}`, f2Live: `0x${string}`, f1Live: `0x${string}` = FH1): FieldRow[] => [
+const fields = (f2Active: `0x${string}`, f2Live: `0x${string}` | null, f1Live: `0x${string}` = FH1): FieldRow[] => [
   { key: "F0", kind: "hash", label: "self-reported", tier: "swap", scope: "optional", masked: true, activeHash: Z, liveHash: Z, drift: false },
   present("F1", "self-reported", FH1, f1Live),
   present("F2", "self-reported", f2Active, f2Live),
@@ -63,7 +66,7 @@ const fields = (f2Active: `0x${string}`, f2Live: `0x${string}`, f1Live: `0x${str
 
 // ------------------------------------------------------------------ status and board
 type Pending = { hash: `0x${string}`; firstSeen: string; lastSeen: string };
-const status = (state: State, active: `0x${string}`, pending?: Pending, quarantinedAt = "0"): Fixture["status"] => ({
+const status = (state: State, active: `0x${string}`, pending?: Pending, quarantinedAt = "0", reopenedAt = "0"): Fixture["status"] => ({
   state: STATE_ID[state],
   activeSwapHash: active,
   activeTripHash: TRIP,
@@ -72,7 +75,7 @@ const status = (state: State, active: `0x${string}`, pending?: Pending, quaranti
   pendingFirstSeen: pending?.firstSeen ?? "0",
   pendingLastSeen: pending?.lastSeen ?? "0",
   quarantinedAt,
-  reopenedAt: "0",
+  reopenedAt,
 });
 
 const board = (state: State, lastEvent: BoardRow["lastEvent"], pendingRemaining: string | null, snapshot = false, quarantineField: number | null = null): BoardRow => ({
@@ -124,6 +127,19 @@ const evReconfirmF7: HookEvent = {
   args: { caller: KEEPER, swapHash: M, tripHash: TRIP, firstSeen: ts(730) },
   blockNumber: blk(61), logIndex: 0, timestamp: ts(730), txHash: TX(0x22),
 };
+// reopen() after the F7 quarantine (A-H6 order passes; A-H15): Reopened(caller, pendingSwapHash, now, oldCheckpoint,
+// newSupply). The F7 observation that quarantined did not commit, so the old checkpoint is the supply before the mint.
+const evReopened: HookEvent = {
+  eventName: "Reopened",
+  args: { caller: KEEPER, swapHash: M, at: ts(1030), oldSupply: SUPPLY_BEFORE_MINT.toString(), newSupply: (SUPPLY_BEFORE_MINT + GALA_MINTED).toString() },
+  blockNumber: blk(86), logIndex: 0, timestamp: ts(1030), txHash: TX(0x24),
+};
+// The first poke at quarantinedAt + Q: EXIT_ONLY, absorbing (MUST-1.5, R3, R5).
+const evExitOnly: HookEvent = {
+  eventName: "ExitOnly",
+  args: { caller: KEEPER },
+  blockNumber: blk(108), logIndex: 0, timestamp: ts(1300), txHash: TX(0x29),
+};
 
 // ------------------------------------------------------------------ keeper lines (state = the pool state after the line)
 const k = (o: number, bo: number, state: State, action: KeeperLogLine["action"], reason: string, txHash: `0x${string}` | null): KeeperLogLine => ({
@@ -145,7 +161,16 @@ const kQuarF1580 = k(580, 48, "QUARANTINED", "poke", "poke saw unannounced drift
 const kVelocity570 = k(570, 47, "ACTIVE", "none", "swap reverted VelocityExceeded: totalSupply rose 10x the F7 cap since the last observation; the next poke (due by 650) quarantines with field 7", null);
 const kQuarF7580 = k(580, 48, "QUARANTINED", "poke", "poke saw the F7 cap exceeded: Quarantined(7); swaps and adds paused, LP removal open; EXIT_ONLY at 1300 unless reopened", TX(0x21));
 const kReconfirm730 = k(730, 61, "QUARANTINED", "poke", "heartbeat poke: the issuer's manifest re-confirms the active control plane (ManifestPending); reopen() is possible from 1030 until 1300", TX(0x22));
-const kRestore570 = k(570, 47, "ACTIVE", "none", "swap passed: a minter was granted, used and revoked before this observation, so no control drift is seen; the net totalSupply increase (exactly the F7 cap) is bounded, not blocked: one more token this window reverts VelocityExceeded", null);
+const kUnreadable570 = k(570, 47, "ACTIVE", "none", "swap reverted FieldUnreadable(2): admins + minters now exceed the 10-member cap (P13), so F2 cannot be read; the next poke (due by 650) quarantines with field 2 (A-H13)", null);
+const kReconfirmHb880 = k(880, 73, "QUARANTINED", "poke", "heartbeat poke: re-confirmation still on ENS; lastSeen refreshed, firstSeen kept (A-H5)", TX(0x23));
+const kReopen1030 = k(1030, 86, "ACTIVE", "reopen", "reopen(): the re-confirmation matured (730 + 300), live == pending, ENS confirms, last seen 150 s ago (within P), before the deadline 1300; F7 checkpoint reset to the live totalSupply", TX(0x24));
+const QUARANTINE_HB = "heartbeat poke: QUARANTINED, nothing acknowledged on ENS; quarantinedAt unchanged";
+const kQuarHb730 = k(730, 61, "QUARANTINED", "poke", QUARANTINE_HB, TX(0x25));
+const kQuarHb880 = k(880, 73, "QUARANTINED", "poke", QUARANTINE_HB, TX(0x26));
+const kQuarHb1030 = k(1030, 86, "QUARANTINED", "poke", QUARANTINE_HB, TX(0x27));
+const kQuarHb1180 = k(1180, 98, "QUARANTINED", "poke", QUARANTINE_HB, TX(0x28));
+const kExitOnly1300 = k(1300, 108, "EXIT_ONLY", "poke", "poke at quarantinedAt + Q (580 + 720): ExitOnly; swaps and adds closed for good, LP removal open", TX(0x29));
+const kRestore570 = k(570, 47, "ACTIVE", "none","swap passed: a minter was granted, used and revoked before this observation, so no control drift is seen; the net totalSupply increase (exactly the F7 cap) is bounded, not blocked: one more token this window reverts VelocityExceeded", null);
 
 // ------------------------------------------------------------------ LP agent lines
 const lpHold: LpAgentLogLine = { rule: null, decision: "hold", withdrawTx: null, swapTx: null, quoteId: null, received: null, impact: null };
@@ -154,6 +179,10 @@ const lpExit: LpAgentLogLine = {
 };
 const lpExitAdmin: LpAgentLogLine = {
   rule: "newAdmin", decision: "exit", withdrawTx: TX(0x32), swapTx: TX(0x33), quoteId: "mock-quote-0002", received: "2380000000", impact: 21,
+};
+// PROPOSED mapping (decision 3): FieldUnreadable -> unverifiableDiff.
+const lpExitUnreadable: LpAgentLogLine = {
+  rule: "unverifiableDiff", decision: "exit", withdrawTx: TX(0x34), swapTx: TX(0x35), quoteId: "mock-quote-0003", received: "2410000000", impact: 19,
 };
 
 // ------------------------------------------------------------------ fixtures
@@ -172,8 +201,9 @@ const DOT = SCENARIO_LABELS.dotAdminChange;
 const GALA = SCENARIO_LABELS.galaSupplyVelocity;
 
 /**
- * State fixtures 1–12 (plan steps 5–6), in `FIXTURE_IDS` order. Fixtures 8–12 branch from the heartbeat at 500 and
- * stay within one heartbeat P of it (D3 keeper policy: the keeper pokes on schedule).
+ * State fixtures 1–15 (plan steps 5–7), in `FIXTURE_IDS` order. Fixtures 8–15 branch from the heartbeat at 500, and
+ * no two pokes are more than P apart (D3 keeper policy: the keeper pokes on schedule). `reopened` extends
+ * `quarantined-f7`; `exit-only` extends `quarantined-f1`.
  */
 export function buildStateFixtures(): Fixture[] {
   return [
@@ -213,6 +243,17 @@ export function buildStateFixtures(): Fixture[] {
     fx("restore-bounded", "Restore-before-swap: bounded, not blocked", SCENARIO_LABELS.restoreBeforeSwap,
       board("ACTIVE", null, null), status("ACTIVE", M), fields(FH2, FH2),
       [], { ok: true }, [kHeartbeat, kRestore570], [lpHold]),
+    fx("field-unreadable", "F2 unreadable: swap reverted", MOCK_BANNER,
+      board("ACTIVE", null, null), status("ACTIVE", M), fields(FH2, null),
+      [], { ok: false, error: { errorName: "FieldUnreadable", args: [2] } }, [kHeartbeat, kUnreadable570], [lpExitUnreadable]),
+    fx("reopened", "Reopened after the F7 quarantine", GALA,
+      board("ACTIVE", "Reopened", null), status("ACTIVE", M, undefined, ts(580), ts(1030)), fields(FH2, FH2),
+      [evQuarantinedF7, evReconfirmF7, evReopened], { ok: true },
+      [kHeartbeat, kVelocity570, kQuarF7580, kReconfirm730, kReconfirmHb880, kReopen1030], [lpHold], P23_TAG),
+    fx("exit-only", "Exit-only: quarantine limit Q reached", DOT,
+      board("EXIT_ONLY", "ExitOnly", null, false, 1), status("EXIT_ONLY", M, undefined, ts(580)), fields(FH2, FH2, FH1_FORGED),
+      [evQuarantinedF1, evExitOnly], { ok: false, error: { errorName: "PoolExitOnly", args: [] } },
+      [kHeartbeat, kDrift570, kQuarF1580, kQuarHb730, kQuarHb880, kQuarHb1030, kQuarHb1180, kExitOnly1300], [lpExitAdmin]),
   ];
 }
 

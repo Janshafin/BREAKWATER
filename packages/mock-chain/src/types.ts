@@ -184,3 +184,35 @@ export interface Fixture {
   keeperLog: KeeperLogLine[];
   lpAgentLog: LpAgentLogLine[];
 }
+
+// ------------------------------------------------------------------ scenarios (PROPOSED shape: the plan names the 4 scenarios only)
+/** The 4 demo scenarios; each id is the kebab-case form of its `SCENARIO_LABELS` key. */
+export const SCENARIO_IDS = ["dot-admin-change", "restore-before-swap", "gala-supply-velocity", "announced-change"] as const;
+export type ScenarioId = (typeof SCENARIO_IDS)[number];
+
+/** One frame of a scenario: a state fixture, shown at its snapshot time. Fixture data is referenced, never copied. */
+export interface ScenarioStep {
+  fixture: FixtureId;
+  /** The fixture's snapshot time (its last keeper line's `ts`). */
+  at: DecimalString;
+  /** AI-worded, PROPOSED. */
+  caption: string;
+  /** The fixture's tag, repeated so a player can show it without loading the fixture. */
+  tag: FixtureTag | null;
+}
+
+/** An alternative ending that leaves the main path after the step showing `after`. */
+export interface ScenarioBranch extends ScenarioStep {
+  after: FixtureId;
+}
+
+export interface Scenario {
+  mock: true;
+  id: ScenarioId;
+  title: string;
+  /** The approved label, word for word (`SCENARIO_LABELS`). */
+  label: string;
+  claimStatus: FixtureClaimStatus;
+  steps: ScenarioStep[];
+  branches: ScenarioBranch[];
+}

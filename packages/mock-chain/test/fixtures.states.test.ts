@@ -38,7 +38,10 @@ const entry = (type: string, name: string): AbiEntry => {
 const BUILT = [
   "active", "active-snapshot", "pending", "pending-notice-not-elapsed", "pending-promotion-required", "pending-cancelled", "activated",
   "drift-f1-swap-reverted", "quarantined-f1", "velocity-exceeded", "quarantined-f7", "restore-bounded",
+  "field-unreadable", "reopened", "exit-only",
 ] as const;
+/** The F7 quarantine/reopen tail carries the P23 tag (labels.ts, types.ts). */
+const P23_TAIL: readonly string[] = ["quarantined-f7", "reopened"];
 const STATES_DIR = new URL("../fixtures/states/", import.meta.url);
 
 /** JSON form → viem form: decimal strings for uint > 48 bits become bigint. */
@@ -58,9 +61,9 @@ const clone = (f: Fixture): Record<string, unknown> => JSON.parse(JSON.stringify
 const now = (f: Fixture): bigint => BigInt(f.keeperLog.at(-1)!.ts);
 
 describe("loader", () => {
-  it("loads exactly the step-5 and step-6 fixtures, in FIXTURE_IDS order", () => {
+  it("loads all 15 fixtures, in FIXTURE_IDS order", () => {
     expect(STATE_FIXTURES.map((f) => f.id)).toEqual([...BUILT]);
-    expect(FIXTURE_IDS.slice(0, BUILT.length)).toEqual([...BUILT]);
+    expect([...FIXTURE_IDS]).toEqual([...BUILT]);
   });
 
   it("every file in fixtures/states is loaded, and every loaded fixture has a file", () => {
@@ -68,9 +71,9 @@ describe("loader", () => {
     expect(files).toEqual([...BUILT].sort());
   });
 
-  it("getStateFixture returns a built fixture and throws for one not built yet", () => {
-    expect(getStateFixture("pending").id).toBe("pending");
-    expect(() => getStateFixture("exit-only")).toThrow(/not built yet/);
+  it("getStateFixture returns a built fixture and throws for an unknown id", () => {
+    expect(getStateFixture("exit-only").id).toBe("exit-only");
+    expect(() => getStateFixture("nope" as never)).toThrow(/not built yet/);
   });
 
   it("files are 2-space JSON with a trailing newline (as the loader sees them)", () => {
@@ -112,11 +115,11 @@ describe("loader", () => {
 });
 
 describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
-  it("is mock, PLANNED, with an approved label; only quarantined-f7 is tagged P23", () => {
+  it("is mock, PLANNED, with an approved label; only the F7 quarantine/reopen tail is tagged P23", () => {
     expect(f.mock).toBe(true);
     expect(f.claimStatus).toBe("PLANNED");
     expect(f.board.claimStatus).toBe("PLANNED");
-    expect(f.tag).toBe(f.id === "quarantined-f7" ? P23_TAG : null);
+    expect(f.tag).toBe(P23_TAIL.includes(f.id) ? P23_TAG : null);
     expect([MOCK_BANNER, ...Object.values(SCENARIO_LABELS)]).toContain(f.label);
   });
 
@@ -181,7 +184,12 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
       expect(r.scope, r.key).toBe(scope);
       if (scope === "cut") expect(r.masked, `${r.key} is cut, so masked`).toBe(true);
       if (r.masked) expect([r.activeHash, r.liveHash], r.key).toEqual([ZERO_HASH, ZERO_HASH]);
-      else expect([r.activeHash, r.liveHash].every((h) => h !== null && h !== ZERO_HASH), r.key).toBe(true);
+      else if (r.liveHash === null) {
+        // ASSUMED UI form of an unreadable field: no live hash, shown as drift; only with FieldUnreadable(that field)
+        const e = f.lastSwap && !f.lastSwap.ok ? f.lastSwap.error : null;
+        expect(e?.errorName === "FieldUnreadable" && `F${e.args[0]}` === r.key, `${r.key} live null needs FieldUnreadable`).toBe(true);
+        expect(r.activeHash !== null && r.activeHash !== ZERO_HASH, r.key).toBe(true);
+      } else expect([r.activeHash, r.liveHash].every((h) => h !== null && h !== ZERO_HASH), r.key).toBe(true);
     }
   });
 
@@ -192,15 +200,26 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
     expect(f.keeperLog.at(-1)!.state).toBe(f.board.state);
     expect(f.board.lastEvent).toBe(f.events.at(-1)?.eventName ?? null);
     const quarantined = f.events.filter((e) => e.eventName === "Quarantined").at(-1);
-    if (f.board.state === "QUARANTINED") {
-      // the board's field and status.quarantinedAt come from the Quarantined event; Q has not run out
-      expect(quarantined, "a QUARANTINED pool has a Quarantined event").toBeDefined();
+    const reopenedEv = f.events.filter((e) => e.eventName === "Reopened").at(-1);
+    const exitOnlyEv = f.events.find((e) => e.eventName === "ExitOnly");
+    // status.quarantinedAt is the last Quarantined event's time; reopen() does NOT reset it (BreakwaterHook.reopen)
+    expect(s.quarantinedAt).toBe(quarantined?.timestamp ?? "0");
+    expect(s.reopenedAt).toBe(reopenedEv?.timestamp ?? "0");
+    if (f.board.state === "QUARANTINED" || f.board.state === "EXIT_ONLY") {
+      // the board's field comes from the Quarantined event (Status has no field for it); EXIT_ONLY keeps it (ASSUMED)
+      expect(quarantined, "a quarantined pool has a Quarantined event").toBeDefined();
       expect(f.board.quarantineField).toBe(quarantined!.eventName === "Quarantined" ? quarantined!.args.field : null);
-      expect(s.quarantinedAt).toBe(quarantined!.timestamp);
-      expect(t < BigInt(s.quarantinedAt) + Q, "still within Q").toBe(true);
+      if (f.board.state === "QUARANTINED") expect(t < BigInt(s.quarantinedAt) + Q, "still within Q").toBe(true);
+      else {
+        // the first poke at quarantinedAt + Q emits ExitOnly (SM01, R3)
+        expect(exitOnlyEv, "EXIT_ONLY has an ExitOnly event").toBeDefined();
+        expect(BigInt(exitOnlyEv!.timestamp) >= BigInt(s.quarantinedAt) + Q).toBe(true);
+      }
     } else {
       expect(f.board.quarantineField).toBeNull();
-      expect(s.quarantinedAt).toBe("0");
+      expect(exitOnlyEv).toBeUndefined();
+      // ACTIVE after a quarantine only through reopen()
+      if (quarantined) expect(reopenedEv, "back to ACTIVE after a quarantine needs Reopened").toBeDefined();
     }
 
     // the trip hash is a constant in the MVP (all trip fields masked)
@@ -227,8 +246,8 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
       // pending == active only as the F7 re-confirmation (P23 (4), BreakwaterHook `acceptActive`)
       if (s.pendingSwapHash === s.activeSwapHash) expect(f.board.quarantineField).toBe(7);
     } else {
-      // ACTIVE, or QUARANTINED with nothing pending: the slot is empty. A cancel (reason 0/1, confirmed by jan) and a
-      // promotion (BreakwaterHook._clearPendingSlot) zero all four values.
+      // ACTIVE, EXIT_ONLY, or QUARANTINED with nothing pending: the slot is empty. A cancel (reason 0/1, confirmed by
+      // jan), a promotion and a reopen (BreakwaterHook._clearPendingSlot) zero all four values.
       expect(f.board.pendingRemaining).toBeNull();
       expect([s.pendingSwapHash, s.pendingTripHash, s.pendingFirstSeen, s.pendingLastSeen]).toEqual([ZERO_HASH, ZERO_HASH, "0", "0"]);
     }
@@ -260,6 +279,15 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
         case "PoolQuarantined":
           expect(f.board.state).toBe("QUARANTINED");
           break;
+        case "PoolExitOnly":
+          expect(f.board.state).toBe("EXIT_ONLY");
+          break;
+        case "FieldUnreadable": {
+          // A-H13: the unreadable field is the only drifting row, and it has no live hash
+          expect(drifting.map((r) => [r.key, r.liveHash])).toEqual([[`F${e.args[0]}`, null]]);
+          expect(f.board.state).toBe("ACTIVE");
+          break;
+        }
         default:
           throw new Error(`no consistency rule for ${e.errorName}`);
       }
@@ -335,9 +363,9 @@ describe("storyline", () => {
     expect(s.events).toEqual([]);
   });
 
-  it("fixtures 8–12 branch from active's heartbeat and the next poke stays within P of it", () => {
+  it("fixtures 8–15 branch from active's heartbeat, and no two pokes are more than P apart", () => {
     const a = getStateFixture("active");
-    for (const id of ["drift-f1-swap-reverted", "quarantined-f1", "velocity-exceeded", "quarantined-f7", "restore-bounded"] as const) {
+    for (const id of BUILT.slice(7)) {
       const f = getStateFixture(id);
       expect(f.keeperLog[0]).toEqual(a.keeperLog[0]);
       const pokes = f.keeperLog.filter((l) => l.action === "poke").map((l) => BigInt(l.ts));
@@ -378,5 +406,66 @@ describe("storyline", () => {
     for (const text of [r.title, r.label, ...r.keeperLog.map((l) => l.reason)]) expect(text).not.toMatch(/\bF0\b|epoch/i);
     expect(r.lastSwap).toEqual({ ok: true });
     expect(r.fields.some((x) => x.drift)).toBe(false);
+    // fixtures 13–15 (ASSUMED label for field-unreadable: the MOCK banner)
+    expect(getStateFixture("field-unreadable").label).toBe(MOCK_BANNER);
+    expect(getStateFixture("reopened").label).toBe(SCENARIO_LABELS.galaSupplyVelocity);
+    expect(getStateFixture("exit-only").label).toBe(SCENARIO_LABELS.dotAdminChange);
+  });
+
+  it("field-unreadable: F2 over the 10-member cap reverts FieldUnreadable(2), and the LP agent reads it as unverifiableDiff", () => {
+    const f = getStateFixture("field-unreadable");
+    expect(f.lastSwap).toEqual({ ok: false, error: { errorName: "FieldUnreadable", args: [2] } });
+    expect(f.fields.find((r) => r.key === "F2")).toMatchObject({ liveHash: null, drift: true });
+    expect(f.events).toEqual([]);
+    expect(f.lpAgentLog.map((l) => [l.rule, l.decision])).toEqual([["unverifiableDiff", "exit"]]);
+  });
+
+  it("reopened extends quarantined-f7, passes reopen()'s checks in the A-H6 order, and logs the F7 reset (A-H15)", () => {
+    const q = getStateFixture("quarantined-f7");
+    const r = getStateFixture("reopened");
+    expect(r.keeperLog.slice(0, q.keeperLog.length)).toEqual(q.keeperLog);
+    expect(r.events.slice(0, q.events.length)).toEqual(q.events);
+    expect(r.fields).toEqual(q.fields);
+
+    const ev = r.events.at(-1)!;
+    if (ev.eventName !== "Reopened") throw new Error("last event must be Reopened");
+    const line = r.keeperLog.find((l) => l.txHash === ev.txHash)!;
+    expect(line.action).toBe("reopen");
+    const at = BigInt(ev.args.at);
+    expect(ev.args.at).toBe(ev.timestamp);
+    // the slot before the reopen: the re-confirmation, last refreshed by the poke before it
+    const lastPokeBefore = BigInt(r.keeperLog.filter((l) => l.action === "poke" && BigInt(l.ts) < at).at(-1)!.ts);
+    const qAt = BigInt(q.status.quarantinedAt);
+    const firstSeen = BigInt(q.status.pendingFirstSeen);
+    expect(at < qAt + Q, "Q window").toBe(true);
+    expect(firstSeen > qAt, "eligible: firstSeen > quarantinedAt").toBe(true);
+    expect(at >= firstSeen + T, "matured").toBe(true);
+    expect(at - lastPokeBefore <= P, "heartbeat within P").toBe(true);
+    expect(ev.args.swapHash).toBe(q.status.pendingSwapHash); // live == pending (no control drift on this storyline)
+    expect(r.fields.some((x) => x.drift)).toBe(false);
+
+    // A-H15: the old checkpoint is the supply before the mint (the quarantining observation did not commit), the new
+    // one is the live supply, so the difference is the minted amount; the next swap passes
+    const v = getStateFixture("velocity-exceeded");
+    if (!v.lastSwap || v.lastSwap.ok || v.lastSwap.error.errorName !== "VelocityExceeded") throw new Error("fixture shape");
+    expect(BigInt(ev.args.newSupply) - BigInt(ev.args.oldSupply)).toBe(BigInt(v.lastSwap.error.args[0]));
+    expect(r.lastSwap).toEqual({ ok: true });
+    expect(r.status).toMatchObject({ state: 0, activeSwapHash: ev.args.swapHash, quarantinedAt: q.status.quarantinedAt, reopenedAt: ev.args.at });
+  });
+
+  it("exit-only extends quarantined-f1, and the first poke at quarantinedAt + Q emits ExitOnly", () => {
+    const q = getStateFixture("quarantined-f1");
+    const x = getStateFixture("exit-only");
+    expect(x.keeperLog.slice(0, q.keeperLog.length)).toEqual(q.keeperLog);
+    expect(x.events.slice(0, q.events.length)).toEqual(q.events);
+    const ev = x.events.at(-1)!;
+    expect(ev.eventName).toBe("ExitOnly");
+    const deadline = BigInt(q.status.quarantinedAt) + Q;
+    expect(BigInt(ev.timestamp)).toBe(deadline);
+    // every poke before the deadline left the pool QUARANTINED
+    for (const l of x.keeperLog.filter((l) => l.action === "poke" && BigInt(l.ts) > BigInt(q.status.quarantinedAt) && BigInt(l.ts) < deadline)) {
+      expect(l.state).toBe("QUARANTINED");
+    }
+    expect(x.lastSwap).toEqual({ ok: false, error: { errorName: "PoolExitOnly", args: [] } });
   });
 });

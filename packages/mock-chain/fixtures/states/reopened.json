@@ -1,0 +1,260 @@
+{
+  "mock": true,
+  "id": "reopened",
+  "title": "Reopened after the F7 quarantine",
+  "label": "GALA pattern replay (mock) — mint above the F7 cap → swap reverts `VelocityExceeded`. LP removal unaffected. Claim status: PLANNED.",
+  "claimStatus": "PLANNED",
+  "tag": "THEORETICAL — P23 OPEN",
+  "board": {
+    "symbol": "MOCK",
+    "token": "0x1111111111111111111111111111111111111101",
+    "hook": "0x1111111111111111111111111111111111111102",
+    "poolId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+    "state": "ACTIVE",
+    "mode": "MANAGED",
+    "claimStatus": "PLANNED",
+    "pendingRemaining": null,
+    "lastEvent": "Reopened",
+    "quarantineField": null
+  },
+  "status": {
+    "state": 0,
+    "activeSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+    "activeTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingSwapHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingTripHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingFirstSeen": "0",
+    "pendingLastSeen": "0",
+    "quarantinedAt": "1800000580",
+    "reopenedAt": "1800001030"
+  },
+  "fields": [
+    {
+      "key": "F0",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "optional",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F1",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "drift": false
+    },
+    {
+      "key": "F2",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "drift": false
+    },
+    {
+      "key": "F3",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F4",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "drift": false
+    },
+    {
+      "key": "F5",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F6",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F7",
+      "kind": "rule",
+      "label": "rule",
+      "tier": "rule",
+      "scope": "core",
+      "masked": false,
+      "activeHash": null,
+      "liveHash": null,
+      "drift": false
+    },
+    {
+      "key": "T1",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T2",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T3",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    }
+  ],
+  "events": [
+    {
+      "eventName": "Quarantined",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a",
+        "field": 7,
+        "expected": "0x00000000000000000000000000000000000000000000d3c21bcecceda1000000",
+        "live": "0x000000000000000000000000000000000000000000084595161401484a000000"
+      },
+      "blockNumber": "7000048",
+      "logIndex": 0,
+      "timestamp": "1800000580",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee21"
+    },
+    {
+      "eventName": "ManifestPending",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a",
+        "swapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+        "tripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+        "firstSeen": "1800000730"
+      },
+      "blockNumber": "7000061",
+      "logIndex": 0,
+      "timestamp": "1800000730",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22"
+    },
+    {
+      "eventName": "Reopened",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a",
+        "swapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+        "at": "1800001030",
+        "oldSupply": "50000000000000000000000000",
+        "newSupply": "60000000000000000000000000"
+      },
+      "blockNumber": "7000086",
+      "logIndex": 0,
+      "timestamp": "1800001030",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee24"
+    }
+  ],
+  "lastSwap": {
+    "ok": true
+  },
+  "keeperLog": [
+    {
+      "ts": "1800000500",
+      "block": "7000041",
+      "state": "ACTIVE",
+      "action": "poke",
+      "reason": "heartbeat poke: live == active, no manifest change",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee01"
+    },
+    {
+      "ts": "1800000570",
+      "block": "7000047",
+      "state": "ACTIVE",
+      "action": "none",
+      "reason": "swap reverted VelocityExceeded: totalSupply rose 10x the F7 cap since the last observation; the next poke (due by 650) quarantines with field 7",
+      "txHash": null
+    },
+    {
+      "ts": "1800000580",
+      "block": "7000048",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "poke saw the F7 cap exceeded: Quarantined(7); swaps and adds paused, LP removal open; EXIT_ONLY at 1300 unless reopened",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee21"
+    },
+    {
+      "ts": "1800000730",
+      "block": "7000061",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: the issuer's manifest re-confirms the active control plane (ManifestPending); reopen() is possible from 1030 until 1300",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee22"
+    },
+    {
+      "ts": "1800000880",
+      "block": "7000073",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: re-confirmation still on ENS; lastSeen refreshed, firstSeen kept (A-H5)",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee23"
+    },
+    {
+      "ts": "1800001030",
+      "block": "7000086",
+      "state": "ACTIVE",
+      "action": "reopen",
+      "reason": "reopen(): the re-confirmation matured (730 + 300), live == pending, ENS confirms, last seen 150 s ago (within P), before the deadline 1300; F7 checkpoint reset to the live totalSupply",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee24"
+    }
+  ],
+  "lpAgentLog": [
+    {
+      "rule": null,
+      "decision": "hold",
+      "withdrawTx": null,
+      "swapTx": null,
+      "quoteId": null,
+      "received": null,
+      "impact": null
+    }
+  ]
+}
