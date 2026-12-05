@@ -943,26 +943,6 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ### 2026-12-05 — ajv moved to dependencies (D3; Claude Opus 5.5)
 - Moved ajv to dependencies in packages/fingerprint at jan's request; no version change.
 
-## Pre-kickoff planning
-
-Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
-
-AI usage log
-
-| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
-
-| TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
-
-Rules we followed
-
-- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
-- Every AI output was reviewed by a human before use.
-- AI was not used in the hook's enforcement path.
-- Agents are deterministic code.
-- AI-generated claims and facts were checked against project source documents.
-- Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
-- Planning research performed before kickoff is disclosed separately.
-
 ### 2026-12-05 — Sepolia claims checked against the chain, demo script, Q&A and Uniswap feedback (D1; Claude Sonnet 5.5)
 
 - **Tool:** Claude Code (Claude Sonnet 5.5). One sub-agent (`web-fetch`, one page read) to read the Uniswap v4 deployments page; no other sub-agents. Branch `d1/docs-sepolia-verify-demo-feedback`, cut from `main`. Docs and a read-only script only; no contract, test, CI or broadcast file was touched.
@@ -1200,3 +1180,31 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - the quarantine landing within 2 blocks at 1-second interval mining;
   - the exact forge output format.
 - The real key-based signer has still not sent a transaction (decision 3).
+
+### 2026-12-05 — Demo script in team voice, verifier run before recording (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/demo-script-voice`, cut from an up-to-date `main` (`f646772`). Docs only.
+- **What the AI generated:** in `docs/demo-script.md`, the wording that spoke as the AI was rewritten in team voice ("we"): "I say so when I use it", "the pages were not opened by me", "re-read from Sepolia today", "re-run green today", "glance at the page yourself", "passed today" (twice) and the spoken "I also read both hooks today". Each "today" became the date it meant, 2026-12-05 ("December 5" in the spoken line). The 2:30 to 3:00 segment now says to run the verifier in a second terminal just before recording (about a minute), switch to that tab and show `PASS: 200   FAIL: 0`, with Jan's spoken line. No fact, number, hash, address, `[chain]`/`[local]`/`[doc]` tag or "Do not say" line was changed (checked by diffing the hex values, tags, numbers and the "Do not say" section against `main`).
+- **What the AI ran and saw:** `python3 -I docs/evidence/m5-verify/verify_sepolia.py` once, after the edit, with the new RPC endpoint in `SEPOLIA_RPC_URL`: exit 0, `PASS: 200   FAIL: 0`, 58 seconds.
+- **Not covered:** the four Foundry profiles were not re-run in this session; the `[local]` date refers to the earlier run recorded above. The Etherscan pages and the Uniswap v4 deployments page were still not opened. The segment heading "The hook today" was left as it was.
+- **Hygiene:** only the length of `SEPOLIA_RPC_URL` was checked, never its value; the verifier output was grepped for the URL and its key segment (0 matches each) before any line of it was shown. The diff was scanned for secrets with counts only. The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
+
+## Pre-kickoff planning
+
+Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
+
+AI usage log
+
+| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
+
+| TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
+
+Rules we followed
+
+- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
+- Every AI output was reviewed by a human before use.
+- AI was not used in the hook's enforcement path.
+- Agents are deterministic code.
+- AI-generated claims and facts were checked against project source documents.
+- Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
+- Planning research performed before kickoff is disclosed separately.
