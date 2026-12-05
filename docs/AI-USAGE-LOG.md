@@ -1239,6 +1239,28 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - The README "Not done" list and `docs/demo-script.md` are out of date on ENS and on the keeper. That is flagged in `docs/SUBMISSION.md` ("Open for Jan"), not edited.
 - **Hygiene:** `SEPOLIA_RPC_URL` was never read or printed. The saved run outputs were checked for absolute paths and URLs: 0 in the forge outputs, and the one local path in the keeper output was replaced with `<repo>`.
 
+### 2026-12-06 — README and demo script brought up to date with the M6 and keeper evidence (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/readme-refresh`, cut from `origin/main` at `5ca67cc`. Only `README.md`, `docs/demo-script.md` and this log changed.
+- **What the AI changed:** only the statements that the repo evidence contradicts.
+  - **ENS on Sepolia.** Both files said there had been no real ENS read or write and no MANAGED hook on Sepolia. They now describe the MANAGED setup A1 to G3 as **MEASURED (SEPOLIA)**:
+    - the name registration (B6);
+    - the `setText` writes D1 and D2;
+    - the hook deploy E3, whose constructor read the manifest.
+
+    They cite the hashes in `docs/evidence/m6-managed/README.md` and the file `contracts/deployments/11155111-managed.json`.
+  - **Keeper.** "Not built" became "built; TESTED (LOCAL), 211 unit tests (`docs/evidence/submission-docs/keeper-unit-tests.txt`); never run on a real chain".
+  - **LP-exit agent.** It is now described as "in progress on `d1/agents`, not on `main`".
+  - **Live demo.** Steps H and I are stated as not run, with slots for their tx hashes. "DEMONSTRATED (SEPOLIA)" is not used for anything MANAGED.
+  - The README now links this log.
+  - Not changed: the claims table rows, the known limits, every SNAPSHOT fact, and the demo-script facts table.
+- **What the AI ran and saw:**
+  - Every tx hash added appears in `docs/evidence/m6-managed/README.md`.
+  - Every path added exists.
+  - `scripts/check-secrets.sh`: clean.
+  - No Sepolia call was made: the facts are copied from the evidence files.
+- **Not covered:** steps H and I, a live keeper run, and the LP-exit agent.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
