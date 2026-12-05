@@ -573,3 +573,86 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Not covered yet
 - Steps 7–10: state fixtures 13–15 (`field-unreadable`, `reopened`, `exit-only`), the 4 scenarios, the guard tests and the final exports.
+
+### 2026-12-05 — Step 7: state fixtures 13–15 (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 7 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### Instructions from D3 (task prompt)
+- Follow the real `contracts/src/BreakwaterHook.sol` and pending assumptions A-H5, A-H6, A-H13 and A-H15 (the `Reopened` payload and the F7 checkpoint reset).
+- Generate the fixtures with the script, and update the loader and the tests.
+- Mark anything not specified as ASSUMED.
+
+#### What the AI generated
+- `fixtures/states/*.json`, 3 new files, so all 15 fixtures are now built. As in step 6, each storyline starts from the heartbeat poke at +500 in `active`, and no two pokes are more than P apart (D3 keeper policy).
+  - `field-unreadable` (+570): 9 extra minters bring admins + minters to 11, over the 10-member limit (P13). F2 can no longer be read, and a swap reverts `FieldUnreadable(2)`. The pool is still ACTIVE. The keeper notes that the next poke, due by +650, quarantines with field 2.
+  - `reopened` (+1030, tagged "THEORETICAL — P23 OPEN"): continues `quarantined-f7`. A heartbeat poke at +880 refreshes the re-confirmation's last-seen time. `reopen()` at +1030 passes every check in the A-H6 order:
+    - before the deadline (+1300);
+    - eligible (first seen +730 is after `quarantinedAt` +580);
+    - matured (+730 + 300);
+    - live == pending;
+    - ENS confirms;
+    - last seen 150 s earlier, within P.
+
+    It emits `Reopened(keeper, M, +1030, oldSupply, newSupply)`, and the next swap passes.
+  - `exit-only` (+1300): continues `quarantined-f1`. Heartbeat pokes at +730, +880, +1030 and +1180 leave the pool QUARANTINED. The poke at `quarantinedAt + Q` (580 + 720) emits `ExitOnly(keeper)`, and swaps revert `PoolExitOnly`.
+- `scripts/fixtures-render.ts`: the three fixtures, a `reopenedAt` parameter, and a field row that can show an unreadable live value. Regenerating left fixtures 1–12 unchanged.
+- `src/fixtures.ts`: loads the 3 new files, and its header lists the new hook rules and ASSUMED items. The package `README.md` has the same note.
+
+#### Hook facts confirmed from `BreakwaterHook.sol`
+- **`reopen()` does not reset `quarantinedAt`.** After the reopen it still holds +580. It clears the pending slot (`_clearPendingSlot`), sets `reopenedAt`, sets the state to ACTIVE and resets the stored quarantine field to 0.
+- **`Reopened.oldSupply` is the old F7 checkpoint:** `totalSupply` before the GALA mint. The F7 check in the quarantining poke failed and saved nothing.
+- **`Reopened.newSupply` is the live `totalSupply`.** The bucket restarts from it with an empty level, so `newSupply − oldSupply` is exactly the minted amount, and the next swap passes.
+- **A-H6 check order** is the same in the hook: state, Q window, eligibility, maturity, live == pending, then ENS and heartbeat together.
+- **An unreadable field (A-H13):** the swap reverts `FieldUnreadable(field)`. A poke would quarantine with `Quarantined(caller, field, active fh, bytes32(0))`, which is not shown in a fixture.
+- **EXIT_ONLY:** the first poke at or after `quarantinedAt + Q` emits `ExitOnly(caller)`. Later pokes do nothing (SM01, R3).
+
+#### Test changes (`test/fixtures.states.test.ts`)
+- **The loader** loads all 15 fixtures in `FIXTURE_IDS` order. The "not built yet" test now uses an unknown id.
+- **P23 tag:** only the F7 quarantine/reopen tail carries it (`quarantined-f7`, `reopened`).
+- **Field rows:** an unmasked field may have no live hash only when the swap reverted `FieldUnreadable` for that field.
+- **Status:**
+  - `quarantinedAt` equals the last `Quarantined` event's time in every state, so it is not reset by a reopen;
+  - `reopenedAt` equals the `Reopened` event's time;
+  - QUARANTINED and EXIT_ONLY boards take `quarantineField` from the `Quarantined` event;
+  - EXIT_ONLY needs an `ExitOnly` event at or after `quarantinedAt + Q`;
+  - an ACTIVE pool after a quarantine needs a `Reopened` event.
+- **Swap errors:** `PoolExitOnly` needs EXIT_ONLY. `FieldUnreadable` needs that field to be the only drifting row, with no live hash.
+- **Storylines:**
+  - `field-unreadable`: the revert, and the `unverifiableDiff` exit.
+  - `reopened`:
+    - extends `quarantined-f7`;
+    - each reopen check holds in order;
+    - `newSupply − oldSupply` equals the minted amount `velocity-exceeded` reported;
+    - `quarantinedAt` and `reopenedAt` match the hook.
+  - `exit-only`:
+    - extends `quarantined-f1`;
+    - every poke before the deadline stays QUARANTINED;
+    - `ExitOnly` lands exactly at the deadline.
+- **Poke spacing:** the "no two pokes more than P apart" check now covers fixtures 8–15.
+
+#### ASSUMED (not specified anywhere; in `src/fixtures.ts` and the README)
+- `field-unreadable`:
+  - the unreadable field is shown with `liveHash: null` and `drift: true`;
+  - the label is the MOCK banner, because no approved scenario label covers this case;
+  - the LP agent exits with rule `unverifiableDiff` (the PROPOSED FieldUnreadable mapping).
+- `reopened`:
+  - `totalSupply` before the GALA mint is 50,000,000 tokens (`Reopened.oldSupply`);
+  - the keeper calls `reopen()`, although anyone may;
+  - the fixture keeps the P23 tag as part of the F7 tail.
+- `exit-only`: the board keeps `quarantineField` 1 in EXIT_ONLY (the hook keeps it; `Status` has no field for it), and the issuer never acknowledges the change.
+- Unchanged from step 6: 18 decimals, an empty F7 bucket before the mint, no F7 row drift, and the open quarantine heartbeat-lapse question.
+
+#### Reported to jan, not changed
+- **A-H13 says 8, P13 says 10.** `contracts/test/pending/README.md` A-H13 still says "more than 8 minters". P13 and the hook use a limit of 10 admins + minters in total, and SM12's NatSpec records that expectation change. The fixtures follow the hook (10). The README text was not edited.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run gen:fixtures -w @breakwater/mock-chain`: wrote the 15 files.
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 4 test files, **208 passed, 0 failed**, including the byte-identical generator test.
+- No mutation check was run for this step.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 8–10: the 4 scenarios, the guard tests and the final exports.
