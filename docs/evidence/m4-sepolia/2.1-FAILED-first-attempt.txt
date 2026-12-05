@@ -1,0 +1,38 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  DeployReplays on chain 11155111
+    deployer / signer : 0xF181E84FD8273f6fd8bb9C32a67497cfCCdCa039
+    MockUSD           : 0xa4346b8e596DBE7495dEAeA9a2c0727D732665cD
+    ReplayDOT         : 0xd2f30C0ee335b94042aB1262a351C59334523C02
+    FlawedGateway     : 0xb2455AF6499a26eFe1bC0F513571F107468808E3
+    ReplayDOTAttacker : 0xb3370e9010b0d7f001089213F2db6b473E0cF73C
+    ReplayGALA        : 0x3e655Fe9d3Bf7ad6317113b575a899DAE615e794
+    ReplayGALAMinter  : 0xA16956B6fA64F3a01C0F58Ee295eBBbb35118911
+    router (constructor arg of both attackers): 0x9B6b46e2c869aa39918Db7f52f5557FE577B6eEe
+    ReplayDOT codehash :
+  0x3eb9ba351cb5c77f920fa4617fb1ad638ce8c900a8e818ac2146657117e9f1e7
+    ReplayGALA codehash:
+  0x3f4037358e171cadcaa65e49b5ad933d27f573dce3ead5e77ad168be7c7daac5
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.001031786 gwei
+Estimated base fee per gas: 0.000515891 gwei
+Estimated max priority fee per gas: 0.000000004 gwei
+
+Estimated total gas used for script: 43669925
+
+Estimated amount required: 0.00004505801723605 ETH
+
+==========================
+
+Transactions saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/broadcast/DeployReplays.s.sol/11155111/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/cache-script/DeployReplays.s.sol/11155111/run-latest.json
+
