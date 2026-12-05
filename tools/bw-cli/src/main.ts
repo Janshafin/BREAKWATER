@@ -11,9 +11,10 @@ import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, type ParseArgsConfig } from "node:util";
+import { runFingerprint } from "./fingerprint.ts";
+import { EXIT, type Io } from "./io.ts";
 
-/** Exit codes: 0 ok, 1 refused or invalid input, 2 usage error. */
-export const EXIT = { OK: 0, FAIL: 1, USAGE: 2 } as const;
+export { EXIT, type Io };
 
 export const USAGE = [
   "usage:",
@@ -31,13 +32,6 @@ export type Command =
   | { kind: "publish"; name: string; fromFields: string; dryRun: boolean };
 
 export type ParseResult = Command | { kind: "usage"; message: string };
-
-export interface Io {
-  /** Writes one line (no trailing newline) to stdout. */
-  out(s: string): void;
-  /** Writes one line (no trailing newline) to stderr. */
-  err(s: string): void;
-}
 
 type Options = NonNullable<ParseArgsConfig["options"]>;
 
@@ -99,8 +93,9 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
       io.out(USAGE);
       return EXIT.OK;
     case "fingerprint":
+      return runFingerprint(c.fromFields, io);
     case "publish":
-      // Build steps 3-5 replace this.
+      // Build step 5 replaces this.
       io.err(`bw ${c.kind}: not implemented yet`);
       return EXIT.FAIL;
   }
