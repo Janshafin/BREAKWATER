@@ -510,3 +510,66 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Ran and saw (raw output in `docs/evidence/m3/sepolia-phase1-verify.txt`, all TESTED (LOCAL), loopback anvil only):** `FOUNDRY_PROFILE=script forge build` exit 0, all 8 scripts compile; default `forge build --sizes` exit 0 with no script contract in the size table; `forge fmt --check` on the new .sol, `bash -n` on the new shell script and `scripts/check-secrets.sh` (and its self-test) clean; `git diff origin/main` for `contracts/src`, `contracts/test`, `docs/interfaces.md` and `.github` empty. A full local dry-run was repeated; `PrintAttackTx` calldata is byte-equal to the input of the mined reverting transactions (DOT and GALA). The command forms of the N1 procedure (impersonation, `evm_snapshot`/`evm_revert`, `cast decode-error --sig`, binary search) ran on that local chain; their numbers are not N1 results. The preflight was exercised against a local node that reports chain id 11155111 (OK path, wrong chain, unreachable endpoint, no code, zero balance, wrong router manager, URL unset); a fake key segment never appeared in any output.
 - **Found while testing:** (1) `cast` prints the URL origin without its path when a connection fails, so the preflight redacts the origin as well; (2) an exported `FOUNDRY_PROFILE` made `cast` print a warning that broke the chain-id check, so the script unsets it; (3) the secrets gate flagged a sentence in my run sheet (reworded, gate not weakened).
 - **Not covered:** the preflight was NOT run against Sepolia (`SEPOLIA_RPC_URL` was not set in this environment); the three addresses are not verified against the Uniswap v4 deployments page (no network); Sepolia's active hardfork is UNVERIFIED; the keystore (`--account`) path is not rehearsed locally; the N1 numbers (G_min, L) do not exist yet; the funding estimate uses an assumed gas price (no base fee was read); the Sepolia PoolSwapTest's `swap` signature is assumed to match the attackers' declaration. The RPC key appeared in the text of the task prompt, so it should be treated as exposed to that chat.
+
+### 2026-12-05 — Step 6: state fixtures 8–12 (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 6 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### Instructions from D3 (task prompt)
+- Follow jan's rules and the hook as written: `contracts/src/BreakwaterHook.sol` (now on main) and `contracts/test/pending` (A-H1, A-H2, A-H4, A-H5, A-H16).
+- Use the approved labels word for word: restore-before-swap says "bounded, not blocked" and never credits F0; `quarantined-f7` is tagged "THEORETICAL — P23 OPEN".
+- Narrow the check at `test/fixtures.states.test.ts:194` so a quarantined pool may hold a pending notice (jan's rule 2, R1, A-H5).
+- Mark anything not specified as ASSUMED. If the real hook contradicts fixtures 1–7, list it and stop.
+
+#### What the AI generated
+- `fixtures/states/*.json`, 5 new files. Each storyline starts from the heartbeat poke at +500 in `active`, and no two pokes are more than P apart (D3 keeper policy).
+  - `drift-f1-swap-reverted` (+570): the admin is changed without notice, and a swap reverts `ControlDrift(1, fh1 active, fh1 live)`. The pool is still ACTIVE.
+  - `quarantined-f1` (+580): a poke emits `Quarantined(keeper, 1, fh1 active, fh1 live)`. Swaps revert `PoolQuarantined`. EXIT_ONLY at +1300 unless reopened.
+  - `velocity-exceeded` (+570): 10 × cap is minted, and a swap reverts `VelocityExceeded(10 × cap, cap)`.
+  - `quarantined-f7` (+730, tagged "THEORETICAL — P23 OPEN"): a poke at +580 emits `Quarantined(keeper, 7, bytes32(cap), bytes32(minted))`. A heartbeat poke at +730 records the active manifest as pending (`ManifestPending`), which is the re-confirmation `reopen()` needs (P23 (4)). It was first seen after `quarantinedAt`, so it can be reopened from +1030 until +1300.
+  - `restore-bounded` (+570): a minter is granted, mints exactly the cap and is revoked before the swap, and the swap passes. The fixture says "bounded, not blocked" and never mentions F0.
+- `scripts/fixtures-render.ts`: the five fixtures, the F1 field row made configurable, `quarantinedAt` and `quarantineField` parameters, and the `tag` parameter. Regenerating left fixtures 1–7 unchanged.
+- `src/fixtures.ts`: loads the 5 new files. Its header lists the hook rules the fixtures follow and the ASSUMED items. The package `README.md` has the same note.
+
+#### Hook facts confirmed from `BreakwaterHook.sol`
+- Fixtures 1–7 do not contradict the hook, so the work went ahead.
+- A promotion zeroes `pendingTripHash`, `pendingFirstSeen` and `pendingLastSeen` (`_clearPendingSlot`). Fixture 7 assumed this, and it is now confirmed.
+- For F7, `Quarantined` carries the cap and the minted amount as bytes32 numbers, not field hashes (`_pokeF7`).
+- `VelocityExceeded(minted, cap)`: `minted` is the full amount (`LeakyBucket.observe`, A-H2).
+- After an F7 quarantine, a poke records a manifest equal to the active one (`acceptActive`).
+- While QUARANTINED, a poke refreshes `pendingLastSeen` and never restarts `pendingFirstSeen`. The hook already behaves this way, but it stays ASSUMED until jan confirms it.
+
+#### Test changes (`test/fixtures.states.test.ts`)
+- **The check at :194 is narrowed.** A QUARANTINED pool may hold a pending notice: first seen > 0, last seen in order and not after the snapshot, and no "within P" check. The pending hash may equal the active one only when the quarantine field is 7. ACTIVE pools, and quarantined pools with nothing pending, must still have an empty slot.
+- **New checks:**
+  - `ControlDrift` arguments are the lowest drifting field and its two hashes (A-H1);
+  - a `Quarantined` event for a hashed field matches the field table and is the lowest drifting field;
+  - `VelocityExceeded`: the cap is the second argument, `minted` is above the cap, and no field drifts;
+  - `PoolQuarantined` appears only on a QUARANTINED board;
+  - every event has `caller` first, and it is the keeper (A-H16);
+  - a QUARANTINED board takes `quarantineField` and `quarantinedAt` from its `Quarantined` event, and Q has not run out;
+  - "blocked" appears only inside "bounded, not blocked";
+  - only `quarantined-f7` carries the P23 tag;
+  - the new storylines start from `active`'s heartbeat, and no two pokes are more than P apart;
+  - each quarantine extends the swap-revert fixture before it;
+  - `quarantined-f7` carries the minted amount the swap reported, and its re-confirmation can mature before Q runs out;
+  - DOT, GALA and restore-before-swap labels are word for word, and restore-before-swap never mentions F0.
+- **"Every hex value is fake" skips only the two F7 `Quarantined` numbers.** The test checks them instead: `expected` must equal the cap, and `live` must be above it.
+
+#### ASSUMED (not specified anywhere; in `src/fixtures.ts` and the README)
+- The token has 18 decimals, so `velocityCap` = 1,000,000 tokens = 10^24 base units.
+- The F7 bucket is empty before the mint, so `minted` equals the amount minted.
+- The F7 row of the field table never shows drift. The board and the swap error carry the F7 state.
+- The LP agent holds on F7 (rule `null`, the "flag for team" decision) and exits on F1 drift (rule `newAdmin`). The exit amounts are made-up mock values.
+- Open with jan: a heartbeat lapse longer than P while QUARANTINED never restarts `pendingFirstSeen`.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run gen:fixtures -w @breakwater/mock-chain`: wrote the 12 files.
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 4 test files, **172 passed, 0 failed**, including the byte-identical generator test.
+- No mutation check was run for this step.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 7–10: state fixtures 13–15 (`field-unreadable`, `reopened`, `exit-only`), the 4 scenarios, the guard tests and the final exports.

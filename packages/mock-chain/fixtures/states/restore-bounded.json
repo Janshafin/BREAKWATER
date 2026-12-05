@@ -1,0 +1,187 @@
+{
+  "mock": true,
+  "id": "restore-bounded",
+  "title": "Restore-before-swap: bounded, not blocked",
+  "label": "Restore-before-swap: bounded, not blocked (mock). Drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered. Claim status: PLANNED.",
+  "claimStatus": "PLANNED",
+  "tag": null,
+  "board": {
+    "symbol": "MOCK",
+    "token": "0x1111111111111111111111111111111111111101",
+    "hook": "0x1111111111111111111111111111111111111102",
+    "poolId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+    "state": "ACTIVE",
+    "mode": "MANAGED",
+    "claimStatus": "PLANNED",
+    "pendingRemaining": null,
+    "lastEvent": null,
+    "quarantineField": null
+  },
+  "status": {
+    "state": 0,
+    "activeSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+    "activeTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingSwapHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingTripHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingFirstSeen": "0",
+    "pendingLastSeen": "0",
+    "quarantinedAt": "0",
+    "reopenedAt": "0"
+  },
+  "fields": [
+    {
+      "key": "F0",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "optional",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F1",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "drift": false
+    },
+    {
+      "key": "F2",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "drift": false
+    },
+    {
+      "key": "F3",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F4",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "drift": false
+    },
+    {
+      "key": "F5",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F6",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F7",
+      "kind": "rule",
+      "label": "rule",
+      "tier": "rule",
+      "scope": "core",
+      "masked": false,
+      "activeHash": null,
+      "liveHash": null,
+      "drift": false
+    },
+    {
+      "key": "T1",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T2",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T3",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    }
+  ],
+  "events": [],
+  "lastSwap": {
+    "ok": true
+  },
+  "keeperLog": [
+    {
+      "ts": "1800000500",
+      "block": "7000041",
+      "state": "ACTIVE",
+      "action": "poke",
+      "reason": "heartbeat poke: live == active, no manifest change",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee01"
+    },
+    {
+      "ts": "1800000570",
+      "block": "7000047",
+      "state": "ACTIVE",
+      "action": "none",
+      "reason": "swap passed: a minter was granted, used and revoked before this observation, so no control drift is seen; the net totalSupply increase (exactly the F7 cap) is bounded, not blocked: one more token this window reverts VelocityExceeded",
+      "txHash": null
+    }
+  ],
+  "lpAgentLog": [
+    {
+      "rule": null,
+      "decision": "hold",
+      "withdrawTx": null,
+      "swapTx": null,
+      "quoteId": null,
+      "received": null,
+      "impact": null
+    }
+  ]
+}
