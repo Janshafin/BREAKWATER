@@ -838,19 +838,13 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 ## Pre-kickoff planning
 
-| Date | Tool | What it produced | Human review / verification |
-| TBD  | TBD  | Research and planning documents created before kickoff | TBD |
+Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
 
 AI usage log
 
 | Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
 
-| TBD | EXAMPLE — Smart contract developer | Claude Code | EXAMPLE — contract implementation | EXAMPLE — AI-assisted code draft | EXAMPLE — human reviewed and verified the code; replace with actual details |
-| TBD | EXAMPLE — Documentation writer | ChatGPT | EXAMPLE — README.md | EXAMPLE — documentation draft | EXAMPLE — human checked claims against source documents and corrected unsupported details |
-| TBD | EXAMPLE — Designer | Figma AI features | EXAMPLE — UI design | EXAMPLE — AI-assisted design suggestions | EXAMPLE — human reviewed the suggestions and selected or edited the final design |
 | TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
-
-Important: The three EXAMPLE rows are illustrative only. They are not evidence that those specific tasks occurred. Replace them with actual records or remove them before submission. Update the documentation-writer row to reflect the work actually completed.
 
 Rules we followed
 
