@@ -1,0 +1,113 @@
+# Judge Q&A (20 questions)
+
+**Status:** 2026-12-06.
+
+**Format.** Each answer is 50 words or fewer. The label and evidence line below each answer is not counted.
+
+**Sources.**
+- Answers marked "(from the demo script)" come from `docs/demo-script.md` (Judge Q&A), shortened.
+- The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md` and `agents/keeper/`.
+
+**Labels.**
+- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`).
+- DEMONSTRATED (SEPOLIA): a tx hash backs it.
+- MEASURED: a recorded read or receipt.
+- PROPOSED: designed, not built.
+
+**What these answers do not claim.** The MANAGED live demo on Sepolia (steps H and I) has not run, and no answer claims it.
+
+## Idea
+
+**1. What does Breakwater do?**
+It is a Uniswap v4 hook that reverts a swap when the token's admins, minters or code changed without the issuer's public notice. It also rate-limits net supply growth per window. The notice is a manifest: an ENS text record in MANAGED mode, a pinned set in SNAPSHOT mode.
+*TESTED (LOCAL): `test_M3_S2_dotForgedAdminRevertsControlDriftF1`, `test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded`. DEMONSTRATED (SEPOLIA): reverted swaps `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8` (DOT) and `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` (GALA), in `docs/evidence/m4-sepolia/phase4-summary.md`.*
+
+**2. Is this the real DOT or GALA token? Is anything simulated?** (from the demo script)
+Neither token is real: `ReplayDOT` and `ReplayGALA` are our own test tokens, paired with a test stablecoin that has no value. The Sepolia transactions, pools and v4 PoolManager are real. Revert reasons were decoded by replaying each call one block earlier, because a mined revert carries no reason.
+*MEASURED (SEPOLIA): the test tokens and transactions in `docs/replays.md`, for example hookless DOT tx `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7`. The revert reasons come from an `eth_call` one block earlier (`docs/evidence/m4-sepolia/phase4-summary.md`).*
+
+**3. Which real incidents does this address?**
+We replay two patterns: an admin grant through a forged message (DOT / Hyperbridge), and a bulk mint by a minter that already held the role (GALA). Replaced code on a non-proxy token (the Ankr code half) is tested locally. Other patterns need fields cut from the MVP.
+*DEMONSTRATED (SEPOLIA) for DOT and GALA (txs `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8`, `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976`); TESTED (LOCAL) for code replacement (`test_F4_codeChangeRevertsControlDriftWithFieldHashes`); PROPOSED for the cut fields: `docs/coverage-matrix.md`.*
+
+## Uniswap
+
+**4. What exactly does the hook check?** (from the demo script)
+Before each swap it compares the token's admin set, minter set and code against the active fingerprint, and it rate-limits net supply growth per window (F7). A mismatch reverts with `ControlDrift` (naming the field) or `VelocityExceeded`.
+*TESTED (LOCAL): `test_M3_S2_dotForgedAdminRevertsControlDriftF1`, `test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded`, `test_F4_codeChangeRevertsControlDriftWithFieldHashes`.*
+
+**5. What does a swap cost with the hook?** (from the demo script)
+The worst asserted local case is 86,566 gas of overhead, or 89,546 when the F7 word is written, against a 105,000 target. On Sepolia the reverted attacks used 264,203 gas (DOT) and 133,407 (GALA).
+*MEASURED (local): `docs/gas-report.md` (a), `contracts/test/m3/HookGas.t.sol`. MEASURED (SEPOLIA): `docs/demo-script.md` facts table; `docs/evidence/m4-sepolia/phase4-summary.md`.*
+
+**6. Does it block liquidity removal?** (from the demo script)
+No. The hook has no remove permission, so removal never calls it. Withdrawal is still subject to the token's own transfer rules. Removal was not shown on Sepolia.
+*TESTED (LOCAL): `test_M4_A1_removalWorksInEveryState`, `test_M3_A2_hookNeverCalledDuringRemovalActive`, `test_M4_A2b_hookNeverCalledDuringRemovalExitOnly`, `test_M3_A3_pausedTokenClearPathRecoversPairedAsset`, `invariant_M4_I1_removalNeverBlocked`, `test_lpExit_stillWorksAfterTheRevertedAttack`.*
+
+**7. Deploying cost about 32 million gas. Is that a problem?** (from the demo script, extended)
+It is a one-time cost per pool. On Sepolia the two SNAPSHOT hooks used 32,204,326 and 32,195,006 gas, and the MANAGED hook 32,665,633; blocks there mined 44.5M gas limits. Our earlier local estimate was about 7M. We did not investigate the difference.
+*MEASURED (SEPOLIA): `docs/replays.md`; `docs/evidence/m6-managed/README.md` (E3). ESTIMATE: the 7M figure (`docs/demo-script.md`).*
+
+## ENS
+
+**8. Where does ENS come in?**
+The issuer publishes `breakwater.manifest`, a 204-character commitment, as an ENS text record. The hook reads it only in `poke`, `reopen` and its constructor, never in swaps. On Sepolia, `breakwater-demo.eth` holds it, and a MANAGED hook's constructor read it. The live announced and unannounced change demo has not run yet.
+*TESTED (LOCAL): `test_M3_D4_noEnsCallDuringSwaps`. MEASURED (SEPOLIA): manifest tx `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`, hook deploy tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb` (`docs/evidence/m6-managed/README.md`).*
+
+**9. What if ENS is down or the record is garbage?**
+The design is fail-frozen. An unreadable or malformed record counts as "no manifest". Promotions freeze, swaps whose live state matches the active one continue, and `poke` never reverts on ENS data. This was not exercised on Sepolia.
+*TESTED (LOCAL), ENS mocks only: `test_M4_SM10_pokeIsFailFrozenOnBadEns`, `testFuzz_pokeNeverRevertsOnArbitraryResolverReturndata`, `test_M3_D1_resolverRevertsSwapOutputUnchanged`, `test_M3_D2_malformedRecordSwapOutputUnchanged`, `test_M3_D3_poisonedEnsActiveSwapsSucceed`.*
+
+**10. What can a hostile ENS name owner do?**
+It can start, replace or cancel a public countdown. While a value is pending, liquidity adds pause. Replacing restarts the clock, and no bound on replacements is specified. It cannot make drift trade before T. After a quarantine, it decides whether reopen is possible.
+*TESTED (LOCAL): `test_M4_SM04_addsPausedWhilePending`, `test_M4_SM03_newManifestReplacesThePendingSlot`, `test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed`. PROPOSED (open question): the bound on replacements (`docs/interfaces.md` §11, P20).*
+
+**11. Is this a standard others can use?**
+`docs/ENSIP-draft.md` drafts the two keys, `breakwater.manifest` and `breakwater.fields`, with exact parsing rules. It has not been submitted to ENS. The spec underneath it (`docs/interfaces.md`) still awaits two of the four team approvals.
+*PROPOSED: `docs/ENSIP-draft.md`; `docs/interfaces.md` (status header).*
+
+## Agents
+
+**12. Who calls `poke` and `reopen`?**
+Anyone can: the hook has no owner. On `main` there is a deterministic TypeScript keeper with no LLM. On each block it reads the hook, decides with one pure function, simulates the call, then sends it or only logs it. Dry-run is the default.
+*TESTED (LOCAL): `agents/keeper/README.md`; 211 unit tests (`docs/evidence/submission-docs/keeper-unit-tests.txt`).*
+
+**13. Has the keeper run on a real chain?**
+Not yet. Its 211 unit tests pass. Its anvil end-to-end test has never run, and it has never sent a Sepolia transaction. Its README warns that a first live `poke` there quarantines both SNAPSHOT pools, so running it live is a deliberate team decision.
+*TESTED (LOCAL): `docs/evidence/submission-docs/keeper-unit-tests.txt`; `agents/keeper/README.md` ("Sepolia warning").*
+
+**14. Is there an LP agent?**
+An LP-exit agent is in progress on the branch `d1/agents`. It is not on `main`, so we claim nothing about its behaviour. The repo defines its local policy format: triggers, slippage and sell limits, dry-run. The design has agents read the notice from the hook, never directly from ENS.
+*PROPOSED: `docs/interfaces.md` §7 and §11 ("Notice source").*
+
+## Security and limits
+
+**15. Can an attacker get around it?** (from the demo script)
+Yes, in three documented ways:
+- **Restore-before-swap is bounded, not blocked.** Net supply growth is at most the F7 cap per window, repeatable each window.
+- **Facade tokens** that call a replaceable ledger are not covered.
+- **A role set grown past 10** pauses swaps.
+
+*TESTED (LOCAL): `test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow`, `test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines`; `README.md` "Known limits".*
+
+**16. Has the hook had an external security review?** (from the demo script)
+No external review is claimed anywhere in the repo. It has had internal reviews, with registered findings.
+*MEASURED (repo contents): no audit is claimed in `README.md`; the internal reviews are `docs/m2-review-findings.md` and `docs/evidence/reviewer-s/REPORT.md`.*
+
+**17. What about upgradeable proxies such as Ankr's?**
+The MVP accepts only non-proxy (U0) tokens. Proxies are refused at deploy, because a ProxyAdmin owner can make every U2 read return the pinned values. So Ankr's proxy-upgrade shape is not covered. Replaced code on a U0 token is covered.
+*TESTED (LOCAL): `test_M3_CT02b_u2ProxyIsRefusedAtDeploy`, `test_F4_codeChangeRevertsControlDriftWithFieldHashes`; `README.md` "Supported tokens".*
+
+## Process
+
+**18. How do I know the numbers are not made up?** (from the demo script)
+A read-only script re-reads 200 facts from Sepolia: receipts, balances, pool state, supplies and revert data. Its last recorded run printed `PASS: 200   FAIL: 0`. It never prints the RPC URL. Run it yourself.
+*MEASURED (SEPOLIA): `docs/evidence/m5-verify/verify_sepolia.py`; `docs/sepolia-verification.md`; run recorded in `docs/AI-USAGE-LOG.md` (2026-12-06 fix entry).*
+
+**19. One key played every role?** (from the demo script)
+Yes. One key was deployer, issuer and attacker on the SNAPSHOT run, and deployer, issuer, token admin and ENS owner on the MANAGED setup. That deviates from the plan, which wanted separate holders.
+*MEASURED (SEPOLIA): `docs/replays.md` "Sepolia runs"; `docs/evidence/m6-managed/README.md` (header).*
+
+**20. How did you use AI?**
+Claude Code drafted code, tests and docs, and ran local builds and read-only checks. People reviewed the output and signed every transaction; the AI never held a key. No AI runs in the hook or the keeper. Each session is logged with what was generated, run and verified.
+*MEASURED (log): `docs/AI-USAGE-LOG.md`.*

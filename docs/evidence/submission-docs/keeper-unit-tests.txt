@@ -1,0 +1,14 @@
+# npm test -w @breakwater/keeper (from the repo root), run 2026-12-06 on d1/submission-docs at 1759ec4; exit 0. Local path replaced by <repo>.
+
+> @breakwater/keeper@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/agents/keeper
+
+
+ Test Files  9 passed (9)
+      Tests  211 passed (211)
+   Start at  04:07:48
+   Duration  903ms (transform 872ms, setup 0ms, import 4.02s, tests 94ms, environment 1ms)
+

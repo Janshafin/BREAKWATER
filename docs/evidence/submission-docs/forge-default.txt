@@ -1,0 +1,79 @@
+# FOUNDRY_PROFILE=default forge test (from contracts/), run 2026-12-06 on d1/submission-docs at 1759ec4; forge Version: 1.9.0-Homebrew
+# exit 0
+No files changed, compilation skipped
+
+Ran 16 tests for test/m1/InterfaceSelectors.t.sol:InterfaceSelectorsTest
+[PASS] test_beaconSelectors() (gas: 482)
+[PASS] test_controlEpochSelector() (gas: 325)
+[PASS] test_endpointV2SubsetSelectors() (gas: 633)
+[PASS] test_ensTextProfileSelector() (gas: 369)
+[PASS] test_ensV2RegistryMatchesUpstreamInterfaceId() (gas: 294)
+[PASS] test_ensV2RegistrySelectors() (gas: 404)
+[PASS] test_glassProxySelectors() (gas: 360)
+[PASS] test_lzConfigTypeConstants() (gas: 302)
+[PASS] test_oappPeersSelector() (gas: 324)
+[PASS] test_proxyAdmin49Selectors() (gas: 415)
+[PASS] test_receiveLibraryTimeoutReturnShape() (gas: 285213)
+[PASS] test_resolverResolveSelector() (gas: 303)
+[PASS] test_safeSentinel() (gas: 279)
+[PASS] test_safeStorageSlots() (gas: 552)
+[PASS] test_safeSubsetSelectors() (gas: 608)
+[PASS] test_timelockSubsetSelectors() (gas: 360)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 15.13ms (3.27ms CPU time)
+
+Ran 2 tests for test/m1/EncodingGas.t.sol:EncodingGasTest
+[PASS] test_gas_f4U2_and_swapHash() (gas: 5485)
+[PASS] test_gas_setHash() (gas: 34793)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 14.42ms (2.66ms CPU time)
+
+Ran 3 tests for test/m1/HookFlagsProbe.t.sol:HookFlagsProbeTest
+[PASS] test_baseHookAcceptsExactCoreFlagAddress() (gas: 33083)
+[PASS] test_baseHookRejectsAddressWithExtraAfterSwapBit() (gas: 29861)
+[PASS] test_coreFlagBitsMatchPlanV3() (gas: 245)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 15.11ms (3.36ms CPU time)
+
+Ran 8 tests for test/m1/FieldIds.t.sol:FieldIdsTest
+[PASS] testFuzz_isAuthoritativeFalseForUndefinedIds(uint8) (runs: 1000, μ: 3957, ~: 3776)
+[PASS] test_authoritativeBitmap() (gas: 324)
+[PASS] test_caps() (gas: 702)
+[PASS] test_fieldIds() (gas: 1074)
+[PASS] test_fieldMaskBits() (gas: 782)
+[PASS] test_isAuthoritativeEveryId() (gas: 17248)
+[PASS] test_protocolConstants() (gas: 4070)
+[PASS] test_upgradeClasses() (gas: 472)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 30.85ms (19.09ms CPU time)
+
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+[PASS] test_goldenVectors() (gas: 25383378)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 648.04ms (636.28ms CPU time)
+
+Ran 2 tests for test/m1/HookMinerFeasibility.t.sol:HookMinerFeasibilityTest
+[PASS] test_X3_minedSaltDeploysWithExactCoreFlags() (gas: 19831231)
+[PASS] test_X3_saltExistsForCanonicalCreate2Deployer() (gas: 104892069)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.11s (533.83ms CPU time)
+
+Ran 21 tests for test/m1/FingerprintEncoding.t.sol:FingerprintEncodingTest
+[PASS] testFuzz_addressSetHashesArePermutationInvariant(address[8],uint256,uint256) (runs: 1000, μ: 43786, ~: 34413)
+[PASS] testFuzz_addressSetHashesArePermutationInvariantWithDuplicates(uint8[8],uint256) (runs: 1000, μ: 17851, ~: 14055)
+[PASS] testFuzz_dynamicTupleIsOffsetPlusFlat(uint256,uint32[],address,bytes32[3],address[]) (runs: 1000, μ: 2188939, ~: 2190228)
+[PASS] testFuzz_sortAddressesIsAscendingPermutation(address[8],uint256) (runs: 1000, μ: 21340, ~: 18817)
+[PASS] testFuzz_sortAddressesKeepsDuplicates(uint8[8]) (runs: 1000, μ: 14156, ~: 10898)
+[PASS] testFuzz_specHashSkipsOnlyTheOffsetWord(uint32[],address[],uint256[],uint256,uint16) (runs: 1000, μ: 3442458, ~: 3437849)
+[PASS] testFuzz_staticTupleEncodesInline(uint256,address,bytes32[3],uint16) (runs: 1000, μ: 5474, ~: 5474)
+[PASS] test_cast_hashF0Max() (gas: 469)
+[PASS] test_cast_hashF1AdminsSortsCopy() (gas: 6471)
+[PASS] test_cast_hashF3SortsOwnersAndModules() (gas: 5541)
+[PASS] test_cast_hashF4U2() (gas: 624)
+[PASS] test_cast_hashF6() (gas: 3607)
+[PASS] test_cast_hashT1Entry() (gas: 1134)
+[PASS] test_cast_specHashFull() (gas: 7265)
+[PASS] test_cast_specHashMvp() (gas: 5823)
+[PASS] test_cast_swapHash() (gas: 1562)
+[PASS] test_cast_tripHashMvpConstant() (gas: 1004)
+[PASS] test_emptySetHashIsNonZeroAndCanonical() (gas: 1973)
+[PASS] test_hashF4TuplesMatchDocsParameterLists() (gas: 2425)
+[PASS] test_hashF6RevertsOnLengthMismatch() (gas: 67566)
+[PASS] test_sortAddressesKeepsDuplicatesAndReturnsFreshArray() (gas: 4668)
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 3.62s (9.58s CPU time)
+
+Ran 7 test suites in 3.63s (5.45s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)

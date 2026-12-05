@@ -1214,6 +1214,31 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **Not changed:** the `bw-managed` worktree, its local `contracts/deployments/11155111.json` (still the MANAGED addresses, needed for the demo) and the `d1/managed-sepolia` branch. No transaction was sent and `poke()` was not called.
 - **Hygiene:** the verifier output went through the RPC-URL filter and was grepped for it (0 matches). `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not staged.
 
+### 2026-12-06 — Submission documents (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5). One web-fetch sub-agent was used for the name search; both pages it was asked to open returned HTTP 403. Branch `d1/submission-docs`, cut from `main` at `1759ec4`. Only files under `docs/` were added. Nothing under `contracts/`, `packages/`, `.github/`, `README.md`, `docs/interfaces.md` or `docs/demo-script.md` was changed.
+- **What the AI generated:**
+  - `docs/SUBMISSION.md`: the tagline, short and long description, how it's made, the Uniswap and ENS prize texts, and "How we used AI". All counts were computed by script. It also has "Facts used" with a label and evidence per claim, slots for the live-run tx hashes, the name and wording check, the web name search, and "Open for Jan".
+  - `docs/coverage-matrix.md`, `docs/ENSIP-draft.md`, `docs/judge-qa.md`, `docs/test-map.md` and `docs/pre-submission-checklist.md`.
+  - `docs/evidence/submission-docs/` with the run outputs below.
+- **What the AI ran and saw:**
+  - `scripts/vendor-deps.sh`: every pinned digest OK. It writes only the git-ignored `contracts/lib`.
+  - The four Foundry profiles: default 53, pending 121, m3 56, integration 16, all passed, matching the earlier saved runs. The `m3` run rewrote `docs/evidence/m3/hook-stage2-invariant-coverage.txt`, which was restored with `git checkout --`.
+  - `npm ci --ignore-scripts`, then `npm test -w @breakwater/keeper`: 9 files, 211 tests passed. `npm ci` set the executable bit on `tools/bw-cli/bin/bw.mjs`, which was reset to 644.
+  - Five web searches for other projects named "Breakwater": none found in the result titles, and no result page could be opened.
+  - Consistency checks over the six documents: no unresolved marker text; every backticked repo path exists; every Etherscan link's hash appears in `docs/evidence/`; every cited test name exists in `contracts/test/`.
+  - `FOUNDRY_PROFILE=script forge build`: exit 0, 122 files compiled with solc 0.8.26 (build only).
+  - Wording grep over the six documents: 0 hits for class or college wording outside the check's own sentence, 0 personal names outside the internal "Open for Jan" list, and 0 internal planning codenames.
+  - `scripts/check-secrets.sh`: clean.
+  - A second commit added labels and evidence lines to the judge answers that lacked them, the keeper and agent wording ("in progress on `d1/agents`; on `main` …"), full `contracts/` paths in the test map, and the `script` profile. The forge outputs are unchanged, because only `docs/` changed between the two commits.
+- **No Sepolia call was made in this session.** Every Sepolia fact is copied from `docs/replays.md`, `docs/evidence/m4-sepolia/` or `docs/evidence/m6-managed/`.
+- **Decisions and limits:**
+  - Incident names other than DOT / Hyperbridge, GALA and Ankr come only from research notes outside this repo. They were dropped, because no repo evidence backs them.
+  - The MANAGED live demo (steps H and I) has not run. The documents leave slots for its tx hashes and do not claim it.
+  - The keeper is described only as it is on `main`: unit-tested, never run live. The LP-exit agent is described as in progress on `d1/agents`, which had no commits beyond `main`.
+  - The README "Not done" list and `docs/demo-script.md` are out of date on ENS and on the keeper. That is flagged in `docs/SUBMISSION.md` ("Open for Jan"), not edited.
+- **Hygiene:** `SEPOLIA_RPC_URL` was never read or printed. The saved run outputs were checked for absolute paths and URLs: 0 in the forge outputs, and the one local path in the keeper output was replaced with `<repo>`.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
