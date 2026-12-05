@@ -1,0 +1,41 @@
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.22s
+Compiler run successful!
+Script ran successfully.
+
+== Logs ==
+  DeployHook for GALA
+    hook address (== mined): 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880
+    salt (bytes32):
+  0x000000000000000000000000000000000000000000000000000000000000029e
+    init-code hash:
+  0x10fa81b2d08becbb855ca88f6c06d02e49d4aba514656d239f34d683eef35da3
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0xc3874b6833f901695f40643505decde23eaec86ce98d6887a12e21057cb573c4
+    (not broadcasting: deployments file NOT written)  hookGALA 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.00087152 gwei
+Estimated base fee per gas: 0.000406297 gwei
+Estimated max priority fee per gas: 0.000058926 gwei
+
+Estimated total gas used for script: 47773488
+
+Estimated amount required: 0.00004163555026176 ETH
+
+==========================
+
+SIMULATION COMPLETE. To broadcast these transactions, add --broadcast and wallet configuration(s) to the previous command. See forge script --help for more.
+
+Transactions saved to: /Users/janshafin/Desktop/bw-managed/contracts/broadcast/DeployHook.s.sol/11155111/dry-run/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-managed/contracts/cache-script/DeployHook.s.sol/11155111/dry-run/run-latest.json
+

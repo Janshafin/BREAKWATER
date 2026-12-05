@@ -1,0 +1,52 @@
+{
+  "spec": {
+    "chainId": "11155111",
+    "rootRegistry": "0xb458d6a3a77919449d03e7a6903c26827c1ec43f",
+    "token": "0x74831703b39d60d45cb3eb4b24132d4acbb91448",
+    "oapp": "0x0000000000000000000000000000000000000000",
+    "endpoint": "0x0000000000000000000000000000000000000000",
+    "eids": [],
+    "safe": "0x0000000000000000000000000000000000000000",
+    "aux": "0x0000000000000000000000000000000000000000",
+    "T": "60",
+    "Q": "900",
+    "P": "300",
+    "mode": "0",
+    "upgradeClass": "0",
+    "pinnedCodehashes": [
+      "0x3f4037358e171cadcaa65e49b5ad933d27f573dce3ead5e77ad168be7c7daac5",
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "custody": [],
+    "custodyCaps": [],
+    "custodyWindow": "0",
+    "velocityCap": "3921957168473807941712",
+    "velocityWindow": "3600",
+    "maxDropTicks": "0",
+    "bandWindow": "0",
+    "G": "300",
+    "baseFeePips": "3000",
+    "reopenFeeStartPips": "0",
+    "reopenDecaySecs": "0",
+    "ensNode": "0x550c25c3f0d00a60a93416391f389189489874f5f42481685a39a1354c02ce67",
+    "manifestKeyHash": "0x583e5deb0c5dd1cd3960d01c0716ec8448afc5f512d936cbe9d07021da1bdfb3",
+    "fpVersion": "2",
+    "fieldMask": "4"
+  },
+  "raw": {
+    "f1": {
+      "admins": [
+        "0x575a92875ebf31a89674dd6788577572a42252c4"
+      ]
+    },
+    "f2": {
+      "minters": [
+        "0x575a92875ebf31a89674dd6788577572a42252c4"
+      ]
+    },
+    "f4": {
+      "tokenCodehash": "0x3f4037358e171cadcaa65e49b5ad933d27f573dce3ead5e77ad168be7c7daac5"
+    }
+  }
+}
