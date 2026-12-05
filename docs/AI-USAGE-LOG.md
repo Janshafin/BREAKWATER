@@ -1147,3 +1147,56 @@ Rules we followed
 #### Not covered yet
 - Steps 10–11: the anvil e2e test (it needs D3's OK to start anvil) and the README.
 - The real viem signer has not sent a transaction yet; the e2e will be its first use.
+
+### 2026-12-05 — Steps 10–11: anvil e2e test (written, not run) and README (Claude Opus 5.5)
+
+**The e2e test was written but NOT run by the AI or by D3.** anvil and forge are not installed on D3's machine, so nothing in it has been checked against a real chain. It is for Jan to run (command below). Until then, the drift → poke → QUARANTINED sequence is covered only by the mocked-client unit tests.
+
+#### What was built
+- `test/e2e/anvil.e2e.test.ts`, following plan items 1–10:
+  - a fresh loopback anvil on a free port;
+  - the DOT deploy exactly as `scripts/local-dryrun.sh` steps 1–3 (LocalBootstrap, DeployReplays, MineHookSalt, DeployHook, CreateTwinPools; `FOUNDRY_PROFILE=script`, `--unlocked --sender` anvil #0);
+  - the filled spec (dot.json + `variants.noEpoch`, token, `keccak256(code)`, `velocityCap (raw)` from DeployHook), checked by `verifySpecOnChain` and against `hook.specHash()`;
+  - 1-second interval mining;
+  - a live keeper (unlocked anvil #1) and a dry-run keeper (#2);
+  - checks: a baseline of `none: in sync` with no transaction; after `grantRole(DEFAULT_ADMIN_ROLE, 0x…dEaD)` with no manifest, `Quarantined(caller #1, field 1)` in a block ≤ drift block + 2, whose tx is the keeper's mined `poke` line; QUARANTINED and `isQuarantined()`; exactly one poke (the nonce check); the dry-run keeper logged `would send poke(): unannounced drift` and its nonce did not change;
+  - the tail: `evm_increaseTime(Q)`, then EXIT_ONLY, an `ExitOnly(caller #1)`, then `none: exit-only (absorbing)`;
+  - teardown: anvil is killed.
+- `vitest.e2e.config.ts` and the script `test:e2e`. `vitest.config.ts` already excludes `test/e2e/**`, so `npm test` never loads the file.
+- `README.md`:
+  - usage and options;
+  - the two conditions for live sending, and the spend guard;
+  - the spec file, and the output line;
+  - the decide table (G1–D8 plus the D3/R0 repeat guard);
+  - the Sepolia warning (plan flag 11);
+  - the e2e command and its prerequisites.
+
+#### How Jan runs the e2e (from the repo root)
+Prerequisites: Foundry (`anvil` and `forge` on PATH), `bash scripts/vendor-deps.sh` (the vendored Solidity deps in `contracts/lib/`), and `npm ci`. No anvil needs to be running.
+
+    BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper
+
+The first run compiles the contracts and can take several minutes. Local side effects, all git-ignored: it deletes `contracts/deployments/31337.json` before and after the run (as `local-dryrun.sh` does), and forge writes `contracts/broadcast/*/31337/` and `contracts/out-script/`.
+
+#### Human decisions (approved by D3)
+1. The test drives the keepers tick by tick: on each new block, first the dry-run keeper, then the live keeper. It does not use `keeper.run()`. This keeps "within 2 blocks" and the dry-run assertion free of polling races. (The plan named `runKeeper`; the library API is `createKeeper` + `tick()`.)
+2. The gate: without `BW_ANVIL_E2E=1` the suite is skipped before anything is spawned. With it set but anvil or forge missing, the test fails loudly instead of skipping.
+3. The unlocked account signs through a small `Signer` adapter in the test (viem `sendTransaction` from a JSON-RPC account). As a result, the CLI's real key-based signer (`privateKeyToAccount`) is still not exercised by the e2e.
+4. `velocityCap` is parsed from DeployHook's `velocityCap (raw)` output line, and not recomputed in TypeScript.
+5. The test deletes the git-ignored `contracts/deployments/31337.json` before and after the run, as `local-dryrun.sh` does.
+6. The tail also checks that the live keeper sent exactly two transactions in total (the quarantine poke and the EXIT_ONLY poke).
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). It type-checks the e2e file too, against the real viem and mock-chain ABI types.
+- `npm test -w @breakwater/keeper`: 9 test files, **211 passed, 0 failed**. The e2e file is not loaded.
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 211, all passed.
+- `npm run test:e2e -w @breakwater/keeper` **without** `BW_ANVIL_E2E`: 1 file skipped, 3 tests skipped, nothing spawned. This shows the skip only; it is not an e2e run.
+- `bash scripts/check-secrets.sh`: clean.
+- No network calls, no dependency changes, no files deleted and no git operations.
+
+#### Not covered yet
+- The e2e has never run. Its expectations come from the plan and the contracts and have not been observed, in particular:
+  - field 1 for the admin grant under `fieldMask` 4;
+  - the quarantine landing within 2 blocks at 1-second interval mining;
+  - the exact forge output format.
+- The real key-based signer has still not sent a transaction (decision 3).

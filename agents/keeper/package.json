@@ -11,7 +11,8 @@
   "scripts": {
     "keeper": "tsx src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts"
   },
   "dependencies": {
     "@breakwater/fingerprint": "0.1.0",
