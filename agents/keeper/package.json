@@ -1,0 +1,23 @@
+{
+  "name": "@breakwater/keeper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic keeper for BreakwaterHook: pokes on drift, reopens when eligible. No LLM. Dry-run by default.",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@breakwater/fingerprint": "0.1.0",
+    "@breakwater/mock-chain": "0.1.0",
+    "tsx": "4.23.15",
+    "viem": "2.58.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

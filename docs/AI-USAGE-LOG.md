@@ -971,3 +971,53 @@ Rules we followed
 - **New measurement, not a doc claim:** the two hooks were read today, read-only (state ACTIVE; DOT live hash differs from the stored one; GALA equal). No `poke` or `reopen` was sent, so the README "Not done" and "Next steps" lines were left unchanged.
 - **Not covered:** the Etherscan pages were not opened; the PoolManager address was confirmed against the Uniswap deployments page only through a search result and a summarising fetch (the Sepolia section was not in the verbatim text), so a human should read that page; the 0.1 ETH funding step is arithmetic and assumes no other balance changes; the revert decodes are `eth_call` replays at block - 1, not traces; `FEEDBACK.md` items are observations from this repo's own evidence, the suggestions in it are opinions, and the file name is the AI's choice (rename it if the track brief names another).
 - **Hygiene:** the RPC URL was read from `SEPOLIA_RPC_URL` only inside the script process; the output and the new files were grepped for it (0 matches). The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
+
+## 2026-12-05 — Task D (D3): keeper (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Planning and prompts:** the task and its prompts were drafted with Claude (claude.ai chat), then reviewed by me before running them in Claude Code. A read-only planning pass in Claude Code (`BreakwaterHook.sol`, `IBreakwaterHook.sol`, `docs/interfaces.md` §10–§11, pending README A-H3–A-H16, `docs/sepolia-run-sheet.md`, `packages/fingerprint/src/read.ts`, `packages/mock-chain` `KeeperLogLine`) produced the plan, which I approved as written, including its choices. I checked every result myself.
+- **Scope:** build steps 1–2 only: the `agents/keeper` scaffold, and the pure policy `decide(snapshot, now)` with its table tests. No chain reads, sending, CLI or e2e yet.
+
+### Findings from the planning pass (reported, nothing changed)
+- `trip()` is not in `BreakwaterHook`. It exists only in `IBreakwaterHookVariants.sol` (P3, cut), and the trip tier is a constant in the MVP. The keeper never emits `trip`.
+- The hook differs from §11 F7 item 5: a `poke()` at or after `quarantinedAt + Q` moves the pool to EXIT_ONLY ("stays QUARANTINED" in the doc).
+- `status()` has no `quarantineField` (Q3 still open), and T/P/Q/G and the token have no getters, so the keeper takes the full spec and checks it against `specHash()`.
+- A matured promotion that ENS does not confirm makes `poke()` return silently; the keeper uses a repeat guard so it doesn't send it on every block.
+- The Sepolia hookless drains changed the shared tokens. DOT's live hash already differs from the active one (read-only check in the entry above), so a live keeper poke would quarantine the DOT pool, and in SNAPSHOT it becomes EXIT_ONLY after Q. GALA's live hash is equal, but its supply grew, so a poke's F7 observation may quarantine it. Running the keeper live on Sepolia is a decision for jan.
+
+### Human decisions
+1. Keeper policy (2026-12-04, see above): poke normally even when live == an immature pending change (A-H4).
+2. Plan approved as written, with these choices:
+   - the live hash comes from `hook.liveSwapHash()`;
+   - the F7 supply watch is on by default;
+   - the keeper pokes at Q to reach EXIT_ONLY;
+   - MANAGED gets a discovery poke every P;
+   - the e2e signs with an unlocked anvil account.
+3. Dry-run is the default; live sending needs `KEEPER_PK` from the environment and `--yes-live`.
+
+### What the AI generated
+- `agents/keeper/package.json` (`@breakwater/keeper`, same pins as the other packages: viem 2.58.4, tsx 4.23.15, typescript 5.9.3, vitest 4.1.12, @types/node 24.19.4, plus `@breakwater/fingerprint` and `@breakwater/mock-chain` 0.1.0), and `tsconfig.json` and `vitest.config.ts` copied from bw-cli.
+- `src/types.ts`: `Snapshot`, `Decision`, `Timings`, `Margins`, `LastSent`, `RuleId`.
+- `src/decide.ts`: rules G1–G2, Q1–Q6 and D1–D8 in precedence order, plus a repeat guard (D3 for a frozen promotion, R0 otherwise) keyed on every hook value a poke or reopen changes.
+- `src/index.ts`, and `test/decide.test.ts` (61 tests): every rule, every listed boundary, coverage of all rule IDs, purity, and never `trip`.
+
+### Install
+- `npm install --ignore-scripts` at the repo root, run after explicit approval; exit 0. `package-lock.json`: 19 lines added (the `agents/keeper` entry and its link), nothing else. npm reported 2 high-severity vulnerabilities (the same as before); not changed.
+
+### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed with TS6133 (an unused `deadlineMargin`), which was fixed.
+  - That fix removed only an unused duplicate destructure in `proposed()`. Rule Q3 still applies the margin through its input: `reopenBlocker()` blocks reopen when `now + s.margins.deadlineMargin >= quarantinedAt + Q` (`src/decide.ts:118`).
+  - The boundary is tested in `test/decide.test.ts:94–95`. With deadline 1720 and margin 24, reopen is sent at now = 1695 and blocked at now = 1696 ("reopen window closing").
+  - Confirmed by a mutation: dropping the margin (`now >= deadline`) failed exactly the 1696 test. The line was restored and checked.
+- `npm test -w @breakwater/keeper`: 1 test file, **61 passed, 0 failed**.
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 61, all passed.
+- `bash scripts/check-secrets.sh`: clean.
+- Mutation check: changing the D2 maturity check from `>=` to `>` failed exactly one test ("D2 exact maturity"). The line was restored and the tests pass again.
+- All checks were re-run after both mutation checks, with the same results.
+- No network calls other than `npm install`, and no git operations.
+
+### Not covered yet
+- Steps 3–11: spend guard, log writer, spec loading, snapshot reads, sender, poll loop, CLI, the anvil e2e test and the README.
+
+### Not done by the AI
+- No keys, deployments or transactions. No git operations. No new third-party dependencies. No team approval claimed.
