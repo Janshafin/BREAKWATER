@@ -4,7 +4,7 @@
  *   bw fingerprint --from-fields <fields.json>
  *   bw publish --name <token.issuer.eth> --from-fields <fields.json> --dry-run
  *
- * Offline only: no network, no keys. This module never reads `process.env`, and its error messages never echo
+ * Offline only: no network, no keys. This module never reads the environment, and its error messages never echo
  * an argv value, so a key pasted into the wrong place cannot be printed back.
  */
 import { realpathSync } from "node:fs";

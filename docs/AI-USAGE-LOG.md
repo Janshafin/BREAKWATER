@@ -877,6 +877,33 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
     - the file read before the live refusal: 2 failed.
 - **Not covered yet:** steps 6–7 (the sentinel/no-secrets test, `bin/bw.mjs`, README, the manual smoke run). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
 
+### 2026-12-05 — Task C, steps 6–7: no-secrets test, `bin/bw.mjs`, README and smoke run (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build steps 6–7 of the Task C plan. This completes the trimmed scope (`bw fingerprint`, `bw publish --dry-run`).
+- **What the AI generated:**
+  - `test/no-secrets.test.ts` (41 tests):
+    - a non-hex sentinel (`bw-sentinel-not-a-key-zq9`) is set in `KEEPER_PK`, `LP_AGENT_PK`, `ISSUER_PK`, `PRIVATE_KEY` and `ETH_PRIVATE_KEY` (no mnemonic variable, on D3's instruction);
+    - 15 command paths: help, a usage error, fingerprint ok / not-MVP warning / bad JSON / missing file named with the sentinel, publish dry-run ok / refused (not MVP) / refused (sentinel in `--name`), publish live, the private-key flag (spaced and `=`), `--key`, `--signer-key=`, and the sentinel as the command;
+    - each path runs in-process and as a child process (`node --import tsx src/main.ts`, environment inherited). The sentinel must appear on neither stdout nor stderr, the exit code must match, and the child's output must equal the in-process output;
+    - positive controls: the sentinel is present in-process and in a child's environment, and a child that echoes argv does show it;
+    - a static check that no file in `src/` reads the environment (`process.env`, `process["env"]`, destructuring `env` from `process`, a `node:process` import, `import.meta.env`, `dotenv`), with a self-test that each pattern catches its form;
+    - kept clear of `scripts/check-secrets.sh`: the private-key flag is assembled at runtime, variable names appear only as list entries (never `NAME=value`), and there is no mnemonic-style key;
+  - `bin/bw.mjs`: registers `tsx` (`tsx/esm/api`), imports `src/main.ts` and calls its exported `run()`. The plan's bare `import()` would not have run anything: `main.ts` only runs itself when it is the entry script, and under the shim the entry script is `bw.mjs`;
+  - `tools/bw-cli/README.md`: usage, the input file, both commands, the refusal list, exit codes (0 / 1 / 2), and "no keys, no network".
+- **Other change:** `src/main.ts` header comment reworded from "never reads `process.env`" to "never reads the environment", so the static check can scan comments too. Code unchanged.
+- **Red / green:** the arg-error sanitising already existed, so the new test passed first time (after fixing one control of my own: Node read `--…` arguments after `-e` as its own options, so a `--` separator was added). To show it can fail, two temporary mutations, an argv echo in the parse-error message and a `process.env` read in `src/io.ts`, made 9 tests fail: paths 10–13 in-process and as child processes, plus the static check. Both were reverted.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 5 files, **203 passed** (was 162);
+  - root `npm test`: fingerprint 463 passed, mock-chain 380 passed, bw-cli 203 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - smoke run with `node tools/bw-cli/bin/bw.mjs` on a case-1 input (`all-masked-accesscontrol-u0`, written to the session scratchpad):
+    - `fingerprint`: exit 0, one JSON line; `manifest` `bw1:0x712c…7da6:0x64aa…4dbf:0x15c3…c9de`;
+    - `publish --name plain.issuer.eth --dry-run`: exit 0, `DRY RUN: nothing sent`, node `0xa14e…14bb`, call 1 `breakwater.fields`, call 2 `breakwater.manifest`;
+    - `publish` without `--dry-run`: exit 1, `bw publish: live publish not enabled in this build (use --dry-run)`.
+- **Not covered:** `npx -w @breakwater/bw-cli bw …` (the plan's smoke command) was not run. `node_modules/.bin/bw` is not linked, because `bin/bw.mjs` did not exist at the last `npm install`; linking it needs another `npm install`, which was not run. No compiled build. No network calls, and no dependencies added.
+
 ### 2026-12-05 — Sepolia run, Phase 4: the four attacks (D1; Claude Sonnet 5.5)
 
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase4-evidence`, started in `~/Desktop/bw-sepolia` (the earlier wrong-folder session was not used). jan typed the keystore password himself for every signing step (`cast mktx` twice, the two hookless `forge script --broadcast` runs) and ran each `cast publish` himself; the AI ran only read-only commands, dry runs and offline decodes, and never retried or repeated a signing command.
