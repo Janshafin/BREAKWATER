@@ -1,0 +1,166 @@
+# Sepolia Phase 1 verification. TESTED (LOCAL). No Sepolia call, no transaction, no signing, no RPC URL.
+# date (UTC): 2026-12-04T23:16:37Z   base commit: e753712   branch: d1/sepolia-runsheet
+# note: contracts/lib in this fresh clone is a symlink to the vendored libs of the main checkout (lib/ is git-ignored and needs network to vendor)
+
+######## A1. forge version
+
+$ forge --version
+forge Version: 1.9.0-Homebrew
+Commit SHA: 6056c5845d34205a83cf7108042adb137325c9df
+Build Timestamp: 2026-11-02T18:15:17.000000000Z (1793643317)
+Build Profile: release
+exit=0
+
+######## A2. FOUNDRY_PROFILE=script forge build (scripts compile, including the new PrintAttackTx)
+exit=0
+script artifacts:
+AttackDOT.s.sol
+AttackGALA.s.sol
+CreateTwinPools.s.sol
+DeployHook.s.sol
+DeployReplays.s.sol
+LocalBootstrap.s.sol
+MineHookSalt.s.sol
+PrintAttackTx.s.sol
+
+######## A3. default profile (no FOUNDRY_PROFILE): forge build --sizes (the M1 gate command), scripts must be skipped
+exit=0
+    │                    ━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+contracts in the default size table: 16
+script/PoolManager/PrintAttackTx rows in the default size table (must be 0): 0
+
+######## A4. forge fmt --check on the added .sol file
+
+$ forge fmt --check script/PrintAttackTx.s.sol
+exit=0
+
+######## A5. bash -n on the added shell script; shellcheck
+
+$ bash -n scripts/sepolia-preflight.sh
+exit=0
+shellcheck: not installed (not run)
+
+######## A6. no signing command and no URL printing in the preflight script
+matches for signing, sending or broadcasting commands, or shell tracing, outside comments: 0
+
+######## A7. scripts/check-secrets.sh and its self-test
+
+$ scripts/check-secrets.sh
+secret gate: clean
+exit=0
+
+$ scripts/check-secrets.sh --self-test
+secret gate self-test: all 9 planted violations caught, 0 false positives
+exit=0
+
+######## A8. git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md .github (must be empty)
+(end of diff; empty above means no change)
+
+######## B0. local dry-run on a fresh plain anvil (chain 31337), so the later checks have deployed contracts
+local-dryrun.sh exit=0
+## 4. PROTECTED attacks FIRST (they revert and are mined with status 0; nothing changes on chain)
+  AttackDOT: the attack REVERTED on the protected pool, as expected
+    inner error: ControlDrift, field = 1
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+gasUsed              319178
+status               0 (failed)
+  AttackGALA: the attack REVERTED on the protected pool, as expected
+    inner error: VelocityExceeded, moved = 19609785842369039708560
+$ cast receipt <the mined attack transaction> | grep -E '^(status|blockNumber|gasUsed|to) '
+gasUsed              150622
+status               0 (failed)
+
+######## B1. PrintAttackTx (read-only) for DOT and GALA, and byte-equality with the input of the mined reverting transactions
+--- DOT
+  PrintAttackTx for DOT (PROTECTED pool; read-only, nothing is sent)
+    mint amount (raw): 5000000000000000000000000
+    token is currency0: false
+    ATTACK_TO= 0xa513E6E4b8f2a923D98304ec87F64353C4D5C853
+    ATTACK_DATA=
+  0xfa5b90a7000000000000000000000000cf7ed3acca5a467e9e704c703e8d87f634fb0fc9000000000000000000000000dc64a140aa3e981100a9beca4e685f962f0cf6c90000000000
+--- GALA
+  PrintAttackTx for GALA (PROTECTED pool; read-only, nothing is sent)
+    mint amount (raw): 19609785842369039708560
+    token is currency0: true
+    ATTACK_TO= 0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+    ATTACK_DATA=
+  0x4d2e4cf60000000000000000000000000000000000000000000004270c72668952d431900000000000000000000000002279b7a0a67db372996a5fab50d91eaa73d2ebe60000000000
+DOT PrintAttackTx calldata == input of the mined reverting tx: YES (byte-equal, 394 hex chars)
+GALA PrintAttackTx calldata == input of the mined reverting tx: YES (byte-equal, 394 hex chars)
+
+######## B2. N1 command forms (decode_ok, mined_trial, find_gmin) on the LOCAL chain, post-drain. COMMAND-FORM TEST: these numbers are NOT N1 results
+--- DOT
+ceiling 10,000,000: ok: WrappedError(hook, beforeSwap, ControlDrift field 1, HookCallFailed)
+mined @10,000,000: gasUsed 158038 status 0 (failed) 
+G_min (local, post-drain; not an N1 result) = 162072
+at G_min: ok: WrappedError(hook, beforeSwap, ControlDrift field 1, HookCallFailed)
+at G_min-1: inner is not ControlDrift field 1 (0x)
+L = 662072; at L: ok: WrappedError(hook, beforeSwap, ControlDrift field 1, HookCallFailed)
+mined @L: gasUsed 158038 status 0 (failed) 
+--- GALA
+ceiling 10,000,000: ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+mined @10,000,000: gasUsed 130722 status 0 (failed) 
+G_min (local, post-drain; not an N1 result) = 133775
+at G_min: ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+at G_min-1: inner is not VelocityExceeded (0x)
+L = 633775; at L: ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+mined @L: gasUsed 130722 status 0 (failed) 
+
+######## C. preflight self-test against a LOCAL node that reports chain id 11155111 (plain anvil, NOT a fork; v4 contracts copied with anvil_setCode). A fake key segment is used to prove redaction. This is NOT a Sepolia run
+--- C1 all good (expect PREFLIGHT OK)
+# SEPOLIA PREFLIGHT (read-only). RPC: <RPC> (redacted)
+chain id            : 11155111
+latest block number : 0
+latest timestamp    : 1796426221 (unix seconds; needed to check the active hardfork, see docs/sepolia-run-sheet.md Phase 3)
+base fee (wei)      : 1000000000
+base fee (gwei)     : 1.000000000
+block gas limit     : 30000000
+POOL_MANAGER                 0x5FbDB2315678afecb367f032d93F642f64180aa3: code size 26947 bytes, codehash 0x369788d35f60c7b63b78ea95ba488553e956206e4894052d5acda98f10aab629
+POOL_SWAP_TEST               0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512: code size 7922 bytes, codehash 0x32a0bbc0365bfdf6af84fc13bd6a39596c10dd41274bb7faf0f08ffc17d34132
+POOL_MODIFY_LIQUIDITY_TEST   0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0: code size 7027 bytes, codehash 0x85f6e3e00cef8f9e96baf8d08dbd27c3080f5688035c12fb7ff65d9bbb708ba2
+CREATE2 deployer (canonical) 0x4e59b44847b379578588920cA78FbF26c0B4956C: code size 69 bytes, codehash 0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989
+POOL_SWAP_TEST.manager() == POOL_MANAGER: yes
+POOL_MODIFY_LIQUIDITY_TEST.manager() == POOL_MANAGER: yes
+DEPLOYER_ADDRESS 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 balance: 10000000000000000000000 wei (10000.000000000000000000 ETH)
+PREFLIGHT OK
+exit=0
+URL, host or key text present in the output above (must be 0): 0
+--- C2 wrong chain id 31337 (expect refusal)
+# SEPOLIA PREFLIGHT (read-only). RPC: <RPC> (redacted)
+chain id read: '31337'
+PREFLIGHT FAILED: chain id is not 11155111 (Sepolia); refusing to go on
+exit=1
+URL, host or key text present in the output above (must be 0): 0
+--- C3 unreachable endpoint (expect refusal, redacted)
+# SEPOLIA PREFLIGHT (read-only). RPC: <RPC> (redacted)
+chain id read: 'Error: MPP HTTP request to <RPC-HOST>/ failed: HTTP request failed: error sending request: error sending request: client error (Connect): tcp connect error: Connection refused (os error 61)'
+PREFLIGHT FAILED: chain id is not 11155111 (Sepolia); refusing to go on
+exit=1
+URL, host or key text present in the output above (must be 0): 0
+--- C4 no code / zero balance / wrong router manager (expect FAILED with 4 reasons)
+# SEPOLIA PREFLIGHT (read-only). RPC: <RPC> (redacted)
+chain id            : 11155111
+latest block number : 0
+latest timestamp    : 1796426221 (unix seconds; needed to check the active hardfork, see docs/sepolia-run-sheet.md Phase 3)
+base fee (wei)      : 1000000000
+base fee (gwei)     : 1.000000000
+block gas limit     : 30000000
+POOL_MANAGER                 0x000000000000000000000000000000000000dEaD: NO CODE
+POOL_SWAP_TEST               0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512: code size 7922 bytes, codehash 0x32a0bbc0365bfdf6af84fc13bd6a39596c10dd41274bb7faf0f08ffc17d34132
+POOL_MODIFY_LIQUIDITY_TEST   0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0: code size 7027 bytes, codehash 0x85f6e3e00cef8f9e96baf8d08dbd27c3080f5688035c12fb7ff65d9bbb708ba2
+CREATE2 deployer (canonical) 0x4e59b44847b379578588920cA78FbF26c0B4956C: code size 69 bytes, codehash 0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989
+POOL_SWAP_TEST.manager() read: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+POOL_MODIFY_LIQUIDITY_TEST.manager() read: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+DEPLOYER_ADDRESS 0x000000000000000000000000000000000000bEEF balance: 0 wei (0.000000000000000000 ETH)
+PREFLIGHT FAILED: POOL_MANAGER has no code on Sepolia; POOL_SWAP_TEST.manager() is not POOL_MANAGER; POOL_MODIFY_LIQUIDITY_TEST.manager() is not POOL_MANAGER; DEPLOYER_ADDRESS has a zero ETH balance
+exit=1
+URL, host or key text present in the output above (must be 0): 0
+--- C5 SEPOLIA_RPC_URL unset (expect refusal)
+PREFLIGHT FAILED: SEPOLIA_RPC_URL is not set
+exit=1
+
+listeners left on 8545-8548: 0
+Sepolia preflight against the real chain: NOT RUN (SEPOLIA_RPC_URL is not set in this environment).
