@@ -646,6 +646,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Reported to jan, not changed
 - **A-H13 says 8, P13 says 10.** `contracts/test/pending/README.md` A-H13 still says "more than 8 minters". P13 and the hook use a limit of 10 admins + minters in total, and SM12's NatSpec records that expectation change. The fixtures follow the hook (10). The README text was not edited.
+- A-H13 wording fixed in contracts/test/pending/README.md at jan's request.
 
 #### Verification (from the repo root, 2026-12-05)
 - `npm run gen:fixtures -w @breakwater/mock-chain`: wrote the 15 files.
