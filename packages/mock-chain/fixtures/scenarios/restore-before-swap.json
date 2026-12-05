@@ -1,0 +1,22 @@
+{
+  "mock": true,
+  "id": "restore-before-swap",
+  "title": "Restore-before-swap: bounded, not blocked",
+  "label": "Restore-before-swap: bounded, not blocked (mock). Drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered. Claim status: PLANNED.",
+  "claimStatus": "PLANNED",
+  "steps": [
+    {
+      "fixture": "active",
+      "at": "1800000500",
+      "caption": "The pool trades: the live control plane equals the active manifest.",
+      "tag": null
+    },
+    {
+      "fixture": "restore-bounded",
+      "at": "1800000570",
+      "caption": "A minter is granted, mints exactly the F7 cap and is revoked before the next observation. The swap passes: the supply increase is bounded, not blocked.",
+      "tag": null
+    }
+  ],
+  "branches": []
+}
