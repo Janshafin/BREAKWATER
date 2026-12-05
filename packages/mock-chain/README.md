@@ -32,7 +32,15 @@ These are fixtures and demo scenarios for the UI to use before any contract exis
 
 **ASSUMED: open with jan (D1).** A heartbeat lapse longer than P while QUARANTINED never restarts `pendingFirstSeen` (jan's rule 2; no fixture yet).
 
-**Unspecified** (no rule or hook test): whether a promotion zeroes `pendingFirstSeen`, `pendingLastSeen` and `pendingTripHash`. Fixture 7 assumes it does; D6 asserts only `pendingSwapHash`.
+**Confirmed by the hook** (`contracts/src/BreakwaterHook.sol`, `_clearPendingSlot`): a promotion also zeroes `pendingTripHash`, `pendingFirstSeen` and `pendingLastSeen` (fixture 7). The hook also implements the quarantine heartbeat rule above as assumed (no restart while QUARANTINED), but it stays ASSUMED until jan confirms it.
+
+**Fixtures 8–12** follow the hook as written: `ControlDrift` and `Quarantined` carry the field hashes of the lowest differing field (A-H1); `VelocityExceeded(minted, cap)` carries the full level (A-H2); for F7, `Quarantined(caller, 7, bytes32(cap), bytes32(minted))` carries numbers, not hashes; after an F7 quarantine, a poke records a manifest equal to the active one as the re-confirmation `reopen()` needs (P23 (4)). `quarantined-f7` is tagged "THEORETICAL — P23 OPEN".
+
+**ASSUMED (not specified anywhere):**
+- The token has 18 decimals, so `velocityCap` = 1,000,000 tokens = 10^24 base units.
+- The F7 bucket is empty before the mint in fixtures 10–12, so `minted` equals the mint.
+- The F7 row of the field table never shows drift (it is a rule, not a hash); the board and the swap error show the F7 state.
+- The LP agent holds on F7 (rule `null`, the "flag for team" decision) and exits on F1 drift (rule `newAdmin`).
 
 ## ABI
 

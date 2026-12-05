@@ -1,4 +1,4 @@
-// State fixtures 1–7 (plan step 5) and the src/fixtures.ts loader.
+// State fixtures 1–12 (plan steps 5–6) and the src/fixtures.ts loader.
 import { readdirSync, readFileSync } from "node:fs";
 import { FIELD_KEYS, FIELDS, MVP_TRIGGERS } from "@breakwater/fingerprint";
 import {
@@ -14,12 +14,18 @@ import { describe, expect, it } from "vitest";
 import { breakwaterHookAbi } from "../src/abi.generated.ts";
 import { FAKE_ADDRESS_RE, FAKE_HASH_RE, FAKE_TX_HASH_RE, ZERO_HASH } from "../src/fake.ts";
 import { FixtureFormatError, STATE_FIXTURES, getStateFixture, parseFixture } from "../src/fixtures.ts";
-import { MOCK_BANNER, SCENARIO_LABELS } from "../src/labels.ts";
-import { FIXTURE_IDS, STATES, type Fixture } from "../src/types.ts";
+import { MOCK_BANNER, P23_TAG, SCENARIO_LABELS } from "../src/labels.ts";
+import { FIXTURE_IDS, STATES, type Fixture, type HookEvent } from "../src/types.ts";
 
-// Demo spec values, docs/interfaces.md §4.
+// Demo spec values, docs/interfaces.md §4. CAP: 1,000,000 tokens, ASSUMED 18 decimals.
 const T = 300n;
 const P = 150n;
+const Q = 720n;
+const CAP = 1_000_000n * 10n ** 18n;
+const KEEPER = `0x${"11".repeat(19)}0a`;
+
+/** F7 quarantine payload: `Quarantined(caller, 7, bytes32(cap), bytes32(minted))` carries numbers, not hashes. */
+const isF7Quarantined = (ev: HookEvent): boolean => ev.eventName === "Quarantined" && ev.args.field === 7;
 
 const ABI = breakwaterHookAbi as unknown as Abi;
 type AbiEntry = { type: string; name?: string; inputs?: readonly (AbiParameter & { indexed?: boolean })[] };
@@ -29,7 +35,10 @@ const entry = (type: string, name: string): AbiEntry => {
   return e;
 };
 
-const BUILT = ["active", "active-snapshot", "pending", "pending-notice-not-elapsed", "pending-promotion-required", "pending-cancelled", "activated"] as const;
+const BUILT = [
+  "active", "active-snapshot", "pending", "pending-notice-not-elapsed", "pending-promotion-required", "pending-cancelled", "activated",
+  "drift-f1-swap-reverted", "quarantined-f1", "velocity-exceeded", "quarantined-f7", "restore-bounded",
+] as const;
 const STATES_DIR = new URL("../fixtures/states/", import.meta.url);
 
 /** JSON form → viem form: decimal strings for uint > 48 bits become bigint. */
@@ -49,7 +58,7 @@ const clone = (f: Fixture): Record<string, unknown> => JSON.parse(JSON.stringify
 const now = (f: Fixture): bigint => BigInt(f.keeperLog.at(-1)!.ts);
 
 describe("loader", () => {
-  it("loads exactly the step-5 fixtures, in FIXTURE_IDS order", () => {
+  it("loads exactly the step-5 and step-6 fixtures, in FIXTURE_IDS order", () => {
     expect(STATE_FIXTURES.map((f) => f.id)).toEqual([...BUILT]);
     expect(FIXTURE_IDS.slice(0, BUILT.length)).toEqual([...BUILT]);
   });
@@ -103,11 +112,11 @@ describe("loader", () => {
 });
 
 describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
-  it("is mock, PLANNED, untagged, with an approved label", () => {
+  it("is mock, PLANNED, with an approved label; only quarantined-f7 is tagged P23", () => {
     expect(f.mock).toBe(true);
     expect(f.claimStatus).toBe("PLANNED");
     expect(f.board.claimStatus).toBe("PLANNED");
-    expect(f.tag).toBeNull();
+    expect(f.tag).toBe(f.id === "quarantined-f7" ? P23_TAG : null);
     expect([MOCK_BANNER, ...Object.values(SCENARIO_LABELS)]).toContain(f.label);
   });
 
@@ -120,7 +129,16 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
       } else if (Array.isArray(v)) v.forEach((x, n) => visit(x, `${path}[${n}]`));
       else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) visit(x, `${path}.${k}`);
     };
-    visit(f, f.id);
+    // The F7 quarantine payload is two numbers (cap, minted), not identities: checked separately, then skipped.
+    const g = clone(f) as { events: Record<string, any>[] };
+    g.events.forEach((ev, n) => {
+      if (!isF7Quarantined(f.events[n]!)) return;
+      expect(BigInt(ev.args.expected), "F7 expected = bytes32(cap)").toBe(CAP);
+      expect(BigInt(ev.args.live) > CAP, "F7 live = bytes32(minted) > cap").toBe(true);
+      delete ev.args.expected;
+      delete ev.args.live;
+    });
+    visit(g, f.id);
   });
 
   it("events round-trip through viem against the ABI", () => {
@@ -173,8 +191,17 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
     expect(f.board.state).toBe(STATES[s.state]);
     expect(f.keeperLog.at(-1)!.state).toBe(f.board.state);
     expect(f.board.lastEvent).toBe(f.events.at(-1)?.eventName ?? null);
-    expect(f.board.quarantineField).toBeNull();
-    expect(s.quarantinedAt).toBe("0");
+    const quarantined = f.events.filter((e) => e.eventName === "Quarantined").at(-1);
+    if (f.board.state === "QUARANTINED") {
+      // the board's field and status.quarantinedAt come from the Quarantined event; Q has not run out
+      expect(quarantined, "a QUARANTINED pool has a Quarantined event").toBeDefined();
+      expect(f.board.quarantineField).toBe(quarantined!.eventName === "Quarantined" ? quarantined!.args.field : null);
+      expect(s.quarantinedAt).toBe(quarantined!.timestamp);
+      expect(t < BigInt(s.quarantinedAt) + Q, "still within Q").toBe(true);
+    } else {
+      expect(f.board.quarantineField).toBeNull();
+      expect(s.quarantinedAt).toBe("0");
+    }
 
     // the trip hash is a constant in the MVP (all trip fields masked)
     expect(s.activeTripHash).not.toBe(ZERO_HASH);
@@ -189,21 +216,76 @@ describe.each(STATE_FIXTURES.map((f) => [f.id, f] as const))("%s", (_id, f) => {
       expect(t - last <= P, "heartbeat P not lapsed").toBe(true);
       const remaining = first + T > t ? first + T - t : 0n;
       expect(f.board.pendingRemaining).toBe(remaining.toString());
-    } else {
+    } else if (f.board.state === "QUARANTINED" && s.pendingSwapHash !== ZERO_HASH) {
+      // A QUARANTINED pool may hold a pending slot (jan's rule 2, R1, A-H5). Its heartbeat is refreshed but its
+      // firstSeen never restarts, so no `t - lastSeen <= P` check here (ASSUMED: quarantine lapse, open with jan).
       expect(f.board.pendingRemaining).toBeNull();
-      // A cancel (reason 0/1) zeroes the whole pending slot (confirmed by jan). That a promotion zeroes the
-      // timestamps and pendingTripHash is unspecified (D6 asserts only pendingSwapHash). Holds for fixtures 1–7 only. QUARANTINED fixtures can keep a pending slot (jan's rule 2, R1, A-H5):
-      // narrow this branch when fixtures 8–15 are built.
+      expect(s.pendingTripHash).toBe(s.activeTripHash);
+      const first = BigInt(s.pendingFirstSeen);
+      const last = BigInt(s.pendingLastSeen);
+      expect(first > 0n && last >= first && last <= t).toBe(true);
+      // pending == active only as the F7 re-confirmation (P23 (4), BreakwaterHook `acceptActive`)
+      if (s.pendingSwapHash === s.activeSwapHash) expect(f.board.quarantineField).toBe(7);
+    } else {
+      // ACTIVE, or QUARANTINED with nothing pending: the slot is empty. A cancel (reason 0/1, confirmed by jan) and a
+      // promotion (BreakwaterHook._clearPendingSlot) zero all four values.
+      expect(f.board.pendingRemaining).toBeNull();
       expect([s.pendingSwapHash, s.pendingTripHash, s.pendingFirstSeen, s.pendingLastSeen]).toEqual([ZERO_HASH, ZERO_HASH, "0", "0"]);
     }
 
     if (f.lastSwap && !f.lastSwap.ok) {
       const e = f.lastSwap.error;
-      if (e.errorName === "NoticeNotElapsed") expect(e.args[0]).toBe(f.board.pendingRemaining);
-      if (e.errorName === "PromotionRequired") expect(f.board.pendingRemaining).toBe("0");
-      // these two errors mean live == pending, so a field must differ from active
-      expect(f.fields.some((r) => r.drift)).toBe(true);
+      const drifting = f.fields.filter((r) => r.drift);
+      switch (e.errorName) {
+        case "NoticeNotElapsed":
+        case "PromotionRequired":
+          // live == pending, so a field must differ from active
+          if (e.errorName === "NoticeNotElapsed") expect(e.args[0]).toBe(f.board.pendingRemaining);
+          else expect(f.board.pendingRemaining).toBe("0");
+          expect(drifting.length > 0).toBe(true);
+          break;
+        case "ControlDrift": {
+          // A-H1: the field hashes of the lowest differing field
+          const lowest = drifting[0]!;
+          expect(e.args).toEqual([Number(lowest.key.slice(1)), lowest.activeHash, lowest.liveHash]);
+          expect(f.board.state).toBe("ACTIVE");
+          break;
+        }
+        case "VelocityExceeded":
+          // A-H2: minted is the full level, above the cap; no control drift
+          expect(e.args[1]).toBe(CAP.toString());
+          expect(BigInt(e.args[0]) > CAP).toBe(true);
+          expect(drifting).toEqual([]);
+          break;
+        case "PoolQuarantined":
+          expect(f.board.state).toBe("QUARANTINED");
+          break;
+        default:
+          throw new Error(`no consistency rule for ${e.errorName}`);
+      }
     }
+  });
+
+  it("events put the caller first and name the keeper (A-H16)", () => {
+    for (const ev of f.events) {
+      expect(Object.keys(ev.args)[0]).toBe("caller");
+      expect((ev.args as { caller: string }).caller).toBe(KEEPER);
+    }
+  });
+
+  it("a Quarantined event for a hashed field matches the field table (A-H1)", () => {
+    for (const ev of f.events) {
+      if (ev.eventName !== "Quarantined" || isF7Quarantined(ev)) continue;
+      const row = f.fields.find((r) => r.key === `F${ev.args.field}`)!;
+      expect(row.drift).toBe(true);
+      expect([ev.args.expected, ev.args.live]).toEqual([row.activeHash, row.liveHash]);
+      expect(f.fields.findIndex((r) => r.drift)).toBe(f.fields.indexOf(row)); // the lowest differing field
+    }
+  });
+
+  it("wording: 'blocked' only as 'bounded, not blocked'", () => {
+    const texts = [f.title, f.label, ...f.keeperLog.map((l) => l.reason)];
+    for (const text of texts) expect(text.replaceAll("bounded, not blocked", "")).not.toMatch(/blocked/i);
   });
 
   it("logs and events are in order and tied together", () => {
@@ -251,5 +333,50 @@ describe("storyline", () => {
     expect(s.board.hook).not.toBe(m.board.hook);
     expect(s.board.poolId).not.toBe(m.board.poolId);
     expect(s.events).toEqual([]);
+  });
+
+  it("fixtures 8–12 branch from active's heartbeat and the next poke stays within P of it", () => {
+    const a = getStateFixture("active");
+    for (const id of ["drift-f1-swap-reverted", "quarantined-f1", "velocity-exceeded", "quarantined-f7", "restore-bounded"] as const) {
+      const f = getStateFixture(id);
+      expect(f.keeperLog[0]).toEqual(a.keeperLog[0]);
+      const pokes = f.keeperLog.filter((l) => l.action === "poke").map((l) => BigInt(l.ts));
+      for (let n = 1; n < pokes.length; n++) expect(pokes[n]! - pokes[n - 1]! <= P, `${id}: poke gap`).toBe(true);
+    }
+  });
+
+  it("each quarantine extends the swap-revert state before it", () => {
+    for (const [before, after] of [["drift-f1-swap-reverted", "quarantined-f1"], ["velocity-exceeded", "quarantined-f7"]] as const) {
+      const b = getStateFixture(before);
+      const q = getStateFixture(after);
+      expect(q.keeperLog.slice(0, b.keeperLog.length)).toEqual(b.keeperLog);
+      expect(q.fields).toEqual(b.fields);
+      expect(q.label).toBe(b.label);
+    }
+  });
+
+  it("quarantined-f7 carries the minted level the swap reported, and an eligible re-confirmation (P23, R1)", () => {
+    const v = getStateFixture("velocity-exceeded");
+    const q = getStateFixture("quarantined-f7");
+    const ev = q.events.find(isF7Quarantined);
+    const swap = v.lastSwap;
+    if (ev?.eventName !== "Quarantined" || !swap || swap.ok || swap.error.errorName !== "VelocityExceeded") throw new Error("fixture shape");
+    expect(BigInt(ev.args.live)).toBe(BigInt(swap.error.args[0]));
+    expect(BigInt(q.status.pendingFirstSeen) > BigInt(q.status.quarantinedAt), "firstSeen > quarantinedAt").toBe(true);
+    expect(BigInt(q.status.pendingFirstSeen) + T < BigInt(q.status.quarantinedAt) + Q, "can mature before Q").toBe(true);
+  });
+
+  it("labels: DOT on F1, GALA on F7, restore-before-swap verbatim, and restore never credits F0", () => {
+    expect(getStateFixture("drift-f1-swap-reverted").label).toBe(SCENARIO_LABELS.dotAdminChange);
+    expect(getStateFixture("quarantined-f1").label).toBe(SCENARIO_LABELS.dotAdminChange);
+    expect(getStateFixture("velocity-exceeded").label).toBe(SCENARIO_LABELS.galaSupplyVelocity);
+    expect(getStateFixture("quarantined-f7").label).toBe(SCENARIO_LABELS.galaSupplyVelocity);
+    const r = getStateFixture("restore-bounded");
+    expect(r.label).toBe(SCENARIO_LABELS.restoreBeforeSwap);
+    expect(r.label).toContain("bounded, not blocked");
+    expect(r.fields.find((x) => x.key === "F0")).toMatchObject({ masked: true, drift: false });
+    for (const text of [r.title, r.label, ...r.keeperLog.map((l) => l.reason)]) expect(text).not.toMatch(/\bF0\b|epoch/i);
+    expect(r.lastSwap).toEqual({ ok: true });
+    expect(r.fields.some((x) => x.drift)).toBe(false);
   });
 });
