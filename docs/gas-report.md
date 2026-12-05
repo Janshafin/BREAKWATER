@@ -152,6 +152,7 @@ Source: `docs/evidence/m4-sepolia/` (`phase2-summary.md`, `3-n1-DOT.txt`, `3-n1-
 | ReplayDOT | 9,359,478 | 5,164 | 1,812 |
 
 - The token sizes (last three rows) come from the default-profile size table in `docs/evidence/m3/m1-gate-repro-deploy-v2.txt`. Sepolia used the `bytecode_hash = "none"` build, so those three ratios are approximate. The hook size is the on-chain size.
+- **Checked on chain, 2026-12-05 (`docs/sepolia-verification.md`):** the three token rows use sizes from the default-profile table. The on-chain runtime sizes are ReplayGALA 4,992, MockUSD 2,410 and ReplayDOT 5,123 bytes (41 bytes smaller each), which gives 1,811, 1,726 and 1,826 gas per byte. The hook rows are exact. The range below is therefore about 1,600 to 1,830.
 - So the observed cost is about 1,600 to 1,800 gas per runtime byte. The ratio is the whole transaction (constructor execution, calldata, storage writes and the code deposit together). It does **not** isolate the code-deposit charge, and the cause of the high ratio was not investigated. The usual EIP-170 deposit charge is 200 gas per byte, which would be 3,981,800 gas of the hook's 32.2M.
 - Consequence for planning: the local estimate in the run sheet put each hook at about 7M gas; the real figure is about 32M. Budget a deployment from the Sepolia receipts, not from the local estimate.
 
