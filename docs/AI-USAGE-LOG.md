@@ -833,6 +833,9 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Not touched:** `contracts/src`, `contracts/test`, `.github`, `contracts/broadcast`, and the untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` (not read, not staged, on Jan's instruction).
 - **Not covered:** nothing was built or run; no test was run for this change.
 
+### 2026-12-05 — ajv moved to dependencies (D3; Claude Opus 5.5)
+- Moved ajv to dependencies in packages/fingerprint at jan's request; no version change.
+
 ## Pre-kickoff planning
 
 | Date | Tool | What it produced | Human review / verification |
