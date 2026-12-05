@@ -1,21 +1,31 @@
 # Breakwater
 
-**Breakwater is a planned Uniswap v4 hook (not yet built).** It is designed to make a swap revert when the token's control plane (admins, minters, upgrade path) has changed without the issuer's public notice. The notice is a manifest in an ENSv2 text record. Keeper and LP agents are planned to watch the pool and react.
+**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. Keeper and LP agents are planned and **not done**.
 
-**Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **PLANNED**. The proof is tests A1–A4, which are written but have not run yet.
+**Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). Not shown on Sepolia.
 
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
-Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and then until a Sepolia transaction hash exists (DEMONSTRATED (SEPOLIA)).
+A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **DEMONSTRATED (SEPOLIA)** only when a transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green: default 53 (`docs/evidence/m3/deploy-v2-default.txt`), pending 121 (`deploy-v2-pending.txt`), m3 56 (`deploy-v2-m3.txt`), integration 16 (`deploy-v2-integration.txt`).
+Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
-| Claim | Mechanism | Proving test(s) | Status |
-|---|---|---|---|
-| A swap reverts when admins or minters drift without notice (Hyperbridge pattern) | F1/F2 in `beforeSwap` | S2 (`contracts/test/pending`) | PLANNED |
-| A swap reverts when a mint above the F7 cap, or a minter added without notice, reaches the pool (Ankr pattern, mint half). **The upgrade half is withdrawn:** U2 tokens are refused in the MVP (decision U2-a, reviewer S finding S-1) | F2, F7 | S1 (expectation change under U2-a), S3 | PLANNED |
-| Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase between observations is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered | LeakyBucket | S3 | PLANNED |
-| A change can't take effect before the notice period T | pending manifest + clock | S4, S5, D5–D7 | PLANNED |
-| ENS is never read in the swap path | `ManifestReader` only in poke/reopen/constructor | D1–D4 | PLANNED |
-| The hook never blocks liquidity removal | no remove permission | A1–A4 | PLANNED |
+| Claim | Mechanism | Local test(s) | Sepolia transaction | Status |
+|---|---|---|---|---|
+| The attack is real: without the hook, a twin pool is drained | none (hookless pool) | `ReplayDOT.t.sol` `test_attack_hooklessPoolIsDrained`; `ReplayGALA.t.sol` `test_attack_hooklessPoolIsDrained_aboveCap` | DOT `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7` (9621 bps); GALA `0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2` (906 bps) | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** |
+| A swap reverts when admins or minters drift without notice (DOT / Hyperbridge pattern) | F1/F2 in `beforeSwap` | `test_M3_S2_dotForgedAdminRevertsControlDriftF1` (pending); `ReplayDOT.t.sol` `test_attack_protectedPoolRevertsControlDriftOnAdminSet` | `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8` reverted, `ControlDrift` field 1 | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** (ReplayDOT, SNAPSHOT) |
+| A swap reverts when a mint above the F7 cap reaches the pool (GALA pattern, mint half) | F7 | `test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded` (pending); `ReplayGALA.t.sol` `test_attack_protectedPoolRevertsVelocityExceeded_aboveCap` | `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` reverted, `VelocityExceeded` (5 x cap) | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** (ReplayGALA, SNAPSHOT) |
+| Replaced code on a U0 token is drift (Ankr, code half). **The proxy-upgrade half is withdrawn:** U2 tokens are refused in the MVP (decision U2-a, reviewer S finding S-1) | F4; refusal at deploy | `test_F4_codeChangeRevertsControlDriftWithFieldHashes` (m3); `test_M3_CT02b_u2ProxyIsRefusedAtDeploy`, `test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4` (pending; it checks the U2 refusal) | none | TESTED (LOCAL) |
+| Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase between observations is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered | LeakyBucket | `ReplayDOT.t.sol` `test_replay1b_withoutEpochOnlyTheF7CapBoundsIt`; `ReplayGALA.t.sol` `test_attack_protectedPoolAllowsAMintOfExactlyTheCap`, `test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow`; `ReplayDOTCapDepth.t.sol`; `testFuzz_acceptedIncreaseIsRateBounded` (m3) | none: the Sepolia run used a 5 x cap mint only, so this limit was **not** exercised there | TESTED (LOCAL) |
+| A change can't take effect before the notice period T | pending manifest + clock | `test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed`, `test_M4_S5a_flipFlopRestartsTheNoticeClock`, `test_M4_S5b_heartbeatLapseRestartsTheNoticeClock`, D5 to D7 (pending) | none | TESTED (LOCAL), against standalone ENS mocks only |
+| ENS is never read in the swap path | `ManifestReader` only in poke/reopen/constructor | `test_M3_D1_resolverRevertsSwapOutputUnchanged`, `D2`, `D3`, `test_M3_D4_noEnsCallDuringSwaps` (pending) | none | TESTED (LOCAL), against standalone ENS mocks only |
+| The hook never blocks liquidity removal | no remove permission | `test_M4_A1_removalWorksInEveryState`, `test_M3_A2_hookNeverCalledDuringRemovalActive`, `test_M4_A2b_hookNeverCalledDuringRemovalExitOnly`, `test_M3_A3_pausedTokenClearPathRecoversPairedAsset` (pending); `test_lpExit_stillWorksAfterTheRevertedAttack` (both replays). There is no test named A4 | none | TESTED (LOCAL) |
+
+**Not done (no evidence in this repo):**
+
+- **MANAGED mode on a real chain**, and any **real ENS read or write**: only the local mocks above. Every Sepolia run used SNAPSHOT mode.
+- **Keeper** and **LP agent**: not built.
+- **Hook state after the Sepolia attacks:** not re-read (`poke` and `reopen` were not run on Sepolia).
+- **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
 
 ## Build status
 
@@ -30,11 +40,12 @@ Every claim stays **PLANNED** until a named test passes (TESTED (LOCAL)), and th
 | `FingerprintEncoding.sol` (pure encoder) | M1 | built; matches all 15 vectors (`FingerprintVectors.t.sol`) |
 | `packages/fingerprint` TS mirror and `vectors.json` | M1 | built; the vectors are TS-generated and independently re-derived by Solidity and `cast` |
 | JSON schemas (`breakwater.fields`, LP policy) | M1 | built; valid and invalid examples tested |
-| Tests-first suite (`contracts/test/pending`) | M1 written, M3/M4 green | expected **red** until M3/M4 |
-| `BoundedCall`, `UpgradePath`, `Fingerprint` reads, `ManifestReader`, `LeakyBucket` | M3/M4 | not built |
-| `BreakwaterHook` | M3/M4 | not built |
-| Replays, keeper, LP agent, MCP server, web UI | M3–M8 | not built |
-| Sepolia deployments and transactions | M3+ | **none exist** |
+| Tests-first suite (`contracts/test/pending`) | M1 written, M3/M4 green | TESTED (LOCAL): 121 passed (`docs/evidence/m3/deploy-v2-pending.txt`) |
+| `BoundedCall`, `UpgradePath`, `ManifestReader`, `LeakyBucket` (`contracts/src/lib/`) | M3/M4 | built; covered by the pending and m3 suites (TESTED (LOCAL)) |
+| `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 56 passed (`deploy-v2-m3.txt`) |
+| Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`deploy-v2-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
+| Keeper, LP agent, MCP server, web UI | M3–M8 | not built |
+| Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode only |
 
 ## Layout
 
@@ -101,6 +112,11 @@ npm run check:cast                     # independent re-computation with Foundry
 - **Facade tokens: coverage not claimed (register R27; reviewer S finding S-12, reviewer 2 finding R2-2).** A token whose code CALLs a replaceable ledger or logic contract can change balances or supply rules without changing its own codehash, roles or upgrade path. Breakwater does **not** claim to detect this for any such token. The P6 opcode walk refuses `DELEGATECALL` and `CALLCODE` only, not `CALL`.
 - **Opcode walk false refusal (register R29, P24 option (a)).** The opcode walk may refuse an honest token whose metadata trailer contains a DELEGATECALL byte (estimated ~9.5%). The issuer recompiles to change the hash. Trailer skipping is roadmap work and needs its own review. The walk still fails closed. The case is pinned on real bytes in `gates/g5/test/G5KnownLimitTrailer.t.sol`.
 - **30k gas per getter (register R26b, U-9).** Each token getter call gets at most `GETTER_GAS` = 30,000 gas. A getter that needs more is treated as unreadable (`FieldUnreadable`), so swaps on that pool revert while LP removal still works. This matters mainly for F3 (Safe owners), which the MVP does not read.
+- **Restore-before-swap and exactly-cap mints: bounded, not blocked (T12 / S-10).** The hook rate-limits net supply growth per window; it does not stop a mint of exactly the cap, and that can repeat each window. Decision recorded 2026-12-05: documented, no change (P19 is not adopted). Not exercised on Sepolia (only a 5 x cap mint was run there). See `docs/gas-report.md` (c) and (f).
+- **One renounce can pause swaps (S-5).** P18 (F2 strict subset) is not adopted, so a role change that only shrinks a set still counts as drift. Decision recorded 2026-12-05: the hook stays frozen.
+- **No heartbeat restart while QUARANTINED (HK-3).** Accepted and documented (`docs/evidence/m3/hook-stage2-findings.md`; `docs/gas-report.md` (f)).
+- **A stale comment (known).** `IBreakwaterHook.sol` still says "more than 8 role members"; the limit is 10 in total (P13). Not changed: the interfaces are frozen.
+- **Sepolia observations (OBSERVED, one network, one date).** Hook deployment cost about 32.2M gas for each hook (about 1,617 gas per runtime byte), and a 44.5M gas limit was mined, so the 16,777,216 per-transaction cap was not enforced in those blocks. Details and the N1 values: `docs/gas-report.md` (e). The Sepolia run used SNAPSHOT mode, our own test tokens and one burner key (`docs/replays.md`).
 - **Permissionless mint paths (P17, F7-c).** Tokens with a permissionless mint path (OFT inbound, wrappers, LSTs) are supported only with `HAS_EPOCH`. This is a deploy policy stated here and in the `bw` CLI. No on-chain check can detect such a path.
 
 ## Keys and secrets (Plan v3 N7)
