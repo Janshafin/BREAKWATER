@@ -1,0 +1,41 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  CreateTwinPools for GALA
+    token is currency0: false
+    hookless  pool id:
+  0x3834c0bfff4d7618d4ddfd2e8b6b7d105b9332230e6aca6a54de071d52845336
+    protected pool id:
+  0x4620050e1be64f98d386f87734c8dfe82772109637371834aca9935acba7a78c
+    hookless 
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    protected
+    reserves (token raw, mUSD raw): 196097858423690397085633 987262184075
+    the two pools are identical (same fee, tickSpacing, price and liquidity)
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.001142996 gwei
+Estimated base fee per gas: 0.000568286 gwei
+Estimated max priority fee per gas: 0.000006424 gwei
+
+Estimated total gas used for script: 3125540
+
+Estimated amount required: 0.00000357247971784 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/broadcast/CreateTwinPools.s.sol/11155111/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/cache-script/CreateTwinPools.s.sol/11155111/run-latest.json
+

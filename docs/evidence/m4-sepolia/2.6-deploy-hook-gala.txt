@@ -1,0 +1,41 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  DeployHook for GALA
+    hook address (== mined): 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000011324
+    init-code hash:
+  0x0e768d709cf63f1e462e15bd14a64ebc1c809647935fc22582d20d159567e81e
+    address low 14 bits: 10368
+    required flags     : 10368
+    velocityCap (raw)  : 3921957168473807941712
+    hook specHash:
+  0x193de9ee7ef6f1aaeca00fca04999efa04fa5893f65acce8f6629ef3c19f1026
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.001613273 gwei
+Estimated base fee per gas: 0.000529141 gwei
+Estimated max priority fee per gas: 0.000554991 gwei
+
+Estimated total gas used for script: 44469350
+
+Estimated amount required: 0.00007174120168255 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/broadcast/DeployHook.s.sol/11155111/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/cache-script/DeployHook.s.sol/11155111/run-latest.json
+

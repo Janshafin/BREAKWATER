@@ -1,0 +1,21 @@
+# N1 on Sepolia for GALA. Label: MEASURED (eth_call on Sepolia, NOT mined; no transaction sent, no fork, mined_trial not run)
+date (UTC): 2026-12-05T11:25:10Z   chain id: 11155111   latest block: 12275653   block gas limit: 200000000
+caller (--from): 0x575A92875ebf31A89674dD6788577572A42252c4
+HOOK: 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880
+ATTACK_TO: 0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A
+ATTACK_DATA: 0x4d2e4cf60000000000000000000000000000000000000000000004270c72668952d431900000000000000000000000001756ed12a203ff366f86729a4ac9e58b4af7d3fe00000000000000000000000046552a0762ea72802353476a874549a3ada657e20000000000000000000000000000000000000000000000000000000000000bb8000000000000000000000000000000000000000000000000000000000000003c000000000000000000000000a804c25b26543f47b991fb0ef7145ffe13ed6880
+decode procedure: docs/sepolia-run-sheet.md section 3.5 (decode_ok, find_gmin), FORK = Sepolia RPC (redacted)
+deviation from the sheet: decode_ok reads the revert data from the data: "0x..." field of the node error (this cast/node prints a decoded WrappedError(...) text, not the custom error 0x..: form); all later checks are unchanged. The first attempt with the unmodified parser stopped with no-custom-error; its raw revert showed the same WrappedError(hook, beforeSwap, inner, HookCallFailed).
+
+1. ceiling decode_ok 30000000: ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+2. low bound decode_ok 100000 (must fail): outer-selector 0x (not WrappedError)
+3. G_min = 332402
+   decode_ok G_min      (332402): ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+   decode_ok G_min-1    (332401) (must fail): inner is not VelocityExceeded (0x)
+   decode_ok G_min+1 (332403): ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+   decode_ok G_min+1000 (333402): ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+   decode_ok G_min+100000 (432402): ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+4. L = max(2*G_min, G_min+500000) = 832402
+   decode_ok L (832402): ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)
+   L below block gas limit: yes; L below 16,777,216: yes
+5. final decoded error at L: ok: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed)

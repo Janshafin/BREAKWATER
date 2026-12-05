@@ -1,0 +1,63 @@
+# NOTE: output of two repeated runs of the 2.4 command. Both reverted in forge simulation with PoolAlreadyInitialized() (no transaction sent) because the first run had already created the pools. The first run console output was overwritten by tee; see 2.4-twin-pools-dot.txt for the mined transactions.
+No files changed, compilation skipped
+Traces:
+  [16387485] → new CreateTwinPools@0x5b73C5498c1E3b4dbA84de0F1833c4a029d90519
+    └─ ← [Return] 10636 bytes of code
+
+  [114780] CreateTwinPools::run()
+    ├─ [0] VM::envOr("REPLAY", "") [staticcall]
+    │   └─ ← [Return] <env var value>
+    ├─ [0] VM::toString(11155111 [1.115e7]) [staticcall]
+    │   └─ ← [Return] "11155111"
+    ├─ [0] VM::exists("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::readFile("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] <file>
+    ├─ [0] VM::keyExistsJson("<JSON file>", ".replayDOT") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::parseJsonAddress("<stringified JSON>", ".replayDOT") [staticcall]
+    │   └─ ← [Return] 0x1Aa6324112a57ec8c184B9251963535D238532Dc
+    ├─ [0] VM::toString(11155111 [1.115e7]) [staticcall]
+    │   └─ ← [Return] "11155111"
+    ├─ [0] VM::exists("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::readFile("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] <file>
+    ├─ [0] VM::keyExistsJson("<JSON file>", ".mockUSD") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::parseJsonAddress("<stringified JSON>", ".mockUSD") [staticcall]
+    │   └─ ← [Return] 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE
+    ├─ [0] VM::toString(11155111 [1.115e7]) [staticcall]
+    │   └─ ← [Return] "11155111"
+    ├─ [0] VM::exists("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::readFile("deployments/11155111.json") [staticcall]
+    │   └─ ← [Return] <file>
+    ├─ [0] VM::keyExistsJson("<JSON file>", ".hookDOT") [staticcall]
+    │   └─ ← [Return] true
+    ├─ [0] VM::parseJsonAddress("<stringified JSON>", ".hookDOT") [staticcall]
+    │   └─ ← [Return] 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880
+    ├─ [0] VM::envOr("POOL_MANAGER", 0x0000000000000000000000000000000000000000) [staticcall]
+    │   └─ ← [Return] <env var value>
+    ├─ [0] VM::toString(11155111 [1.115e7]) [staticcall]
+    │   └─ ← [Return] "11155111"
+    ├─ [0] VM::envOr("POOL_MODIFY_LIQUIDITY_TEST", 0x0000000000000000000000000000000000000000) [staticcall]
+    │   └─ ← [Return] <env var value>
+    ├─ [0] VM::toString(11155111 [1.115e7]) [staticcall]
+    │   └─ ← [Return] "11155111"
+    ├─ [170] 0x0C478023803a644c94c4CE1C1e7b9A087e411B0A::manager() [staticcall]
+    │   └─ ← [Return] 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543
+    ├─ [0] VM::startBroadcast()
+    │   └─ ← [Return]
+    ├─ [20615] 0x1Aa6324112a57ec8c184B9251963535D238532Dc::approve(0x0C478023803a644c94c4CE1C1e7b9A087e411B0A, 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77])
+    │   ├─ emit Approval(owner: 0x575A92875ebf31A89674dD6788577572A42252c4, spender: 0x0C478023803a644c94c4CE1C1e7b9A087e411B0A, amount: 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77])
+    │   └─ ← [Return] true
+    ├─ [20630] 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE::approve(0x0C478023803a644c94c4CE1C1e7b9A087e411B0A, 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77])
+    │   ├─ emit Approval(owner: 0x575A92875ebf31A89674dD6788577572A42252c4, spender: 0x0C478023803a644c94c4CE1C1e7b9A087e411B0A, amount: 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77])
+    │   └─ ← [Return] true
+    ├─ [27544] 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543::initialize(PoolKey({ currency0: 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE, currency1: 0x1Aa6324112a57ec8c184B9251963535D238532Dc, fee: 3000, tickSpacing: 60, hooks: 0x0000000000000000000000000000000000000000 }), 35310165899753051554355964163283953 [3.531e34])
+    │   └─ ← [Revert] PoolAlreadyInitialized()
+    └─ ← [Revert] PoolAlreadyInitialized()
+
+
+Error: script failed: custom error 0x7983c051

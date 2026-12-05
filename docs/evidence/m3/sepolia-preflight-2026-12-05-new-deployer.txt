@@ -1,0 +1,15 @@
+# SEPOLIA PREFLIGHT (read-only). RPC: <RPC> (redacted)
+chain id            : 11155111
+latest block number : 12275414
+latest timestamp    : 1796466600 (unix seconds; needed to check the active hardfork, see docs/sepolia-run-sheet.md Phase 3)
+base fee (wei)      : 526347
+base fee (gwei)     : 0.000526347
+block gas limit     : 200000000
+POOL_MANAGER                 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543: code size 24009 bytes, codehash 0x09930125a49f5b95caf8052991cc14d1240dca8b43f42b899115b86867e4bce1
+POOL_SWAP_TEST               0x9b6b46e2c869aa39918db7f52f5557fe577b6eee: code size 6950 bytes, codehash 0xf8a61d4430eff587aa3c2fea734e3a5e54125a7e516fe1734b2c3c5f0cf1ac39
+POOL_MODIFY_LIQUIDITY_TEST   0x0c478023803a644c94c4ce1c1e7b9a087e411b0a: code size 6050 bytes, codehash 0x899b7a14a5be96012801f5beab67c3b9ce76ac5f69dd6fa0bc305b5477f3bbfa
+CREATE2 deployer (canonical) 0x4e59b44847b379578588920cA78FbF26c0B4956C: code size 69 bytes, codehash 0x2fa86add0aed31f33a762c9d88e807c475bd51d0f52bd0955754b2608f7e4989
+POOL_SWAP_TEST.manager() == POOL_MANAGER: yes
+POOL_MODIFY_LIQUIDITY_TEST.manager() == POOL_MANAGER: yes
+DEPLOYER_ADDRESS 0x575A92875ebf31A89674dD6788577572A42252c4 balance: 100000000000000000 wei (0.100000000000000000 ETH)
+PREFLIGHT OK

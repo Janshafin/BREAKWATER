@@ -1,0 +1,29 @@
+Compiling 2 files with Solc 0.8.26
+Solc 0.8.26 finished in 1.16s
+Compiler run successful!
+Script ran successfully.
+
+== Logs ==
+  MineHookSalt (no broadcast) for GALA
+    chain id               : 11155111
+    mode (1 SNAPSHOT/0 MANAGED): 1
+    token                  : 0x46552a0762eA72802353476a874549A3AdA657E2
+    PoolManager            : 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543
+    CREATE2 deployer       : 0x4e59b44847b379578588920cA78FbF26c0B4956C
+    flags (required)       : 10368
+    velocityCap (2% of the token reserve): 3921957168473807941712
+    fieldMask              : 4
+    salt (bytes32):
+  0x0000000000000000000000000000000000000000000000000000000000011324
+    salt (decimal)         : 70436
+    predicted hook address : 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880
+    address low 14 bits    : 10368
+    init-code hash (creation code + constructor args):
+  0x0e768d709cf63f1e462e15bd14a64ebc1c809647935fc22582d20d159567e81e
+    constructor-args hash:
+  0xb9ed8bc69fa1d0107819a112328e2605d74e218482a208dc3a85643a066a2bd1
+    creation-code hash (no args):
+  0x90ce79276ceba4431a20d5557dddee32bd0d80792547f705095cf4b1b119b781
+    git blob id of src/BreakwaterHook.sol:
+  0xb5bb2dd041e6131ef4c6b0b3b5c4882c09546095
+    independent recomputation matched the miner: yes (the script reverts otherwise)
