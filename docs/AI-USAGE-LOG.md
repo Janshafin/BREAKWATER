@@ -1021,3 +1021,37 @@ Rules we followed
 
 ### Not done by the AI
 - No keys, deployments or transactions. No git operations. No new third-party dependencies. No team approval claimed.
+
+### 2026-12-05 — Steps 3–5: spend guard, log writer, spec input (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build steps 3–5 only. No chain reads (other than the mocked client), sending, loop, CLI or e2e yet.
+
+#### What the AI generated
+- `src/guard.ts`: the pure spend guard. Four limits, checked in this order: gas per tx, txs in the last hour (rolling, block time; a send exactly 3600 s old has left the window), run total (spent + estimate × maxFeePerGas), and balance floor (balance − worst case). Each block reason is `spend guard: <limit> (…)`. `recordSend` and `recordReceipt` (gasUsed × effectiveGasPrice) return new state.
+- `src/log.ts`: the JSON-lines writer of `KeeperLogLine` `{ts, block, state, action, reason, txHash}`, keys in that order.
+  - Each line is rebuilt from those six fields only.
+  - Registered secrets (with or without `0x`, any case) are replaced by `[redacted]`.
+  - Newlines become spaces, and reasons are cut at 500 characters.
+  - It refuses `trip`, unknown states, malformed tx hashes, and a tx hash on a `none` line.
+- `src/spec.ts`: `parseKeeperSpec` / `loadSpecFile` (bare spec or `{spec, _comment}`; values checked by `parseSpec` from `@breakwater/fingerprint`; returns token, mode, T/P/Q/G and `specHash`) and `verifySpecOnChain` (`hook.specHash()` and `hook.mode()` must match). A config file that still has `variants` is refused: variants must be applied, never skipped.
+- `test/guard.test.ts` (14), `test/log.test.ts` (18), `test/spec.test.ts` (27), and `test/fixtures/dot-noepoch.filled.json`: `dot.json` with `variants.noEpoch` applied and FAKE filled values. A test checks the derivation.
+- `src/index.ts`: exports the new modules.
+
+#### Human decisions (approved by D3)
+1. Guard defaults beyond the plan's 30 tx/hour and 600k gas: 0.05 ETH per run and a 0.005 ETH balance floor (testnet-sized).
+2. Redaction catches a registered secret only whole. A fragment of a key would not be caught, so the main protection stays that the key never reaches the logger.
+3. `verifySpecOnChain` also checks `hook.mode()`, not only `specHash()`.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0).
+- `npm test -w @breakwater/keeper`: 4 test files, **120 passed, 0 failed** (decide 61, guard 14, log 18, spec 27).
+- The first test run had 2 mistakes in the AI's own tests, fixed in the tests (the code was right):
+  - a guard test expected a block at exactly the run limit, which is allowed; it now checks both the limit and one wei over;
+  - a spec test assumed `variants.noEpoch` has a `_comment`, but the comment is on `variants`.
+- `bash scripts/check-secrets.sh`: clean. The planted key in the log tests is built at run time, so there is no key literal in the repo.
+- Mutation check: with redaction disabled, exactly the 2 redaction tests failed. The line was restored (checked by grep), and typecheck and all 120 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 6–11: snapshot reads, sender (simulate, one in flight, error-name decode), poll loop, CLI, the anvil e2e test and the README.
