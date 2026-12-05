@@ -797,6 +797,113 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a seed-phrase object key named after it (gate line 30).
 - **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
 
+### 2026-12-05 — Task C, steps 3–4: `bw fingerprint` (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build steps 3–4 of the Task C plan: step 3 the MVP vectors, step 4 all 15 vectors, the non-MVP warning and diagnostics. `bw publish` is still a stub.
+- **What the AI generated:**
+  - `test/fingerprint.test.ts`, written first. The 3 MVP-deployable vectors failed against the stub (3 failed, 39 passed) before `fingerprint` was implemented. Tests for all 15 vectors, the non-MVP warning, C-F4, the self-check, a schema-invalid record and invalid input followed;
+  - `test/diagnostics.test.ts`;
+  - `src/input.ts`: reads `--from-fields` and checks the shape `{spec, raw, hook?, poolId?, policyHints?}`. Errors never contain the file path or a value from the file; a read error shows only the errno code;
+  - `src/fingerprint.ts`: `computeFingerprint` and `renderFingerprint`, using only `@breakwater/fingerprint`:
+    - `computeExpected` gives the hashes and the 204-character manifest;
+    - `buildFieldsRecord` + `canonicalFieldsJson` give the `fields` record, self-checked with `verifyFields(fields, manifest)`;
+    - `validateSpec`, `isMvpDeployable` and `checkCF4` give the warnings;
+  - `src/diagnostics.ts`: value-free messages. `describeError` rebuilds the encoder's messages, which quote the bad value, from fixed text, and cuts off any path segment that is not a known key name. `mvpReasons`, `cf4Reasons`, `safePointer` (schema errors) and `verifyReason` (self-check mismatches) also never echo a value;
+  - `src/io.ts`: `EXIT` and `Io`, moved out of `main.ts`, which still re-exports them.
+- **Behaviour:**
+  - exit 1 only when encoding throws (malformed input);
+  - a spec that is not MVP-deployable or fails a validity rule, and a C-F4 mismatch, are stderr warnings with exit 0 (confirmed by D3; they match the plan). `boundaries-max-widths` fails V14 and is still fingerprinted;
+  - a schema-invalid `fields` record is left out of stdout and becomes a stderr warning (per the plan).
+- **Decisions by the AI, approved by D3:**
+  - **output format:** stdout is one line of canonical JSON, `{F0..F6, T1..T3, fields, manifest, specHash, swapHash, tripHash}`, not the plan's `key: value` lines. F0…T3 are labelled from `FIELD_KEYS`/`FIELDS`, and `fields` holds the record's canonical JSON text as a string;
+  - **self-check failure:** a failed `verifyFields` is a value-free stderr warning with exit 0; the plan does not say what happens then. Of the 15 vectors, only `boundaries-max-widths` (V14) fails it;
+  - **extra files:** `io.ts` and `diagnostics.ts` are not in the plan's file list, and `input.ts` checks more than the plan's key allow-list (`hook`, `poolId` and the shape of `policyHints`).
+- **Found while testing:** `mvp-ankr-unsorted-inputs` has the same hashes as `mvp-ankr-u2-minters`, but its `fields` text differs, because raw arrays are published in the order given. The twin test compares everything except `fields`.
+- **Dependencies:** none added; no `npm install` was run.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 3 files, **138 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 138 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - mutation checks, each restored and confirmed byte-identical:
+    - `describeError` passing the encoder's message through unchanged: 11 tests failed (run on the step-4 suite of 122 tests);
+    - the self-check disabled: 2 failed;
+    - `fields` never printed: 32 failed.
+- **Not covered yet:** steps 5–7 (publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
+### 2026-12-05 — Task C, step 5: `bw publish --dry-run` (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build step 5 of the Task C plan only. Steps 6–7 are not done.
+- **What the AI generated:**
+  - `test/publish.test.ts`, written first; it failed against the stub (24 failed, 138 passed) before `publish.ts` was written;
+  - `src/publish.ts`:
+    - `nameReasons`, `planPublish(name, fp)`, `renderPlan` and `runPublish`;
+    - it reuses `computeFingerprint`, `describeError` (from `diagnostics.ts`), `readFieldsInput`, `MANIFEST_KEY` from fingerprint, and `namehash`/`normalize` from `viem/ens`;
+    - `FIELDS_KEY = "breakwater.fields"` is defined locally;
+  - `src/fingerprint.ts`: `Fingerprint` gains `spec` (the parsed spec), so that `planPublish(name, fp)` can check `mode` and `ensNode`;
+  - `src/main.ts`: `publish` now goes to `runPublish`.
+- **Behaviour (per the plan):**
+  - without `--dry-run`: exit 1 with `bw publish: live publish not enabled in this build (use --dry-run)`. The file is not read and the name is not checked;
+  - a dry run that passes prints:
+    - `DRY RUN: nothing sent`, then `name:`, `node:` and `target: resolver of <name> (looked up at live publish)`;
+    - then exactly 2 calls: `setText(node, "breakwater.fields", …)` first and `setText(node, "breakwater.manifest", …)` second. The values are identical to `bw fingerprint`'s `fields` and `manifest`;
+    - no calldata (D3 decision, plan flag 1);
+  - refusals (exit 1, one line per reason on stderr):
+    - the name is not normalized (`normalize(name) !== name`, or `normalize` throws), or does not have exactly 3 labels ending in `.eth`;
+    - SNAPSHOT mode;
+    - each reason the spec is not MVP-deployable;
+    - C-F4;
+    - a failed `verifyFields` self-check;
+    - `namehash(name) !== spec.ensNode`.
+  - No refusal ever contains the name, the file path or a value from the file.
+- **Decisions by the AI, approved by D3:**
+  - all refusal reasons are listed, in a fixed order, not only the first;
+  - a schema-invalid `fields` record is also refused; it is not in the plan's list, but there would be no record text to publish;
+  - the namehash check runs only when the name passed the name rule and the spec is not SNAPSHOT;
+  - the name is printed only in a plan that passed, after the name rule and the namehash match;
+  - call values are printed as JSON string literals, so each call stays on one line.
+- **Found while testing:** my first expected-reasons list for `boundaries-max-widths` was incomplete. That vector also fails 5 other MVP conditions (`maxDropTicks`, `bandWindow`, `baseFeePips`, `reopenFeeStartPips`, `reopenDecaySecs`). The test was corrected; the code was not changed.
+- **Dependencies:** none added; no `npm install` was run. `viem/ens` comes from the already-pinned `viem` 2.58.4.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 4 files, **162 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 162 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - mutation checks on `publish.ts`, each restored and confirmed byte-identical:
+    - the manifest call placed before the fields call: 1 test failed;
+    - the namehash check removed: 2 failed;
+    - the file read before the live refusal: 2 failed.
+- **Not covered yet:** steps 6–7 (the sentinel/no-secrets test, `bin/bw.mjs`, README, the manual smoke run). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
+### 2026-12-05 — Task C, steps 6–7: no-secrets test, `bin/bw.mjs`, README and smoke run (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build steps 6–7 of the Task C plan. This completes the trimmed scope (`bw fingerprint`, `bw publish --dry-run`).
+- **What the AI generated:**
+  - `test/no-secrets.test.ts` (41 tests):
+    - a non-hex sentinel (`bw-sentinel-not-a-key-zq9`) is set in `KEEPER_PK`, `LP_AGENT_PK`, `ISSUER_PK`, `PRIVATE_KEY` and `ETH_PRIVATE_KEY` (no mnemonic variable, on D3's instruction);
+    - 15 command paths: help, a usage error, fingerprint ok / not-MVP warning / bad JSON / missing file named with the sentinel, publish dry-run ok / refused (not MVP) / refused (sentinel in `--name`), publish live, the private-key flag (spaced and `=`), `--key`, `--signer-key=`, and the sentinel as the command;
+    - each path runs in-process and as a child process (`node --import tsx src/main.ts`, environment inherited). The sentinel must appear on neither stdout nor stderr, the exit code must match, and the child's output must equal the in-process output;
+    - positive controls: the sentinel is present in-process and in a child's environment, and a child that echoes argv does show it;
+    - a static check that no file in `src/` reads the environment (`process.env`, `process["env"]`, destructuring `env` from `process`, a `node:process` import, `import.meta.env`, `dotenv`), with a self-test that each pattern catches its form;
+    - kept clear of `scripts/check-secrets.sh`: the private-key flag is assembled at runtime, variable names appear only as list entries (never `NAME=value`), and there is no mnemonic-style key;
+  - `bin/bw.mjs`: registers `tsx` (`tsx/esm/api`), imports `src/main.ts` and calls its exported `run()`. The plan's bare `import()` would not have run anything: `main.ts` only runs itself when it is the entry script, and under the shim the entry script is `bw.mjs`;
+  - `tools/bw-cli/README.md`: usage, the input file, both commands, the refusal list, exit codes (0 / 1 / 2), and "no keys, no network".
+- **Other change:** `src/main.ts` header comment reworded from "never reads `process.env`" to "never reads the environment", so the static check can scan comments too. Code unchanged.
+- **Red / green:** the arg-error sanitising already existed, so the new test passed first time (after fixing one control of my own: Node read `--…` arguments after `-e` as its own options, so a `--` separator was added). To show it can fail, two temporary mutations, an argv echo in the parse-error message and a `process.env` read in `src/io.ts`, made 9 tests fail: paths 10–13 in-process and as child processes, plus the static check. Both were reverted.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 5 files, **203 passed** (was 162);
+  - root `npm test`: fingerprint 463 passed, mock-chain 380 passed, bw-cli 203 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - smoke run with `node tools/bw-cli/bin/bw.mjs` on a case-1 input (`all-masked-accesscontrol-u0`, written to the session scratchpad):
+    - `fingerprint`: exit 0, one JSON line; `manifest` `bw1:0x712c…7da6:0x64aa…4dbf:0x15c3…c9de`;
+    - `publish --name plain.issuer.eth --dry-run`: exit 0, `DRY RUN: nothing sent`, node `0xa14e…14bb`, call 1 `breakwater.fields`, call 2 `breakwater.manifest`;
+    - `publish` without `--dry-run`: exit 1, `bw publish: live publish not enabled in this build (use --dry-run)`.
+- **Not covered:** `npx -w @breakwater/bw-cli bw …` (the plan's smoke command) was not run. `node_modules/.bin/bw` is not linked, because `bin/bw.mjs` did not exist at the last `npm install`; linking it needs another `npm install`, which was not run. No compiled build. No network calls, and no dependencies added.
+
 ### 2026-12-05 — Sepolia run, Phase 4: the four attacks (D1; Claude Sonnet 5.5)
 
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase4-evidence`, started in `~/Desktop/bw-sepolia` (the earlier wrong-folder session was not used). jan typed the keystore password himself for every signing step (`cast mktx` twice, the two hookless `forge script --broadcast` runs) and ran each `cast publish` himself; the AI ran only read-only commands, dry runs and offline decodes, and never retried or repeated a signing command.
