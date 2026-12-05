@@ -27,6 +27,17 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 - **Hook state after the Sepolia attacks:** not re-read (`poke` and `reopen` were not run on Sepolia).
 - **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
 
+## Next steps
+
+Not built yet:
+
+- MANAGED mode on a real chain: the hook reading its notice live from ENS instead of the deploy-time snapshot.
+- Real ENS reads and writes for the issuer's manifest.
+- Keeper: a bot that calls poke and reopen on schedule.
+- LP agent: automatic LP reaction when the pool is quarantined.
+- Re-reading the hook state after the Sepolia attacks (not yet recorded).
+- Gas regression check in CI.
+
 ## Build status
 
 | Component | Milestone | Status |
@@ -34,7 +45,7 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 | Foundry project and pinned deps (vendored, no git) | M1 | built; digests checked by `scripts/vendor-deps.sh` |
 | BaseHook + StateLibrary compile probe (X2) | M1 | TESTED (LOCAL): `contracts/test/m1/HookFlagsProbe.t.sol` |
 | Hook salt mining (X3) | M1 feasibility / M3 real salt | feasibility TESTED (LOCAL) on the probe hook's init code (`HookMinerFeasibility.t.sol`). The real deploy salt needs the final hook init code (M3) |
-| `IBreakwaterHook` and variant/external interfaces | M1 | **PROPOSED**, awaiting D1–D4 approval |
+| `IBreakwaterHook` and variant/external interfaces | M1 | **PROPOSED**, awaiting D2 and D4 approval |
 | `FieldIds.sol` constants | M1 | **PROPOSED** |
 | Canonical encoding spec (`docs/interfaces.md`) | M1 | **PROPOSED** |
 | `FingerprintEncoding.sol` (pure encoder) | M1 | built; matches all 15 vectors (`FingerprintVectors.t.sol`) |

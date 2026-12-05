@@ -656,3 +656,10 @@ Rules we followed
   - **RPC key exposure.** The RPC key appeared once in a tool output in the chat (an error text printed by `cast`). No saved file contains it. The key should be rotated.
 - **What the AI ran and saw:** read-only. It read the evidence files and the test sources, and confirmed in the saved raw runs that every cited test name passed (`docs/evidence/m3/deploy-v2-pending.txt`, 121 passed; `deploy-v2-m3.txt`, 56; `deploy-v2-integration.txt`, 16; `deploy-v2-default.txt`, 53). It ran no Sepolia call, no signing and no forge or cast against any network.
 - **Not covered:** the Etherscan links were copied from `phase4-summary.md` and not opened. The README Layout and Setup sections still describe the M1 state (for example "EXPECTED to fail until M3/M4") and were not rewritten. The per-byte ratios are whole-transaction arithmetic and do not isolate the code-deposit charge. Nothing here was run again after the evidence was written.
+
+### 2026-12-05 — D1 approval recorded and a Next steps section (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/docs-final-d1-future-work`, cut from an up-to-date `main`. Docs only.
+- **What the AI did:** in `docs/interfaces.md`, set the D1 row of the approval table to `approved (2026-12-05)` in the same format as D3, on Jan's instruction; D2 and D4 stay `pending` and the status stays PROPOSED. In `README.md`, added a short "Next steps" section directly below the "Not done" list (left unchanged), with six items, each written as not built yet and carrying no TESTED, MEASURED or DEMONSTRATED label; and changed the Build status phrase "awaiting D1–D4 approval" to "awaiting D2 and D4 approval" (D3 was already approved, D1 now is). No other line was changed.
+- **Not touched:** `contracts/src`, `contracts/test`, `.github`, `contracts/broadcast`, and the untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` (not read, not staged, on Jan's instruction).
+- **Not covered:** nothing was built or run; no test was run for this change.
