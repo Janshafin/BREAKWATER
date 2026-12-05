@@ -96,7 +96,7 @@ describe("verifySpecOnChain() with a mocked client", () => {
     const c: SpecReadClient = {
       readContract: async ({ address, functionName }) => {
         calls.push({ address, functionName });
-        return answers[functionName];
+        return answers[functionName as keyof typeof answers];
       },
     };
     return { c, calls };

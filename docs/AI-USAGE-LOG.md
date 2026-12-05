@@ -1101,3 +1101,49 @@ Rules we followed
 #### Not covered yet
 - Steps 9–11: CLI and `bin/keeper.mjs` (the `KEEPER_PK` + `--yes-live` gate, chain allow-list, `--once`), the anvil e2e test and the README.
 - No check yet that a real viem `PublicClient` fits `KeeperClient`. The CLI step will show it when it wires one.
+
+### 2026-12-05 — Step 9: CLI, launcher, PublicClient type check (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build step 9 only, tested with injected fake clients. No real RPC, no anvil, no key.
+
+#### What the AI generated
+- `src/main.ts`: `keeper --hook --spec [--rpc] [--interval] [--f7-watch on|off] [--dry-run | --yes-live] [--once] [--log]`. Order, with no RPC call before 1–4:
+  1. `KEEPER_PK` is read exactly once and deleted from the environment, first of all (also on `--help` and usage errors);
+  2. strict argv parsing; no message echoes an argv value;
+  3. the spec file is checked offline;
+  4. live needs both `KEEPER_PK` and `--yes-live`: the flag without the key is refused; the key without the flag means dry-run (stderr note; the key is still registered for redaction); a malformed key is refused without being echoed;
+  5. the RPC comes from `--rpc` or `KEEPER_RPC_URL`, must be http(s), and is never printed (errors are reduced to `shortError`);
+  6. chain allow-list 31337 and 11155111, then `verifySpecOnChain`.
+
+  Exit codes: 0 ok, 1 refused, 2 usage.
+- `--once`: one evaluation; if it sent a transaction, it waits for the receipt and logs the mined line (new `keeper.settle()` in `src/loop.ts`) without a new decision. A continuous run stops after the current tick on Ctrl-C and also settles.
+- `bin/keeper.mjs` (the bw-cli launcher pattern); `package.json` gains `bin.keeper` and a `keeper` script.
+- `test/client.types.test.ts`: compile-time check that a real viem `PublicClient` (foundry and sepolia chains, constructed, never called) fits `KeeperClient`, `SnapshotClient`, `EventsClient`, `SendClient`, `SpecReadClient` and `CliClient` with no cast.
+- `test/cli.test.ts` (41 tests).
+
+#### Human decisions (approved by D3)
+1. `KEEPER_PK` is taken from the environment before anything else, even on `--help` or a usage error. A key set without `--yes-live` is ignored (stderr note) but still registered for redaction.
+2. `--once` waits for the receipt of a transaction it sent and logs the mined line, through a new `keeper.settle()` that makes no decision. A continuous run calls it on exit too.
+3. `SnapshotClient` and `SpecReadClient` now share one `readContract` type with `blockNumber` optional (needed for a viem `PublicClient` to fit both). Snapshot reads still always pass the block.
+4. Option rules: `--interval` at least 100 ms; the RPC must be http(s) (HTTP polling only); `--hook` in any case, lowercased; `--help`.
+5. A spec mismatch prints its message (the two hashes, no URL); every other startup error prints only `shortError`.
+6. A startup line on stderr: dry-run or `LIVE as <address>`, chain id, hook, mode, F7 watch. It never includes the RPC.
+7. The real signer: `privateKeyToAccount` + `createWalletClient` on the foundry or sepolia chain; `sendTransaction` with the sender's gas, maxFeePerGas and nonce; the priority fee is left to viem. It is compiled but not yet exercised against a node (that happens in the e2e).
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed (TS2320/TS2345): the snapshot and spec `readContract` types conflicted; they now share one type (decision 3). A second run failed with TS7053 in the AI's own spec test mock; fixed in the test.
+- `npm test -w @breakwater/keeper`: 9 test files, **211 passed, 0 failed** (cli 41, client types 1, decide 61, guard 14, log 18, loop 14, sender 20, snapshot 15, spec 27).
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 211, all passed.
+- `bash scripts/check-secrets.sh`: the first run FAILED. The two CLI tests that check the key-taking flag is refused contained the literal flag string. The flag name is now assembled at run time (as the gate's own self-test does); the gate is clean.
+- Negative controls, each reverted and checked by grep:
+  - a deliberately wrong client type made typecheck fail with TS2322 (the compile-time check bites);
+  - not deleting `KEEPER_PK` failed 5 tests;
+  - using the key without `--yes-live` failed the dry-run test.
+
+  After all three, typecheck and all 211 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 10–11: the anvil e2e test (it needs D3's OK to start anvil) and the README.
+- The real viem signer has not sent a transaction yet; the e2e will be its first use.

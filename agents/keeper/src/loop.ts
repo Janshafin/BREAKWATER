@@ -18,8 +18,17 @@ import type { KeeperLogLine } from "@breakwater/mock-chain";
 import { decide } from "./decide.ts";
 import type { Logger } from "./log.ts";
 import { shortError } from "./revert.ts";
-import type { Sender, SendClient } from "./sender.ts";
-import { latestQuarantineField, readChainView, readHookEvents, readSupply, type Address, type EventsClient, type SnapshotClient } from "./snapshot.ts";
+import type { Sender, SendClient, Settled } from "./sender.ts";
+import {
+  latestQuarantineField,
+  readChainView,
+  readHookEvents,
+  readSupply,
+  type Address,
+  type ChainView,
+  type EventsClient,
+  type SnapshotClient,
+} from "./snapshot.ts";
 import type { KeeperSpec } from "./spec.ts";
 import type { Decision, LastSent, Margins, Snapshot } from "./types.ts";
 
@@ -67,6 +76,11 @@ export interface RunOptions {
 
 export interface Keeper {
   tick(): Promise<TickResult>;
+  /**
+   * For `--once`: waits for the in-flight transaction (if any) to end and logs its line, without a new decision.
+   * Returns that line, or null if nothing was in flight (or its receipt is after the current block).
+   */
+  settle(): Promise<KeeperLogLine | null>;
   run(o: RunOptions): Promise<void>;
   memory(): Readonly<KeeperMemory>;
 }
@@ -76,6 +90,56 @@ export function createKeeper(o: KeeperOptions): Keeper {
   const lookback = o.lookbackBlocks ?? DEFAULT_LOOKBACK_BLOCKS;
   const target = { hook: o.hook, token: o.spec.token, f7Watch: o.f7Watch };
   const mem: KeeperMemory = { lastBlock: null, quarantineField: null, supplyBaseline: null, lastSent: null, lastPokeAt: null };
+
+  /** The log line for an ended transaction, and the memory a mined poke moves (`lastPokeAt`, the F7 baseline). */
+  async function settledLine(
+    settled: Settled,
+    view: ChainView,
+    block: bigint,
+    baseline: bigint | null,
+    pokeAt: bigint | null,
+  ): Promise<{ line: KeeperLogLine; supplyBaseline: bigint | null; lastPokeAt: bigint | null }> {
+    let supplyBaseline = baseline;
+    let lastPokeAt = pokeAt;
+    if (settled.kind !== "mined") {
+      const what = settled.kind === "timeout" ? "receipt timeout" : `receipt error ${settled.detail}`;
+      const line = o.logger.log({ now: view.now, block, state: view.state, action: "none", reason: `${what} for ${settled.hash}`, txHash: null });
+      return { line, supplyBaseline, lastPokeAt };
+    }
+    const ok = settled.receipt.status === "success";
+    const where = `in block ${settled.receipt.blockNumber}`;
+    if (ok && settled.action === "poke") {
+      lastPokeAt = view.now;
+      // On a failed read the old baseline stays: at worst one extra F7 poke (after the repeat guard's P), never a missed one.
+      if (o.f7Watch) supplyBaseline = await readSupply(o.client, o.spec.token, settled.receipt.blockNumber).catch(() => supplyBaseline);
+    }
+    const line = o.logger.log({
+      now: view.now,
+      block,
+      state: view.state,
+      action: settled.action,
+      reason: ok ? `mined ${where}: ${settled.reason}` : `reverted on chain ${where}: ${settled.reason}`,
+      txHash: settled.hash,
+    });
+    return { line, supplyBaseline, lastPokeAt };
+  }
+
+  async function settle(): Promise<KeeperLogLine | null> {
+    await o.sender.drain();
+    try {
+      const block = await o.client.getBlockNumber();
+      const view = await readChainView(o.client, target, block);
+      const settled = o.sender.takeSettled(block);
+      if (settled === null) return null;
+      const r = await settledLine(settled, view, block, mem.supplyBaseline, mem.lastPokeAt);
+      mem.supplyBaseline = r.supplyBaseline;
+      mem.lastPokeAt = r.lastPokeAt;
+      return r.line;
+    } catch (err) {
+      o.onError?.(shortError(err));
+      return null;
+    }
+  }
 
   async function tick(): Promise<TickResult> {
     try {
@@ -93,28 +157,10 @@ export function createKeeper(o: KeeperOptions): Keeper {
       let supplyBaseline = mem.supplyBaseline;
       let lastPokeAt = mem.lastPokeAt;
       if (settled !== null) {
-        if (settled.kind === "mined") {
-          const ok = settled.receipt.status === "success";
-          const where = `in block ${settled.receipt.blockNumber}`;
-          if (ok && settled.action === "poke") {
-            lastPokeAt = view.now;
-            // On a failed read the old baseline stays: at worst one extra F7 poke (after the repeat guard's P), never a missed one.
-            if (o.f7Watch) supplyBaseline = await readSupply(o.client, o.spec.token, settled.receipt.blockNumber).catch(() => supplyBaseline);
-          }
-          lines.push(
-            o.logger.log({
-              now: view.now,
-              block,
-              state: view.state,
-              action: settled.action,
-              reason: ok ? `mined ${where}: ${settled.reason}` : `reverted on chain ${where}: ${settled.reason}`,
-              txHash: settled.hash,
-            }),
-          );
-        } else {
-          const what = settled.kind === "timeout" ? "receipt timeout" : `receipt error ${settled.detail}`;
-          lines.push(o.logger.log({ now: view.now, block, state: view.state, action: "none", reason: `${what} for ${settled.hash}`, txHash: null }));
-        }
+        const r = await settledLine(settled, view, block, supplyBaseline, lastPokeAt);
+        lines.push(r.line);
+        supplyBaseline = r.supplyBaseline;
+        lastPokeAt = r.lastPokeAt;
       }
       if (supplyBaseline === null && view.supply !== null) supplyBaseline = view.supply;
 
@@ -155,6 +201,7 @@ export function createKeeper(o: KeeperOptions): Keeper {
 
   return {
     tick,
+    settle,
     async run(r: RunOptions): Promise<void> {
       const stopped = (): boolean => r.signal?.aborted === true; // re-read after each await
       for (let n = 1; !stopped(); n += 1) {

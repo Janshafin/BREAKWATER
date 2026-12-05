@@ -5,7 +5,11 @@
   "type": "module",
   "description": "Deterministic keeper for BreakwaterHook: pokes on drift, reopens when eligible. No LLM. Dry-run by default.",
   "main": "src/index.ts",
+  "bin": {
+    "keeper": "bin/keeper.mjs"
+  },
   "scripts": {
+    "keeper": "tsx src/main.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

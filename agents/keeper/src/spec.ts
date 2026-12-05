@@ -12,6 +12,7 @@
 import { readFileSync } from "node:fs";
 import { parseSpec, specHash, type Hex, type Spec } from "@breakwater/fingerprint";
 import { MODES, breakwaterHookAbi } from "@breakwater/mock-chain";
+import type { Abi } from "viem";
 import type { Mode, Timings } from "./types.ts";
 
 export class SpecInputError extends Error {
@@ -88,7 +89,7 @@ export function loadSpecFile(path: string): KeeperSpec {
 
 /** The one client method `verifySpecOnChain` uses (a viem PublicClient provides it). */
 export interface SpecReadClient {
-  readContract(args: { address: `0x${string}`; abi: typeof breakwaterHookAbi; functionName: "specHash" | "mode" }): Promise<unknown>;
+  readContract(args: { address: `0x${string}`; abi: Abi; functionName: string; blockNumber?: bigint }): Promise<unknown>;
 }
 
 /** Refuses a spec that is not the hook's: `hook.specHash()` and `hook.mode()` must match. */

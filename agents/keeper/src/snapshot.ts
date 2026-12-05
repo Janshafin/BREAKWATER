@@ -22,7 +22,8 @@ const TOKEN_ABI = parseAbi(["function totalSupply() view returns (uint256)"]);
 /** The client methods the snapshot uses (a viem PublicClient provides all of them). */
 export interface SnapshotClient {
   getBlock(args: { blockNumber: bigint }): Promise<{ timestamp: bigint }>;
-  readContract(args: { address: Address; abi: Abi; functionName: string; blockNumber: bigint }): Promise<unknown>;
+  /** `blockNumber` is optional in the type (shared with spec.ts); every snapshot read passes it. */
+  readContract(args: { address: Address; abi: Abi; functionName: string; blockNumber?: bigint }): Promise<unknown>;
 }
 
 export interface EventsClient {
