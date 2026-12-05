@@ -1205,6 +1205,15 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **Not covered:** the demo steps H (announced change) and I (unannounced change) have not run, so nothing here DEMONSTRATES on Sepolia that the hook allows or blocks a swap. README, demo script and verifier updates for MANAGED mode are a separate task. The PoolManager and router addresses are the ones from the earlier Sepolia run sheet, not re-checked against the Uniswap deployments page.
 - **Hygiene:** the RPC URL was never printed; every command output went through a filter that replaced it, and the evidence files were grepped for it (0 matches). `contracts/broadcast/`, `contracts/cache-script/` and `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` were not staged.
 
+### 2026-12-06 — Fix: restore main's Sepolia deployments file after PR #26 (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/fix-managed-deployments`, cut from `origin/main` at `6b8ca5a` (the merge of PR #26).
+- **Problem found:** PR #26 committed the `bw-managed` worktree's `contracts/deployments/11155111.json`, so `main`'s `hookGALA` and `replayGALA` pointed at the MANAGED run's hook and token. The verifier run on an export of `origin/main` printed 152 PASS and 2 FAIL (the GALA pool ids, now recomputed from the MANAGED hook and token), then crashed at `verify_sepolia.py:350` with `ValueError: invalid literal for int() with base 16: '0x'`, before its summary.
+- **What the AI changed:** restored `contracts/deployments/11155111.json` byte for byte from `f7909a4`; added `contracts/deployments/11155111-managed.json` (the MANAGED run's public addresses, with the A1, B3 and E3 deploy blocks and tx hashes, and a header saying the verifier and the forge scripts do not read it); corrected the "Main's copy is unchanged" line in `docs/evidence/m6-managed/README.md`.
+- **What the AI ran and saw:** `python3 -I docs/evidence/m5-verify/verify_sepolia.py` on this branch: `PASS: 200   FAIL: 0`; `scripts/check-secrets.sh`: clean.
+- **Not changed:** the `bw-managed` worktree, its local `contracts/deployments/11155111.json` (still the MANAGED addresses, needed for the demo) and the `d1/managed-sepolia` branch. No transaction was sent and `poke()` was not called.
+- **Hygiene:** the verifier output went through the RPC-URL filter and was grepped for it (0 matches). `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not staged.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
