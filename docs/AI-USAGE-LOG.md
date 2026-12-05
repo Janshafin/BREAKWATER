@@ -609,3 +609,29 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
   - `bash scripts/check-secrets.sh`: clean.
 - **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a seed-phrase object key named after it (gate line 30).
 - **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
+## Pre-kickoff planning
+
+| Date | Tool | What it produced | Human review / verification |
+| TBD  | TBD  | Research and planning documents created before kickoff | TBD |
+
+AI usage log
+
+| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
+
+| TBD | EXAMPLE — Smart contract developer | Claude Code | EXAMPLE — contract implementation | EXAMPLE — AI-assisted code draft | EXAMPLE — human reviewed and verified the code; replace with actual details |
+| TBD | EXAMPLE — Documentation writer | ChatGPT | EXAMPLE — README.md | EXAMPLE — documentation draft | EXAMPLE — human checked claims against source documents and corrected unsupported details |
+| TBD | EXAMPLE — Designer | Figma AI features | EXAMPLE — UI design | EXAMPLE — AI-assisted design suggestions | EXAMPLE — human reviewed the suggestions and selected or edited the final design |
+| TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
+
+Important: The three EXAMPLE rows are illustrative only. They are not evidence that those specific tasks occurred. Replace them with actual records or remove them before submission. Update the documentation-writer row to reflect the work actually completed.
+
+Rules we followed
+
+- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
+- Every AI output was reviewed by a human before use.
+- AI was not used in the hook's enforcement path.
+- Agents are deterministic code.
+- AI-generated claims and facts were checked against project source documents.
+- Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
+- Planning research performed before kickoff is disclosed separately.
