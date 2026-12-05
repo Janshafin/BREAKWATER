@@ -574,6 +574,193 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 #### Not covered yet
 - Steps 7–10: state fixtures 13–15 (`field-unreadable`, `reopened`, `exit-only`), the 4 scenarios, the guard tests and the final exports.
 
+### 2026-12-05 — Step 7: state fixtures 13–15 (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 7 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### Instructions from D3 (task prompt)
+- Follow the real `contracts/src/BreakwaterHook.sol` and pending assumptions A-H5, A-H6, A-H13 and A-H15 (the `Reopened` payload and the F7 checkpoint reset).
+- Generate the fixtures with the script, and update the loader and the tests.
+- Mark anything not specified as ASSUMED.
+
+#### What the AI generated
+- `fixtures/states/*.json`, 3 new files, so all 15 fixtures are now built. As in step 6, each storyline starts from the heartbeat poke at +500 in `active`, and no two pokes are more than P apart (D3 keeper policy).
+  - `field-unreadable` (+570): 9 extra minters bring admins + minters to 11, over the 10-member limit (P13). F2 can no longer be read, and a swap reverts `FieldUnreadable(2)`. The pool is still ACTIVE. The keeper notes that the next poke, due by +650, quarantines with field 2.
+  - `reopened` (+1030, tagged "THEORETICAL — P23 OPEN"): continues `quarantined-f7`. A heartbeat poke at +880 refreshes the re-confirmation's last-seen time. `reopen()` at +1030 passes every check in the A-H6 order:
+    - before the deadline (+1300);
+    - eligible (first seen +730 is after `quarantinedAt` +580);
+    - matured (+730 + 300);
+    - live == pending;
+    - ENS confirms;
+    - last seen 150 s earlier, within P.
+
+    It emits `Reopened(keeper, M, +1030, oldSupply, newSupply)`, and the next swap passes.
+  - `exit-only` (+1300): continues `quarantined-f1`. Heartbeat pokes at +730, +880, +1030 and +1180 leave the pool QUARANTINED. The poke at `quarantinedAt + Q` (580 + 720) emits `ExitOnly(keeper)`, and swaps revert `PoolExitOnly`.
+- `scripts/fixtures-render.ts`: the three fixtures, a `reopenedAt` parameter, and a field row that can show an unreadable live value. Regenerating left fixtures 1–12 unchanged.
+- `src/fixtures.ts`: loads the 3 new files, and its header lists the new hook rules and ASSUMED items. The package `README.md` has the same note.
+
+#### Hook facts confirmed from `BreakwaterHook.sol`
+- **`reopen()` does not reset `quarantinedAt`.** After the reopen it still holds +580. It clears the pending slot (`_clearPendingSlot`), sets `reopenedAt`, sets the state to ACTIVE and resets the stored quarantine field to 0.
+- **`Reopened.oldSupply` is the old F7 checkpoint:** `totalSupply` before the GALA mint. The F7 check in the quarantining poke failed and saved nothing.
+- **`Reopened.newSupply` is the live `totalSupply`.** The bucket restarts from it with an empty level, so `newSupply − oldSupply` is exactly the minted amount, and the next swap passes.
+- **A-H6 check order** is the same in the hook: state, Q window, eligibility, maturity, live == pending, then ENS and heartbeat together.
+- **An unreadable field (A-H13):** the swap reverts `FieldUnreadable(field)`. A poke would quarantine with `Quarantined(caller, field, active fh, bytes32(0))`, which is not shown in a fixture.
+- **EXIT_ONLY:** the first poke at or after `quarantinedAt + Q` emits `ExitOnly(caller)`. Later pokes do nothing (SM01, R3).
+
+#### Test changes (`test/fixtures.states.test.ts`)
+- **The loader** loads all 15 fixtures in `FIXTURE_IDS` order. The "not built yet" test now uses an unknown id.
+- **P23 tag:** only the F7 quarantine/reopen tail carries it (`quarantined-f7`, `reopened`).
+- **Field rows:** an unmasked field may have no live hash only when the swap reverted `FieldUnreadable` for that field.
+- **Status:**
+  - `quarantinedAt` equals the last `Quarantined` event's time in every state, so it is not reset by a reopen;
+  - `reopenedAt` equals the `Reopened` event's time;
+  - QUARANTINED and EXIT_ONLY boards take `quarantineField` from the `Quarantined` event;
+  - EXIT_ONLY needs an `ExitOnly` event at or after `quarantinedAt + Q`;
+  - an ACTIVE pool after a quarantine needs a `Reopened` event.
+- **Swap errors:** `PoolExitOnly` needs EXIT_ONLY. `FieldUnreadable` needs that field to be the only drifting row, with no live hash.
+- **Storylines:**
+  - `field-unreadable`: the revert, and the `unverifiableDiff` exit.
+  - `reopened`:
+    - extends `quarantined-f7`;
+    - each reopen check holds in order;
+    - `newSupply − oldSupply` equals the minted amount `velocity-exceeded` reported;
+    - `quarantinedAt` and `reopenedAt` match the hook.
+  - `exit-only`:
+    - extends `quarantined-f1`;
+    - every poke before the deadline stays QUARANTINED;
+    - `ExitOnly` lands exactly at the deadline.
+- **Poke spacing:** the "no two pokes more than P apart" check now covers fixtures 8–15.
+
+#### ASSUMED (not specified anywhere; in `src/fixtures.ts` and the README)
+- `field-unreadable`:
+  - the unreadable field is shown with `liveHash: null` and `drift: true`;
+  - the label is the MOCK banner, because no approved scenario label covers this case;
+  - the LP agent exits with rule `unverifiableDiff` (the PROPOSED FieldUnreadable mapping).
+- `reopened`:
+  - `totalSupply` before the GALA mint is 50,000,000 tokens (`Reopened.oldSupply`);
+  - the keeper calls `reopen()`, although anyone may;
+  - the fixture keeps the P23 tag as part of the F7 tail.
+- `exit-only`: the board keeps `quarantineField` 1 in EXIT_ONLY (the hook keeps it; `Status` has no field for it), and the issuer never acknowledges the change.
+- Unchanged from step 6: 18 decimals, an empty F7 bucket before the mint, no F7 row drift, and the open quarantine heartbeat-lapse question.
+
+#### Reported to jan, not changed
+- **A-H13 says 8, P13 says 10.** `contracts/test/pending/README.md` A-H13 still says "more than 8 minters". P13 and the hook use a limit of 10 admins + minters in total, and SM12's NatSpec records that expectation change. The fixtures follow the hook (10). The README text was not edited.
+- A-H13 wording fixed in contracts/test/pending/README.md at jan's request.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run gen:fixtures -w @breakwater/mock-chain`: wrote the 15 files.
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 4 test files, **208 passed, 0 failed**, including the byte-identical generator test.
+- No mutation check was run for this step.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 8–10: the 4 scenarios, the guard tests and the final exports.
+
+### 2026-12-05 — Step 8: the 4 demo scenarios (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** step 8 of the plan only. `src/index.ts` is unchanged (exports are step 10).
+
+#### Instructions from D3 (task prompt)
+- Build the 4 scenario files (`dot-admin-change`, `restore-before-swap`, `gala-supply-velocity`, `announced-change`), generated by script, with tests.
+
+#### What the AI generated
+- `fixtures/scenarios/*.json`, 4 files. Each scenario is an ordered list of state fixtures, referenced by id (fixture data is never copied), and each step has the fixture's snapshot time, its tag and a caption. Every scenario opens with `active`.
+  - `dot-admin-change`: `active` → `drift-f1-swap-reverted` → `quarantined-f1` → `exit-only`.
+  - `restore-before-swap`: `active` → `restore-bounded`. The caption says "bounded, not blocked" and never mentions F0.
+  - `gala-supply-velocity`: `active` → `velocity-exceeded` → `quarantined-f7` → `reopened`. Only the last two steps carry the "THEORETICAL — P23 OPEN" tag.
+  - `announced-change`: `active` → `pending` → `pending-promotion-required` → `activated`, with two alternative endings after `pending`: `pending-notice-not-elapsed` and `pending-cancelled`.
+- `scripts/scenarios-render.ts`: builds the scenarios. Each step's time and tag are read from its fixture, not typed in. Labels come from `SCENARIO_LABELS`, word for word.
+- `scripts/gen-fixtures.ts`: `npm run gen:fixtures` now also writes `fixtures/scenarios/`.
+- `src/scenarios.ts`: loads and validates the 4 files when it loads (exact keys, ids, approved labels, fixture ids, tags), and exports `SCENARIOS`, `getScenario(id)` and `parseScenario`. A malformed file fails with the same `FixtureFormatError` as a fixture.
+- `src/types.ts`: `SCENARIO_IDS`, `ScenarioStep`, `ScenarioBranch` and `Scenario`.
+- `README.md`: a Scenarios section with the paths above and the PROPOSED note.
+
+#### Human decisions
+1. **Scenario format: PROPOSED.** The plan names the 4 scenarios but specifies no format. The shape above and every step caption are AI-worded and marked PROPOSED in `src/types.ts`, `scripts/scenarios-render.ts`, `src/scenarios.ts` and the README. The labels are the approved ones.
+2. **Continuity ignores watch-only keeper lines.** A step must carry on from the previous one: the same events first, then the same keeper transactions first, at a later time. Keeper lines that sent nothing (action `none`, for example the +660 "watching" line in `pending`) are not compared, because later fixtures in the `pending` storyline don't keep them.
+3. **The opening `active` step in `announced-change` only has to come first in time.** The `pending` storyline's history doesn't start with the +500 heartbeat in `active`. Making it do so would mean rewriting fixtures 3–7, so they were left unchanged.
+
+#### Not used in any scenario
+- `active-snapshot` and `field-unreadable`: no approved scenario label covers them. A test records this, so adding either to a scenario later is a deliberate change.
+
+#### Tests (`test/scenarios.test.ts`, 50 tests)
+- The generated files match the committed ones byte for byte, and the loader serves the same scenarios in `SCENARIO_IDS` order.
+- 11 kinds of malformed scenario are rejected, including a reworded label, an unknown fixture and a branch without `after`.
+- **For each scenario:**
+  - it is mock and PLANNED, with its label word for word;
+  - it opens with `active` (MOCK banner label), and every later step and branch carries the scenario's label;
+  - each step's time and tag match its fixture;
+  - each step carries on from the previous one, and each branch carries on from the step it leaves;
+  - no fixture appears twice;
+  - "blocked" appears only inside "bounded, not blocked".
+- **Content:**
+  - the exact path of each scenario;
+  - restore-before-swap never mentions F0;
+  - in GALA, only the F7 tail carries the P23 tag;
+  - the two `announced-change` branches leave after `pending`;
+  - exactly `active-snapshot` and `field-unreadable` are unused.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run gen:fixtures -w @breakwater/mock-chain`: wrote the 15 state files and the 4 scenario files.
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 5 test files, **258 passed, 0 failed** (208 as after step 7, plus 50 scenario tests). Rerun after the README edit, with the same result.
+- No mutation check was run for this step.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 9–10: the guard tests and the final exports.
+
+### 2026-12-05 — Steps 9–10: guard tests, exports and README (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** steps 9 and 10 of the plan, the last two. With them, steps 1–10 of the mock-chain plan are done.
+
+#### Instructions from D3 (task prompt)
+- Guard tests for: `mock: true` everywhere, fake-pattern values, every event and error encoding against the ABI, cut fields masked, no F8 in core rows, triggers within `MVP_TRIGGERS`, `claimStatus` PLANNED, and no "blocked" in restore-before-swap labels except "bounded, not blocked".
+- The `src/index.ts` exports.
+- Finish `packages/mock-chain/README.md`: a table of every fixture with the UI state it serves, the log shapes marked PROPOSED, the ASSUMED behaviours with the rule each relies on, and the demo-values note.
+
+#### What the AI generated
+- `test/guards.test.ts`, with 119 tests. It reads all 19 JSON files under `fixtures/` (15 states, 4 scenarios) **straight from disk, not through the loaders**, so a file used directly (for example in Figma) is held to the same rules. It checks:
+  - `"mock": true` in every file, and only PLANNED claims (no "TESTED" or "DEMONSTRATED" anywhere);
+  - every hex value is a fake pattern or `bytes32(0)`, except the two F7 quarantine words (`bytes32(cap)`, `bytes32(minted)`), which are allowed only at that exact path on a `Quarantined` event for field 7;
+  - every event and swap error encodes against the ABI (viem `encodeEventTopics`, `encodeAbiParameters`, `encodeErrorResult`);
+  - cut fields (F3, F5, F6, T1–T3) are masked with zero hashes, there is no F8 or F9 row, and the core rows are exactly F1, F2, F4 and F7;
+  - LP-agent triggers are within `MVP_TRIGGERS` (or `null`);
+  - "blocked" appears only as "bounded, not blocked", in every string of every file. A separate check confirms the two restore-before-swap files (`scenarios/restore-before-swap.json`, `states/restore-bounded.json`) use that phrase.
+- `src/index.ts`:
+  - **exports:** the loaders (`STATE_FIXTURES`, `getStateFixture`, `parseFixture`, `SCENARIOS`, `getScenario`, `parseScenario`, `FixtureFormatError`), the generated ABI, the fake-value helpers, the labels and tags, the id and enum lists, and every type;
+  - **not exported:** the generator scripts.
+- `test/index.test.ts`, with 3 tests:
+  - pins the exact list of runtime exports;
+  - checks that they are the same objects as the loaders' (all 15 fixtures, all 4 scenarios);
+  - type-checks the main exported types.
+- `README.md`, finished:
+  - a short usage example;
+  - a table of all 15 fixtures with their board state, the UI state each one serves and its snapshot time;
+  - a PROPOSED section: both log shapes field by field (`KeeperLogLine`, `LpAgentLogLine`), the trigger notes, the scenario format, and all AI-worded titles, captions and keeper reasons;
+  - the hook rules the fixtures follow;
+  - an ASSUMED table of 13 behaviours, each with the rule it relies on and the fixtures it affects;
+  - a list of what each test file covers;
+  - the demo-values section, kept. **One sentence added that was not asked for:** the §4 values are for Sepolia and local chains only, because the hook's V13 minimums elsewhere are T ≥ 3600 s and P ≥ 600 s (checked in `BreakwaterHook._floorsOk`).
+
+#### Deliberate-break check
+- `fixtures/states/restore-bounded.json` was broken on purpose in three places: `"mock": false`, an `F3` row renamed `F8`, and "bounded, not blocked" changed to a bare "blocked".
+- Running `test/guards.test.ts` alone: **4 failed, 115 passed (119)**. These are exactly the expected guards: mock and PLANNED; "blocked" wording; cut fields, no F8 and core rows; the restore-before-swap labels.
+- `npm run gen:fixtures -w @breakwater/mock-chain` then restored the file. The full runs below passed afterwards, including the byte-identical generator test.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 7 test files, **380 passed, 0 failed** (258 after step 8, plus 119 guard tests and 3 export tests). Exit 0.
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (exit 0), the same count as before the mock-chain work.
+- No network calls, no dependency changes and no git operations.
+
+#### Not done by the AI
+- No team approval claimed. The log shapes, the scenario format, the `unverifiableDiff` mapping and every AI-worded string remain PROPOSED. The ASSUMED behaviours remain open, including the quarantine heartbeat-lapse question with jan.
+
 ### 2026-12-05 — Sepolia run, Phase 2: deploy the replay contracts, hooks and twin pools (D1; Claude Sonnet 5.5)
 
 - **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase2-evidence`. jan typed the keystore password himself for every [SEND]; the AI ran only read-only commands and dry runs.
@@ -689,6 +876,42 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
     - the namehash check removed: 2 failed;
     - the file read before the live refusal: 2 failed.
 - **Not covered yet:** steps 6–7 (the sentinel/no-secrets test, `bin/bw.mjs`, README, the manual smoke run). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
+### 2026-12-05 — Sepolia run, Phase 4: the four attacks (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/sepolia-phase4-evidence`, started in `~/Desktop/bw-sepolia` (the earlier wrong-folder session was not used). jan typed the keystore password himself for every signing step (`cast mktx` twice, the two hookless `forge script --broadcast` runs) and ran each `cast publish` himself; the AI ran only read-only commands, dry runs and offline decodes, and never retried or repeated a signing command.
+- **What the AI did:** B0 pre-attack state (`4.0`: nonce 36, balances, reserves via `extsload` and a Python port of TickMath/SqrtPriceMath written in the scratchpad, hook status); fee and balance preflight and `PrintAttackTx` for each protected attack; checked each signed file offline with `cast decode-tx` (nonce, chain id, gas, fees) before telling jan to publish; fetched receipts; decoded each revert with an `eth_call` at receipt block - 1; dry-ran each hookless drain before jan's real run; read the state after each; wrote the evidence files and this log.
+- **Results (all from receipts):** DOT protected reverted with ControlDrift field 1 (block 12275839, gasUsed 264203); GALA protected reverted with VelocityExceeded (block 12275909, gasUsed 133407); DOT hookless drained 949895586242 raw mUSD = 9621 bps (block 12275930); GALA hookless drained 89506265119 raw mUSD = 906 bps (block 12275950). Both drains equal the local numbers. The four fees equal the burner's balance decrease. Hashes and links: `docs/evidence/m4-sepolia/phase4-summary.md`.
+- **Deviations / honest limits:** no fork rehearsal (4.3) because N1 was `eth_call` on Sepolia; 4.5 is inside the 4.4 files; the forge tee outputs of 4.6 and 4.7 contain no transaction hash, so the hashes were taken from the git-ignored broadcast json and confirmed with `cast receipt`; the reserve reads are my own computation (rounded up) and differ by 1 raw unit from the script's round-down lines; the block-1 decode is a state decode, not a trace of the mined transaction. No unexpected result occurred, so nothing was stopped.
+- **Hygiene:** no helper printed the RPC URL (helper output was redacted); every saved file was grepped for the RPC URL (0). The RPC key still appeared once in a Phase 2 tool output; rotate it. Not committed: `contracts/broadcast/`, `cache-script`, `signed-*.hex`.
+
+### 2026-12-05 — Sepolia claims in the docs, and a catch-up record of the Sepolia run (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/docs-sepolia-claims`, cut from `origin/main` after the Phase 4 PR was merged. Docs only.
+- **What the AI generated:** the sections "Sepolia runs (shared facts)", "ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)" and "Sepolia: totals" in `docs/replays.md`; a rewritten claims table in `README.md` (each claim linked to a test name or a transaction hash, with its label), corrected stale README text (the intro, five Build status rows) and new Known limits bullets; sections (e) Sepolia observations and (f) decisions in `docs/gas-report.md`. Every number comes from `docs/evidence/m4-sepolia/phase2-summary.md`, `phase4-summary.md`, `3-n1-*.txt` and `4.4-protected-DOT.txt`, or is arithmetic on them (the gas-per-byte ratios).
+- **Decisions recorded as Jan's (from his brief; he edits or removes any he disagrees with):** P18 and P19 are not adopted and the hook stays frozen; F7 limits are documented as "bounded, not blocked"; HK-3 is accepted and documented as a known limit; the stale "more than 8 role members" comment in `IBreakwaterHook.sol` is a known stale comment and was not changed.
+- **Catch-up record of the Sepolia run (details in `docs/evidence/m4-sepolia/phase2-summary.md` sections 5 to 7):**
+  - **Delegated-account failure.** The first signer (`0xF181E84FD8273f6fd8bb9C32a67497cfCCdCa039`) had an EIP-7702 delegation. `DeployReplays` failed after two mined transactions (MockUSD and ReplayDOT, 13,519,623 gas) with "in-flight transaction limit reached for delegated accounts". The run moved to a fresh keystore account with no code (`cast code` printed `0x`); the old keystore was renamed `breakwater-sepolia-old`.
+  - **Repeated command, second contract set.** A previously typed `DeployReplays ... --start-fresh` command ran instead of the intended hook send, so all six replay contracts were deployed a second time (11 transactions, 33,485,667 gas). That set is orphaned (`2.1-orphaned-first-set.md`); the current set is the one in `contracts/deployments/11155111.json`. The salt mined for the first set's token was discarded and mined again.
+  - **Another repeated command.** The twin-pool command for DOT (2.4) was run three times: the first run mined and the two repeats reverted in simulation with `PoolAlreadyInitialized()` and sent nothing. The first run's console output was overwritten, so `2.4-twin-pools-dot.txt` was rebuilt from the broadcast json, `cast receipt` and a state read, and says so.
+  - **RPC key exposure.** The RPC key appeared once in a tool output in the chat (an error text printed by `cast`). No saved file contains it. The key should be rotated.
+- **What the AI ran and saw:** read-only. It read the evidence files and the test sources, and confirmed in the saved raw runs that every cited test name passed (`docs/evidence/m3/deploy-v2-pending.txt`, 121 passed; `deploy-v2-m3.txt`, 56; `deploy-v2-integration.txt`, 16; `deploy-v2-default.txt`, 53). It ran no Sepolia call, no signing and no forge or cast against any network.
+- **Not covered:** the Etherscan links were copied from `phase4-summary.md` and not opened. The README Layout and Setup sections still describe the M1 state (for example "EXPECTED to fail until M3/M4") and were not rewritten. The per-byte ratios are whole-transaction arithmetic and do not isolate the code-deposit charge. Nothing here was run again after the evidence was written.
+
+### 2026-12-05 — README Layout/Setup cleanup and three CI jobs (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/readme-ci-cleanup`, cut from `origin/main` (`a46599c`). Docs and CI only.
+- **What the AI generated:** a rewritten README "Layout" and "Setup" (all five Foundry profiles with their commands and the real counts, the `script/`, `config/` and `deployments/` folders, the deploy runbook, the TypeScript packages; the M1-era "EXPECTED to fail until M3/M4" and "expected red" lines are gone); three new jobs in `.github/workflows/ci.yml`: `contracts-script` (`FOUNDRY_PROFILE=script forge build`), `contracts-m3` and `contracts-integration` (`forge test` in those profiles), each with the same checkout, `foundry-toolchain` v1.9.0 and `vendor-deps.sh` steps as the existing jobs.
+- **What Jan decided:** the CI edit is approved; the existing jobs and their names stay unchanged; the claims table and Known limits are not touched.
+- **What the AI ran and saw (raw output in `docs/evidence/m3/readme-ci-cleanup-verify.txt`, forge 1.9.0):** `forge build` exit 0; default 53, pending 121, m3 56, integration 16, all passed; `FOUNDRY_PROFILE=script forge build` exit 0; `check-secrets.sh` clean and its self-test caught 9 of 9; the workflow parses (Ruby Psych), and the four existing jobs are identical to `origin/main`; `git diff origin/main --stat -- contracts/src contracts/test docs/interfaces.md` is empty. The first YAML parse failed on a `": "` inside the new m3 job name; the colons in the two new names were replaced and it parsed.
+- **Not covered:** the new CI jobs have not run on GitHub yet. The existing `contracts-pending` job keeps its stale name ("tests expected red") and `continue-on-error`, and the workflow's header comment still says "local file only at M1": both were left as they were, as instructed. The TypeScript commands in Setup were taken from the package files and not re-run here.
+
+### 2026-12-05 — D1 approval recorded and a Next steps section (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5), no sub-agents. Branch `d1/docs-final-d1-future-work`, cut from an up-to-date `main`. Docs only.
+- **What the AI did:** in `docs/interfaces.md`, set the D1 row of the approval table to `approved (2026-12-05)` in the same format as D3, on Jan's instruction; D2 and D4 stay `pending` and the status stays PROPOSED. In `README.md`, added a short "Next steps" section directly below the "Not done" list (left unchanged), with six items, each written as not built yet and carrying no TESTED, MEASURED or DEMONSTRATED label; and changed the Build status phrase "awaiting D1–D4 approval" to "awaiting D2 and D4 approval" (D3 was already approved, D1 now is). No other line was changed.
+- **Not touched:** `contracts/src`, `contracts/test`, `.github`, `contracts/broadcast`, and the untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` (not read, not staged, on Jan's instruction).
+- **Not covered:** nothing was built or run; no test was run for this change.
 
 ## Pre-kickoff planning
 

@@ -1,0 +1,34 @@
+{
+  "mock": true,
+  "id": "dot-admin-change",
+  "title": "DOT pattern: admin changed without notice",
+  "label": "DOT pattern replay (mock) — admin drift without notice → swap reverts on F1. Claim status: PLANNED (test S2 not yet green). U0 token; not a proxy upgrade.",
+  "claimStatus": "PLANNED",
+  "steps": [
+    {
+      "fixture": "active",
+      "at": "1800000500",
+      "caption": "The pool trades: the live control plane equals the active manifest.",
+      "tag": null
+    },
+    {
+      "fixture": "drift-f1-swap-reverted",
+      "at": "1800000570",
+      "caption": "The admin is replaced without notice. The next swap reverts ControlDrift on F1.",
+      "tag": null
+    },
+    {
+      "fixture": "quarantined-f1",
+      "at": "1800000580",
+      "caption": "A poke sees the drift and quarantines the pool. Swaps and adds pause; LP removal stays open.",
+      "tag": null
+    },
+    {
+      "fixture": "exit-only",
+      "at": "1800001300",
+      "caption": "Nobody acknowledges the change within Q. The pool becomes exit-only for good; LP removal stays open.",
+      "tag": null
+    }
+  ],
+  "branches": []
+}
