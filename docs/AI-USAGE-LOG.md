@@ -943,6 +943,252 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ### 2026-12-05 — ajv moved to dependencies (D3; Claude Opus 5.5)
 - Moved ajv to dependencies in packages/fingerprint at jan's request; no version change.
 
+### 2026-12-05 — Sepolia claims checked against the chain, demo script, Q&A and Uniswap feedback (D1; Claude Sonnet 5.5)
+
+- **Tool:** Claude Code (Claude Sonnet 5.5). One sub-agent (`web-fetch`, one page read) to read the Uniswap v4 deployments page; no other sub-agents. Branch `d1/docs-sepolia-verify-demo-feedback`, cut from `main`. Docs and a read-only script only; no contract, test, CI or broadcast file was touched.
+- **What the AI generated:** `docs/evidence/m5-verify/verify_sepolia.py` (a read-only checker: receipts, transactions, balances, code, storage reads, `eth_call` replays; it signs nothing and never prints the RPC URL) and its saved output; `docs/sepolia-verification.md`; `docs/demo-script.md` (script and judge Q&A); `FEEDBACK.md` (Uniswap developer feedback); one precision bullet in `docs/gas-report.md` (e); this entry.
+- **What the AI ran and saw:** the script, 200 checks, 200 PASS, 0 FAIL (two early FAILs were mistakes in the AI's own checks, an over-strict rounding assertion and a wrong error signature, and were fixed in the script, not hidden: the docs were right). The four Foundry profiles re-run offline: 53, 121, 56, 16 passed, equal to the README. The m3 run rewrote `docs/evidence/m3/hook-stage2-invariant-coverage.txt`; it was restored with `git checkout --`.
+- **New measurement, not a doc claim:** the two hooks were read today, read-only (state ACTIVE; DOT live hash differs from the stored one; GALA equal). No `poke` or `reopen` was sent, so the README "Not done" and "Next steps" lines were left unchanged.
+- **Not covered:** the Etherscan pages were not opened; the PoolManager address was confirmed against the Uniswap deployments page only through a search result and a summarising fetch (the Sepolia section was not in the verbatim text), so a human should read that page; the 0.1 ETH funding step is arithmetic and assumes no other balance changes; the revert decodes are `eth_call` replays at block - 1, not traces; `FEEDBACK.md` items are observations from this repo's own evidence, the suggestions in it are opinions, and the file name is the AI's choice (rename it if the track brief names another).
+- **Hygiene:** the RPC URL was read from `SEPOLIA_RPC_URL` only inside the script process; the output and the new files were grepped for it (0 matches). The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
+
+## 2026-12-05 — Task D (D3): keeper (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Planning and prompts:** the task and its prompts were drafted with Claude (claude.ai chat), then reviewed by me before running them in Claude Code. A read-only planning pass in Claude Code (`BreakwaterHook.sol`, `IBreakwaterHook.sol`, `docs/interfaces.md` §10–§11, pending README A-H3–A-H16, `docs/sepolia-run-sheet.md`, `packages/fingerprint/src/read.ts`, `packages/mock-chain` `KeeperLogLine`) produced the plan, which I approved as written, including its choices. I checked every result myself.
+- **Scope:** build steps 1–2 only: the `agents/keeper` scaffold, and the pure policy `decide(snapshot, now)` with its table tests. No chain reads, sending, CLI or e2e yet.
+
+### Findings from the planning pass (reported, nothing changed)
+- `trip()` is not in `BreakwaterHook`. It exists only in `IBreakwaterHookVariants.sol` (P3, cut), and the trip tier is a constant in the MVP. The keeper never emits `trip`.
+- The hook differs from §11 F7 item 5: a `poke()` at or after `quarantinedAt + Q` moves the pool to EXIT_ONLY ("stays QUARANTINED" in the doc).
+- `status()` has no `quarantineField` (Q3 still open), and T/P/Q/G and the token have no getters, so the keeper takes the full spec and checks it against `specHash()`.
+- A matured promotion that ENS does not confirm makes `poke()` return silently; the keeper uses a repeat guard so it doesn't send it on every block.
+- The Sepolia hookless drains changed the shared tokens. DOT's live hash already differs from the active one (read-only check in the entry above), so a live keeper poke would quarantine the DOT pool, and in SNAPSHOT it becomes EXIT_ONLY after Q. GALA's live hash is equal, but its supply grew, so a poke's F7 observation may quarantine it. Running the keeper live on Sepolia is a decision for jan.
+
+### Human decisions
+1. Keeper policy (2026-12-04, see above): poke normally even when live == an immature pending change (A-H4).
+2. Plan approved as written, with these choices:
+   - the live hash comes from `hook.liveSwapHash()`;
+   - the F7 supply watch is on by default;
+   - the keeper pokes at Q to reach EXIT_ONLY;
+   - MANAGED gets a discovery poke every P;
+   - the e2e signs with an unlocked anvil account.
+3. Dry-run is the default; live sending needs `KEEPER_PK` from the environment and `--yes-live`.
+
+### What the AI generated
+- `agents/keeper/package.json` (`@breakwater/keeper`, same pins as the other packages: viem 2.58.4, tsx 4.23.15, typescript 5.9.3, vitest 4.1.12, @types/node 24.19.4, plus `@breakwater/fingerprint` and `@breakwater/mock-chain` 0.1.0), and `tsconfig.json` and `vitest.config.ts` copied from bw-cli.
+- `src/types.ts`: `Snapshot`, `Decision`, `Timings`, `Margins`, `LastSent`, `RuleId`.
+- `src/decide.ts`: rules G1–G2, Q1–Q6 and D1–D8 in precedence order, plus a repeat guard (D3 for a frozen promotion, R0 otherwise) keyed on every hook value a poke or reopen changes.
+- `src/index.ts`, and `test/decide.test.ts` (61 tests): every rule, every listed boundary, coverage of all rule IDs, purity, and never `trip`.
+
+### Install
+- `npm install --ignore-scripts` at the repo root, run after explicit approval; exit 0. `package-lock.json`: 19 lines added (the `agents/keeper` entry and its link), nothing else. npm reported 2 high-severity vulnerabilities (the same as before); not changed.
+
+### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed with TS6133 (an unused `deadlineMargin`), which was fixed.
+  - That fix removed only an unused duplicate destructure in `proposed()`. Rule Q3 still applies the margin through its input: `reopenBlocker()` blocks reopen when `now + s.margins.deadlineMargin >= quarantinedAt + Q` (`src/decide.ts:118`).
+  - The boundary is tested in `test/decide.test.ts:94–95`. With deadline 1720 and margin 24, reopen is sent at now = 1695 and blocked at now = 1696 ("reopen window closing").
+  - Confirmed by a mutation: dropping the margin (`now >= deadline`) failed exactly the 1696 test. The line was restored and checked.
+- `npm test -w @breakwater/keeper`: 1 test file, **61 passed, 0 failed**.
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 61, all passed.
+- `bash scripts/check-secrets.sh`: clean.
+- Mutation check: changing the D2 maturity check from `>=` to `>` failed exactly one test ("D2 exact maturity"). The line was restored and the tests pass again.
+- All checks were re-run after both mutation checks, with the same results.
+- No network calls other than `npm install`, and no git operations.
+
+### Not covered yet
+- Steps 3–11: spend guard, log writer, spec loading, snapshot reads, sender, poll loop, CLI, the anvil e2e test and the README.
+
+### Not done by the AI
+- No keys, deployments or transactions. No git operations. No new third-party dependencies. No team approval claimed.
+
+### 2026-12-05 — Steps 3–5: spend guard, log writer, spec input (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build steps 3–5 only. No chain reads (other than the mocked client), sending, loop, CLI or e2e yet.
+
+#### What the AI generated
+- `src/guard.ts`: the pure spend guard. Four limits, checked in this order: gas per tx, txs in the last hour (rolling, block time; a send exactly 3600 s old has left the window), run total (spent + estimate × maxFeePerGas), and balance floor (balance − worst case). Each block reason is `spend guard: <limit> (…)`. `recordSend` and `recordReceipt` (gasUsed × effectiveGasPrice) return new state.
+- `src/log.ts`: the JSON-lines writer of `KeeperLogLine` `{ts, block, state, action, reason, txHash}`, keys in that order.
+  - Each line is rebuilt from those six fields only.
+  - Registered secrets (with or without `0x`, any case) are replaced by `[redacted]`.
+  - Newlines become spaces, and reasons are cut at 500 characters.
+  - It refuses `trip`, unknown states, malformed tx hashes, and a tx hash on a `none` line.
+- `src/spec.ts`: `parseKeeperSpec` / `loadSpecFile` (bare spec or `{spec, _comment}`; values checked by `parseSpec` from `@breakwater/fingerprint`; returns token, mode, T/P/Q/G and `specHash`) and `verifySpecOnChain` (`hook.specHash()` and `hook.mode()` must match). A config file that still has `variants` is refused: variants must be applied, never skipped.
+- `test/guard.test.ts` (14), `test/log.test.ts` (18), `test/spec.test.ts` (27), and `test/fixtures/dot-noepoch.filled.json`: `dot.json` with `variants.noEpoch` applied and FAKE filled values. A test checks the derivation.
+- `src/index.ts`: exports the new modules.
+
+#### Human decisions (approved by D3)
+1. Guard defaults beyond the plan's 30 tx/hour and 600k gas: 0.05 ETH per run and a 0.005 ETH balance floor (testnet-sized).
+2. Redaction catches a registered secret only whole. A fragment of a key would not be caught, so the main protection stays that the key never reaches the logger.
+3. `verifySpecOnChain` also checks `hook.mode()`, not only `specHash()`.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0).
+- `npm test -w @breakwater/keeper`: 4 test files, **120 passed, 0 failed** (decide 61, guard 14, log 18, spec 27).
+- The first test run had 2 mistakes in the AI's own tests, fixed in the tests (the code was right):
+  - a guard test expected a block at exactly the run limit, which is allowed; it now checks both the limit and one wei over;
+  - a spec test assumed `variants.noEpoch` has a `_comment`, but the comment is on `variants`.
+- `bash scripts/check-secrets.sh`: clean. The planted key in the log tests is built at run time, so there is no key literal in the repo.
+- Mutation check: with redaction disabled, exactly the 2 redaction tests failed. The line was restored (checked by grep), and typecheck and all 120 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 6–11: snapshot reads, sender (simulate, one in flight, error-name decode), poll loop, CLI, the anvil e2e test and the README.
+
+### 2026-12-05 — Steps 6–8: snapshot reads, sender, poll loop (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build steps 6–8 only, tested with a mocked client. No real RPC, CLI, key handling or e2e yet.
+
+#### What the AI generated
+- `src/snapshot.ts`: `readChainView` (block timestamp, `status()`, `liveSwapHash()` and, with the F7 watch, `totalSupply()`, all with `blockNumber: B`). A `FieldUnreadable(f)` revert, also inside a cause chain, becomes `{ok: false, field}`; any other error is thrown. Also `readHookEvents` (the hook's events in a block range, oldest first) and `latestQuarantineField`.
+- `src/sender.ts`:
+  - simulate first: a revert gives `none`, `skip: simulate reverted <Error>(…)`;
+  - dry-run: `would send <fn>(): …`, never signs;
+  - live: gas estimate + 20 %, fees, balance, spend guard, `pending` nonce, then one send through a `Signer`;
+  - one tx in flight, with a receipt timeout;
+  - `takeSettled(maxBlock)` holds back a receipt mined after the snapshot block.
+- `src/loop.ts`: `createKeeper` with `tick()` and `run()`. HTTP polling only; a repeated block is idle; skipped blocks are not evaluated one by one, but their events are read; memory of lastBlock, quarantineField, supply baseline, lastSent and lastPokeAt; a failed tick logs nothing and is retried.
+- `src/revert.ts` (not in the plan's file list): reduces errors to a decoded revert name or the error class name, never a message, because viem messages can contain the RPC URL.
+- `test/helpers/fake-chain.ts`: a fake chain and signer; its reverts are real viem `ContractFunctionRevertedError`s built from the hook ABI.
+- `test/snapshot.test.ts` (15), `test/sender.test.ts` (20), `test/loop.test.ts` (14). `src/index.ts` exports the new modules.
+
+#### Human decisions (approved by D3)
+1. `src/revert.ts` as a shared module for error reduction.
+2. The key stays outside the sender: the CLI will adapt a viem wallet into a `Signer` with only `address` and `send`.
+3. A mined transaction gets its own log line (with its txHash) in the tick that takes the receipt, besides that block's decision line. The broadcast line has `txHash: null`.
+4. A receipt mined after the snapshot block is kept for a later tick, so `decide` never sees "nothing in flight" with a state that doesn't include the tx yet.
+5. Dry-run records `lastSent`, so after one "would send" line the repeat guard (R0) holds while nothing changes. Dry-run does not run the spend guard (no signer, no balance).
+6. The gas limit is the estimate + 20 %, and the spend guard checks that limit, not the bare estimate.
+7. The receipt timeout defaults to 120 s. After a timeout the keeper may send again, with the nonce from the `pending` tag.
+8. Defaults: `heartbeatLead` 30 s, `deadlineMargin` 24 s (two Sepolia blocks), event lookback 5000 blocks on the first tick.
+9. If the supply baseline re-read after a mined poke fails, the old baseline stays: at worst one extra F7 poke after the repeat guard's P, never a missed one.
+10. `quarantineField` is cleared when the pool is ACTIVE or PENDING again.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed with TS2367 in `run()` (a loop condition narrowed across an `await`); it was rewritten.
+- `npm test -w @breakwater/keeper`: 7 test files, **169 passed, 0 failed** (decide 61, guard 14, log 18, spec 27, snapshot 15, sender 20, loop 14).
+- The first test run had one wrong expectation in the AI's own loop test, fixed in the test: after a failed baseline read the extra F7 poke is held by the repeat guard (R0) until P, not sent at once. The code comment was corrected to match.
+- `bash scripts/check-secrets.sh`: clean.
+- Mutation checks, each reverted and checked by grep:
+  - dropping the hold for a receipt mined after the snapshot block failed exactly 2 tests;
+  - reading `status()` at block + 1 failed exactly 3 tests.
+
+  After both, typecheck and all 169 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 9–11: CLI and `bin/keeper.mjs` (the `KEEPER_PK` + `--yes-live` gate, chain allow-list, `--once`), the anvil e2e test and the README.
+- No check yet that a real viem `PublicClient` fits `KeeperClient`. The CLI step will show it when it wires one.
+
+### 2026-12-05 — Step 9: CLI, launcher, PublicClient type check (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Planning and prompts as above (claude.ai chat, reviewed by me). The AI re-read the approved plan before starting.
+- **Scope:** build step 9 only, tested with injected fake clients. No real RPC, no anvil, no key.
+
+#### What the AI generated
+- `src/main.ts`: `keeper --hook --spec [--rpc] [--interval] [--f7-watch on|off] [--dry-run | --yes-live] [--once] [--log]`. Order, with no RPC call before 1–4:
+  1. `KEEPER_PK` is read exactly once and deleted from the environment, first of all (also on `--help` and usage errors);
+  2. strict argv parsing; no message echoes an argv value;
+  3. the spec file is checked offline;
+  4. live needs both `KEEPER_PK` and `--yes-live`: the flag without the key is refused; the key without the flag means dry-run (stderr note; the key is still registered for redaction); a malformed key is refused without being echoed;
+  5. the RPC comes from `--rpc` or `KEEPER_RPC_URL`, must be http(s), and is never printed (errors are reduced to `shortError`);
+  6. chain allow-list 31337 and 11155111, then `verifySpecOnChain`.
+
+  Exit codes: 0 ok, 1 refused, 2 usage.
+- `--once`: one evaluation; if it sent a transaction, it waits for the receipt and logs the mined line (new `keeper.settle()` in `src/loop.ts`) without a new decision. A continuous run stops after the current tick on Ctrl-C and also settles.
+- `bin/keeper.mjs` (the bw-cli launcher pattern); `package.json` gains `bin.keeper` and a `keeper` script.
+- `test/client.types.test.ts`: compile-time check that a real viem `PublicClient` (foundry and sepolia chains, constructed, never called) fits `KeeperClient`, `SnapshotClient`, `EventsClient`, `SendClient`, `SpecReadClient` and `CliClient` with no cast.
+- `test/cli.test.ts` (41 tests).
+
+#### Human decisions (approved by D3)
+1. `KEEPER_PK` is taken from the environment before anything else, even on `--help` or a usage error. A key set without `--yes-live` is ignored (stderr note) but still registered for redaction.
+2. `--once` waits for the receipt of a transaction it sent and logs the mined line, through a new `keeper.settle()` that makes no decision. A continuous run calls it on exit too.
+3. `SnapshotClient` and `SpecReadClient` now share one `readContract` type with `blockNumber` optional (needed for a viem `PublicClient` to fit both). Snapshot reads still always pass the block.
+4. Option rules: `--interval` at least 100 ms; the RPC must be http(s) (HTTP polling only); `--hook` in any case, lowercased; `--help`.
+5. A spec mismatch prints its message (the two hashes, no URL); every other startup error prints only `shortError`.
+6. A startup line on stderr: dry-run or `LIVE as <address>`, chain id, hook, mode, F7 watch. It never includes the RPC.
+7. The real signer: `privateKeyToAccount` + `createWalletClient` on the foundry or sepolia chain; `sendTransaction` with the sender's gas, maxFeePerGas and nonce; the priority fee is left to viem. It is compiled but not yet exercised against a node (that happens in the e2e).
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed (TS2320/TS2345): the snapshot and spec `readContract` types conflicted; they now share one type (decision 3). A second run failed with TS7053 in the AI's own spec test mock; fixed in the test.
+- `npm test -w @breakwater/keeper`: 9 test files, **211 passed, 0 failed** (cli 41, client types 1, decide 61, guard 14, log 18, loop 14, sender 20, snapshot 15, spec 27).
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 211, all passed.
+- `bash scripts/check-secrets.sh`: the first run FAILED. The two CLI tests that check the key-taking flag is refused contained the literal flag string. The flag name is now assembled at run time (as the gate's own self-test does); the gate is clean.
+- Negative controls, each reverted and checked by grep:
+  - a deliberately wrong client type made typecheck fail with TS2322 (the compile-time check bites);
+  - not deleting `KEEPER_PK` failed 5 tests;
+  - using the key without `--yes-live` failed the dry-run test.
+
+  After all three, typecheck and all 211 tests pass again.
+- No network calls, no dependency changes and no git operations.
+
+#### Not covered yet
+- Steps 10–11: the anvil e2e test (it needs D3's OK to start anvil) and the README.
+- The real viem signer has not sent a transaction yet; the e2e will be its first use.
+
+### 2026-12-05 — Steps 10–11: anvil e2e test (written, not run) and README (Claude Opus 5.5)
+
+**The e2e test was written but NOT run by the AI or by D3.** anvil and forge are not installed on D3's machine, so nothing in it has been checked against a real chain. It is for Jan to run (command below). Until then, the drift → poke → QUARANTINED sequence is covered only by the mocked-client unit tests.
+
+#### What was built
+- `test/e2e/anvil.e2e.test.ts`, following plan items 1–10:
+  - a fresh loopback anvil on a free port;
+  - the DOT deploy exactly as `scripts/local-dryrun.sh` steps 1–3 (LocalBootstrap, DeployReplays, MineHookSalt, DeployHook, CreateTwinPools; `FOUNDRY_PROFILE=script`, `--unlocked --sender` anvil #0);
+  - the filled spec (dot.json + `variants.noEpoch`, token, `keccak256(code)`, `velocityCap (raw)` from DeployHook), checked by `verifySpecOnChain` and against `hook.specHash()`;
+  - 1-second interval mining;
+  - a live keeper (unlocked anvil #1) and a dry-run keeper (#2);
+  - checks: a baseline of `none: in sync` with no transaction; after `grantRole(DEFAULT_ADMIN_ROLE, 0x…dEaD)` with no manifest, `Quarantined(caller #1, field 1)` in a block ≤ drift block + 2, whose tx is the keeper's mined `poke` line; QUARANTINED and `isQuarantined()`; exactly one poke (the nonce check); the dry-run keeper logged `would send poke(): unannounced drift` and its nonce did not change;
+  - the tail: `evm_increaseTime(Q)`, then EXIT_ONLY, an `ExitOnly(caller #1)`, then `none: exit-only (absorbing)`;
+  - teardown: anvil is killed.
+- `vitest.e2e.config.ts` and the script `test:e2e`. `vitest.config.ts` already excludes `test/e2e/**`, so `npm test` never loads the file.
+- `README.md`:
+  - usage and options;
+  - the two conditions for live sending, and the spend guard;
+  - the spec file, and the output line;
+  - the decide table (G1–D8 plus the D3/R0 repeat guard);
+  - the Sepolia warning (plan flag 11);
+  - the e2e command and its prerequisites.
+
+#### How Jan runs the e2e (from the repo root)
+Prerequisites: Foundry (`anvil` and `forge` on PATH), `bash scripts/vendor-deps.sh` (the vendored Solidity deps in `contracts/lib/`), and `npm ci`. No anvil needs to be running.
+
+    BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper
+
+The first run compiles the contracts and can take several minutes. Local side effects, all git-ignored: it deletes `contracts/deployments/31337.json` before and after the run (as `local-dryrun.sh` does), and forge writes `contracts/broadcast/*/31337/` and `contracts/out-script/`.
+
+#### Human decisions (approved by D3)
+1. The test drives the keepers tick by tick: on each new block, first the dry-run keeper, then the live keeper. It does not use `keeper.run()`. This keeps "within 2 blocks" and the dry-run assertion free of polling races. (The plan named `runKeeper`; the library API is `createKeeper` + `tick()`.)
+2. The gate: without `BW_ANVIL_E2E=1` the suite is skipped before anything is spawned. With it set but anvil or forge missing, the test fails loudly instead of skipping.
+3. The unlocked account signs through a small `Signer` adapter in the test (viem `sendTransaction` from a JSON-RPC account). As a result, the CLI's real key-based signer (`privateKeyToAccount`) is still not exercised by the e2e.
+4. `velocityCap` is parsed from DeployHook's `velocityCap (raw)` output line, and not recomputed in TypeScript.
+5. The test deletes the git-ignored `contracts/deployments/31337.json` before and after the run, as `local-dryrun.sh` does.
+6. The tail also checks that the live keeper sent exactly two transactions in total (the quarantine poke and the EXIT_ONLY poke).
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). It type-checks the e2e file too, against the real viem and mock-chain ABI types.
+- `npm test -w @breakwater/keeper`: 9 test files, **211 passed, 0 failed**. The e2e file is not loaded.
+- Root `npm test`: fingerprint 463, mock-chain 380, bw-cli 203, keeper 211, all passed.
+- `npm run test:e2e -w @breakwater/keeper` **without** `BW_ANVIL_E2E`: 1 file skipped, 3 tests skipped, nothing spawned. This shows the skip only; it is not an e2e run.
+- `bash scripts/check-secrets.sh`: clean.
+- No network calls, no dependency changes, no files deleted and no git operations.
+
+#### Not covered yet
+- The e2e has never run. Its expectations come from the plan and the contracts and have not been observed, in particular:
+  - field 1 for the admin grant under `fieldMask` 4;
+  - the quarantine landing within 2 blocks at 1-second interval mining;
+  - the exact forge output format.
+- The real key-based signer has still not sent a transaction (decision 3).
+
+### 2026-12-05 — Demo script in team voice, verifier run before recording (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/demo-script-voice`, cut from an up-to-date `main` (`f646772`). Docs only.
+- **What the AI generated:** in `docs/demo-script.md`, the wording that spoke as the AI was rewritten in team voice ("we"): "I say so when I use it", "the pages were not opened by me", "re-read from Sepolia today", "re-run green today", "glance at the page yourself", "passed today" (twice) and the spoken "I also read both hooks today". Each "today" became the date it meant, 2026-12-05 ("December 5" in the spoken line). The 2:30 to 3:00 segment now says to run the verifier in a second terminal just before recording (about a minute), switch to that tab and show `PASS: 200   FAIL: 0`, with Jan's spoken line. No fact, number, hash, address, `[chain]`/`[local]`/`[doc]` tag or "Do not say" line was changed (checked by diffing the hex values, tags, numbers and the "Do not say" section against `main`).
+- **What the AI ran and saw:** `python3 -I docs/evidence/m5-verify/verify_sepolia.py` once, after the edit, with the new RPC endpoint in `SEPOLIA_RPC_URL`: exit 0, `PASS: 200   FAIL: 0`, 58 seconds.
+- **Not covered:** the four Foundry profiles were not re-run in this session; the `[local]` date refers to the earlier run recorded above. The Etherscan pages and the Uniswap v4 deployments page were still not opened. The segment heading "The hook today" was left as it was.
+- **Hygiene:** only the length of `SEPOLIA_RPC_URL` was checked, never its value; the verifier output was grepped for the URL and its key segment (0 matches each) before any line of it was shown. The diff was scanned for secrets with counts only. The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
@@ -962,20 +1208,3 @@ Rules we followed
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
 - Planning research performed before kickoff is disclosed separately.
-
-### 2026-12-05 — Sepolia claims checked against the chain, demo script, Q&A and Uniswap feedback (D1; Claude Sonnet 5.5)
-
-- **Tool:** Claude Code (Claude Sonnet 5.5). One sub-agent (`web-fetch`, one page read) to read the Uniswap v4 deployments page; no other sub-agents. Branch `d1/docs-sepolia-verify-demo-feedback`, cut from `main`. Docs and a read-only script only; no contract, test, CI or broadcast file was touched.
-- **What the AI generated:** `docs/evidence/m5-verify/verify_sepolia.py` (a read-only checker: receipts, transactions, balances, code, storage reads, `eth_call` replays; it signs nothing and never prints the RPC URL) and its saved output; `docs/sepolia-verification.md`; `docs/demo-script.md` (script and judge Q&A); `FEEDBACK.md` (Uniswap developer feedback); one precision bullet in `docs/gas-report.md` (e); this entry.
-- **What the AI ran and saw:** the script, 200 checks, 200 PASS, 0 FAIL (two early FAILs were mistakes in the AI's own checks, an over-strict rounding assertion and a wrong error signature, and were fixed in the script, not hidden: the docs were right). The four Foundry profiles re-run offline: 53, 121, 56, 16 passed, equal to the README. The m3 run rewrote `docs/evidence/m3/hook-stage2-invariant-coverage.txt`; it was restored with `git checkout --`.
-- **New measurement, not a doc claim:** the two hooks were read today, read-only (state ACTIVE; DOT live hash differs from the stored one; GALA equal). No `poke` or `reopen` was sent, so the README "Not done" and "Next steps" lines were left unchanged.
-- **Not covered:** the Etherscan pages were not opened; the PoolManager address was confirmed against the Uniswap deployments page only through a search result and a summarising fetch (the Sepolia section was not in the verbatim text), so a human should read that page; the 0.1 ETH funding step is arithmetic and assumes no other balance changes; the revert decodes are `eth_call` replays at block - 1, not traces; `FEEDBACK.md` items are observations from this repo's own evidence, the suggestions in it are opinions, and the file name is the AI's choice (rename it if the track brief names another).
-- **Hygiene:** the RPC URL was read from `SEPOLIA_RPC_URL` only inside the script process; the output and the new files were grepped for it (0 matches). The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
-
-### 2026-12-05 — Demo script in team voice, verifier run before recording (D1; Claude Opus 5.5)
-
-- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/demo-script-voice`, cut from an up-to-date `main` (`f646772`). Docs only.
-- **What the AI generated:** in `docs/demo-script.md`, the wording that spoke as the AI was rewritten in team voice ("we"): "I say so when I use it", "the pages were not opened by me", "re-read from Sepolia today", "re-run green today", "glance at the page yourself", "passed today" (twice) and the spoken "I also read both hooks today". Each "today" became the date it meant, 2026-12-05 ("December 5" in the spoken line). The 2:30 to 3:00 segment now says to run the verifier in a second terminal just before recording (about a minute), switch to that tab and show `PASS: 200   FAIL: 0`, with Jan's spoken line. No fact, number, hash, address, `[chain]`/`[local]`/`[doc]` tag or "Do not say" line was changed (checked by diffing the hex values, tags, numbers and the "Do not say" section against `main`).
-- **What the AI ran and saw:** `python3 -I docs/evidence/m5-verify/verify_sepolia.py` once, after the edit, with the new RPC endpoint in `SEPOLIA_RPC_URL`: exit 0, `PASS: 200   FAIL: 0`, 58 seconds.
-- **Not covered:** the four Foundry profiles were not re-run in this session; the `[local]` date refers to the earlier run recorded above. The Etherscan pages and the Uniswap v4 deployments page were still not opened. The segment heading "The hook today" was left as it was.
-- **Hygiene:** only the length of `SEPOLIA_RPC_URL` was checked, never its value; the verifier output was grepped for the URL and its key segment (0 matches each) before any line of it was shown. The diff was scanned for secrets with counts only. The untracked folder `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/` was not read, moved or staged.
