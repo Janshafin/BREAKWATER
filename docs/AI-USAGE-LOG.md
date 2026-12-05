@@ -712,3 +712,51 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 #### Not covered yet
 - Steps 9–10: the guard tests and the final exports.
+
+### 2026-12-05 — Steps 9–10: guard tests, exports and README (Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
+- **Scope:** steps 9 and 10 of the plan, the last two. With them, steps 1–10 of the mock-chain plan are done.
+
+#### Instructions from D3 (task prompt)
+- Guard tests for: `mock: true` everywhere, fake-pattern values, every event and error encoding against the ABI, cut fields masked, no F8 in core rows, triggers within `MVP_TRIGGERS`, `claimStatus` PLANNED, and no "blocked" in restore-before-swap labels except "bounded, not blocked".
+- The `src/index.ts` exports.
+- Finish `packages/mock-chain/README.md`: a table of every fixture with the UI state it serves, the log shapes marked PROPOSED, the ASSUMED behaviours with the rule each relies on, and the demo-values note.
+
+#### What the AI generated
+- `test/guards.test.ts`, with 119 tests. It reads all 19 JSON files under `fixtures/` (15 states, 4 scenarios) **straight from disk, not through the loaders**, so a file used directly (for example in Figma) is held to the same rules. It checks:
+  - `"mock": true` in every file, and only PLANNED claims (no "TESTED" or "DEMONSTRATED" anywhere);
+  - every hex value is a fake pattern or `bytes32(0)`, except the two F7 quarantine words (`bytes32(cap)`, `bytes32(minted)`), which are allowed only at that exact path on a `Quarantined` event for field 7;
+  - every event and swap error encodes against the ABI (viem `encodeEventTopics`, `encodeAbiParameters`, `encodeErrorResult`);
+  - cut fields (F3, F5, F6, T1–T3) are masked with zero hashes, there is no F8 or F9 row, and the core rows are exactly F1, F2, F4 and F7;
+  - LP-agent triggers are within `MVP_TRIGGERS` (or `null`);
+  - "blocked" appears only as "bounded, not blocked", in every string of every file. A separate check confirms the two restore-before-swap files (`scenarios/restore-before-swap.json`, `states/restore-bounded.json`) use that phrase.
+- `src/index.ts`:
+  - **exports:** the loaders (`STATE_FIXTURES`, `getStateFixture`, `parseFixture`, `SCENARIOS`, `getScenario`, `parseScenario`, `FixtureFormatError`), the generated ABI, the fake-value helpers, the labels and tags, the id and enum lists, and every type;
+  - **not exported:** the generator scripts.
+- `test/index.test.ts`, with 3 tests:
+  - pins the exact list of runtime exports;
+  - checks that they are the same objects as the loaders' (all 15 fixtures, all 4 scenarios);
+  - type-checks the main exported types.
+- `README.md`, finished:
+  - a short usage example;
+  - a table of all 15 fixtures with their board state, the UI state each one serves and its snapshot time;
+  - a PROPOSED section: both log shapes field by field (`KeeperLogLine`, `LpAgentLogLine`), the trigger notes, the scenario format, and all AI-worded titles, captions and keeper reasons;
+  - the hook rules the fixtures follow;
+  - an ASSUMED table of 13 behaviours, each with the rule it relies on and the fixtures it affects;
+  - a list of what each test file covers;
+  - the demo-values section, kept. **One sentence added that was not asked for:** the §4 values are for Sepolia and local chains only, because the hook's V13 minimums elsewhere are T ≥ 3600 s and P ≥ 600 s (checked in `BreakwaterHook._floorsOk`).
+
+#### Deliberate-break check
+- `fixtures/states/restore-bounded.json` was broken on purpose in three places: `"mock": false`, an `F3` row renamed `F8`, and "bounded, not blocked" changed to a bare "blocked".
+- Running `test/guards.test.ts` alone: **4 failed, 115 passed (119)**. These are exactly the expected guards: mock and PLANNED; "blocked" wording; cut fields, no F8 and core rows; the restore-before-swap labels.
+- `npm run gen:fixtures -w @breakwater/mock-chain` then restored the file. The full runs below passed afterwards, including the byte-identical generator test.
+
+#### Verification (from the repo root, 2026-12-05)
+- `npm run typecheck -w @breakwater/mock-chain`: no errors (exit 0).
+- `npm test -w @breakwater/mock-chain`: 7 test files, **380 passed, 0 failed** (258 after step 8, plus 119 guard tests and 3 export tests). Exit 0.
+- `npm test -w @breakwater/fingerprint`: 8 test files, **463 passed, 0 failed** (exit 0), the same count as before the mock-chain work.
+- No network calls, no dependency changes and no git operations.
+
+#### Not done by the AI
+- No team approval claimed. The log shapes, the scenario format, the `unverifiableDiff` mapping and every AI-worded string remain PROPOSED. The ASSUMED behaviours remain open, including the quarantine heartbeat-lapse question with jan.
