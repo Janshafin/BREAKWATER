@@ -6,7 +6,7 @@
 >
 > | Developer | Approval |
 > |---|---|
-> | D1 | pending |
+> | D1 | approved (2026-12-05) |
 > | D2 | pending |
 > | D3 | approved (2026-12-04) |
 > | D4 | pending |
