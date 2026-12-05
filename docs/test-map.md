@@ -19,37 +19,38 @@ Each mapping was checked against the test body, or against the "Checks" column o
 
 | Profile | Command (from `contracts/`) | Test file | Tests |
 |---|---|---|---|
-| default | `forge test` | `test/m1/InterfaceSelectors.t.sol` | 16 |
-| | | `test/m1/FingerprintEncoding.t.sol` | 21 |
-| | | `test/m1/FieldIds.t.sol` | 8 |
-| | | `test/m1/HookFlagsProbe.t.sol` | 3 |
-| | | `test/m1/EncodingGas.t.sol` | 2 |
-| | | `test/m1/HookMinerFeasibility.t.sol` | 2 |
-| | | `test/m1/FingerprintVectors.t.sol` | 1 |
+| default | `forge test` | `contracts/test/m1/InterfaceSelectors.t.sol` | 16 |
+| | | `contracts/test/m1/FingerprintEncoding.t.sol` | 21 |
+| | | `contracts/test/m1/FieldIds.t.sol` | 8 |
+| | | `contracts/test/m1/HookFlagsProbe.t.sol` | 3 |
+| | | `contracts/test/m1/EncodingGas.t.sol` | 2 |
+| | | `contracts/test/m1/HookMinerFeasibility.t.sol` | 2 |
+| | | `contracts/test/m1/FingerprintVectors.t.sol` | 1 |
 | | | **default total** (`docs/evidence/submission-docs/forge-default.txt`) | **53** |
-| pending | `FOUNDRY_PROFILE=pending forge test` | `test/pending/unit/ManifestReader.t.sol` | 27 |
-| | | `test/pending/unit/BoundedCall.t.sol` | 24 |
-| | | `test/pending/unit/UpgradePath.t.sol` | 15 |
-| | | `test/pending/hook/HookStateMachine.t.sol` | 16 |
-| | | `test/pending/hook/HookConstructor.t.sol` | 12 |
-| | | `test/pending/hook/HookSwapPath.t.sol` | 9 |
-| | | `test/pending/hook/HookEnsIsolation.t.sol` | 7 |
-| | | `test/pending/hook/HookReopen.t.sol` | 6 |
-| | | `test/pending/hook/HookLpExit.t.sol` | 4 |
-| | | `test/pending/invariant/BreakwaterInvariants.t.sol` (forge counts 1; it holds 4 invariants, 256 runs each) | 1 |
+| pending | `FOUNDRY_PROFILE=pending forge test` | `contracts/test/pending/unit/ManifestReader.t.sol` | 27 |
+| | | `contracts/test/pending/unit/BoundedCall.t.sol` | 24 |
+| | | `contracts/test/pending/unit/UpgradePath.t.sol` | 15 |
+| | | `contracts/test/pending/hook/HookStateMachine.t.sol` | 16 |
+| | | `contracts/test/pending/hook/HookConstructor.t.sol` | 12 |
+| | | `contracts/test/pending/hook/HookSwapPath.t.sol` | 9 |
+| | | `contracts/test/pending/hook/HookEnsIsolation.t.sol` | 7 |
+| | | `contracts/test/pending/hook/HookReopen.t.sol` | 6 |
+| | | `contracts/test/pending/hook/HookLpExit.t.sol` | 4 |
+| | | `contracts/test/pending/invariant/BreakwaterInvariants.t.sol` (forge counts 1; it holds 4 invariants, 256 runs each) | 1 |
 | | | **pending total** (`docs/evidence/submission-docs/forge-pending.txt`) | **121** |
-| m3 | `FOUNDRY_PROFILE=m3 forge test` | `test/m3/HookStage1.t.sol` | 27 |
-| | | `test/m3/HookStage2.t.sol` | 12 |
-| | | `test/m3/LeakyBucket.t.sol` | 11 |
-| | | `test/m3/HookGas.t.sol` | 2 |
-| | | `test/m3/HookP18P19Gas.t.sol` | 2 |
-| | | `test/m3/InvariantCoverage.t.sol` (4 invariants) | 1 |
-| | | `test/pending/invariant/BreakwaterInvariants.t.sol` (also run under m3) | 1 |
+| m3 | `FOUNDRY_PROFILE=m3 forge test` | `contracts/test/m3/HookStage1.t.sol` | 27 |
+| | | `contracts/test/m3/HookStage2.t.sol` | 12 |
+| | | `contracts/test/m3/LeakyBucket.t.sol` | 11 |
+| | | `contracts/test/m3/HookGas.t.sol` | 2 |
+| | | `contracts/test/m3/HookP18P19Gas.t.sol` | 2 |
+| | | `contracts/test/m3/InvariantCoverage.t.sol` (4 invariants) | 1 |
+| | | `contracts/test/pending/invariant/BreakwaterInvariants.t.sol` (also run under m3) | 1 |
 | | | **m3 total** (`docs/evidence/submission-docs/forge-m3.txt`) | **56** |
-| integration | `FOUNDRY_PROFILE=integration forge test` | `test/integration/ReplayDOT.t.sol` | 8 |
-| | | `test/integration/ReplayGALA.t.sol` | 7 |
-| | | `test/integration/ReplayDOTCapDepth.t.sol` | 1 |
+| integration | `FOUNDRY_PROFILE=integration forge test` | `contracts/test/integration/ReplayDOT.t.sol` | 8 |
+| | | `contracts/test/integration/ReplayGALA.t.sol` | 7 |
+| | | `contracts/test/integration/ReplayDOTCapDepth.t.sol` | 1 |
 | | | **integration total** (`docs/evidence/submission-docs/forge-integration.txt`) | **16** |
+| script | `FOUNDRY_PROFILE=script forge build` | `contracts/script/*.s.sol`: build only, no tests; compiled 122 files with solc 0.8.26, exit 0 (`docs/evidence/submission-docs/forge-script-build.txt`) | 0 |
 | keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 9 files in `agents/keeper/test/` | **211** (`docs/evidence/submission-docs/keeper-unit-tests.txt`) |
 
 The `m3` run rewrites `docs/evidence/m3/hook-stage2-invariant-coverage.txt`. That file was restored with `git checkout --` after this run.

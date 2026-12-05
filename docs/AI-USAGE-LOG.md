@@ -1227,7 +1227,10 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - `npm ci --ignore-scripts`, then `npm test -w @breakwater/keeper`: 9 files, 211 tests passed. `npm ci` set the executable bit on `tools/bw-cli/bin/bw.mjs`, which was reset to 644.
   - Five web searches for other projects named "Breakwater": none found in the result titles, and no result page could be opened.
   - Consistency checks over the six documents: no unresolved marker text; every backticked repo path exists; every Etherscan link's hash appears in `docs/evidence/`; every cited test name exists in `contracts/test/`.
-  - `scripts/check-secrets.sh`: see the commit message for the result.
+  - `FOUNDRY_PROFILE=script forge build`: exit 0, 122 files compiled with solc 0.8.26 (build only).
+  - Wording grep over the six documents: 0 hits for class or college wording outside the check's own sentence, 0 personal names outside the internal "Open for Jan" list, and 0 internal planning codenames.
+  - `scripts/check-secrets.sh`: clean.
+  - A second commit added labels and evidence lines to the judge answers that lacked them, the keeper and agent wording ("in progress on `d1/agents`; on `main` …"), full `contracts/` paths in the test map, and the `script` profile. The forge outputs are unchanged, because only `docs/` changed between the two commits.
 - **No Sepolia call was made in this session.** Every Sepolia fact is copied from `docs/replays.md`, `docs/evidence/m4-sepolia/` or `docs/evidence/m6-managed/`.
 - **Decisions and limits:**
   - Incident names other than DOT / Hyperbridge, GALA and Ankr come only from research notes outside this repo. They were dropped, because no repo evidence backs them.

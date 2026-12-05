@@ -1,0 +1,5 @@
+# FOUNDRY_PROFILE=script forge build (from contracts/), run 2026-12-06 on d1/submission-docs at 4cfb23a (contracts unchanged from 1759ec4); forge Version: 1.9.0-Homebrew
+# exit 0. Build only: this profile has no tests. Lint notes (forge-lint) omitted: 38 lines.
+Compiling 122 files with Solc 0.8.26
+Solc 0.8.26 finished in 3.08s
+Compiler run successful!

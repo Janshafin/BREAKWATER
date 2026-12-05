@@ -20,15 +20,15 @@
 
 **1. What does Breakwater do?**
 It is a Uniswap v4 hook that reverts a swap when the token's admins, minters or code changed without the issuer's public notice. It also rate-limits net supply growth per window. The notice is a manifest: an ENS text record in MANAGED mode, a pinned set in SNAPSHOT mode.
-*TESTED (LOCAL) and DEMONSTRATED (SEPOLIA): `README.md` claims table; `docs/coverage-matrix.md`.*
+*TESTED (LOCAL): `test_M3_S2_dotForgedAdminRevertsControlDriftF1`, `test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded`. DEMONSTRATED (SEPOLIA): reverted swaps `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8` (DOT) and `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` (GALA), in `docs/evidence/m4-sepolia/phase4-summary.md`.*
 
 **2. Is this the real DOT or GALA token? Is anything simulated?** (from the demo script)
 Neither token is real: `ReplayDOT` and `ReplayGALA` are our own test tokens, paired with a test stablecoin that has no value. The Sepolia transactions, pools and v4 PoolManager are real. Revert reasons were decoded by replaying each call one block earlier, because a mined revert carries no reason.
-*DEMONSTRATED (SEPOLIA): `docs/replays.md`; `docs/evidence/m4-sepolia/phase4-summary.md`.*
+*MEASURED (SEPOLIA): the test tokens and transactions in `docs/replays.md`, for example hookless DOT tx `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7`. The revert reasons come from an `eth_call` one block earlier (`docs/evidence/m4-sepolia/phase4-summary.md`).*
 
 **3. Which real incidents does this address?**
 We replay two patterns: an admin grant through a forged message (DOT / Hyperbridge), and a bulk mint by a minter that already held the role (GALA). Replaced code on a non-proxy token (the Ankr code half) is tested locally. Other patterns need fields cut from the MVP.
-*DEMONSTRATED (SEPOLIA) for DOT and GALA; TESTED (LOCAL) for code replacement; PROPOSED for the cut fields: `docs/coverage-matrix.md`.*
+*DEMONSTRATED (SEPOLIA) for DOT and GALA (txs `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8`, `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976`); TESTED (LOCAL) for code replacement (`test_F4_codeChangeRevertsControlDriftWithFieldHashes`); PROPOSED for the cut fields: `docs/coverage-matrix.md`.*
 
 ## Uniswap
 
@@ -92,7 +92,7 @@ Yes, in three documented ways:
 
 **16. Has the hook had an external security review?** (from the demo script)
 No external review is claimed anywhere in the repo. It has had internal reviews, with registered findings.
-*`docs/m2-review-findings.md`; `docs/evidence/reviewer-s/REPORT.md`.*
+*MEASURED (repo contents): no audit is claimed in `README.md`; the internal reviews are `docs/m2-review-findings.md` and `docs/evidence/reviewer-s/REPORT.md`.*
 
 **17. What about upgradeable proxies such as Ankr's?**
 The MVP accepts only non-proxy (U0) tokens. Proxies are refused at deploy, because a ProxyAdmin owner can make every U2 read return the pinned values. So Ankr's proxy-upgrade shape is not covered. Replaced code on a U0 token is covered.

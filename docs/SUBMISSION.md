@@ -7,7 +7,6 @@
 
 ## Texts
 
-
 ### Tagline (2 sentences)
 
 **Count:** 288 characters, 52 words.
@@ -22,15 +21,15 @@
 
 ### Long description
 
-**Limit:** 250 words or fewer. **Count:** 1441 characters, 233 words.
+**Limit:** 250 words or fewer. **Count:** 1504 characters, 246 words.
 
-> A token's issuer can change who controls it (a new admin, a new minter, replaced code) and a Uniswap pool keeps trading. Breakwater is a v4 hook that makes the swap revert when the token's control plane has drifted from what the issuer announced. Before each swap it recomputes a fingerprint of the admin set, minter set and codehash and compares it with the active one; it also rate-limits net supply growth per window. Changes go through public notice: the issuer publishes a 204-character manifest in the ENS text record breakwater.manifest, anyone calls poke(), and a matching change is promoted only after the notice period. Unannounced drift quarantines the pool; without re-confirmation it becomes exit-only. Liquidity removal never calls the hook. On Sepolia we replayed two attack patterns with our own test tokens on twin pools. Without the hook, the pools lost 96.21% and 9.06% of their test-stablecoin side; with it, the same attacks reverted with ControlDrift and VelocityExceeded. We also deployed a hook in MANAGED mode on Sepolia that read its manifest from breakwater-demo.eth at deploy. A deterministic keeper that calls poke and reopen is in the repo and unit-tested, not yet run live; an LP-exit agent is in progress. Limits we state: a mint up to the cap is bounded, not blocked (at most velocityCap per window, repeatable); only non-proxy tokens are accepted; multisig, LayerZero, custody and price-band checks are cut.
+> A token's issuer can change who controls it (a new admin, a new minter, replaced code) and a Uniswap pool keeps trading. Breakwater is a v4 hook that makes the swap revert when the token's control plane has drifted from what the issuer announced. Before each swap it recomputes a fingerprint of the admin set, minter set and codehash and compares it with the active one; it also rate-limits net supply growth per window. Changes go through public notice: the issuer publishes a 204-character manifest in the ENS text record breakwater.manifest, anyone calls poke(), and a matching change is promoted only after the notice period. Unannounced drift quarantines the pool; without re-confirmation it becomes exit-only. Liquidity removal never calls the hook. On Sepolia we replayed two attack patterns with our own test tokens on twin pools. Without the hook, the pools lost 96.21% and 9.06% of their test-stablecoin side; with it, the same attacks reverted with ControlDrift and VelocityExceeded. We also deployed a hook in MANAGED mode on Sepolia that read its manifest from breakwater-demo.eth at deploy. Agent work is in progress on the d1/agents branch; on main, a deterministic keeper that calls poke and reopen passes 211 unit tests but has not run live, and the LP-exit agent is not on main yet. Limits we state: a mint up to the cap is bounded, not blocked (at most velocityCap per window, repeatable); only non-proxy tokens are accepted; multisig, LayerZero, custody and price-band checks are cut.
 
 ### How it's made
 
-**Limit:** 250 words or fewer. **Count:** 1416 characters, 223 words.
+**Limit:** 250 words or fewer. **Count:** 1477 characters, 234 words.
 
-> The hook is Solidity 0.8.26 on OpenZeppelin's uniswap-hooks BaseHook and pinned v4-core, built with Foundry. It uses three permissions (beforeInitialize, beforeAddLiquidity, beforeSwap) and a static 0.30% fee; there is no remove permission, so LP exit never touches it. Four libraries do the work: BoundedCall caps every token getter at 30,000 gas, ManifestReader walks the ENSv2 registries and parses the manifest at fixed offsets with 120,000 gas per call, LeakyBucket holds the supply-velocity rule, and UpgradePath pins the codehash. The notable hack: ENS is read only in poke, reopen and the constructor, never in the swap path, so an ENS outage freezes promotions but never blocks a matching swap. The encoding is specified in docs/interfaces.md with 15 golden vectors generated in TypeScript/viem and re-derived independently in Solidity and with cast. We wrote the tests first: 53, 121, 56 and 16 tests pass across four Foundry profiles. Worst asserted swap overhead is 86,566 gas. Hooks deploy by CREATE2 with a mined salt so the address encodes the permission bits. A read-only script re-checks 200 Sepolia facts. TypeScript packages: the fingerprint mirror and the bw issuer CLI. A deterministic keeper with no LLM calls poke and reopen; it passes 211 unit tests and has not run live. We used Claude Code throughout; every session is logged in docs/AI-USAGE-LOG.md, and no AI runs in the enforcement path.
+> The hook is Solidity 0.8.26 on OpenZeppelin's uniswap-hooks BaseHook and pinned v4-core, built with Foundry. It uses three permissions (beforeInitialize, beforeAddLiquidity, beforeSwap) and a static 0.30% fee; there is no remove permission, so LP exit never touches it. Four libraries do the work: BoundedCall caps every token getter at 30,000 gas, ManifestReader walks the ENSv2 registries and parses the manifest at fixed offsets with 120,000 gas per call, LeakyBucket holds the supply-velocity rule, and UpgradePath pins the codehash. The notable hack: ENS is read only in poke, reopen and the constructor, never in the swap path, so an ENS outage freezes promotions but never blocks a matching swap. The encoding is specified in docs/interfaces.md with 15 golden vectors generated in TypeScript/viem and re-derived independently in Solidity and with cast. We wrote the tests first: 53, 121, 56 and 16 tests pass across four Foundry profiles. Worst asserted swap overhead is 86,566 gas. Hooks deploy by CREATE2 with a mined salt so the address encodes the permission bits. A read-only script re-checks 200 Sepolia facts. TypeScript packages: the fingerprint mirror and the bw issuer CLI. Agent work is in progress on the d1/agents branch; on main, a deterministic keeper with no LLM that calls poke and reopen passes 211 unit tests and has not run live. We used Claude Code throughout; every session is logged in docs/AI-USAGE-LOG.md, and no AI runs in the enforcement path.
 
 ### Uniswap Foundation prize
 
@@ -94,6 +93,7 @@ Every number and claim in the texts above, with its label and source.
 | Bounded mint | ≤ `velocityCap` per `velocityWindow`, repeatable each window | TESTED (LOCAL); not run on Sepolia | `test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow`, `testFuzz_acceptedIncreaseIsRateBounded` |
 | Only non-proxy (U0) tokens accepted | — | TESTED (LOCAL) | `test_M3_CT02b_u2ProxyIsRefusedAtDeploy`, `test_C2_classesU1U3U4RevertUnreadableUpgradePath_class5IsInvalidSpec` |
 | Multisig, LayerZero, custody and price-band checks cut | — | PROPOSED (designed, not built) | `docs/interfaces.md` §1 (P2, P3); `docs/coverage-matrix.md` |
+| `beforeAddLiquidity` pauses adds outside ACTIVE | `AddsPaused` (PENDING, QUARANTINED), `PoolExitOnly` (EXIT_ONLY) | TESTED (LOCAL) | `test_M4_SM04_addsPausedWhilePending`, `test_M4_SM05_addsPausedWhileQuarantined`, `test_M4_SM06_exitOnlyBlocksSwapsAndAdds` |
 | Solidity 0.8.26, OpenZeppelin uniswap-hooks BaseHook v1.1.1, Foundry | — | MEASURED (config) | `contracts/foundry.toml`; `contracts/deps.lock` |
 | Three permissions, static fee 3000 (0.30%) | — | TESTED (LOCAL) | `test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags`, `test_M3_SM13_wrongFeeRevertsSpecMismatch` |
 | Getter gas cap, ENS gas cap | 30,000; 120,000 | MEASURED (constants) | `contracts/src/lib/FieldIds.sol`; `docs/interfaces.md` §1 |
@@ -103,17 +103,24 @@ Every number and claim in the texts above, with its label and source.
 | Worst asserted swap overhead | 86,566 gas | MEASURED (local) | `docs/gas-report.md` (a); `contracts/test/m3/HookGas.t.sol` |
 | CREATE2 with a mined salt | address low 14 bits 10368 | MEASURED (SEPOLIA) | `docs/evidence/m6-managed/README.md` (E1, Gate 2) |
 | Read-only Sepolia verifier | 200 checks | MEASURED (SEPOLIA) | `docs/evidence/m5-verify/verify_sepolia.py`; `docs/sepolia-verification.md` |
-| Keeper: deterministic, no LLM; 211 unit tests; not run live | — | TESTED (LOCAL), re-run 2026-12-06 | `agents/keeper/README.md`; `docs/evidence/submission-docs/keeper-unit-tests.txt` |
+| Keeper on `main`: deterministic, no LLM; 211 unit tests; not run live. Further agent work in progress on `d1/agents` | — | TESTED (LOCAL), re-run 2026-12-06; the branch work is not claimed | `agents/keeper/README.md`; `docs/evidence/submission-docs/keeper-unit-tests.txt` |
 | LP-exit agent | in progress on branch `d1/agents`, not on `main` | PROPOSED | nothing on `main`; the policy format is in `docs/interfaces.md` §7 |
 | AI use; no AI in the enforcement path | — | MEASURED (log) | `docs/AI-USAGE-LOG.md` ("Rules we followed") |
 
 ## Name and wording check
 
-Checked on 2026-12-06 over the six submission documents (`docs/SUBMISSION.md`, `docs/coverage-matrix.md`, `docs/ENSIP-draft.md`, `docs/judge-qa.md`, `docs/test-map.md`, `docs/pre-submission-checklist.md`).
+Checked on 2026-12-06 by case-insensitive grep over the six submission documents (`docs/SUBMISSION.md`, `docs/coverage-matrix.md`, `docs/ENSIP-draft.md`, `docs/judge-qa.md`, `docs/test-map.md`, `docs/pre-submission-checklist.md`).
 
-- **Project name:** "Breakwater" throughout. The texts are written as a competition submission. Nothing in them describes the work as a class, course or college project.
-- **Names in the paste-ready texts:** no personal names and no internal codenames. Internal labels (P-numbers, reviewer finding IDs, D1–D4 roles) appear only in the reference documents, where they point to repo files.
-- **Owners:** the checklist and "Open for Jan" below are internal and use the repo's roles.
+| Check | Pattern | Hits |
+|---|---|---|
+| School or class wording | `class project`, `course`, `college`, `university`, `homework`, `assignment`, `student`, `semester`, `professor`, `lecture` | 0 outside this section |
+| Personal names other than the internal owner references | teammate and account names | 0 |
+| Internal planning codenames | plan file names, worktree names | 0 |
+| Project name | "Breakwater" | used throughout; no other project name |
+
+- **Personal names.** "Jan" appears only in the internal "Open for Jan" list below and in one checklist reference to it.
+- **Internal labels.** P-numbers, reviewer finding IDs and D1–D4 roles appear only in the reference documents, where they point to repo files. The paste-ready texts contain none.
+- **Framing.** The texts are written as a competition submission.
 
 ## Name search (web)
 
@@ -135,7 +142,7 @@ This does not show that the name is free. A manual check is still open (see belo
 ## Open for Jan
 
 1. **The README "Not done" list is out of date on ENS.** It says there was no real ENS read or write. `docs/evidence/m6-managed/README.md` records real `setText` writes and a MANAGED hook on Sepolia whose constructor read the manifest. The texts state that setup as MEASURED (SEPOLIA). Update the README after the live run; it was not changed here.
-2. **The README says "Keeper: not built",** but `agents/keeper/` has been on `main` since PR #24, and its 211 unit tests pass (re-run 2026-12-06). The texts describe it only as on `main`: unit-tested, not run live.
+2. **The README says "Keeper: not built",** but `agents/keeper/` has been on `main` since PR #24, and its 211 unit tests pass (re-run 2026-12-06). The texts say that agent work is in progress on `d1/agents`, and they claim only what is on `main`: the keeper is unit-tested and has not run live.
 3. **Agent work beyond `main`** (keeper live use, the LP-exit agent) is in progress on `d1/agents`. That branch has no commits beyond `main` yet, so nothing from it is claimed.
 4. **`docs/demo-script.md` is out of date** in the same places: its ENS answer and the "What is not done" segment. `docs/judge-qa.md` uses the newer facts.
 5. **Incident names dropped.** The research notes (outside this repo) name more incidents and sources. They cannot be backed by repo evidence, so they were removed. Only the DOT/Hyperbridge, Gala and Ankr patterns remain, as the repo describes them. To use the others, add a sourced research file to the repo first.
