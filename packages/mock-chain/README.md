@@ -36,11 +36,19 @@ These are fixtures and demo scenarios for the UI to use before any contract exis
 
 **Fixtures 8–12** follow the hook as written: `ControlDrift` and `Quarantined` carry the field hashes of the lowest differing field (A-H1); `VelocityExceeded(minted, cap)` carries the full level (A-H2); for F7, `Quarantined(caller, 7, bytes32(cap), bytes32(minted))` carries numbers, not hashes; after an F7 quarantine, a poke records a manifest equal to the active one as the re-confirmation `reopen()` needs (P23 (4)). `quarantined-f7` is tagged "THEORETICAL — P23 OPEN".
 
+**Fixtures 13–15** also follow the hook as written:
+- `field-unreadable`: more than 10 admins + minters in total make F2 unreadable, so swaps revert `FieldUnreadable(2)` (A-H13, P13).
+- `reopened` extends `quarantined-f7`. `reopen()` passes its checks in the A-H6 order and emits `Reopened(caller, pendingSwapHash, now, oldCheckpoint, newSupply)` (A-H15). The F7 checkpoint resets to the live supply with an empty bucket, the pending slot is cleared and `reopenedAt` is set. `quarantinedAt` is not reset.
+- `exit-only` extends `quarantined-f1`. The first poke at `quarantinedAt + Q` emits `ExitOnly(caller)`, and EXIT_ONLY is absorbing (SM01, R3).
+
 **ASSUMED (not specified anywhere):**
 - The token has 18 decimals, so `velocityCap` = 1,000,000 tokens = 10^24 base units.
 - The F7 bucket is empty before the mint in fixtures 10–12, so `minted` equals the mint.
 - The F7 row of the field table never shows drift (it is a rule, not a hash); the board and the swap error show the F7 state.
 - The LP agent holds on F7 (rule `null`, the "flag for team" decision) and exits on F1 drift (rule `newAdmin`).
+- `field-unreadable`: the unreadable field is shown with `liveHash: null` and `drift: true`; the label is the MOCK banner (no approved scenario label covers it); the LP agent exits with rule `unverifiableDiff` (the PROPOSED mapping).
+- `reopened`: `totalSupply` before the GALA mint is 50,000,000 tokens (`Reopened.oldSupply`); the keeper calls `reopen()` (anyone may); it keeps the P23 tag as part of the F7 tail.
+- `exit-only`: the board keeps `quarantineField` (1) in EXIT_ONLY; the issuer never acknowledges the change.
 
 ## ABI
 
