@@ -610,6 +610,41 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 - **Found while testing:** the secrets gate bans the literal private-key flag anywhere in the repo, test files included. The first version of `cli.test.ts` used it as an unknown-option example, and the gate failed. The test now uses `--key` and `--signer-key=` instead; the gate was not weakened. The same applies to step 6: its sentinel test must not use that flag literal, nor a seed-phrase object key named after it (gate line 30).
 - **Not covered yet:** steps 3–7 (fingerprint against the vectors, publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
 
+### 2026-12-05 — Task C, steps 3–4: `bw fingerprint` (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build steps 3–4 of the Task C plan: step 3 the MVP vectors, step 4 all 15 vectors, the non-MVP warning and diagnostics. `bw publish` is still a stub.
+- **What the AI generated:**
+  - `test/fingerprint.test.ts`, written first. The 3 MVP-deployable vectors failed against the stub (3 failed, 39 passed) before `fingerprint` was implemented. Tests for all 15 vectors, the non-MVP warning, C-F4, the self-check, a schema-invalid record and invalid input followed;
+  - `test/diagnostics.test.ts`;
+  - `src/input.ts`: reads `--from-fields` and checks the shape `{spec, raw, hook?, poolId?, policyHints?}`. Errors never contain the file path or a value from the file; a read error shows only the errno code;
+  - `src/fingerprint.ts`: `computeFingerprint` and `renderFingerprint`, using only `@breakwater/fingerprint`:
+    - `computeExpected` gives the hashes and the 204-character manifest;
+    - `buildFieldsRecord` + `canonicalFieldsJson` give the `fields` record, self-checked with `verifyFields(fields, manifest)`;
+    - `validateSpec`, `isMvpDeployable` and `checkCF4` give the warnings;
+  - `src/diagnostics.ts`: value-free messages. `describeError` rebuilds the encoder's messages, which quote the bad value, from fixed text, and cuts off any path segment that is not a known key name. `mvpReasons`, `cf4Reasons`, `safePointer` (schema errors) and `verifyReason` (self-check mismatches) also never echo a value;
+  - `src/io.ts`: `EXIT` and `Io`, moved out of `main.ts`, which still re-exports them.
+- **Behaviour:**
+  - exit 1 only when encoding throws (malformed input);
+  - a spec that is not MVP-deployable or fails a validity rule, and a C-F4 mismatch, are stderr warnings with exit 0 (confirmed by D3; they match the plan). `boundaries-max-widths` fails V14 and is still fingerprinted;
+  - a schema-invalid `fields` record is left out of stdout and becomes a stderr warning (per the plan).
+- **Decisions by the AI, approved by D3:**
+  - **output format:** stdout is one line of canonical JSON, `{F0..F6, T1..T3, fields, manifest, specHash, swapHash, tripHash}`, not the plan's `key: value` lines. F0…T3 are labelled from `FIELD_KEYS`/`FIELDS`, and `fields` holds the record's canonical JSON text as a string;
+  - **self-check failure:** a failed `verifyFields` is a value-free stderr warning with exit 0; the plan does not say what happens then. Of the 15 vectors, only `boundaries-max-widths` (V14) fails it;
+  - **extra files:** `io.ts` and `diagnostics.ts` are not in the plan's file list, and `input.ts` checks more than the plan's key allow-list (`hook`, `poolId` and the shape of `policyHints`).
+- **Found while testing:** `mvp-ankr-unsorted-inputs` has the same hashes as `mvp-ankr-u2-minters`, but its `fields` text differs, because raw arrays are published in the order given. The twin test compares everything except `fields`.
+- **Dependencies:** none added; no `npm install` was run.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 3 files, **138 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 138 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - mutation checks, each restored and confirmed byte-identical:
+    - `describeError` passing the encoder's message through unchanged: 11 tests failed (run on the step-4 suite of 122 tests);
+    - the self-check disabled: 2 failed;
+    - `fields` never printed: 32 failed.
+- **Not covered yet:** steps 5–7 (publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
 ## Pre-kickoff planning
 
 | Date | Tool | What it produced | Human review / verification |
