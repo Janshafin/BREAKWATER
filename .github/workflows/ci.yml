@@ -39,6 +39,36 @@ jobs:
         continue-on-error: true
         run: cd contracts && FOUNDRY_PROFILE=pending forge test
 
+  contracts-script:
+    name: contracts (script profile builds the deploy scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=script forge build
+
+  contracts-m3:
+    name: contracts (m3 profile, hook suites and the gas gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=m3 forge test
+
+  contracts-integration:
+    name: contracts (integration profile, ReplayDOT and ReplayGALA twin pools)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=integration forge test
+
   fingerprint-ts:
     runs-on: ubuntu-latest
     steps:
