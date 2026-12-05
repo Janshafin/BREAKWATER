@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import { runFingerprint } from "./fingerprint.ts";
 import { EXIT, type Io } from "./io.ts";
+import { runPublish } from "./publish.ts";
 
 export { EXIT, type Io };
 
@@ -95,9 +96,7 @@ export async function main(argv: readonly string[], io: Io): Promise<number> {
     case "fingerprint":
       return runFingerprint(c.fromFields, io);
     case "publish":
-      // Build step 5 replaces this.
-      io.err(`bw ${c.kind}: not implemented yet`);
-      return EXIT.FAIL;
+      return runPublish(c.name, c.fromFields, c.dryRun, io);
   }
 }
 

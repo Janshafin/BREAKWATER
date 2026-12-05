@@ -23,17 +23,21 @@ import {
   FIELD_KEYS,
   FIELDS,
   isMvpDeployable,
+  parseSpec,
   validateFieldsSchema,
   verifyFields,
   type Expected,
   type FieldsRecordInput,
   type Hex,
+  type ParsedSpec,
 } from "@breakwater/fingerprint";
 import { cf4Reasons, describeError, mvpReasons, safePointer, verifyReason } from "./diagnostics.ts";
 import { readFieldsInput } from "./input.ts";
 import { EXIT, type Io } from "./io.ts";
 
 export interface Fingerprint {
+  /** The validated spec (integers as bigint), for publish's mode and ensNode checks. */
+  spec: ParsedSpec;
   expected: Expected;
   /** The canonical breakwater.fields JSON; null when the record is schema-invalid. */
   fields: string | null;
@@ -63,6 +67,7 @@ export function computeFingerprint(input: FieldsRecordInput): Fingerprint {
   const fields = schemaErrors.length === 0 ? canonicalFieldsJson(record) : null;
   const selfCheck = fields === null ? [] : [...new Set(verifyFields(fields, expected.manifest).mismatches.map(verifyReason))];
   return {
+    spec: parseSpec(input.spec),
     expected,
     fields,
     schemaErrors,

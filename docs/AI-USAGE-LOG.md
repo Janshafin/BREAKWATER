@@ -645,6 +645,51 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
     - `fields` never printed: 32 failed.
 - **Not covered yet:** steps 5–7 (publish dry-run, the sentinel/no-secrets test, `bin/bw.mjs`, README). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
 
+### 2026-12-05 — Task C, step 5: `bw publish --dry-run` (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents. Branch `d3/bw-cli`. No git commands were run.
+- **Scope:** build step 5 of the Task C plan only. Steps 6–7 are not done.
+- **What the AI generated:**
+  - `test/publish.test.ts`, written first; it failed against the stub (24 failed, 138 passed) before `publish.ts` was written;
+  - `src/publish.ts`:
+    - `nameReasons`, `planPublish(name, fp)`, `renderPlan` and `runPublish`;
+    - it reuses `computeFingerprint`, `describeError` (from `diagnostics.ts`), `readFieldsInput`, `MANIFEST_KEY` from fingerprint, and `namehash`/`normalize` from `viem/ens`;
+    - `FIELDS_KEY = "breakwater.fields"` is defined locally;
+  - `src/fingerprint.ts`: `Fingerprint` gains `spec` (the parsed spec), so that `planPublish(name, fp)` can check `mode` and `ensNode`;
+  - `src/main.ts`: `publish` now goes to `runPublish`.
+- **Behaviour (per the plan):**
+  - without `--dry-run`: exit 1 with `bw publish: live publish not enabled in this build (use --dry-run)`. The file is not read and the name is not checked;
+  - a dry run that passes prints:
+    - `DRY RUN: nothing sent`, then `name:`, `node:` and `target: resolver of <name> (looked up at live publish)`;
+    - then exactly 2 calls: `setText(node, "breakwater.fields", …)` first and `setText(node, "breakwater.manifest", …)` second. The values are identical to `bw fingerprint`'s `fields` and `manifest`;
+    - no calldata (D3 decision, plan flag 1);
+  - refusals (exit 1, one line per reason on stderr):
+    - the name is not normalized (`normalize(name) !== name`, or `normalize` throws), or does not have exactly 3 labels ending in `.eth`;
+    - SNAPSHOT mode;
+    - each reason the spec is not MVP-deployable;
+    - C-F4;
+    - a failed `verifyFields` self-check;
+    - `namehash(name) !== spec.ensNode`.
+  - No refusal ever contains the name, the file path or a value from the file.
+- **Decisions by the AI, approved by D3:**
+  - all refusal reasons are listed, in a fixed order, not only the first;
+  - a schema-invalid `fields` record is also refused; it is not in the plan's list, but there would be no record text to publish;
+  - the namehash check runs only when the name passed the name rule and the spec is not SNAPSHOT;
+  - the name is printed only in a plan that passed, after the name rule and the namehash match;
+  - call values are printed as JSON string literals, so each call stays on one line.
+- **Found while testing:** my first expected-reasons list for `boundaries-max-widths` was incomplete. That vector also fails 5 other MVP conditions (`maxDropTicks`, `bandWindow`, `baseFeePips`, `reopenFeeStartPips`, `reopenDecaySecs`). The test was corrected; the code was not changed.
+- **Dependencies:** none added; no `npm install` was run. `viem/ens` comes from the already-pinned `viem` 2.58.4.
+- **Verification (2026-12-05):**
+  - `npm run typecheck -w @breakwater/bw-cli`: exit 0;
+  - `npm test -w @breakwater/bw-cli`: 4 files, **162 passed**;
+  - root `npm test`: fingerprint 463 passed, mock-chain 172 passed, bw-cli 162 passed, exit 0;
+  - `bash scripts/check-secrets.sh`: clean;
+  - mutation checks on `publish.ts`, each restored and confirmed byte-identical:
+    - the manifest call placed before the fields call: 1 test failed;
+    - the namehash check removed: 2 failed;
+    - the file read before the live refusal: 2 failed.
+- **Not covered yet:** steps 6–7 (the sentinel/no-secrets test, `bin/bw.mjs`, README, the manual smoke run). `bin/bw.mjs` is declared in `package.json` but does not exist yet.
+
 ## Pre-kickoff planning
 
 | Date | Tool | What it produced | Human review / verification |
