@@ -271,7 +271,9 @@ describe.skipIf(!ENABLED)("anvil e2e: unannounced drift → keeper poke → QUAR
     expect(liveLog.lines.filter((l) => l.txHash !== null)).toHaveLength(1);
 
     // The dry-run keeper saw the same drift, said what it would send, and signed nothing.
-    expect(dryLog.lines.some((l) => l.action === "poke" && l.txHash === null && l.reason.startsWith("would send poke(): unannounced drift"))).toBe(true);
+    // The dry-run line carries the exact calldata a live run would sign: "would send poke() to <hook> calldata 0x…: <decide reason>".
+    const wouldSend = new RegExp(`^would send poke\\(\\) to ${hook} calldata 0x[0-9a-f]+: unannounced drift live `, "i");
+    expect(dryLog.lines.some((l) => l.action === "poke" && l.txHash === null && wouldSend.test(l.reason))).toBe(true);
     expect(dryLog.lines.every((l) => l.txHash === null)).toBe(true);
     expect(await nonceOf(KEEPER_DRY)).toBe(nonceDry0);
     for (const l of [...liveLog.lines, ...dryLog.lines]) console.log(`[e2e] ${JSON.stringify(l)}`);
@@ -289,7 +291,7 @@ describe.skipIf(!ENABLED)("anvil e2e: unannounced drift → keeper poke → QUAR
     for (let i = 0; i < 3; i++) await step();
     const after = liveLog.lines.slice(mark).filter((l) => l.txHash === null);
     expect(after.length).toBeGreaterThanOrEqual(2);
-    for (const l of after.slice(-2)) expect([l.action, l.reason, l.state]).toEqual(["none", "exit-only (absorbing)", "EXIT_ONLY"]);
+    for (const l of after.slice(-2)) expect([l.action, l.reason, l.state]).toEqual(["none", "exit-only (absorbing): poke is a no-op (L239)", "EXIT_ONLY"]);
     expect(await nonceOf(KEEPER_LIVE)).toBe(nonceLive0 + 2);
   }, 120_000);
 });
