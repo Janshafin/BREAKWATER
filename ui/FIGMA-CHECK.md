@@ -1,3 +1,5 @@
+> **Superseded.** This checklist describes the first build. The Figma mock content it mentions (Issuer wallet wizard, Coverage incident table, Docs MCP template, replay picker) has since been removed; see `DATA-AUDIT.md`.
+
 # Figma frame to screen checklist
 
 Figma: Breakwater Product UI (file key `brM6hPE0EKAHqQGY3ASu9v`). All Figma values are mock data; none were copied. Status words:

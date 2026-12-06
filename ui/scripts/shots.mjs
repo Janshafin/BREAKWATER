@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 const port = 4173;
-const srv = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort"], { stdio: "ignore" });
+const srv = spawn("npx", ["vite", "preview", "--port", String(port), "--strictPort", "--bypass-lock"], { stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await chromium.launch();
 const url = (name, q = "") => `http://localhost:${port}/${q}#/${name === "home" ? "" : name}`;
@@ -13,12 +13,6 @@ for (const [name, w, h, suffix = "", q = ""] of shots) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.goto(url(name, q)); await ready(page); await page.waitForTimeout(400);
   await page.screenshot({ path: `screenshots/${name}${suffix}.png`, fullPage: true }); await page.close();
-}
-{ // Issuer step 2 (fingerprint preview) and 6 (announce a change)
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(url("issuer")); await ready(page);
-  await page.click('[data-step="2"].step'); await page.screenshot({ path: "screenshots/issuer-step2.png", fullPage: true });
-  await page.click('[data-step="6"].step'); await page.screenshot({ path: "screenshots/issuer-step6.png", fullPage: true }); await page.close();
 }
 { // Loading state: hold every RPC request for 4 s
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -33,13 +27,19 @@ for (const [name, w, h, suffix = "", q = ""] of shots) {
   await page.goto(url("board")); await ready(page); await page.waitForTimeout(400);
   await page.screenshot({ path: "screenshots/board-error.png", fullPage: true }); await page.close();
 }
-{ // Keyboard tab order on the landing page and the Board
-  for (const name of ["home", "board"]) {
+{ // Keyboard tab order on the landing page, Board, Pool detail and Replays (until focus leaves the page), plus focus after Refresh
+  const desc = () => { const e = document.activeElement; if (!e || e === document.body) return "<body>"; return (e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.getAttribute("href") || "")).replace(/\s+/g, " ").slice(0, 40); };
+  for (const name of ["home", "board", "pool", "replays"]) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(url(name)); await ready(page);
     const order = [];
-    for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => { const e = document.activeElement; return (e.tagName + " " + (e.getAttribute("aria-label") || e.textContent || e.getAttribute("href") || "")).replace(/\s+/g, " ").slice(0, 40); })); }
-    console.log(name, "tab order:\n  " + order.join("\n  ")); await page.close();
+    for (let i = 0; i < 80; i++) { await page.keyboard.press("Tab"); const d = await page.evaluate(desc); order.push(d); if (d === "<body>") break; }
+    console.log(name, `tab order (${order.length - 1} stops):\n  ` + order.map((o, i) => `${i + 1}. ${o}`).join("\n  "));
+    if (await page.evaluate(() => !!document.querySelector("[data-refresh]"))) {
+      await page.focus("[data-refresh]"); await page.keyboard.press("Enter"); await ready(page); await page.waitForTimeout(300);
+      console.log(`  after Refresh: focus stays on "${await page.evaluate(desc)}"`);
+    }
+    await page.close();
   }
 }
 await browser.close(); srv.kill();
