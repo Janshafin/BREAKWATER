@@ -1,6 +1,6 @@
 # Demo script and judge Q&A (about 4 minutes)
 
-**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = we re-read it from Sepolia on 2026-12-05 (`docs/sepolia-verification.md`, 200 of 200 checks). `[local]` = a named test that we re-ran on 2026-12-05 and that passed (default 53, pending 121, m3 56, integration 16). `[doc]` = stated in the repo and **not** re-checked; we say so when we use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
+**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = we re-read it from Sepolia on 2026-12-05 (`docs/sepolia-verification.md`, 200 of 200 checks). `[local]` = a named test that we re-ran on 2026-12-05 and that passed (default 53, pending 121, m3 56, integration 16). `[fork]` = TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600), every transaction went to the fork only, and nothing was sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`). `[doc]` = stated in the repo and **not** re-checked; we say so when we use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
 
 Before you start: open the four Etherscan pages in tabs (we checked their hashes against Sepolia, not the pages themselves), and have a terminal ready. If you show a terminal, never `echo` or print `SEPOLIA_RPC_URL`; the commands below only name the variable.
 
@@ -37,7 +37,7 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **3:00 to 3:30. The hook today.** *Say:* "We also read both hooks on December 5, read-only. They are still ACTIVE, because no one called `poke`. For DOT the hook's live fingerprint no longer equals the stored one, which is the condition a swap reverts on. For GALA it is equal, because no role changed; the velocity check is what stopped it." [chain, MEASURED, no transaction]
 
-**3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "The attacks you saw ran in SNAPSHOT mode, with our own tokens and one burner key. We also set up a MANAGED hook on Sepolia: we registered breakwater-demo.eth, wrote the manifest to it, and the hook read that manifest when it was deployed. We have not yet run the live MANAGED demo of an announced and an unannounced change, and no `poke` or `reopen` has run on Sepolia. Our keeper is built and unit-tested but has never run on a real chain; the LP-exit agent is still in progress. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
+**3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "The attacks you saw ran in SNAPSHOT mode, with our own tokens and one burner key. We also set up a MANAGED hook on Sepolia: we registered breakwater-demo.eth, wrote the manifest to it, and the hook read that manifest when it was deployed. We have not yet run the live MANAGED demo of an announced and an unannounced change, and no `poke` or `reopen` has run on Sepolia. Our keeper and LP exit agent are on main and unit-tested, and they ran the whole MANAGED story on a local fork of Sepolia, but neither has sent a Sepolia transaction. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
 
 ## Judge Q&A
 
@@ -66,6 +66,8 @@ What does not exist yet: the live demo steps H (an announced change promoted aft
 
 **Does it block liquidity removal?** The hook does not use a remove permission and never blocks removal; tested locally (A1, A2, A2b, A3, and the replays' LP-exit tests). Withdrawal is still subject to the token's own transfer rules. **Not shown on Sepolia.** [local]
 
+**Who calls `poke`, and is there an LP agent?** Anyone can call `poke`; the hook has no owner. Two deterministic agents (no LLM) are on `main`: the keeper (`packages/keeper/`, 270 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests). On a local Sepolia fork the keeper poked a new manifest, promoted it after T, quarantined an unannounced change, and the LP agent then withdrew its position. Neither has sent a Sepolia transaction. [local] `docs/evidence/agents-merged/`; [fork]
+
 **Who controls the hook? One key played every role.** Yes: one burner key was deployer, issuer and attacker on Sepolia, a deviation from the plan that wanted separate holders. [doc]; the single sender on all four attacks is [chain].
 
 **Why did the run have two sets of contracts?** A repeated command deployed the contracts twice; the first set is orphaned and unused (all six addresses have code on chain). The first signer also carried an EIP-7702 delegation and Sepolia refused its in-flight transactions, so the run moved to a fresh account. Both are recorded in `docs/evidence/m4-sepolia/phase2-summary.md`. [chain] code at the orphaned addresses and the delegation designator; [doc] for the sequence.
@@ -74,8 +76,8 @@ What does not exist yet: the live demo steps H (an announced change promoted aft
 
 **What would you do next?** The items in the README "Next steps":
 - the MANAGED live demo on Sepolia (steps H and I); its setup is done and MEASURED (SEPOLIA);
-- a keeper run on a real chain; the keeper is built and TESTED (LOCAL), with 211 unit tests;
-- the LP-exit agent, in progress on `d1/agents`;
+- a keeper run on Sepolia; the keeper (`packages/keeper/`) is on `main`, TESTED (LOCAL) with 270 unit tests, and TESTED (FORK);
+- an LP exit agent run on Sepolia; the agent (`packages/lp-exit-agent/`) is on `main`, TESTED (LOCAL) with 53 unit tests, and TESTED (FORK);
 - re-reading the hook state after the Sepolia attacks;
 - a gas regression check in CI. [doc]
 
@@ -85,7 +87,8 @@ What does not exist yet: the live demo steps H (an announced change promoted aft
 
 - "ENS integration works" or "MANAGED mode runs" as if the live demo had run. What exists on Sepolia is the MANAGED setup (MEASURED (SEPOLIA)): the hook read its manifest once, at deploy. No `poke`, promotion or MANAGED revert has run there.
 - "DEMONSTRATED (SEPOLIA)" for anything MANAGED, until a step H or I tx hash exists.
-- "The keeper protects the pools": it is built and unit-tested, never run on a real chain.
+- "The keeper protects the pools" or "the LP agent exited on Sepolia": both are unit-tested and ran on a local Sepolia fork only, never on Sepolia.
+- That the fork run's transactions are Sepolia transactions, or that they fill the step H or I slot. They exist only on the local fork.
 - "Audited", "production ready", "protects real tokens": none is claimed in the repo.
 - "Blocks all mints": the F7 limit is bounded, not blocked.
 - That the revert reason was read from the mined transaction.

@@ -6,11 +6,12 @@
 
 **Sources.**
 - Answers marked "(from the demo script)" come from `docs/demo-script.md` (Judge Q&A), shortened.
-- The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md` and `agents/keeper/`.
+- The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md`, `packages/keeper/`, `packages/lp-exit-agent/` and `docs/evidence/agents-fork/fork-story-transcript.txt`.
 
 **Labels.**
-- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`).
-- DEMONSTRATED (SEPOLIA): a tx hash backs it.
+- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`; agent unit tests in `docs/evidence/agents-merged/`).
+- TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600); every transaction went to the fork only; not in CI (`docs/evidence/agents-fork/fork-story-transcript.txt`).
+- DEMONSTRATED (SEPOLIA): a Sepolia tx hash backs it.
 - MEASURED: a recorded read or receipt.
 - PROPOSED: designed, not built.
 
@@ -70,15 +71,15 @@ It can start, replace or cancel a public countdown. While a value is pending, li
 
 **12. Who calls `poke` and `reopen`?**
 Anyone can: the hook has no owner. On `main` there is a deterministic TypeScript keeper with no LLM. On each block it reads the hook, decides with one pure function, simulates the call, then sends it or only logs it. Dry-run is the default.
-*TESTED (LOCAL): `agents/keeper/README.md`; 211 unit tests (`docs/evidence/submission-docs/keeper-unit-tests.txt`).*
+*TESTED (LOCAL): `packages/keeper/README.md`; 270 unit tests (`docs/evidence/agents-merged/keeper-unit-tests.txt`).*
 
 **13. Has the keeper run on a real chain?**
-Not yet. Its 211 unit tests pass. Its anvil end-to-end test has never run, and it has never sent a Sepolia transaction. Its README warns that a first live `poke` there quarantines both SNAPSHOT pools, so running it live is a deliberate team decision.
-*TESTED (LOCAL): `docs/evidence/submission-docs/keeper-unit-tests.txt`; `agents/keeper/README.md` ("Sepolia warning").*
+Only on a local Sepolia fork. There it poked a new manifest, promoted it after T, and quarantined an unannounced change. It has never sent a Sepolia transaction: a first live `poke` there quarantines both SNAPSHOT pools, so running it live is a team decision.
+*TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt`; `packages/keeper/README.md` ("Sepolia warning").*
 
 **14. Is there an LP agent?**
-An LP-exit agent is in progress on the branch `d1/agents`. It is not on `main`, so we claim nothing about its behaviour. The repo defines its local policy format: triggers, slippage and sell limits, dry-run. The design has agents read the notice from the hook, never directly from ENS.
-*PROPOSED: `docs/interfaces.md` §7 and §11 ("Notice source").*
+Yes, on `main`: a deterministic LP exit agent with no LLM. When the hook is QUARANTINED or EXIT_ONLY it removes its own position through the v4 PositionManager. Dry-run is the default. On the Sepolia fork it withdrew its whole position after the quarantine; never on Sepolia.
+*TESTED (LOCAL): 53 unit tests (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt` (step 6); `packages/lp-exit-agent/README.md`.*
 
 ## Security and limits
 
@@ -109,5 +110,5 @@ Yes. One key was deployer, issuer and attacker on the SNAPSHOT run, and deployer
 *MEASURED (SEPOLIA): `docs/replays.md` "Sepolia runs"; `docs/evidence/m6-managed/README.md` (header).*
 
 **20. How did you use AI?**
-Claude Code drafted code, tests and docs, and ran local builds and read-only checks. People reviewed the output and signed every transaction; the AI never held a key. No AI runs in the hook or the keeper. Each session is logged with what was generated, run and verified.
+Claude Code drafted code, tests and docs, and ran local builds and read-only checks. People reviewed the output and signed every transaction; the AI never held a key. No AI runs in the hook or the agents. Each session is logged with what was generated, run and verified.
 *MEASURED (log): `docs/AI-USAGE-LOG.md`.*

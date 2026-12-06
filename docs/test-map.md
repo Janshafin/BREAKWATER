@@ -51,7 +51,9 @@ Each mapping was checked against the test body, or against the "Checks" column o
 | | | `contracts/test/integration/ReplayDOTCapDepth.t.sol` | 1 |
 | | | **integration total** (`docs/evidence/submission-docs/forge-integration.txt`) | **16** |
 | script | `FOUNDRY_PROFILE=script forge build` | `contracts/script/*.s.sol`: build only, no tests; compiled 122 files with solc 0.8.26, exit 0 (`docs/evidence/submission-docs/forge-script-build.txt`) | 0 |
-| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 9 files in `agents/keeper/test/` | **211** (`docs/evidence/submission-docs/keeper-unit-tests.txt`) |
+| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 10 files in `packages/keeper/test/` | **270** (`docs/evidence/agents-merged/keeper-unit-tests.txt`, re-run on `main` at `07cc7cc`) |
+| LP exit agent (TypeScript) | `npm test -w @breakwater/lp-exit-agent` (repo root) | 4 files in `packages/lp-exit-agent/test/` | **53** (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`, re-run on `main` at `07cc7cc`) |
+| agents fork e2e, **TESTED (FORK)**, not in CI | `BW_FORK_E2E=1 npm run test:e2e -w @breakwater/lp-exit-agent` (needs `SEPOLIA_RPC_URL` and anvil; local fork only, nothing sent to Sepolia) | `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts` ("the whole story": keeper and LP exit agent) | 1 (`docs/evidence/agents-fork/fork-story-transcript.txt`) |
 
 The `m3` run rewrites `docs/evidence/m3/hook-stage2-invariant-coverage.txt`. That file was restored with `git checkout --` after this run.
 
@@ -109,7 +111,7 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 | **`poke` never reverts on hostile ENS data and changes nothing** (fail-frozen) | `test_M4_SM10_pokeIsFailFrozenOnBadEns` (p); `testFuzz_pokeNeverRevertsOnArbitraryResolverReturndata` (m3) | covered |
 | **ENS is never read in the swap path** | `test_M3_D1_resolverRevertsSwapOutputUnchanged`, `test_M3_D2_malformedRecordSwapOutputUnchanged`, `test_M3_D3_poisonedEnsActiveSwapsSucceed`, `test_M3_D4_noEnsCallDuringSwaps` (p) | covered (mocks) |
 | **Notice period T**: a change can't take effect before `firstSeen + T` | `test_M4_S4_…`, `test_M4_S5a_…`, `test_M4_S5b_…`, `test_M4_R2_…`, `invariant_M4_I4_…` (p) | covered (mocks) |
-| **LP removal is never blocked** by the hook | `test_M4_A1_…`, `test_M3_A2_…`, `test_M4_A2b_…`, `test_M3_A3_…`, `invariant_M4_I1_removalNeverBlocked` (p); `test_lpExit_stillWorksAfterTheRevertedAttack` (ReplayDOT and ReplayGALA, i); removal in QUARANTINED and EXIT_ONLY also in `test_F7c_…` and `test_F7_noReconfirmationEndsInExitOnlyAndRemovalWorks` (m3) | covered. No test named A4: A4 is planned as an LP-agent test, and the LP-exit agent is in progress on `d1/agents`, not on `main` |
+| **LP removal is never blocked** by the hook | `test_M4_A1_…`, `test_M3_A2_…`, `test_M4_A2b_…`, `test_M3_A3_…`, `invariant_M4_I1_removalNeverBlocked` (p); `test_lpExit_stillWorksAfterTheRevertedAttack` (ReplayDOT and ReplayGALA, i); removal in QUARANTINED and EXIT_ONLY also in `test_F7c_…` and `test_F7_noReconfirmationEndsInExitOnlyAndRemovalWorks` (m3) | covered. No test named A4. The LP exit agent (`packages/lp-exit-agent/`) is on `main`, and its removal of a position from a QUARANTINED pool is TESTED (FORK) in `fork-story.e2e.test.ts` (step 6 of `docs/evidence/agents-fork/fork-story-transcript.txt`) |
 | **F7 is bounded, not blocked**: net supply growth ≤ `velocityCap` per `velocityWindow`, repeatable each window | `test_M4_S3_…`, `test_M4_S3b_unusedAllowanceIsNotBanked` (p); `contracts/test/m3/LeakyBucket.t.sol`: `testFuzz_acceptedIncreaseIsRateBounded`, `testFuzz_freshBucketAcceptsExactlyCapAtAnyTime`, `testFuzz_fullBucketDrainsInOneWindow`, `test_zeroCapRefusesAnyMint` (m3); `contracts/test/integration/ReplayGALA.t.sol` `test_attack_protectedPoolAllowsAMintOfExactlyTheCap`, `test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow`; `contracts/test/integration/ReplayDOT.t.sol` `test_replay1b_withoutEpochOnlyTheF7CapBoundsIt`; `contracts/test/integration/ReplayDOTCapDepth.t.sol` (i) | covered locally. Not run on Sepolia |
 | **F7 swap without supply movement does not write storage** | `test_F7_swapWithoutSupplyMovementDoesNotWriteTheBucket` (m3) | covered |
 | **One pool per hook, fee 3000, the pool must hold the token** | `test_M3_SM13_…`, `test_M3_SM14_…`, `test_M3_SM15_…` (p) | covered |
@@ -128,5 +130,6 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 6. **Sepolia.** No transition other than deploy → ACTIVE has run on Sepolia, in either mode: `poke` and `reopen` were not called there.
    - The MANAGED live demo will cover T2/T6 (step H, an announced change) and T8 or the swap-path revert (step I, an unannounced change).
    - Slots: step H tx *not run yet*; step I tx *not run yet*.
+   - On a local Sepolia fork (TESTED (FORK), not Sepolia), the agents' e2e ran T2/T6 (new manifest → PENDING → promotion after T) and the unannounced-drift quarantine (`docs/evidence/agents-fork/fork-story-transcript.txt`). Those fork transactions fill neither slot.
 
 The hook is frozen, so filling these gaps means adding tests only.

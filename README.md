@@ -1,12 +1,12 @@
 # Breakwater
 
-**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. A deterministic keeper (`agents/keeper/`) is built: **TESTED (LOCAL)**, 211 unit tests passed (`docs/evidence/submission-docs/keeper-unit-tests.txt`). It has never run on a real chain. An LP-exit agent is in progress on the branch `d1/agents` and is not on `main`. How AI was used: [`docs/AI-USAGE-LOG.md`](docs/AI-USAGE-LOG.md).
+**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. Two deterministic agents (no LLM) are on `main` (PR #30): the keeper (`packages/keeper/`), **TESTED (LOCAL)** with 270 unit tests, and the LP exit agent (`packages/lp-exit-agent/`), **TESTED (LOCAL)** with 53 unit tests (`docs/evidence/agents-merged/`). Together they ran the full MANAGED story on a local fork of Sepolia: **TESTED (FORK)** (`docs/evidence/agents-fork/fork-story-transcript.txt`). Neither has sent a Sepolia transaction. How AI was used: [`docs/AI-USAGE-LOG.md`](docs/AI-USAGE-LOG.md).
 
 **Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). Not shown on Sepolia.
 
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
-A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **DEMONSTRATED (SEPOLIA)** only when a transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green: default 53 (`docs/evidence/m3/deploy-v2-default.txt`), pending 121 (`deploy-v2-pending.txt`), m3 56 (`deploy-v2-m3.txt`), integration 16 (`deploy-v2-integration.txt`).
+A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green: default 53 (`docs/evidence/m3/deploy-v2-default.txt`), pending 121 (`deploy-v2-pending.txt`), m3 56 (`deploy-v2-m3.txt`), integration 16 (`deploy-v2-integration.txt`).
 Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
 | Claim | Mechanism | Local test(s) | Sepolia transaction | Status |
@@ -29,8 +29,7 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
     - **a real ENS read:** the MANAGED hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` was deployed (tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`). Its constructor read the manifest from ENS through the production `ManifestReader`, and read-only checks afterwards gave `mode()` 0 and ACTIVE with the manifest's hashes;
     - twin pools were created (F1 to F6), and the swap router was approved (G3).
   - The SNAPSHOT attack runs above are separate.
-- **Keeper on a real chain:** the keeper is built and unit-tested (211 passed), but it has never sent a transaction on Sepolia, and its anvil end-to-end test has never run.
-- **LP-exit agent:** in progress on `d1/agents`; not on `main`.
+- **Agents on Sepolia:** the keeper and the LP exit agent are on `main` and TESTED (LOCAL) and TESTED (FORK), but neither has sent a transaction on Sepolia. The keeper's SNAPSHOT anvil end-to-end test (`packages/keeper/test/e2e/anvil.e2e.test.ts`) is written but has never run.
 - **Hook state after the Sepolia attacks:** not re-read (`poke` and `reopen` were not run on Sepolia).
 - **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
 
@@ -39,8 +38,8 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 Not built yet:
 
 - The MANAGED live demo on Sepolia (steps H and I): `poke` reading an announced change from ENS and promoting it after T, and an unannounced change reverting. The setup is in place (see "Not done").
-- Keeper: a run on a real chain. It is built and unit-tested, never run live.
-- LP-exit agent: automatic LP reaction when the pool is quarantined. In progress on `d1/agents`.
+- Keeper: a run on Sepolia. It is built, unit-tested and run on a local Sepolia fork, never on Sepolia itself.
+- LP exit agent: a run on Sepolia. It is built, unit-tested and run on a local Sepolia fork, never on Sepolia itself.
 - Re-reading the hook state after the Sepolia attacks (not yet recorded).
 - Gas regression check in CI.
 
@@ -61,11 +60,32 @@ Not built yet:
 | `BoundedCall`, `UpgradePath`, `ManifestReader`, `LeakyBucket` (`contracts/src/lib/`) | M3/M4 | built; covered by the pending and m3 suites (TESTED (LOCAL)) |
 | `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 56 passed (`deploy-v2-m3.txt`) |
 | Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`deploy-v2-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
-| Keeper (`agents/keeper/`) | M3–M8 | built; TESTED (LOCAL): 211 unit tests passed (`docs/evidence/submission-docs/keeper-unit-tests.txt`); anvil e2e never run; never run on a real chain |
-| LP-exit agent | M3–M8 | in progress on `d1/agents`; not on `main` |
+| Keeper (`packages/keeper/`) | M3–M8 | on `main`; TESTED (LOCAL): 270 unit tests passed (`docs/evidence/agents-merged/keeper-unit-tests.txt`); TESTED (FORK): the MANAGED story on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`); SNAPSHOT anvil e2e never run; never run on Sepolia |
+| LP exit agent (`packages/lp-exit-agent/`) | M3–M8 | on `main`; TESTED (LOCAL): 53 unit tests passed (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): it removed its position after the quarantine in the same fork run; never run on Sepolia |
 | MCP server, web UI | M3–M8 | not built |
 | Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode |
 | Sepolia MANAGED setup (M6) | M6 | MEASURED (SEPOLIA), 2026-12-05 to 2026-12-06: setup steps A1 to G3, including the ENS name, the two text-record writes, the MANAGED hook reading its manifest at deploy, and the twin pools (hashes in `docs/evidence/m6-managed/README.md`, addresses in `contracts/deployments/11155111-managed.json`). The live demo steps H and I have **not** run |
+
+## Agents
+
+Both agents are deterministic TypeScript (no LLM), dry-run by default, and send only with a key in the environment plus `--yes-live`.
+
+### Keeper (`packages/keeper/`)
+
+- Reads the hook (and, for a MANAGED hook, the ENS manifest) on each block, decides with one pure function, simulates `poke` or `reopen`, then sends it or only logs it. Details: `packages/keeper/README.md`.
+- **TESTED (LOCAL):** 270 unit tests in 10 files, run in the CI job `agents` (`docs/evidence/agents-merged/keeper-unit-tests.txt`).
+- **TESTED (FORK):** on a local anvil fork of Sepolia it poked a new manifest to PENDING, promoted it after T, and quarantined the pool on an unannounced change (`docs/evidence/agents-fork/fork-story-transcript.txt`). Not in CI; nothing was sent to Sepolia.
+- **`eth_getLogs` limit:** during the fork run our Sepolia RPC provider refused `eth_getLogs` over more than 10 blocks, so the keeper reads events in chunks of at most 10 blocks (`DEFAULT_LOG_CHUNK_BLOCKS = 10n` in `packages/keeper/src/snapshot.ts`).
+- Never run on Sepolia. A first live `poke` there would quarantine both SNAPSHOT pools (`packages/keeper/README.md`, "Sepolia warning").
+
+### LP exit agent (`packages/lp-exit-agent/`)
+
+- Removes an agent-owned v4 position through the PositionManager when the hook is QUARANTINED or EXIT_ONLY (optionally PENDING). `lp-setup` mints that position while the hook is ACTIVE. Details: `packages/lp-exit-agent/README.md`.
+- **TESTED (LOCAL):** 53 unit tests in 4 files, run in the CI job `agents` (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`).
+- **TESTED (FORK):** in the same fork run it withdrew its whole position after the keeper's quarantine (`docs/evidence/agents-fork/fork-story-transcript.txt`, step 6).
+- Never run on Sepolia.
+
+The fork run's transactions exist only on the local fork: they are not Sepolia transactions and fill neither the step H nor the step I slot.
 
 ## Layout
 
@@ -85,6 +105,8 @@ contracts/      Foundry project (solc 0.8.26, cancun, optimizer 1,000,000 runs, 
   test/integration/          ReplayDOT, ReplayDOTCapDepth, ReplayGALA on twin pools (profile integration)
   deps.lock                  pinned dependency commits and content digests
 packages/fingerprint/        TypeScript/viem mirror, vectors.json, JSON schemas
+packages/keeper/             deterministic keeper: calls poke and reopen (dry-run by default)
+packages/lp-exit-agent/      deterministic LP exit agent: removes its position on QUARANTINED or EXIT_ONLY (dry-run by default)
 packages/mock-chain/         MOCK fixtures and demo scenarios for the UI (no contract, every value fake)
 tools/bw-cli/                `bw`, the issuer CLI (offline fingerprint, publish --dry-run; no keys, no network)
 scripts/                     vendor-deps.sh, check-secrets.sh, m1-verify.sh, local-dryrun.sh (local anvil only),
@@ -133,6 +155,9 @@ npm run gen:vectors                    # regenerate vectors (must be byte-identi
 npm run check:cast                     # independent re-computation with Foundry cast
 cd ../mock-chain && npm run typecheck && npm test
 cd ../../tools/bw-cli && npm run typecheck && npm test
+cd ../..
+npm test -w @breakwater/keeper         # keeper unit tests
+npm test -w @breakwater/lp-exit-agent  # LP exit agent unit tests
 ```
 
 ## Pinned Solidity dependencies (`contracts/deps.lock`)

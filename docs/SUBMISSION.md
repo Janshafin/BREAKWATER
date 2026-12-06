@@ -21,15 +21,15 @@
 
 ### Long description
 
-**Limit:** 250 words or fewer. **Count:** 1504 characters, 246 words.
+**Limit:** 250 words or fewer. **Count:** 1529 characters, 249 words.
 
-> A token's issuer can change who controls it (a new admin, a new minter, replaced code) and a Uniswap pool keeps trading. Breakwater is a v4 hook that makes the swap revert when the token's control plane has drifted from what the issuer announced. Before each swap it recomputes a fingerprint of the admin set, minter set and codehash and compares it with the active one; it also rate-limits net supply growth per window. Changes go through public notice: the issuer publishes a 204-character manifest in the ENS text record breakwater.manifest, anyone calls poke(), and a matching change is promoted only after the notice period. Unannounced drift quarantines the pool; without re-confirmation it becomes exit-only. Liquidity removal never calls the hook. On Sepolia we replayed two attack patterns with our own test tokens on twin pools. Without the hook, the pools lost 96.21% and 9.06% of their test-stablecoin side; with it, the same attacks reverted with ControlDrift and VelocityExceeded. We also deployed a hook in MANAGED mode on Sepolia that read its manifest from breakwater-demo.eth at deploy. Agent work is in progress on the d1/agents branch; on main, a deterministic keeper that calls poke and reopen passes 211 unit tests but has not run live, and the LP-exit agent is not on main yet. Limits we state: a mint up to the cap is bounded, not blocked (at most velocityCap per window, repeatable); only non-proxy tokens are accepted; multisig, LayerZero, custody and price-band checks are cut.
+> A token's issuer can change who controls it (a new admin, a new minter, replaced code) and a Uniswap pool keeps trading. Breakwater is a v4 hook that makes the swap revert when the token's control plane has drifted from what the issuer announced. Before each swap it recomputes a fingerprint of the admin set, minter set and codehash and compares it with the active one; it also rate-limits net supply growth per window. Changes go through public notice: the issuer publishes a 204-character manifest in the ENS text record breakwater.manifest, anyone calls poke(), and a matching change is promoted only after the notice period. Unannounced drift quarantines the pool; without re-confirmation it becomes exit-only. Liquidity removal never calls the hook. On Sepolia we replayed two attack patterns with our own test tokens on twin pools. Without the hook, the pools lost 96.21% and 9.06% of their test-stablecoin side; with it, the same attacks reverted with ControlDrift and VelocityExceeded. We also deployed a hook in MANAGED mode on Sepolia that read its manifest from breakwater-demo.eth at deploy. Two deterministic agents are on main: a keeper that calls poke and reopen (270 unit tests) and an LP exit agent that withdraws from quarantined pools (53). Both ran the full story on a local Sepolia fork, not on Sepolia. Limits we state: a mint up to the cap is bounded, not blocked (at most velocityCap per window, repeatable); only non-proxy tokens are accepted; multisig, LayerZero, custody and price-band checks are cut.
 
 ### How it's made
 
-**Limit:** 250 words or fewer. **Count:** 1477 characters, 234 words.
+**Limit:** 250 words or fewer. **Count:** 1493 characters, 238 words.
 
-> The hook is Solidity 0.8.26 on OpenZeppelin's uniswap-hooks BaseHook and pinned v4-core, built with Foundry. It uses three permissions (beforeInitialize, beforeAddLiquidity, beforeSwap) and a static 0.30% fee; there is no remove permission, so LP exit never touches it. Four libraries do the work: BoundedCall caps every token getter at 30,000 gas, ManifestReader walks the ENSv2 registries and parses the manifest at fixed offsets with 120,000 gas per call, LeakyBucket holds the supply-velocity rule, and UpgradePath pins the codehash. The notable hack: ENS is read only in poke, reopen and the constructor, never in the swap path, so an ENS outage freezes promotions but never blocks a matching swap. The encoding is specified in docs/interfaces.md with 15 golden vectors generated in TypeScript/viem and re-derived independently in Solidity and with cast. We wrote the tests first: 53, 121, 56 and 16 tests pass across four Foundry profiles. Worst asserted swap overhead is 86,566 gas. Hooks deploy by CREATE2 with a mined salt so the address encodes the permission bits. A read-only script re-checks 200 Sepolia facts. TypeScript packages: the fingerprint mirror and the bw issuer CLI. Agent work is in progress on the d1/agents branch; on main, a deterministic keeper with no LLM that calls poke and reopen passes 211 unit tests and has not run live. We used Claude Code throughout; every session is logged in docs/AI-USAGE-LOG.md, and no AI runs in the enforcement path.
+> The hook is Solidity 0.8.26 on OpenZeppelin's uniswap-hooks BaseHook and pinned v4-core, built with Foundry. It uses three permissions (beforeInitialize, beforeAddLiquidity, beforeSwap) and a static 0.30% fee; there is no remove permission, so LP exit never touches it. Four libraries do the work: BoundedCall caps every token getter at 30,000 gas, ManifestReader walks the ENSv2 registries and parses the manifest at fixed offsets with 120,000 gas per call, LeakyBucket holds the supply-velocity rule, and UpgradePath pins the codehash. The notable hack: ENS is read only in poke, reopen and the constructor, never in the swap path, so an ENS outage freezes promotions but never blocks a matching swap. The encoding is specified in docs/interfaces.md with 15 golden vectors generated in TypeScript/viem and re-derived independently in Solidity and with cast. We wrote the tests first: 53, 121, 56 and 16 tests pass across four Foundry profiles. Worst asserted swap overhead is 86,566 gas. Hooks deploy by CREATE2 with a mined salt so the address encodes the permission bits. A read-only script re-checks 200 Sepolia facts. TypeScript packages: the fingerprint mirror, the bw issuer CLI, a keeper that calls poke and reopen (270 unit tests) and an LP exit agent (53), both deterministic with no LLM; on a local Sepolia fork they ran the full story, but not yet on Sepolia. We used Claude Code throughout; every session is logged in docs/AI-USAGE-LOG.md, and no AI runs in the enforcement path.
 
 ### Uniswap Foundation prize
 
@@ -45,9 +45,9 @@
 
 ## How we used AI
 
-**Count:** 438 characters, 74 words.
+**Count:** 437 characters, 74 words.
 
-> We built Breakwater with Claude Code as a coding assistant: it drafted contracts, tests, scripts and docs, and ran local builds and read-only checks. People reviewed every change, signed every transaction in their own terminals, and the AI never held a key. No AI runs in the hook or the keeper: both are deterministic code. Each session is logged in docs/AI-USAGE-LOG.md with what the AI generated, what it ran and what a human verified.
+> We built Breakwater with Claude Code as a coding assistant: it drafted contracts, tests, scripts and docs, and ran local builds and read-only checks. People reviewed every change, signed every transaction in their own terminals, and the AI never held a key. No AI runs in the hook or the agents: all are deterministic code. Each session is logged in docs/AI-USAGE-LOG.md with what the AI generated, what it ran and what a human verified.
 
 Details: `docs/AI-USAGE-LOG.md` (one entry per session).
 
@@ -61,14 +61,15 @@ The MANAGED live demo (steps H and I) **has not run**, so nothing above claims i
 | I | An unannounced change on the same token makes the swap revert | *slot: not run yet* | none until a hash exists |
 
 Sentences for after the run (not part of any text above):
-- Long description: "In the recorded demo, an announced change on that hook is promoted after the notice period and an unannounced change reverts."
+- Long description: "In the recorded demo, an announced change on that hook is promoted after the notice period and an unannounced change reverts." The long description is at 249 of 250 words, so adding this 21-word sentence means cutting at least 20 words elsewhere first.
 - ENS prize: "The demo shows an announced change there taking effect after the notice period."
 
 ## Labels used
 
 | Label | Meaning |
 |---|---|
-| **TESTED (LOCAL)** | A named test passed. The suites were re-run on 2026-12-06 for this file, with outputs in `docs/evidence/submission-docs/`. |
+| **TESTED (LOCAL)** | A named test passed. The suites were re-run on 2026-12-06 for this file, with outputs in `docs/evidence/submission-docs/`; the agent unit tests were re-run on `main` at `07cc7cc`, with outputs in `docs/evidence/agents-merged/`. |
+| **TESTED (FORK)** | Ran on a local anvil fork of Sepolia (block 12278600). Every transaction went to the fork only, nothing was sent to Sepolia, and the run is not in CI. Fork tx hashes are not Sepolia hashes. Evidence: `docs/evidence/agents-fork/fork-story-transcript.txt`. |
 | **MEASURED** | Read from a saved output, a config file or a chain read. MEASURED (SEPOLIA) means read on Sepolia, backed by a tx hash or a read-only call recorded in `docs/evidence/`. |
 | **DEMONSTRATED (SEPOLIA)** | A Sepolia transaction shows the behaviour. Used only where a tx hash backs it. |
 | **ESTIMATE** | A computed or approximate figure, not measured. |
@@ -103,8 +104,9 @@ Every number and claim in the texts above, with its label and source.
 | Worst asserted swap overhead | 86,566 gas | MEASURED (local) | `docs/gas-report.md` (a); `contracts/test/m3/HookGas.t.sol` |
 | CREATE2 with a mined salt | address low 14 bits 10368 | MEASURED (SEPOLIA) | `docs/evidence/m6-managed/README.md` (E1, Gate 2) |
 | Read-only Sepolia verifier | 200 checks | MEASURED (SEPOLIA) | `docs/evidence/m5-verify/verify_sepolia.py`; `docs/sepolia-verification.md` |
-| Keeper on `main`: deterministic, no LLM; 211 unit tests; not run live. Further agent work in progress on `d1/agents` | — | TESTED (LOCAL), re-run 2026-12-06; the branch work is not claimed | `agents/keeper/README.md`; `docs/evidence/submission-docs/keeper-unit-tests.txt` |
-| LP-exit agent | in progress on branch `d1/agents`, not on `main` | PROPOSED | nothing on `main`; the policy format is in `docs/interfaces.md` §7 |
+| Keeper on `main` (`packages/keeper/`): deterministic, no LLM; calls poke and reopen | 270 unit tests | TESTED (LOCAL), re-run 2026-12-06 on `main` at `07cc7cc` | `packages/keeper/README.md`; `docs/evidence/agents-merged/keeper-unit-tests.txt` |
+| LP exit agent on `main` (`packages/lp-exit-agent/`): deterministic, no LLM; withdraws its position from a QUARANTINED or EXIT_ONLY pool | 53 unit tests | TESTED (LOCAL), re-run 2026-12-06 on `main` at `07cc7cc` | `packages/lp-exit-agent/README.md`; `docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt` |
+| Both agents ran the full story on a local Sepolia fork, not on Sepolia | new manifest → keeper poke → PENDING → promotion after T → unannounced change → keeper poke → QUARANTINED → LP agent withdraws | TESTED (FORK); no Sepolia transaction | `docs/evidence/agents-fork/fork-story-transcript.txt`; `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts` |
 | AI use; no AI in the enforcement path | — | MEASURED (log) | `docs/AI-USAGE-LOG.md` ("Rules we followed") |
 
 ## Name and wording check
@@ -142,8 +144,8 @@ This does not show that the name is free. A manual check is still open (see belo
 ## Open for Jan
 
 1. **The README "Not done" list is out of date on ENS.** It says there was no real ENS read or write. `docs/evidence/m6-managed/README.md` records real `setText` writes and a MANAGED hook on Sepolia whose constructor read the manifest. The texts state that setup as MEASURED (SEPOLIA). Update the README after the live run; it was not changed here.
-2. **The README says "Keeper: not built",** but `agents/keeper/` has been on `main` since PR #24, and its 211 unit tests pass (re-run 2026-12-06). The texts say that agent work is in progress on `d1/agents`, and they claim only what is on `main`: the keeper is unit-tested and has not run live.
-3. **Agent work beyond `main`** (keeper live use, the LP-exit agent) is in progress on `d1/agents`. That branch has no commits beyond `main` yet, so nothing from it is claimed.
+2. **Agents: done.** PR #30 put the keeper (`packages/keeper/`, 270 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests) on `main`, and the README and these texts now say so. Both are TESTED (FORK), not run on Sepolia.
+3. **Agents on Sepolia** remain a team decision: a first live keeper `poke` there quarantines both SNAPSHOT pools (`packages/keeper/README.md`, "Sepolia warning"). The fork run's transactions are not Sepolia transactions and fill no H or I slot.
 4. **`docs/demo-script.md` is out of date** in the same places: its ENS answer and the "What is not done" segment. `docs/judge-qa.md` uses the newer facts.
 5. **Incident names dropped.** The research notes (outside this repo) name more incidents and sources. They cannot be backed by repo evidence, so they were removed. Only the DOT/Hyperbridge, Gala and Ankr patterns remain, as the repo describes them. To use the others, add a sourced research file to the repo first.
 6. **"Safe".** The paste-ready texts now say "multisig". The reference documents keep "Safe config" and `SAFE_CONFIG` as the name of the Safe product and of field F3.
