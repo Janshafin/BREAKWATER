@@ -19,7 +19,7 @@ All of the v4 integration is one contract, [`contracts/src/BreakwaterHook.sol`](
 | Deploy with the mined salt, then check the address bits | [`contracts/script/DeployHook.s.sol` L41-L51](contracts/script/DeployHook.s.sol#L41-L51) |
 | Pool creation (protected + hookless twin) | [`contracts/script/CreateTwinPools.s.sol`](contracts/script/CreateTwinPools.s.sol) |
 
-**Deployed on Sepolia (11155111)**, PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. All three hook addresses end in `…2880`, so their low 14 bits are `0x2880` = 10368, exactly the three flags (for the two SNAPSHOT hooks also re-read from chain in `docs/sepolia-verification.md`).
+**Deployed on Sepolia (11155111)**, PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. The three hook addresses end in `…2880`, `…ca880` and `…d6880`; in all three the low 14 bits are `0x2880` = 10368, exactly the three flags (for the two SNAPSHOT hooks also re-read from chain in `docs/sepolia-verification.md`).
 
 | Hook | Address | Protected pool id | Hookless twin pool id | Source |
 |---|---|---|---|---|
