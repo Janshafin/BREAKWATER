@@ -96,6 +96,17 @@ Both agents are deterministic TypeScript (no LLM), dry-run by default, and send 
 
 The fork run's transactions exist only on the local fork: they are not Sepolia transactions. The Sepolia hashes are in `docs/evidence/m7-live-demo/README.md`.
 
+## UI (`ui/`)
+
+`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`.
+
+```sh
+cd ui
+cp .env.example .env     # set SEPOLIA_RPC_URL to a PUBLIC Sepolia RPC (it is inlined into the bundle); .env is never committed
+npm install --no-workspaces
+npm run dev              # or: npm run build && npm run preview
+```
+
 ## Layout
 
 ```text

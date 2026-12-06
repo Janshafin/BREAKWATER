@@ -6,13 +6,13 @@ The ETHGlobal disclosure requires this log. Each entry records what the AI produ
 
 This paragraph covers every D3 entry in this log: Task A (`readLiveFields`, with its review-and-fixes and interfaces-review sections), the D3 interfaces docs fixes, the D3 approval of `docs/interfaces.md`, Task B (mock-chain, steps 1–10), Task C (`bw` CLI, steps 1–7), the ajv move, Task D (keeper, steps 1–11), and the 2026-12-06 final checks. For each of them, the planning and the prompts were drafted with Claude (claude.ai chat, Claude Opus 5.5) and reviewed by me (D3) before they were run in Claude Code; the model in each entry's **Tool** line is the one that ran in Claude Code. I checked every result myself. Paths are left as they were when each entry was written; where one has since moved, a note says so.
 
- ## 2026-12-02/03 — M1 foundation and initial development
+## 2026-12-02/03 — M1 foundation and initial development
 
 - **Tool:** Claude Code (Claude Opus 5.5), acting as orchestrator with four specialist sub-agents and one independent reviewer.
 
 ### Human decisions taken before any code
 The user answered these when asked (2026-12-02, about 22:30 UTC):
-1. **Start thinking now .
+1. **Start:** TBD.
 2. **Workspace:** `~/Desktop/breakwater`.
 3. **Dependencies:** no git; vendored copies at exact commits (`contracts/deps.lock`).
 4. **Interface:** the "Plan v3 core" variant of `IBreakwaterHook`, marked PROPOSED.
@@ -1360,6 +1360,8 @@ AI usage log
 
 | TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
 
+| TBD | UI designer (teammate: Gillian Rozario) | Figma; AI use: TBD | Figma UI design "Breakwater Product UI", made by the teammate; `ui/` was checked against it (`ui/FIGMA-CHECK.md`) | TBD | TBD |
+
 Rules we followed
 
 - No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
@@ -1368,5 +1370,5 @@ Rules we followed
 - Agents are deterministic code.
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
-- Planning , research performed before kickoff 
+- Planning and research performed before kickoff: TBD.
 - **Exceptions, on 2026-12-06 (the MANAGED live demo; entry "M7: MANAGED live demo on Sepolia" above):** the RPC URL, with its API key, was given to Claude Code through a local file for read-only calls, and the AI later exposed it in its own session output (not in the repo; the key is to be rotated). For the H redo and step I, the AI signed deployer transactions with a keystore and a password file at the lead's instruction, and its gated grant script and step-I commands ran live without a human review of each command first. The lead set the rules and gates beforehand.
