@@ -9,18 +9,16 @@
 
 | ☐ | Item | Owner |
 |---|---|---|
-| [x] | All four Foundry profiles green: default 53, pending 121, m3 56, integration 16 (`docs/evidence/submission-docs/forge-*.txt`, base `1759ec4`) | D1 |
-| [x] | The same four profiles re-run on `main` at `c0ff626`: 53, 121, 56, 16, all passed (`docs/evidence/docs-final/forge-*.txt`). Re-run again if `main` moves before submission | D1 |
-| [x] | `FOUNDRY_PROFILE=script forge build` green on `main` at `c0ff626`, exit 0 (`docs/evidence/docs-final/forge-script-build.txt`) | D1 |
-| [x] | Keeper (`packages/keeper/`) unit tests green, TESTED (LOCAL): 270 unit tests (`docs/evidence/docs-final/keeper-unit-tests.txt`, `main` at `c0ff626`) | D3 |
-| [x] | LP exit agent (`packages/lp-exit-agent/`) unit tests green, TESTED (LOCAL): 53 unit tests (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`, `main` at `c0ff626`) | D1 |
+| [x] | All four Foundry profiles green on `main` at `dd4d924`: default 53, pending 121, m3 63, integration 16 (`docs/evidence/docs-final/2026-12-06-final3-forge-{default,pending,m3,integration}.txt`). Re-run again if `main` moves before submission | D1 |
+| [x] | `FOUNDRY_PROFILE=script forge build` green on `main` at `dd4d924`, exit 0 (`docs/evidence/docs-final/2026-12-06-final3-forge-script-build.txt`) | D1 |
+| [x] | Keeper (`packages/keeper/`) unit tests green, TESTED (LOCAL): 272 passed, 1 skipped (`docs/evidence/docs-final/2026-12-06-final3-keeper-unit-tests.txt`, `main` at `dd4d924`) | D3 |
+| [x] | LP exit agent (`packages/lp-exit-agent/`) unit tests green, TESTED (LOCAL): 53 unit tests (`docs/evidence/docs-final/2026-12-06-final3-lp-exit-agent-unit-tests.txt`, `main` at `dd4d924`) | D1 |
 | [x] | Agents fork e2e passed on a local Sepolia fork, TESTED (FORK), nothing sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`) | D1 |
-| [x] | Package tests and typecheck green on `main` at `c0ff626`: fingerprint 463, mock-chain 381, bw-cli 203, keeper 270, lp-exit-agent 53; typecheck exit 0 for all five (`docs/evidence/docs-final/`) | D3 |
+| [x] | Package tests green on `main` at `dd4d924`: fingerprint 463, mock-chain 381, bw-cli 203, keeper 272 + 1 skipped, lp-exit-agent 53 (`docs/evidence/docs-final/2026-12-06-final3-*-unit-tests.txt`). Typecheck last saved at `c0ff626`, exit 0 for all five (`docs/evidence/docs-final/typecheck.txt`) | D3 |
 | [ ] | CI green on the final `main` commit (`.github/workflows/ci.yml`) | D1 |
-| [x] | `contracts/src/BreakwaterHook.sol` unchanged since the frozen hook: git blob `b5bb2dd041e6131ef4c6b0b3b5c4882c09546095` (`docs/evidence/m6-managed/README.md`, E1); `git hash-object` gives the same blob at `c0ff626` | D1 |
+| [x] | `contracts/src/BreakwaterHook.sol` unchanged since the frozen hook: git blob `b5bb2dd041e6131ef4c6b0b3b5c4882c09546095` (`docs/evidence/m6-managed/README.md`, E1); `git hash-object` gives the same blob at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-forge-script-build.txt`, last line) | D1 |
 | [ ] | Decide whether to add tests for the gaps in `docs/test-map.md` (2 partial, 3 uncovered). Tests only: the hook stays frozen | Lead |
-| [x] | Keeper anvil e2e (`BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper`) run and its output saved: **1 of 3 passed, 2 failed** on log-text assertions (`docs/evidence/docs-final/keeper-anvil-e2e.txt`) | D3 |
-| [ ] | The two failing keeper anvil e2e assertions fixed, or the result kept as stated | D3 |
+| [x] | Keeper anvil e2e (`BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper`) run and its output saved: **3 of 3 passed** on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-keeper-anvil-e2e.txt`); the first run (1 of 3, `docs/evidence/docs-final/keeper-anvil-e2e.txt`) was fixed by `81cb2d0` | D3 |
 | [x] | LP exit agent merged to `main` with tests: PR #30, merge `07cc7cc` (`packages/lp-exit-agent/`) | D1 |
 | [ ] | `docs/interfaces.md` approved by D2 and D4, or left marked PROPOSED | D2, D4 |
 

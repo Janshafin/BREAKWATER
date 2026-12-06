@@ -1,0 +1,15 @@
+# npm test -w @breakwater/lp-exit-agent  (repo root; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:57:50 IST; node v24.21.0)
+
+> @breakwater/lp-exit-agent@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/lp-exit-agent
+
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  18:57:51
+   Duration  3.74s (transform 4.61s, setup 0ms, import 12.08s, tests 254ms, environment 1ms)
+
+# exit 0

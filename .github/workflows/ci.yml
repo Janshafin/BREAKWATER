@@ -1,5 +1,5 @@
-# Breakwater CI (local file only at M1; no remote exists yet).
-# NOTE: pin each third-party action to a full commit SHA when the repository is created.
+# Breakwater CI (GitHub Actions).
+# NOTE: the third-party actions are pinned to major tags, not to full commit SHAs.
 name: ci
 on: [push, pull_request]
 permissions:
@@ -35,7 +35,7 @@ jobs:
       - run: scripts/vendor-deps.sh
       - name: pending suite compiles (required)
         run: cd contracts && FOUNDRY_PROFILE=pending forge build
-      - name: pending suite runs (expected red until M3/M4; non-blocking)
+      - name: pending suite runs (green since M3/M4; continue-on-error, so it does not gate)
         continue-on-error: true
         run: cd contracts && FOUNDRY_PROFILE=pending forge test
 

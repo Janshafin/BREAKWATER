@@ -1,0 +1,15 @@
+# npm test -w @breakwater/keeper  (repo root; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:57:31 IST; node v24.21.0)
+
+> @breakwater/keeper@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/keeper
+
+
+ Test Files  11 passed (11)
+      Tests  272 passed | 1 skipped (273)
+   Start at  18:57:40
+   Duration  9.41s (transform 9.77s, setup 0ms, import 35.43s, tests 2.63s, environment 1ms)
+
+# exit 0
