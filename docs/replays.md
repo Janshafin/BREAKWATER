@@ -2,7 +2,9 @@
 
 Each replay rebuilds a past exploit shape against twin pools: one hookless pool and one protected by `BreakwaterHook`.
 Status values: **TESTED (LOCAL)** (a local Foundry run, no network, no transaction hashes) and **DEMONSTRATED (SEPOLIA)**
-(a recorded testnet run with transaction hashes). No replay is DEMONSTRATED (SEPOLIA) yet.
+(a recorded testnet run with transaction hashes). The two local sections below stay **TESTED (LOCAL)**. ReplayDOT and ReplayGALA
+also have a **DEMONSTRATED (SEPOLIA)** run (2026-12-05; sections "ReplayDOT (Sepolia)" and "ReplayGALA (Sepolia)" at the end of this file).
+DEMONSTRATED (SEPOLIA) is used only for an item that has a transaction hash.
 
 ## ReplayDOT (local test)
 
@@ -23,7 +25,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 - **Requirement for the Sepolia deploy task.** The Sepolia deployment of the replay token must use the same setting (`bytecode_hash = "none"`). Otherwise the hook may refuse it at deploy.
 - **Side effect.** The profile setting applies to everything built in that profile, including the hook. The hook's codehash in this run therefore differs from the default build. Its behaviour does not.
 
-### Setup
+### Setup (ReplayDOT)
 
 - **Tokens.** rDOT (`ReplayDOT`) is ERC-20 plus `AccessControlEnumerable`, 18 decimals, a plain U0 token. Its pair is mUSD (`MockUSD`), 6 decimals with an open mint.
 - **Roles at start.**
@@ -46,7 +48,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 - **Replay 1b.** `runRestore` does the same, but renounces both roles before the swap.
 - **Epoch bump.** `controlEpoch` moves only when a role actually changes (OpenZeppelin's `_grantRole`/`_revokeRole` return true). This was decided by Jan. The `IControlEpoch` comment ("every role grant/revoke") is ambiguous on this point. The interface is unchanged.
 
-### Reserves (position reserves at the current price, unclaimed fees excluded)
+### Reserves (ReplayDOT; position reserves at the current price, unclaimed fees excluded)
 
 | Pool | When | rDOT (raw, 18 dec) | mUSD (raw, 6 dec) |
 |---|---|---|---|
@@ -57,7 +59,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 
 The three pools start with identical reserves, asserted by `test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook`.
 
-### Results
+### Results (ReplayDOT)
 
 **1. Hookless pool: drained** (`test_attack_hooklessPoolIsDrained`).
 
@@ -123,12 +125,12 @@ These runs used mints of cap + 1 and of exactly the cap. The 5,000,000 rDOT head
 - **Test count.** The suite has 8 tests, not 9 as earlier notes said. The file has eight `test_` functions, and forge ran eight.
 - **Reserve arithmetic.** On the hookless pool the mUSD reserve fell by 949895586244 raw against a payout of 949895586242 (rounding of the position-reserve view). The rDOT reserve rose by 4,984,999.999… rDOT: the 5,000,000 minted less the 0.3% fee, which stays outside the position reserves.
 
-### Open questions (for Jan)
+### Open questions (for Jan, ReplayDOT)
 
 1. **F7 cap against pool depth.** Without HAS_EPOCH, a restore-before-swap mint of exactly the cap (1,000,000 rDOT) took 8356 bps of this pool's mUSD. Should the demo cap, or deploy guidance, size `velocityCap` against pool depth?
 2. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
 
-### Not covered
+### Not covered (ReplayDOT)
 
 - Sepolia (DEMONSTRATED) runs, transaction hashes, gas measurements, and salt mining for a deployable hook address.
 - P18 (F2 strict subset) and P19 (per-window sell cap) are not decided. The hook compares F2 exactly.
@@ -148,7 +150,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 
 The Gala pattern is a bulk mint by a minter that **already holds the role**. No role ever changes. F1, F2 and F4 stay equal, so **only F7** (the supply-velocity cap) can see it. This is the opposite of ReplayDOT, where a role change was the signal. The hook's `ControlDrift` is therefore never raised here, and the test asserts that.
 
-### Setup
+### Setup (ReplayGALA)
 
 - **Token.** rGALA (`ReplayGALA`) is ERC-20 plus `AccessControlEnumerable`, 18 decimals, a plain U0 token, with no `controlEpoch`. Its pair is mUSD, 6 decimals with an open mint.
 - **Roles.**
@@ -161,7 +163,7 @@ The Gala pattern is a bulk mint by a minter that **already holds the role**. No 
 - **Router.** The attacker takes the router address as a constructor argument; the test passes the v4-core `PoolSwapTest` that the fixture deploys. No `PoolSwapTest` source is copied into `src/`.
 - **Attack (one transaction).** `ReplayGALAMinter.mintAndDump(amount, key)` mints `amount` rGALA to itself, then swaps all of it for mUSD. No role is granted or revoked.
 
-### Reserves (position reserves at the current price, unclaimed fees excluded)
+### Reserves (ReplayGALA; position reserves at the current price, unclaimed fees excluded)
 
 | Pool | When | rGALA (raw, 18 dec) | mUSD (raw, 6 dec) |
 |---|---|---|---|
@@ -172,7 +174,7 @@ The Gala pattern is a bulk mint by a minter that **already holds the role**. No 
 
 `velocityCap` = 3921957168473807941712 raw (≈3,921.96 rGALA, 2% of the reserve). The 5 x cap mint is 19609785842369039708560 raw (≈19,609.79 rGALA). Unit conversions are in `replaygala-derived-arithmetic.txt`.
 
-### Results
+### Results (ReplayGALA)
 
 **1. Hookless pool: drained** (`test_attack_hooklessPoolIsDrained_aboveCap`).
 
@@ -226,7 +228,7 @@ Window 2 pays less than window 1 (about 96%) because window 1 already moved the 
 | exactly the cap | protected, window 1 | succeeds (bounded, not blocked) | 195 |
 | exactly the cap | protected, next window | succeeds again | 191 (188 of the original reserve) |
 
-### Open questions (for Jan)
+### Open questions (for Jan, ReplayGALA)
 
 1. **Cap size.** At the default 2% of the token reserve, a mint of exactly the cap still takes 195 bps of the mUSD per window, repeatable every window (383 bps over two). Is 2% the number to demo? The ReplayDOT cap table (`docs/gas-report.md`, same pool shape) shows other sizes: 98, 195, 474 and 906 bps at 1, 2, 5 and 10%.
 2. **What "caught" means for the demo.** The hook stops the 5 x cap mint and not an exactly-cap one. The demo text must say "bounded, not blocked", as in every doc.
@@ -234,8 +236,131 @@ Window 2 pays less than window 1 (about 96%) because window 1 already moved the 
 4. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
 5. **Real GALA.** The test token has 18 decimals and fake values; it models a pattern and is not a claim about the real token.
 
-### Not covered
+### Not covered (ReplayGALA)
 
 - Sepolia (DEMONSTRATED) runs, transaction hashes, deployment, salt mining, gas CI.
 - The `poke()` path after the F7 trip (quarantine, `reopen`): covered by the hook suites, not replayed here.
 - A pool with other depths or caps (see ReplayDOT's `ReplayDOTCapDepth.t.sol`); exact-output swaps; more than two windows.
+
+## Sepolia runs (shared facts for ReplayDOT and ReplayGALA)
+
+**Chain:** Sepolia (11155111), 2026-12-05. **Evidence:** `docs/evidence/m4-sepolia/` (`phase2-summary.md`, `phase4-summary.md`, and the numbered files they name).
+Only items with a transaction hash are **DEMONSTRATED (SEPOLIA)**. Read-only reads (reserves, pool ids, bit checks, N1) are **MEASURED**.
+
+**Signer:** one burner keystore, `0x575A92875ebf31A89674dD6788577572A42252c4`, plays deployer, issuer and attacker.
+
+**Caveats (exact):**
+
+1. **No fork rehearsal.** N1 (the gas limit for the reverting attack) was done by `eth_call` against Sepolia itself (`3-n1-DOT.txt`, `3-n1-GALA.txt`), not on an anvil fork. No file is labelled REHEARSAL.
+2. **The revert decodes are not traces.** Each protected attack mined with status 0. Its decode is an `eth_call` of the same `to`, `data`, `from` and gas limit at the block before the receipt block. It decodes the state just before the block, not the execution of the mined transaction.
+3. **Hook state was not re-read after the attacks.** Both hooks were read ACTIVE before the attacks (`4.0-pre-attack-state.txt`). Phase 4 did not call `poke` and did not read the hooks again.
+4. **One key for all roles.** This deviates from Plan v3 N7, which wanted separate holders for deployer, issuer and attacker.
+5. **SNAPSHOT mode only.** No MANAGED hook, no manifest and no ENS record were used or read on Sepolia.
+6. **Our own test tokens.** `ReplayDOT` and `ReplayGALA` are test tokens built with `bytecode_hash = "none"` (the P24 known limit: the hook's C1 walk refuses a token whose metadata trailer contains a 0xf2 byte). This is a workaround for our own token; it does not remove the limit.
+
+**Run notes (the full record is `phase2-summary.md` sections 5 to 7 and `2.1-orphaned-first-set.md`):**
+
+- The first signer carried an EIP-7702 delegation. Sepolia refused its in-flight transactions ("in-flight transaction limit reached for delegated accounts") after two mined transactions, and the run moved to a fresh account with no code.
+- A repeated command deployed a second full set of the six replay contracts. That orphaned set is not used by anything below.
+
+## ReplayDOT (Sepolia)
+
+**Status: DEMONSTRATED (SEPOLIA)** for the four transactions with hashes below (the hook deployment and the two attacks on the DOT pools). Same replay as "ReplayDOT (local test)": the no-epoch variant, SNAPSHOT mode, expected field `ControlDrift` 1 (ADMIN_SET). The local test stays TESTED (LOCAL).
+
+**Contracts and pools (current set, `contracts/deployments/11155111.json`):**
+
+| Item | Address or id |
+|---|---|
+| MockUSD | `0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE` |
+| ReplayDOT | `0x1Aa6324112a57ec8c184B9251963535D238532Dc` |
+| FlawedGateway | `0x34E228A4f3B2eD8Ac861E113035249111E4bAe2A` |
+| ReplayDOTAttacker | `0x997A097C35F9bb2fA4c5FEb4210dc8D803B6702f` |
+| BreakwaterHook (DOT), low 14 bits 10368 | `0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880` |
+| Hookless pool id | `0x5b2407d53b9c7e03adeff42a1cbb0214bf45cfc05f237390e3dc0b41b09acf69` |
+| Protected pool id | `0x970eb1c599034b60fe4a0b1c562968bf5357a7949c937428caa829d10932f474` |
+
+Both pools: fee 3000, tickSpacing 60, same price, liquidity 440000000000000000 each (read from the PoolManager).
+
+**Transactions:**
+
+| Step | Transaction | Block | Status | gasUsed | Etherscan |
+|---|---|---|---|---|---|
+| Deploy the DOT hook (gas limit sent 44482224) | `0x8b44b71434bae9707fcd9ad09b6895ff3928771202e6d13085d74e359d2f994e` | 12275554 | success | 32204326 | https://sepolia.etherscan.io/tx/0x8b44b71434bae9707fcd9ad09b6895ff3928771202e6d13085d74e359d2f994e |
+| Attack on the PROTECTED pool (gas limit 2102014) | `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8` | 12275839 | 0 (reverted) | 264203 | https://sepolia.etherscan.io/tx/0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8 |
+| Attack on the HOOKLESS pool | `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7` | 12275930 | 1 (success) | 1221477 | https://sepolia.etherscan.io/tx/0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7 |
+
+The protected attack ran first, as the run order requires (the hookless attack changes the shared token).
+
+**Decoded revert of the protected attack** (`4.4-protected-DOT.txt`; eth_call at block 12275838, see caveat 2): `WrappedError(hook = 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880, selector = beforeSwap 0x575e24b4, inner = ControlDrift(uint8,bytes32,bytes32) 0x373f8580, details = HookCallFailed 0xa9e35b2f)`.
+Inner field 1. Expected field hash `0xce1e63595200d25ae6bfe1937ef8c00ca7aa18474ab290cea31475d44b3d970f`, live field hash `0xae3a1d379a1a733df209394df18de98bc6ce6edc51404a8212266d478627dfed`.
+The transaction used 264203 gas against N1 `G_min` 1051007: `G_min` is the smallest gas limit at which the hook's bounded calls still run, not the gas consumed.
+
+**Hookless drain** (`4.6-hookless-dot.txt`): 949895586242 raw mUSD (949,895.586242 mUSD of a test token), **9621 bps** of the hookless pool's mUSD reserve (987262184075 by the script's round-down read). The local test gave the same figures (949,895,586,242 raw, 9621 bps).
+
+**Reserves, raw** (MEASURED, `extsload` on the PoolManager; before = block 12275766, after = blocks 12275937):
+
+| Pool | token before | token after | mUSD before | mUSD after |
+|---|---|---|---|---|
+| Hookless | 196097858423690397085634 | 5181097858423690397085629 | 987262184076 | 37366597832 |
+| Protected | 196097858423690397085634 | unchanged | 987262184076 | unchanged |
+
+(Position amounts here are rounded up; the script's own lines round down and differ by 1 raw unit, which is why the local table shows ...633 and ...075.)
+ReplayDOT `totalSupply`: 430000000000000000000000 -> 5430000000000000000000000 (+5,000,000 minted by the attack). The attacker contract holds the received mUSD.
+
+**State after the run:** the token is changed (the DOT attacker keeps the admin and minter roles), so a protected attack repeated now would only be a side observation. The protected pool itself is untouched.
+
+**Not covered on Sepolia:** replay 1b (restore-before-swap), the HAS_EPOCH variant, MANAGED mode, `poke` and `reopen`, LP removal, and any read of the hook after the attacks.
+
+## ReplayGALA (Sepolia)
+
+**Status: DEMONSTRATED (SEPOLIA)** for the three transactions with hashes below. Same replay as "ReplayGALA (local test)": a bulk mint by a minter that already holds the role (no role change), only F7 can see it; SNAPSHOT mode; velocity cap = 2% of the token reserve; the mint is 5 x cap. The local test stays TESTED (LOCAL).
+
+**Contracts and pools (current set):**
+
+| Item | Address or id |
+|---|---|
+| MockUSD (shared with ReplayDOT) | `0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE` |
+| ReplayGALA | `0x46552a0762eA72802353476a874549A3AdA657E2` |
+| ReplayGALAMinter | `0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A` |
+| BreakwaterHook (GALA), low 14 bits 10368 | `0xa804c25B26543F47B991fb0EF7145ffe13Ed6880` |
+| Hookless pool id | `0x3834c0bfff4d7618d4ddfd2e8b6b7d105b9332230e6aca6a54de071d52845336` |
+| Protected pool id | `0x4620050e1be64f98d386f87734c8dfe82772109637371834aca9935acba7a78c` |
+
+Both pools: fee 3000, tickSpacing 60, same price, liquidity 440000000000000000 each.
+
+**Transactions:**
+
+| Step | Transaction | Block | Status | gasUsed | Etherscan |
+|---|---|---|---|---|---|
+| Deploy the GALA hook (gas limit sent 44469350) | `0x1e502d52a2c4012da3d6578c500150891449dceba96ace2074abcde265718403` | 12275608 | success | 32195006 | https://sepolia.etherscan.io/tx/0x1e502d52a2c4012da3d6578c500150891449dceba96ace2074abcde265718403 |
+| Attack on the PROTECTED pool (gas limit 832402) | `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` | 12275909 | 0 (reverted) | 133407 | https://sepolia.etherscan.io/tx/0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976 |
+| Attack on the HOOKLESS pool | `0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2` | 12275950 | 1 (success) | 483194 | https://sepolia.etherscan.io/tx/0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2 |
+
+**Decoded revert of the protected attack** (`4.4-protected-GALA.txt`; eth_call at the block before the receipt block, see caveat 2): `WrappedError(hook = 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880, selector = beforeSwap, inner = VelocityExceeded, details = HookCallFailed)`. Moved 19609785842369039708560 (= 5 x cap), cap 3921957168473807941712. `ControlDrift` is not raised: no role changed.
+The transaction used 133407 gas against N1 `G_min` 332402 (same meaning as for DOT).
+
+**Hookless drain** (`4.7-hookless-gala.txt`): 89506265119 raw mUSD (89,506.265119 mUSD of a test token), **906 bps** of the hookless pool's mUSD reserve. The local test gave the same figures (89,506,265,119 raw, 906 bps).
+
+**Reserves, raw** (MEASURED; before = block 12275766, after = block 12275955):
+
+| Pool | token before | token after | mUSD before | mUSD after |
+|---|---|---|---|---|
+| Hookless | 196097858423690397085634 | 215648814908532329675066 | 987262184076 | 897755918957 |
+| Protected | 196097858423690397085634 | unchanged | 987262184076 | unchanged |
+
+ReplayGALA `totalSupply`: 430000000000000000000000 -> 449609785842369039708560 (+19609785842369039708560 = 5 x cap).
+
+**Bounded, not blocked (unchanged by the Sepolia run):** only the 5 x cap mint was run on Sepolia. A mint of exactly the cap is accepted by the hook (195 bps per window in the local test) and was **not** run on Sepolia, so nothing on Sepolia shows or disproves that limit.
+
+**Not covered on Sepolia:** the exactly-cap and next-window cases, MANAGED mode, `poke` and `reopen`, LP removal, and any read of the hook after the attacks.
+
+## Sepolia: totals
+
+| # | Attack | Transaction | Status | Result |
+|---|---|---|---|---|
+| 1 | DOT, protected | `0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8` | reverted | `ControlDrift` field 1 |
+| 2 | GALA, protected | `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` | reverted | `VelocityExceeded` |
+| 3 | DOT, hookless | `0xfacebdf8cfa50ced3975dafbf96f80b6d3ebc12d49d7cff280718001916410c7` | success | 9621 bps drained |
+| 4 | GALA, hookless | `0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2` | success | 906 bps drained |
+
+Fees paid for the four attacks: 398749895828480 wei in total (`phase4-summary.md` section 4). Nonce 36 to 40, and the balance decrease equals the sum of the four fees.

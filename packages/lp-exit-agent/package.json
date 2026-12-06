@@ -1,0 +1,33 @@
+{
+  "name": "@breakwater/lp-exit-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic LP exit agent for a Breakwater-protected Uniswap v4 pool: removes an agent-owned position through the v4 PositionManager when the hook quarantines. No LLM. Dry-run by default.",
+  "main": "src/index.ts",
+  "bin": {
+    "lp-exit-agent": "bin/lp-exit-agent.mjs",
+    "lp-setup": "bin/lp-setup.mjs"
+  },
+  "scripts": {
+    "agent": "tsx src/main.ts",
+    "setup-position": "tsx src/setup-main.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "vitest run -c vitest.e2e.config.ts"
+  },
+  "dependencies": {
+    "@breakwater/fingerprint": "0.1.0",
+    "@breakwater/keeper": "0.1.0",
+    "@breakwater/mock-chain": "0.1.0",
+    "@uniswap/sdk-core": "7.22.0",
+    "@uniswap/v4-sdk": "2.4.7",
+    "tsx": "4.23.15",
+    "viem": "2.58.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

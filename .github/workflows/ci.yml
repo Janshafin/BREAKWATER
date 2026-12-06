@@ -1,5 +1,5 @@
-# Breakwater CI (local file only at M1; no remote exists yet).
-# NOTE: pin each third-party action to a full commit SHA when the repository is created.
+# Breakwater CI (GitHub Actions).
+# NOTE: the third-party actions are pinned to major tags, not to full commit SHAs.
 name: ci
 on: [push, pull_request]
 permissions:
@@ -35,9 +35,52 @@ jobs:
       - run: scripts/vendor-deps.sh
       - name: pending suite compiles (required)
         run: cd contracts && FOUNDRY_PROFILE=pending forge build
-      - name: pending suite runs (expected red until M3/M4; non-blocking)
+      - name: pending suite runs (green since M3/M4; continue-on-error, so it does not gate)
         continue-on-error: true
         run: cd contracts && FOUNDRY_PROFILE=pending forge test
+
+  contracts-script:
+    name: contracts (script profile builds the deploy scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=script forge build
+
+  contracts-m3:
+    name: contracts (m3 profile, hook suites and the gas gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=m3 forge test
+
+  contracts-integration:
+    name: contracts (integration profile, ReplayDOT and ReplayGALA twin pools)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.9.0 }
+      - run: scripts/vendor-deps.sh
+      - run: cd contracts && FOUNDRY_PROFILE=integration forge test
+
+  agents:
+    name: agents (keeper and LP exit agent unit tests; the fork e2e stays local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck -w @breakwater/keeper
+      - run: npm test -w @breakwater/keeper
+      - run: npm run typecheck -w @breakwater/lp-exit-agent
+      - run: npm test -w @breakwater/lp-exit-agent
 
   fingerprint-ts:
     runs-on: ubuntu-latest

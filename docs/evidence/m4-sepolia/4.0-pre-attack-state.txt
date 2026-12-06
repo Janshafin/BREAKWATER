@@ -1,0 +1,37 @@
+# 4.0 Pre-attack state on Sepolia. Label: MEASURED (read-only eth_call / eth_getBalance / extsload; no transaction sent)
+date (UTC): 2026-12-05T11:50:54Z
+chain id: 11155111   all reads pinned to block: 12275766
+deployer: 0x575A92875ebf31A89674dD6788577572A42252c4
+deployer nonce (latest, at block 12275766): 36   (expected 36)
+deployer balance (wei): 99922937669069573   (0.099922937669069573 ETH)
+
+mockUSD 0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE   totalSupply (raw, 6 decimals): 4600000000000
+
+== DOT ==
+token 0x1Aa6324112a57ec8c184B9251963535D238532Dc   token is currency0: False
+token totalSupply (raw, 18 decimals): 430000000000000000000000
+hookless  pool 0x5b2407d53b9c7e03adeff42a1cbb0214bf45cfc05f237390e3dc0b41b09acf69
+           slot0 = 0x000000000bb800000003f840000000000006ccecf3724e87be51da638b9e5bf1   liquidity = 440000000000000000
+           reserves (position amounts, no unclaimed fees): token raw = 196097858423690397085634   mUSD raw = 987262184076
+protected pool 0x970eb1c599034b60fe4a0b1c562968bf5357a7949c937428caa829d10932f474
+           slot0 = 0x000000000bb800000003f840000000000006ccecf3724e87be51da638b9e5bf1   liquidity = 440000000000000000
+           reserves (position amounts, no unclaimed fees): token raw = 196097858423690397085634   mUSD raw = 987262184076
+hook 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880
+  status() (state, activeSwapHash, activeTripHash, pendingSwapHash, pendingTripHash, pendingFirstSeen, pendingLastSeen, quarantinedAt, reopenedAt):
+  (0, 0xf79dc86819f5321144fd34195099db965321aa56552a477285e7a7bf8a5f0fce, 0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf, 0x0000000000000000000000000000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000000000000000000000000000, 0, 0, 0, 0)
+  isQuarantined(): false   mode(): 1   liveSwapHash(): 0xf79dc86819f5321144fd34195099db965321aa56552a477285e7a7bf8a5f0fce
+
+== GALA ==
+token 0x46552a0762eA72802353476a874549A3AdA657E2   token is currency0: False
+token totalSupply (raw, 18 decimals): 430000000000000000000000
+hookless  pool 0x3834c0bfff4d7618d4ddfd2e8b6b7d105b9332230e6aca6a54de071d52845336
+           slot0 = 0x000000000bb800000003f840000000000006ccecf3724e87be51da638b9e5bf1   liquidity = 440000000000000000
+           reserves (position amounts, no unclaimed fees): token raw = 196097858423690397085634   mUSD raw = 987262184076
+protected pool 0x4620050e1be64f98d386f87734c8dfe82772109637371834aca9935acba7a78c
+           slot0 = 0x000000000bb800000003f840000000000006ccecf3724e87be51da638b9e5bf1   liquidity = 440000000000000000
+           reserves (position amounts, no unclaimed fees): token raw = 196097858423690397085634   mUSD raw = 987262184076
+hook 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880
+  status() (state, activeSwapHash, activeTripHash, pendingSwapHash, pendingTripHash, pendingFirstSeen, pendingLastSeen, quarantinedAt, reopenedAt):
+  (0, 0xdf89d20cbeb298037e1d03210e7016a786cb97b29fa299cd1148d81b984295cb, 0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf, 0x0000000000000000000000000000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000000000000000000000000000, 0, 0, 0, 0)
+  isQuarantined(): false   mode(): 1   liveSwapHash(): 0xdf89d20cbeb298037e1d03210e7016a786cb97b29fa299cd1148d81b984295cb
+

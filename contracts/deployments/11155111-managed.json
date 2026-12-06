@@ -1,0 +1,15 @@
+{
+  "_comment": "M6 MANAGED-mode run on Sepolia (11155111): public addresses only. NOT read by docs/evidence/m5-verify/verify_sepolia.py or by any forge script (they read deployments/11155111.json, which holds the SNAPSHOT run). Evidence: docs/evidence/m6-managed/README.md.",
+  "mode": "MANAGED",
+  "replayGALA": "0x74831703B39D60d45cB3eB4b24132D4ACBB91448",
+  "replayGALADeploy": { "step": "A1", "block": 12277296, "tx": "0xbe7f210ed5f46eb61af90eed499a4cc9a75af32a5e5f2cd3177c37cc491c7f82" },
+  "hookGALA": "0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880",
+  "hookGALADeploy": { "step": "E3", "block": 12278181, "tx": "0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb" },
+  "resolver": "0xC8Cc69230608844166767da2eF2a1525351f309F",
+  "resolverDeploy": { "step": "B3", "block": 12277389, "tx": "0xa64814342157c03c21197e002600c68c5856b0cf461b0af31823e657e62829da" },
+  "ensName": "breakwater-demo.eth",
+  "ensNode": "0x550c25c3f0d00a60a93416391f389189489874f5f42481685a39a1354c02ce67",
+  "mockUSD": "0x1756ED12a203FF366F86729A4aC9e58b4aF7d3fE",
+  "poolIdHookless": "0xc8bf4140ecf1bd52126041db8c72ea3d9962add432be3ac8580712e9927daeb8",
+  "poolIdProtected": "0x631c8808905389d0cf93b4facd90234a450fff5ce497090156fd324ff03d8e8d"
+}

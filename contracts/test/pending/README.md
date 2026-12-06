@@ -354,8 +354,14 @@ change the matching test with it.
   interface NatSpec says `UnreadableUpgradePath`. This conflict needs a decision.
 - **A-H12.** The initial fill of the F7 bucket is unspecified. Tests warp one full window before they rely on
   `allowance == cap`, and S3's negative case holds for any initial fill.
-- **A-H13.** More than 8 minters makes a swap revert `FieldUnreadable(2)`, and a poke then quarantines the pool.
-  The tests do not check the `Quarantined` event payload for an unreadable field.
+- **A-H13.** More than 10 role members in total (admins + minters, `MAX_ROLE_MEMBERS`, P13) makes a swap revert
+  `FieldUnreadable`:
+  - more than 10 admins alone gives `FieldUnreadable(1)`: the admin set is read first, with the full limit of 10;
+  - otherwise, more minters than the 10 − admins left gives `FieldUnreadable(2)` (SM12);
+  - exactly 10 in total is still readable, so a change up to that point is ordinary drift.
+
+  A poke then quarantines the pool (the hook emits `Quarantined(caller, field, active fh, bytes32(0))`). The tests
+  do not check the `Quarantined` event payload for an unreadable field.
 - **A-H14.** D6 asserts only that there is *no promotion* when ENS is unreadable at poke time. It does not assert
   what state follows.
 - **A-H15.** `reopen()`:

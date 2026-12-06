@@ -1,0 +1,193 @@
+{
+  "mock": true,
+  "id": "field-unreadable",
+  "title": "F2 unreadable: swap reverted",
+  "label": "MOCK — no Breakwater contract is deployed. Every address, hash and transaction is fake.",
+  "claimStatus": "PLANNED",
+  "tag": null,
+  "board": {
+    "symbol": "MOCK",
+    "token": "0x1111111111111111111111111111111111111101",
+    "hook": "0x1111111111111111111111111111111111111102",
+    "poolId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+    "state": "ACTIVE",
+    "mode": "MANAGED",
+    "claimStatus": "PLANNED",
+    "pendingRemaining": null,
+    "lastEvent": null,
+    "quarantineField": null
+  },
+  "status": {
+    "state": 0,
+    "activeSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+    "activeTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingSwapHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingTripHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingFirstSeen": "0",
+    "pendingLastSeen": "0",
+    "quarantinedAt": "0",
+    "reopenedAt": "0"
+  },
+  "fields": [
+    {
+      "key": "F0",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "optional",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F1",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "drift": false
+    },
+    {
+      "key": "F2",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "liveHash": null,
+      "drift": true
+    },
+    {
+      "key": "F3",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F4",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "drift": false
+    },
+    {
+      "key": "F5",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F6",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F7",
+      "kind": "rule",
+      "label": "rule",
+      "tier": "rule",
+      "scope": "core",
+      "masked": false,
+      "activeHash": null,
+      "liveHash": null,
+      "drift": false
+    },
+    {
+      "key": "T1",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T2",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T3",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    }
+  ],
+  "events": [],
+  "lastSwap": {
+    "ok": false,
+    "error": {
+      "errorName": "FieldUnreadable",
+      "args": [
+        2
+      ]
+    }
+  },
+  "keeperLog": [
+    {
+      "ts": "1800000500",
+      "block": "7000041",
+      "state": "ACTIVE",
+      "action": "poke",
+      "reason": "heartbeat poke: live == active, no manifest change",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee01"
+    },
+    {
+      "ts": "1800000570",
+      "block": "7000047",
+      "state": "ACTIVE",
+      "action": "none",
+      "reason": "swap reverted FieldUnreadable(2): admins + minters now exceed the 10-member cap (P13), so F2 cannot be read; the next poke (due by 650) quarantines with field 2 (A-H13)",
+      "txHash": null
+    }
+  ],
+  "lpAgentLog": [
+    {
+      "rule": "unverifiableDiff",
+      "decision": "exit",
+      "withdrawTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee34",
+      "swapTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee35",
+      "quoteId": "mock-quote-0003",
+      "received": "2410000000",
+      "impact": 19
+    }
+  ]
+}

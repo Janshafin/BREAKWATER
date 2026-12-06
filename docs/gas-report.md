@@ -125,6 +125,8 @@ Each figure is **per window**. The attack can be repeated every `velocityWindow`
 
 ## (d) Decision for Jan
 
+**Update 2026-12-05:** Jan's decision on this table is recorded in section (f) below. The table is kept as it was written.
+
 The numbers are at the cap, worst sort order, not in pool. This section gives no recommendation; the choice is Jan's.
 
 | Option | Gas cost (from the tables above) | Security effect | What the numbers allow |
@@ -134,6 +136,48 @@ The numbers are at the cap, worst sort order, not in pool. This section gives no
 | **Adopt both** | 95,296 without a shrink; **111,204** shrunk + F7 write (ESTIMATE) | The sum of both effects | **Does not fit** at the cap on the shrunk path (6,204 over) |
 | **Adopt neither; document the limit** | 0. The real hook stays at **86,566 / 89,546** (MEASURED) | S-5 (a single renounce pauses swaps for at least T) and T12 / S-10 ("bounded, not blocked", repeatable each window) stay documented limits | Headroom stays free: **15,454** without HAS_EPOCH, **12,550** with HAS_EPOCH (both MEASURED cells) |
 | **Resize the demo cap and pool depth only** | 0 gas; a parameter change in the demo spec and pool | Lowers the per-window extraction in proportion to cap / depth: 98 / 195 / 474 / 906 bps at 1 / 2 / 5 / 10% of the rDOT reserve, against 8,356 bps at the current demo cap. Still repeatable each window; does nothing for S-5 | Always allowed. It can be combined with any option above |
+
+## (e) Sepolia observations (OBSERVED, one network, one date: 2026-12-05)
+
+Source: `docs/evidence/m4-sepolia/` (`phase2-summary.md`, `3-n1-DOT.txt`, `3-n1-GALA.txt`). These are observations, not rules of Sepolia and not a gas model.
+
+**1. Deployment gas per runtime byte (arithmetic on recorded numbers).** The total `gasUsed` of a deployment transaction divided by the runtime size of what it deployed:
+
+| Contract | gasUsed (Sepolia receipt) | Runtime bytes | gas per byte |
+|---|---|---|---|
+| BreakwaterHook (DOT) | 32,204,326 | 19,909 (on chain) | 1,617 |
+| BreakwaterHook (GALA) | 32,195,006 | 19,909 (on chain) | 1,617 |
+| ReplayGALA | 9,045,017 | 5,033 | 1,797 |
+| MockUSD | 4,160,145 | 2,451 | 1,697 |
+| ReplayDOT | 9,359,478 | 5,164 | 1,812 |
+
+- The token sizes (last three rows) come from the default-profile size table in `docs/evidence/m3/m1-gate-repro-deploy-v2.txt`. Sepolia used the `bytecode_hash = "none"` build, so those three ratios are approximate. The hook size is the on-chain size.
+- **Checked on chain, 2026-12-05 (`docs/sepolia-verification.md`):** the three token rows use sizes from the default-profile table. The on-chain runtime sizes are ReplayGALA 4,992, MockUSD 2,410 and ReplayDOT 5,123 bytes (41 bytes smaller each), which gives 1,811, 1,726 and 1,826 gas per byte. The hook rows are exact. The range below is therefore about 1,600 to 1,830.
+- So the observed cost is about 1,600 to 1,800 gas per runtime byte. The ratio is the whole transaction (constructor execution, calldata, storage writes and the code deposit together). It does **not** isolate the code-deposit charge, and the cause of the high ratio was not investigated. The usual EIP-170 deposit charge is 200 gas per byte, which would be 3,981,800 gas of the hook's 32.2M.
+- Consequence for planning: the local estimate in the run sheet put each hook at about 7M gas; the real figure is about 32M. Budget a deployment from the Sepolia receipts, not from the local estimate.
+
+**2. The 16,777,216 per-transaction gas cap was not enforced in these blocks.**
+- The DOT hook deployment was sent with gas limit 44,482,224 and mined in block 12275554 (gasUsed 32,204,326). The GALA hook deployment was sent with gas limit 44,469,350 and mined in block 12275608 (gasUsed 32,195,006). Both are above 16,777,216 (EIP-7825).
+- The block gas limit read at block 12275650 was 200,000,000 (`3-n1-DOT.txt`).
+- This is an observation of two transactions at these blocks, not a statement about Sepolia's rules in general, and it says nothing about other networks.
+
+**3. N1 values (the gas limit of the reverting attack; `eth_call` on Sepolia itself, no fork):**
+
+| Replay | G_min | L = max(2 x G_min, G_min + 500,000) | Gas used by the mined revert |
+|---|---|---|---|
+| DOT (`ControlDrift` field 1) | 1,051,007 | 2,102,014 | 264,203 |
+| GALA (`VelocityExceeded`) | 332,402 | 832,402 | 133,407 |
+
+`G_min` is the smallest gas limit at which the hook's bounded calls still run: one gas below it, the inner error is no longer the expected one (`3-n1-*.txt`). It is not the gas the reverting transaction consumes, which is far lower. Both values were taken on `eth_call` against Sepolia, so they are MEASURED for that call and not a rehearsal on a fork.
+
+## (f) Decisions recorded as Jan's (2026-12-05)
+
+Recorded from Jan's brief for this docs change. Jan edits or removes any he disagrees with before this is merged.
+
+1. **P18 and P19 are not adopted. The hook stays frozen.** The S-5 limit (a single `renounceRole` can pause swaps for at least T) and the T12 / S-10 limit (see 2) remain documented limits. Section (d) is closed on this basis.
+2. **F7 limits are documented as "bounded, not blocked".** A mint of exactly the cap is accepted and can repeat each window. Only the cap size and the pool depth decide how much it can take (section (c)).
+3. **HK-3 is accepted and documented as a known limit.** A heartbeat gap does not restart the notice period while the hook is QUARANTINED (`docs/evidence/m3/hook-stage2-findings.md`; pinned by `test_HK3_quarantinedPokeAfterGapKeepsFirstSeen_reopenNeedsFreshHeartbeat`). The hook can no longer prove that the manifest stayed published for all of T during a quarantine if nobody poked; `reopen` still re-reads ENS and still needs a fresh heartbeat. Tests R2 and R6 were not edited.
+4. **A stale comment is a known stale comment and is not changed.** `contracts/src/interfaces/IBreakwaterHook.sol` line 101 still says "more than 8 role members". The enforced limit is 10 role members in total (decision P13, `test_C3_tenMembersInTotalDeploy_elevenAreUnsupportedToken`). The interfaces are frozen, so the comment stays.
 
 ## Open questions for Jan
 

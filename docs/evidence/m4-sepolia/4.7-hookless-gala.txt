@@ -1,0 +1,80 @@
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  AttackGALA: velocityCap (2% of the token reserve, raw): 3921957168473807941712
+  AttackGALA: mint amount (5 x cap, raw): 19609785842369039708560
+  AttackGALA: HOOKLESS pool, reserves BEFORE (rGALA raw, mUSD raw): 196097858423690397085633 987262184075
+  AttackGALA: HOOKLESS pool, reserves AFTER  (rGALA raw, mUSD raw): 215648814908532329675065 897755918956
+    attacker received mUSD (raw): 89506265119
+    share of the mUSD reserve taken, basis points: 906
+
+## Setting up 1 EVM.
+
+==========================
+
+Chain 11155111
+
+Estimated max fee per gas: 0.000999918 gwei
+Estimated base fee per gas: 0.000491117 gwei
+Estimated max priority fee per gas: 0.000017684 gwei
+
+Estimated total gas used for script: 706670
+
+Estimated amount required: 0.00000070661205306 ETH
+
+==========================
+
+
+==========================
+
+ONCHAIN EXECUTION COMPLETE & SUCCESSFUL.
+
+Transactions saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/broadcast/AttackGALA.s.sol/11155111/run-latest.json
+
+Sensitive values saved to: /Users/janshafin/Desktop/bw-sepolia/contracts/cache-script/AttackGALA.s.sol/11155111/run-latest.json
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# APPENDED AFTER THE RUN (the lines above are the raw tee output; forge did not print the transaction hash into it).
+# Label: DEMONSTRATED (SEPOLIA) (transaction hash below). Hash taken from contracts/broadcast/AttackGALA.s.sol/11155111/run-latest.json, receipt from `cast receipt`.
+transaction hash : 0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2
+etherscan        : https://sepolia.etherscan.io/tx/0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2
+block            : 12275950 (transaction index 130)
+status           : 1 (success)
+gasUsed          : 483194
+effectiveGasPrice: 532106 wei
+fee paid         : 483194 x 532106 = 257110426564 wei (deployer balance 99524444883667657 -> 99524187773241093; nonce 39 -> 40)
+to               : 0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A (ReplayGALAMinter.mintAndDump on the HOOKLESS pool)
+
+## cast receipt
+
+blockHash            0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734
+blockNumber          12275950
+contractAddress      
+cumulativeGasUsed    112343387
+effectiveGasPrice    532106
+from                 0x575A92875ebf31A89674dD6788577572A42252c4
+gasUsed              483194
+logs                 [{"address":"0x46552a0762ea72802353476a874549a3ada657e2","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x0000000000000000000000000000000000000000000000000000000000000000","0x000000000000000000000000b66e9a3c36dc6995cbd79f2224e244f48a90524a"],"data":"0x0000000000000000000000000000000000000000000004270c72668952d43190","blockHash":"0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734","blockNumber":"0xbb50ee","blockTimestamp":"0x6b140410","transactionHash":"0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2","transactionIndex":"0x82","logIndex":"0x137","removed":false},{"address":"0x46552a0762ea72802353476a874549a3ada657e2","topics":["0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925","0x000000000000000000000000b66e9a3c36dc6995cbd79f2224e244f48a90524a","0x0000000000000000000000009b6b46e2c869aa39918db7f52f5557fe577b6eee"],"data":"0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","blockHash":"0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734","blockNumber":"0xbb50ee","blockTimestamp":"0x6b140410","transactionHash":"0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2","transactionIndex":"0x82","logIndex":"0x138","removed":false},{"address":"0xe03a1074c86cfedd5c142c4f04f1a1536e203543","topics":["0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f","0x3834c0bfff4d7618d4ddfd2e8b6b7d105b9332230e6aca6a54de071d52845336","0x0000000000000000000000009b6b46e2c869aa39918db7f52f5557fe577b6eee"],"data":"0x00000000000000000000000000000000000000000000000000000014d6fd381ffffffffffffffffffffffffffffffffffffffffffffffbd8f38d9976ad2bce700000000000000000000000000000000000077a7ef166bd6ce158868745526158000000000000000000000000000000000000000000000000061b31ab352c0000000000000000000000000000000000000000000000000000000000000003ffac0000000000000000000000000000000000000000000000000000000000000bb8","blockHash":"0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734","blockNumber":"0xbb50ee","blockTimestamp":"0x6b140410","transactionHash":"0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2","transactionIndex":"0x82","logIndex":"0x139","removed":false},{"address":"0x46552a0762ea72802353476a874549a3ada657e2","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x000000000000000000000000b66e9a3c36dc6995cbd79f2224e244f48a90524a","0x000000000000000000000000e03a1074c86cfedd5c142c4f04f1a1536e203543"],"data":"0x0000000000000000000000000000000000000000000004270c72668952d43190","blockHash":"0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734","blockNumber":"0xbb50ee","blockTimestamp":"0x6b140410","transactionHash":"0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2","transactionIndex":"0x82","logIndex":"0x13a","removed":false},{"address":"0x1756ed12a203ff366f86729a4ac9e58b4af7d3fe","topics":["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef","0x000000000000000000000000e03a1074c86cfedd5c142c4f04f1a1536e203543","0x000000000000000000000000b66e9a3c36dc6995cbd79f2224e244f48a90524a"],"data":"0x00000000000000000000000000000000000000000000000000000014d6fd381f","blockHash":"0xc6931175fd3bd4e0308e477ae116e68f1d895960b7697cfe0b1a4a65c2f68734","blockNumber":"0xbb50ee","blockTimestamp":"0x6b140410","transactionHash":"0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2","transactionIndex":"0x82","logIndex":"0x13b","removed":false}]
+logsBloom            0x00000000000000000400000000000000000000000000000008000000000000000200000000000000000000000000000800000100040000000000000008200000000000000000000000000008000000000000000000000020000000000400000040000000020000400000000080000800000000000000100000000010000000000000000000000000800010000000000000000000000000000000000000000000020000000000000000000000080008000000000000000000000000000000000000000002000000000000000000000000000000808000000800001000000020001010000000000000004000000000000000000000000000000000000000000080
+root                 
+status               1 (success)
+transactionHash      0xa93742bf655b9ed9c03178b1559d3166cf1f8e2045d066690acae84fbd75c5b2
+transactionIndex     130
+type                 2
+blobGasPrice         
+blobGasUsed          
+to                   0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A
+
+## State read after the run (block 12275955, extsload on the PoolManager, rounded-up position amounts like docs/evidence/m4-sepolia/4.0-pre-attack-state.txt)
+GALA hookless  pool: token 215648814908532329675066 raw, mUSD 897755918957 raw     (before, same method: 196097858423690397085634 / 987262184076)
+GALA protected pool: token 196097858423690397085634 raw, mUSD 987262184076 raw     (unchanged)
+GALA token totalSupply: 449609785842369039708560 (was 430000000000000000000000; +19609785842369039708560 = 5 x cap minted by the attack)
+ReplayGALAMinter mUSD balance: 89506265119 raw (the mUSD it received; it was 0 before)
+mUSD position of the hookless pool fell by 987262184076 - 897755918957 = 89506265119 raw, equal to the attacker's receipt.
+The DOT pools and the DOT supply are unchanged by this transaction.
+
+## Comparison with the local number (TESTED (LOCAL), docs/sepolia-run-sheet.md section 4.7)
+local: 89,506,265,119 raw mUSD, 906 bps.
+Sepolia: attacker received 89506265119 raw mUSD; 89506265119 * 10000 / 987262184075 = 906 bps (floor; the script's own line above). Identical to the local result.

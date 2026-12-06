@@ -1,0 +1,14 @@
+# npm test -w @breakwater/keeper, on main at 07cc7cc (PR #30 merge), 2026-12-06T07:07Z
+
+> @breakwater/keeper@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/keeper
+
+
+ Test Files  10 passed (10)
+      Tests  270 passed (270)
+   Start at  12:37:26
+   Duration  1.09s (transform 889ms, setup 0ms, import 4.67s, tests 196ms, environment 1ms)
+

@@ -1,0 +1,263 @@
+{
+  "mock": true,
+  "id": "exit-only",
+  "title": "Exit-only: quarantine limit Q reached",
+  "label": "DOT pattern replay (mock) — admin drift without notice → swap reverts on F1. Claim status: PLANNED (test S2 not yet green). U0 token; not a proxy upgrade.",
+  "claimStatus": "PLANNED",
+  "tag": null,
+  "board": {
+    "symbol": "MOCK",
+    "token": "0x1111111111111111111111111111111111111101",
+    "hook": "0x1111111111111111111111111111111111111102",
+    "poolId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+    "state": "EXIT_ONLY",
+    "mode": "MANAGED",
+    "claimStatus": "PLANNED",
+    "pendingRemaining": null,
+    "lastEvent": "ExitOnly",
+    "quarantineField": 1
+  },
+  "status": {
+    "state": 3,
+    "activeSwapHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa10",
+    "activeTripHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa11",
+    "pendingSwapHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingTripHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pendingFirstSeen": "0",
+    "pendingLastSeen": "0",
+    "quarantinedAt": "1800000580",
+    "reopenedAt": "0"
+  },
+  "fields": [
+    {
+      "key": "F0",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "optional",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F1",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa25",
+      "drift": true
+    },
+    {
+      "key": "F2",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa22",
+      "drift": false
+    },
+    {
+      "key": "F3",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F4",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "core",
+      "masked": false,
+      "activeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "liveHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa24",
+      "drift": false
+    },
+    {
+      "key": "F5",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F6",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "swap",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "F7",
+      "kind": "rule",
+      "label": "rule",
+      "tier": "rule",
+      "scope": "core",
+      "masked": false,
+      "activeHash": null,
+      "liveHash": null,
+      "drift": false
+    },
+    {
+      "key": "T1",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T2",
+      "kind": "hash",
+      "label": "authoritative",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    },
+    {
+      "key": "T3",
+      "kind": "hash",
+      "label": "self-reported",
+      "tier": "trip",
+      "scope": "cut",
+      "masked": true,
+      "activeHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "liveHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "drift": false
+    }
+  ],
+  "events": [
+    {
+      "eventName": "Quarantined",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a",
+        "field": 1,
+        "expected": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa21",
+        "live": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa25"
+      },
+      "blockNumber": "7000048",
+      "logIndex": 0,
+      "timestamp": "1800000580",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee20"
+    },
+    {
+      "eventName": "ExitOnly",
+      "args": {
+        "caller": "0x111111111111111111111111111111111111110a"
+      },
+      "blockNumber": "7000108",
+      "logIndex": 0,
+      "timestamp": "1800001300",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee29"
+    }
+  ],
+  "lastSwap": {
+    "ok": false,
+    "error": {
+      "errorName": "PoolExitOnly",
+      "args": []
+    }
+  },
+  "keeperLog": [
+    {
+      "ts": "1800000500",
+      "block": "7000041",
+      "state": "ACTIVE",
+      "action": "poke",
+      "reason": "heartbeat poke: live == active, no manifest change",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee01"
+    },
+    {
+      "ts": "1800000570",
+      "block": "7000047",
+      "state": "ACTIVE",
+      "action": "none",
+      "reason": "swap reverted ControlDrift(1): admin changed without notice; the next poke (due by 650) quarantines",
+      "txHash": null
+    },
+    {
+      "ts": "1800000580",
+      "block": "7000048",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "poke saw unannounced drift on F1: Quarantined(1); swaps and adds paused, LP removal open; EXIT_ONLY at 1300 unless reopened",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee20"
+    },
+    {
+      "ts": "1800000730",
+      "block": "7000061",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: QUARANTINED, nothing acknowledged on ENS; quarantinedAt unchanged",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee25"
+    },
+    {
+      "ts": "1800000880",
+      "block": "7000073",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: QUARANTINED, nothing acknowledged on ENS; quarantinedAt unchanged",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee26"
+    },
+    {
+      "ts": "1800001030",
+      "block": "7000086",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: QUARANTINED, nothing acknowledged on ENS; quarantinedAt unchanged",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee27"
+    },
+    {
+      "ts": "1800001180",
+      "block": "7000098",
+      "state": "QUARANTINED",
+      "action": "poke",
+      "reason": "heartbeat poke: QUARANTINED, nothing acknowledged on ENS; quarantinedAt unchanged",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee28"
+    },
+    {
+      "ts": "1800001300",
+      "block": "7000108",
+      "state": "EXIT_ONLY",
+      "action": "poke",
+      "reason": "poke at quarantinedAt + Q (580 + 720): ExitOnly; swaps and adds closed for good, LP removal open",
+      "txHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee29"
+    }
+  ],
+  "lpAgentLog": [
+    {
+      "rule": "newAdmin",
+      "decision": "exit",
+      "withdrawTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee32",
+      "swapTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee33",
+      "quoteId": "mock-quote-0002",
+      "received": "2380000000",
+      "impact": 21
+    }
+  ]
+}

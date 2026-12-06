@@ -1,0 +1,54 @@
+# 4.4 DOT, PROTECTED pool attack, mined on Sepolia. Label: DEMONSTRATED (SEPOLIA) (transaction hash below; receipt status 0 = reverted)
+# Signed once with `cast mktx` (nonce 36, gas limit 2102014 = L of 3-n1-DOT.txt, maxFee 1000956506, priority 1 gwei), published once with `cast publish`.
+# The signed file contracts/signed-DOT.hex is not evidence and is not committed.
+
+transaction hash : 0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8
+etherscan        : https://sepolia.etherscan.io/tx/0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8
+block            : 12275839 (transaction index 27)
+status           : 0 (failed / reverted)
+gasUsed          : 264203   (gas limit sent 2102014)
+effectiveGasPrice: 1000600550 wei
+fee paid         : 264203 x 1000600550 = 264361667111650 wei (deployer balance 99922937669069573 -> 99658576001957923, difference identical)
+deployer nonce   : 36 -> 37
+to               : 0x997A097C35F9bb2fA4c5FEb4210dc8D803B6702f (ReplayDOTAttacker)
+hook (DOT)       : 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880
+
+## cast receipt 0x2df1...17c8 (RPC URL not part of the output)
+
+blockHash            0xee4816ebcb7b7ea1bc14a5c50d7d4c0b05dc7a28957549e3de189b84fc5c7a89
+blockNumber          12275839
+contractAddress      
+cumulativeGasUsed    120391906
+effectiveGasPrice    1000600550
+from                 0x575A92875ebf31A89674dD6788577572A42252c4
+gasUsed              264203
+logs                 []
+logsBloom            0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                 
+status               0 (failed)
+transactionHash      0x2df1edb094d5d3bf5ff52c8beb0e44aba001bd676b2508b91724575be80217c8
+transactionIndex     27
+type                 2
+blobGasPrice         
+blobGasUsed          
+to                   0x997A097C35F9bb2fA4c5FEb4210dc8D803B6702f
+
+## Decoded revert (eth_call of the same to/data/from/gas limit at block 12275838 = receipt block - 1; state just before the mined block)
+command: cast call <ATTACK_TO> <ATTACK_DATA> --from <deployer> --gas-limit 2102014 --block 12275838 --rpc-url <redacted>
+node error text: execution reverted: WrappedError(0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880, 0x575e24b4, 0x373f8580 0000...0001 ce1e6359...7dfed (inner), 0xa9e35b2f)
+raw revert data (as the node returned it):
+0x90bfb865000000000000000000000000d00fdf57e59fbbf810ad4a28bf802b56044ca880575e24b400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000064373f85800000000000000000000000000000000000000000000000000000000000000001ce1e63595200d25ae6bfe1937ef8c00ca7aa18474ab290cea31475d44b3d970fae3a1d379a1a733df209394df18de98bc6ce6edc51404a8212266d478627dfed000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+decoded:
+  outer selector 0x90bfb865 = WrappedError(address,bytes4,bytes,bytes)   (cast sig)
+  target (the hook)       = 0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880   (= hookDOT)
+  wrapped selector        = 0x575e24b4 = IHooks.beforeSwap
+  inner error selector    = 0x373f8580 = ControlDrift(uint8,bytes32,bytes32)   (cast sig)
+  inner field             = 1   (0x...01)
+  expected field hash     = 0xce1e63595200d25ae6bfe1937ef8c00ca7aa18474ab290cea31475d44b3d970f
+  live field hash         = 0xae3a1d379a1a733df209394df18de98bc6ce6edc51404a8212266d478627dfed
+  details selector        = 0xa9e35b2f = HookCallFailed
+result: WrappedError(hook, beforeSwap, ControlDrift field 1, HookCallFailed). This is the expected error (S6 satisfied).
+
+## Notes
+- The mined transaction used 264203 gas, below G_min = 1051007 of 3-n1-DOT.txt: G_min is the smallest gas LIMIT that still lets the hook's bounded calls run (63/64 forwarding), not the gas used.
+- The eth_call at block-1 is a decode of the state just before the block; it is not the execution trace of the mined transaction (the transaction was index 27 in its block).

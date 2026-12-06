@@ -1,0 +1,15 @@
+# npm test -w @breakwater/keeper  (repo root, branch d1/docs-final at c0ff626, 2026-12-06 16:10:09 IST, node v24.21.0)
+
+> @breakwater/keeper@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/untitled folder/bw-agents/packages/keeper
+
+
+ Test Files  10 passed (10)
+      Tests  270 passed (270)
+   Start at  16:10:09
+   Duration  1.42s (transform 1.04s, setup 0ms, import 5.88s, tests 147ms, environment 1ms)
+
+[exit 0]

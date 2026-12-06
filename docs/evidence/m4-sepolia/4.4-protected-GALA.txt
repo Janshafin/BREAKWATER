@@ -1,0 +1,53 @@
+# 4.4 GALA, PROTECTED pool attack, mined on Sepolia. Label: DEMONSTRATED (SEPOLIA) (transaction hash below; receipt status 0 = reverted)
+# Signed once with `cast mktx` (nonce 37, gas limit 832402 = L of 3-n1-GALA.txt, maxFee 1001264320, priority 1 gwei), published once with `cast publish`.
+# The signed file contracts/signed-GALA.hex is not evidence and is not committed.
+
+transaction hash : 0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976
+etherscan        : https://sepolia.etherscan.io/tx/0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976
+block            : 12275909 (transaction index 121)
+status           : 0 (failed / reverted)
+gasUsed          : 133407   (gas limit sent 832402)
+effectiveGasPrice: 1000459805 wei
+fee paid         : 133407 x 1000459805 = 133468341205635 wei (deployer balance 99658576001957923 -> 99525107660752288, difference identical)
+deployer nonce   : 37 -> 38
+to               : 0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A (ReplayGALAMinter)
+hook (GALA)      : 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880
+
+## cast receipt 0xdecd...7976 (RPC URL not part of the output)
+
+blockHash            0x59dcbc41338cc5738e61e79ff048aff22a685c5f852225acd0a89c71935eaca7
+blockNumber          12275909
+contractAddress      
+cumulativeGasUsed    238367428
+effectiveGasPrice    1000459805
+from                 0x575A92875ebf31A89674dD6788577572A42252c4
+gasUsed              133407
+logs                 []
+logsBloom            0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+root                 
+status               0 (failed)
+transactionHash      0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976
+transactionIndex     121
+type                 2
+blobGasPrice         
+blobGasUsed          
+to                   0xb66e9A3C36Dc6995cbd79F2224e244f48A90524A
+
+## Decoded revert (eth_call of the same to/data/from/gas limit at block 12275908 = receipt block - 1; state just before the mined block)
+command: cast call <ATTACK_TO> <ATTACK_DATA> --from <deployer> --gas-limit 832402 --block 12275908 --rpc-url <redacted>
+node error text: execution reverted: WrappedError(0xa804c25B26543F47B991fb0EF7145ffe13Ed6880, 0x575e24b4, 0x98b54945 <moved> <cap> (inner), 0xa9e35b2f)
+raw revert data (as the node returned it):
+0x90bfb865000000000000000000000000a804c25b26543f47b991fb0ef7145ffe13ed6880575e24b40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004498b549450000000000000000000000000000000000000000000004270c72668952d431900000000000000000000000000000000000000000000000d49c16e14eaa2a7050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004a9e35b2f00000000000000000000000000000000000000000000000000000000
+decoded:
+  outer selector 0x90bfb865 = WrappedError(address,bytes4,bytes,bytes)
+  target (the hook)       = 0xa804c25B26543F47B991fb0EF7145ffe13Ed6880   (= hookGALA)
+  wrapped selector        = 0x575e24b4 = IHooks.beforeSwap
+  inner error selector    = 0x98b54945 = VelocityExceeded(uint256,uint256)   (cast sig)
+  moved                   = 19609785842369039708560 raw   (= the mint amount, 5 x cap)
+  cap                     = 3921957168473807941712 raw    (= 2% of the 196097858423690397085634 token reserve)
+  details selector        = 0xa9e35b2f = HookCallFailed
+result: WrappedError(hook, beforeSwap, VelocityExceeded, HookCallFailed). This is the expected error (S6 satisfied).
+
+## Notes
+- The eth_call at block-1 is a decode of the state just before the block; it is not the execution trace of the mined transaction (index 121 in its block).
+- gasUsed 133407 is below G_min of 3-n1-GALA.txt for the same reason as in 4.4-protected-DOT.txt: G_min is a gas limit, not gas used.

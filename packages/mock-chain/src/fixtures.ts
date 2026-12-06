@@ -31,7 +31,15 @@
  *   (fixture 10).
  * - A-H5 / `_updatePending`: a QUARANTINED pool keeps a pending slot and never promotes it; after an F7 quarantine a
  *   manifest equal to the active one is recorded, as the re-confirmation `reopen()` needs (P23 (4), fixture 11).
- * - A-H16: `caller` (the poker) is the first event argument.
+ * - A-H16: `caller` (the poker or reopener) is the first event argument.
+ * - A-H13 / P13 (`_readLive`): more than 10 admins + minters in total makes F2 unreadable, so swaps revert
+ *   `FieldUnreadable(2)` (fixture 13). A poke would then quarantine with `Quarantined(caller, 2, active fh2,
+ *   bytes32(0))` (not shown in a fixture).
+ * - A-H6 / A-H15 (`reopen`): the checks pass in order (state, Q window, firstSeen > quarantinedAt, maturity, live ==
+ *   pending, ENS and heartbeat); `Reopened(caller, pendingSwapHash, now, oldCheckpoint, newSupply)`; the F7
+ *   checkpoint is reset to the live supply with an empty bucket; the pending slot is cleared; `reopenedAt` is set;
+ *   `quarantinedAt` is NOT reset (fixture 14).
+ * - SM01 / R3: the first poke at `quarantinedAt + Q` emits `ExitOnly(caller)`; EXIT_ONLY is absorbing (fixture 15).
  *
  * ASSUMED: open with jan (D1). A heartbeat lapse longer than P while QUARANTINED never restarts
  * `pendingFirstSeen` (jan's rule 2; BreakwaterHook implements it this way; no fixture shows a lapse yet).
@@ -41,13 +49,25 @@
  * - the F7 bucket is empty before the mint in fixtures 10–12 (no movement since deploy), so `minted` = the mint;
  * - the F7 row of the field table never shows drift (it is a rule, not a hash); the F7 state is shown by the board
  *   and the swap error;
- * - the LP agent holds on F7 (rule null), per the "flag for team" decision; it exits on F1 drift (rule newAdmin).
+ * - the LP agent holds on F7 VelocityExceeded (rule null, pool still ACTIVE), per the "flag for team" decision; it
+ *   exits on the F7 quarantine (fixture 11, rule null: lp-exit-agent's decideExit exits on every QUARANTINED pool)
+ *   and holds after the reopen (fixture 14: the position was already removed); it exits on F1 drift (rule newAdmin);
+ * - fixture 13: an unreadable field is shown with `liveHash: null` and `drift: true` (the hook has no live hash for
+ *   it); the label is the MOCK banner (no approved scenario label covers it); the LP agent exits with rule
+ *   `unverifiableDiff` (the PROPOSED FieldUnreadable mapping);
+ * - fixture 14: `totalSupply` before the GALA mint is 50,000,000 tokens (the `oldSupply` of `Reopened`); the keeper
+ *   is the one who calls `reopen()` (anyone may); the fixture keeps the P23 tag as part of the F7 tail;
+ * - fixture 15: the board keeps `quarantineField` (1) in EXIT_ONLY (the hook keeps it; `Status` has no field for it);
+ *   the issuer never acknowledges the change, so the pool runs into Q.
  */
 import { FIELD_KEYS, MVP_TRIGGERS } from "@breakwater/fingerprint";
 import active from "../fixtures/states/active.json" with { type: "json" };
 import activeSnapshot from "../fixtures/states/active-snapshot.json" with { type: "json" };
 import activated from "../fixtures/states/activated.json" with { type: "json" };
 import driftF1SwapReverted from "../fixtures/states/drift-f1-swap-reverted.json" with { type: "json" };
+import exitOnly from "../fixtures/states/exit-only.json" with { type: "json" };
+import fieldUnreadable from "../fixtures/states/field-unreadable.json" with { type: "json" };
+import reopened from "../fixtures/states/reopened.json" with { type: "json" };
 import quarantinedF1 from "../fixtures/states/quarantined-f1.json" with { type: "json" };
 import quarantinedF7 from "../fixtures/states/quarantined-f7.json" with { type: "json" };
 import restoreBounded from "../fixtures/states/restore-bounded.json" with { type: "json" };
@@ -256,7 +276,7 @@ export function parseFixture(raw: unknown, source: string): Fixture {
   return o as unknown as Fixture;
 }
 
-// ------------------------------------------------------------------ the fixtures built so far (plan steps 5–6: states 1–12)
+// ------------------------------------------------------------------ all 15 state fixtures (plan steps 5–7)
 const RAW: readonly (readonly [FixtureId, unknown])[] = [
   ["active", active],
   ["active-snapshot", activeSnapshot],
@@ -270,6 +290,9 @@ const RAW: readonly (readonly [FixtureId, unknown])[] = [
   ["velocity-exceeded", velocityExceeded],
   ["quarantined-f7", quarantinedF7],
   ["restore-bounded", restoreBounded],
+  ["field-unreadable", fieldUnreadable],
+  ["reopened", reopened],
+  ["exit-only", exitOnly],
 ];
 
 /** Every built state fixture, in `FIXTURE_IDS` order. */

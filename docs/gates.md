@@ -659,7 +659,7 @@ Log: `docs/evidence/m2-final/run-gates-post-s.log` (2026-12-03T19:15:59Z → 19:
 
 **Runner change noticed:** the `expect_fail` needle in `gates/run-gates.sh` no longer contains the number. It now matches `overhead exceeds the TA target (target NOT tuned):`. M2 did not make that edit. It still requires the failure to be the TA-target assertion, but no longer a specific figure. The figure is checked here by reading the log: `140651 > 135000`.
 
-### Verbatim output (extracted with `sed`/`grep` from the logs, not retyped)
+### Verbatim output, final full run after reviewer S (extracted with `sed`/`grep` from the logs, not retyped)
 
 `docs/evidence/m2-final/run-gates-post-s.log`, the summary block to the end:
 
@@ -735,7 +735,7 @@ END 2026-12-03T19:15:42Z
 - The pending failure histogram is **identical** to phase 0 (`diff docs/evidence/phase0/pending-failure-reasons.txt docs/evidence/m2-decisions/pending-failure-reasons.txt` printed nothing).
 - `run-gates.sh` exits 0. TA full fails **as recorded**, at exactly 141157 > 135000.
 
-### Verbatim output (extracted with `sed`/`grep` from the logs, not retyped)
+### Verbatim output, run after jan's decisions (extracted with `sed`/`grep` from the logs, not retyped)
 
 `sed -n '/=== SUMMARY/,$p' docs/evidence/m2-decisions/m1-verify.log` and the count lines:
 
