@@ -138,7 +138,7 @@ npm test -w @breakwater/keeper          # unit tests, mocked clients, no network
 bash scripts/check-secrets.sh           # must print clean
 ```
 
-**TESTED (LOCAL):** 270 unit tests in 10 files, and CI runs them in the `agents` job. They cover:
+**TESTED (LOCAL):** 272 unit tests passed and 1 skipped, in 11 files (`docs/evidence/docs-final/2026-12-06-final3-keeper-unit-tests.txt`, `main` at `dd4d924`), and CI runs them in the `agents` job. They cover:
 - every rule G1–D10 and R0;
 - the boundaries at exactly T, exactly P and P + 1, G expiry (`firstSeen + T + G` and + 1), the Q limit (`quarantinedAt + Q` and − 1), and the EXIT_ONLY no-op;
 - the ENS reader (every failure path of `ManifestReader`);
@@ -149,9 +149,9 @@ bash scripts/check-secrets.sh           # must print clean
 
 **DEMONSTRATED (SEPOLIA), MANAGED hook only:** the same story ran live on 2026-12-06: D7 pokes, a heartbeat, grace-expiry and revert-to-active cancels, a D2 promotion, D4 quarantines and a reopen, every tx in `docs/evidence/m7-live-demo/README.md`. Not run against the SNAPSHOT hooks.
 
-### Anvil end-to-end test (SNAPSHOT, local chain): run once, 1 of 3 passed
+### Anvil end-to-end test (SNAPSHOT, local chain): 3 of 3 passed
 
-`test/e2e/anvil.e2e.test.ts` was first run on 2026-12-06: **1 of 3 tests passed, 2 failed** (`docs/evidence/docs-final/keeper-anvil-e2e.txt`). The keeper quarantined the pool one block after the drift; the failures are assertions on log text the keeper no longer prints (a dry-run reason prefix, and the EXIT_ONLY reason now ending `: poke is a no-op (L239)`). Not fixed, so it carries no TESTED label. The MANAGED story above is the e2e that was run. It is **excluded from `npm test`**. Without `BW_ANVIL_E2E=1` it is skipped before anything is spawned. With the variable set, it fails loudly if `anvil` or `forge` is missing.
+`test/e2e/anvil.e2e.test.ts` passed **3 of 3** on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-keeper-anvil-e2e.txt`), TESTED (LOCAL). Its first run earlier on 2026-12-06 passed 1 of 3 (`docs/evidence/docs-final/keeper-anvil-e2e.txt`): two assertions looked for log text the keeper no longer prints, fixed in `81cb2d0`. Run it with `SPEC_FILE`, `REPLAY` and `FOUNDRY_PROFILE` unset: the forge scripts it starts read them from the environment, and a leftover `SPEC_FILE` makes `MineHookSalt` fail before any test runs. It is **excluded from `npm test`**. Without `BW_ANVIL_E2E=1` it is skipped before anything is spawned. With the variable set, it fails loudly if `anvil` or `forge` is missing.
 
 Prerequisites:
 1. Foundry installed, with `anvil` and `forge` on PATH.

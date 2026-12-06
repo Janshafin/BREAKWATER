@@ -19,7 +19,7 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 | Protected pools untouched | reserves of both protected pools equal before and after | [chain] |
 | Same as local | the Sepolia drain numbers equal the local replay numbers | [chain] vs `ReplayDOT.t.sol` / `ReplayGALA.t.sol` [local] |
 | Cost of the four attacks | 398,749,895,828,480 wei in total (about 0.0004 ETH) | [chain] |
-| Hook swap overhead | worst asserted case 86,566 gas steady, 89,546 with an F7 write, target 105,000 | [doc] `gas-report.md` (a); the gate test is in the m3 profile, which passed when we re-ran it on 2026-12-05 |
+| Hook swap overhead | worst asserted case 89,546 gas (with an F7 write; 86,566 steady), target 105,000 | [doc] `gas-report.md` (a); the gate test is in the m3 profile, which passed when we re-ran it on 2026-12-05 |
 | Hook deployment | about 32.2M gas each (a 44.5M gas limit was mined) | [chain] |
 | MANAGED live demo, step H | notice period T = 60 s; change live at F + 120 s; keeper promoted at F + 132 s; the next protected swap succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (HR-1 to HR-4, I0) |
 | MANAGED live demo, step I | unannounced minter: swap reverted `ControlDrift` field 2; keeper quarantined; swap reverted `PoolQuarantined`; hookless twin trade succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (I2 to I6b) |
@@ -64,13 +64,13 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **Can an attacker get around it?** Yes in three documented ways, and we say so: (1) restore-before-swap: drift undone before the next swap or poke is not seen, and net supply growth is only rate-bounded by the F7 cap per window, so a mint of exactly the cap can repeat each window; (2) tokens whose code calls a replaceable ledger are not covered; (3) a role set grown past 10 pauses swaps. See README "Known limits". [doc]; the F7 limit is [local] only, not exercised on Sepolia.
 
-**What does a swap cost with the hook?** 86,566 gas of overhead in the worst asserted local case (10 minters, not in pool), 89,546 when the F7 word is written, against a 105,000 target. A reverted attack used 264,203 gas (DOT) and 133,407 (GALA) on Sepolia. [doc] for the overhead (its gate test passed when we re-ran it on 2026-12-05); [chain] for the reverted gas.
+**What does a swap cost with the hook?** 89,546 gas of overhead in the worst asserted local case (10 minters, not in pool, F7 word written; 86,566 without the write), against a 105,000 target. A reverted attack used 264,203 gas (DOT) and 133,407 (GALA) on Sepolia. [doc] for the overhead (its gate test passed when we re-ran it on 2026-12-05); [chain] for the reverted gas.
 
 **Deploying the hook cost 32 million gas. Is that a problem?** It is a one-time cost per pool: 32,204,326 and 32,195,006 gas on Sepolia, about 1,617 gas per runtime byte of the 19,909-byte hook, and the nodes mined a 44.5M gas limit. Our local estimate had been about 7M; the real figure is the Sepolia one. We did not investigate why the ratio is that high. [chain]
 
 **Does it block liquidity removal?** The hook does not use a remove permission and never blocks removal; tested locally (A1, A2, A2b, A3, and the replays' LP-exit tests). Withdrawal is still subject to the token's own transfer rules. On Sepolia our LP exit agent withdrew its whole position from the quarantined MANAGED pool (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)). [local]; [chain]
 
-**Who calls `poke`, and is there an LP agent?** Anyone can call `poke`; the hook has no owner. Two deterministic agents (no LLM) are on `main`: the keeper (`packages/keeper/`, 270 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests). On Sepolia, against the MANAGED hook, the keeper recorded manifests, promoted one after T, quarantined unannounced changes and reopened once; the LP agent withdrew its position. Never against the SNAPSHOT hooks. [local] `docs/evidence/agents-merged/`; [fork]
+**Who calls `poke`, and is there an LP agent?** Anyone can call `poke`; the hook has no owner. Two deterministic agents (no LLM) are on `main`: the keeper (`packages/keeper/`, 272 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests). On Sepolia, against the MANAGED hook, the keeper recorded manifests, promoted one after T, quarantined unannounced changes and reopened once; the LP agent withdrew its position. Never against the SNAPSHOT hooks. [local] `docs/evidence/agents-merged/`; [fork]
 
 **Who controls the hook? One key played every role.** Yes: one burner key was deployer, issuer and attacker on Sepolia, a deviation from the plan that wanted separate holders. [doc]; the single sender on all four attacks is [chain].
 
@@ -80,7 +80,6 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **What would you do next?** The items in the README "Next steps":
 - the MANAGED cases not run on Sepolia: a change made live before T, the hookless twin during PENDING, EXIT_ONLY;
-- fixing the keeper's local anvil e2e test (first run: 1 of 3 passed; the failures are log-text assertions);
 - a gas regression check in CI. [doc]
 
 **How do I know the numbers are not made up?** `docs/sepolia-verification.md`: a read-only script re-reads 331 facts from Sepolia: 200 for the SNAPSHOT run (receipts, balances, pool state, supplies, revert data) and 131 for the MANAGED setup and live demo (receipts, events, timings, ENS text, revert replays, final state). The recorded run on 2026-12-06 gave 331 PASS, 0 FAIL (`docs/evidence/m5-verify/verify-output.txt`). Run it yourself. [chain]

@@ -6,7 +6,7 @@
 
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
-A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run on 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`): default 53, pending 121, m3 56, integration 16.
+A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-forge-{default,pending,m3,integration}.txt`): default 53, pending 121, m3 63, integration 16.
 A read-only verifier re-checks the Sepolia claims against Sepolia: **331 checks, 331 PASS, 0 FAIL** on 2026-12-06 (200 for the SNAPSHOT run, 131 for the MANAGED setup and live demo; `docs/sepolia-verification.md`, `docs/evidence/m5-verify/verify-output.txt`).
 Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
@@ -39,17 +39,16 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
     - twin pools were created (F1 to F6), and the swap router was approved (G3).
   - The SNAPSHOT attack runs above are separate.
 - **Agents on Sepolia:** both ran live against the MANAGED hook only (above). Neither has run against the two SNAPSHOT hooks.
-- **Keeper anvil e2e** (`packages/keeper/test/e2e/anvil.e2e.test.ts`, local anvil only): first run on 2026-12-06, **1 of 3 tests passed, 2 failed** (`docs/evidence/docs-final/keeper-anvil-e2e.txt`). The keeper did quarantine the pool one block after the drift; both failures are assertions on log text that the keeper no longer prints. Not fixed.
+- **Keeper anvil e2e** (`packages/keeper/test/e2e/anvil.e2e.test.ts`, local anvil only, not in CI): **3 of 3 passed**, re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-keeper-anvil-e2e.txt`). The first run earlier on 2026-12-06 passed 1 of 3 (`docs/evidence/docs-final/keeper-anvil-e2e.txt`); the two log-text assertions were fixed on `main` since. Run it with `SPEC_FILE`, `REPLAY` and `FOUNDRY_PROFILE` unset: the forge scripts it starts read them from the environment.
 - **SNAPSHOT hook state after the Sepolia attacks:** re-read read-only by the verifier (section 8 of `docs/evidence/m5-verify/verify-output.txt`); no `poke` or `reopen` was sent to the SNAPSHOT hooks.
-- **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
+- **Gas CI:** CI runs the `m3` profile (job `contracts-m3`), so the gas gate test `test_gas_worstCaseAtCap_notInPool_within105k` must stay at or under 105,000 on every push. There is no gas-regression comparison against earlier runs.
 
 ## Next steps
 
 Not done yet:
 
 - MANAGED demo cases not yet run on Sepolia: a change made live before T, the hookless twin during PENDING, and EXIT_ONLY.
-- Keeper anvil e2e: fix the two failing log-text assertions.
-- Gas regression check in CI.
+- A gas-regression comparison in CI (today CI checks only the 105,000 ceiling).
 
 ## Build status
 
@@ -58,19 +57,20 @@ Not done yet:
 | Foundry project and pinned deps (vendored, no git) | M1 | built; digests checked by `scripts/vendor-deps.sh` |
 | BaseHook + StateLibrary compile probe (X2) | M1 | TESTED (LOCAL): `contracts/test/m1/HookFlagsProbe.t.sol` |
 | Hook salt mining (X3) | M1 feasibility / M3 real salt | feasibility TESTED (LOCAL) on the probe hook's init code (`HookMinerFeasibility.t.sol`). The real deploy salt needs the final hook init code (M3) |
-| `IBreakwaterHook` and variant/external interfaces | M1 | **PROPOSED**, awaiting D2 and D4 approval |
-| `FieldIds.sol` constants | M1 | **PROPOSED** |
-| Canonical encoding spec (`docs/interfaces.md`) | M1 | **PROPOSED** |
+| `IBreakwaterHook` and variant/external interfaces | M1 | built and deployed on Sepolia with the hook (both runs). The spec approval table in `docs/interfaces.md` still reads **PROPOSED, not frozen**: D1 and D3 approved, D2 and D4 pending; that approval was deferred as not blocking (register R22b, `docs/m2-decisions-needed.md`) and is not recorded |
+| `FieldIds.sol` constants | M1 | built and deployed with the hook; same approval status as above |
+| Canonical encoding spec (`docs/interfaces.md`) | M1 | implemented by the deployed hook and the fingerprint package; same approval status as above |
 | `FingerprintEncoding.sol` (pure encoder) | M1 | built; matches all 15 vectors (`FingerprintVectors.t.sol`) |
 | `packages/fingerprint` TS mirror and `vectors.json` | M1 | built; the vectors are TS-generated and independently re-derived by Solidity and `cast` |
 | JSON schemas (`breakwater.fields`, LP policy) | M1 | built; valid and invalid examples tested |
-| Tests-first suite (`contracts/test/pending`) | M1 written, M3/M4 green | TESTED (LOCAL): 121 passed (`docs/evidence/m3/deploy-v2-pending.txt`) |
+| Tests-first suite (`contracts/test/pending`) | M1 written, M3/M4 green | TESTED (LOCAL): 121 passed (`docs/evidence/docs-final/2026-12-06-final3-forge-pending.txt`) |
 | `BoundedCall`, `UpgradePath`, `ManifestReader`, `LeakyBucket` (`contracts/src/lib/`) | M3/M4 | built; covered by the pending and m3 suites (TESTED (LOCAL)) |
-| `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 56 passed (`deploy-v2-m3.txt`) |
-| Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`deploy-v2-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
-| Keeper (`packages/keeper/`) | M3–M8 | on `main`; TESTED (LOCAL): 270 unit tests passed (`docs/evidence/agents-merged/keeper-unit-tests.txt`); TESTED (FORK): the MANAGED story on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`); DEMONSTRATED (SEPOLIA): its pokes and its reopen in the MANAGED live demo (`docs/evidence/m7-live-demo/README.md`); SNAPSHOT anvil e2e run once, 1 of 3 passed (`docs/evidence/docs-final/keeper-anvil-e2e.txt`) |
-| LP exit agent (`packages/lp-exit-agent/`) | M3–M8 | on `main`; TESTED (LOCAL): 53 unit tests passed (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): it removed its position after the quarantine in the same fork run; DEMONSTRATED (SEPOLIA): it removed position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3) |
-| MCP server, web UI | M3–M8 | not built |
+| `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 63 passed (`docs/evidence/docs-final/2026-12-06-final3-forge-m3.txt`) |
+| Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`docs/evidence/docs-final/2026-12-06-final3-forge-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
+| Keeper (`packages/keeper/`) | M3–M8 | on `main`; TESTED (LOCAL): 272 unit tests passed, 1 skipped (`docs/evidence/docs-final/2026-12-06-final3-keeper-unit-tests.txt`), and the anvil e2e 3 of 3 (`docs/evidence/docs-final/2026-12-06-final3-keeper-anvil-e2e.txt`); TESTED (FORK): the MANAGED story on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`); DEMONSTRATED (SEPOLIA): its pokes and its reopen in the MANAGED live demo (`docs/evidence/m7-live-demo/README.md`); SNAPSHOT anvil e2e run once, 1 of 3 passed (`docs/evidence/docs-final/keeper-anvil-e2e.txt`) |
+| LP exit agent (`packages/lp-exit-agent/`) | M3–M8 | on `main`; TESTED (LOCAL): 53 unit tests passed (`docs/evidence/docs-final/2026-12-06-final3-lp-exit-agent-unit-tests.txt`); TESTED (FORK): it removed its position after the quarantine in the same fork run; DEMONSTRATED (SEPOLIA): it removed position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3) |
+| Web UI (`ui/`) | M3–M8 | built: a read-only dashboard over the MANAGED hook (see "UI") |
+| MCP server | M3–M8 | not built |
 | Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode |
 | Sepolia MANAGED setup (M6) | M6 | MEASURED (SEPOLIA), 2026-12-05 to 2026-12-06: setup steps A1 to G3, including the ENS name, the two text-record writes, the MANAGED hook reading its manifest at deploy, and the twin pools (hashes in `docs/evidence/m6-managed/README.md`, addresses in `contracts/deployments/11155111-managed.json`) |
 | Sepolia MANAGED live demo (M7) | M7 | **DEMONSTRATED (SEPOLIA)**, 2026-12-06: steps H and I, with a missed window (attempt 1) and an operator error (attempt 2) on the way; every hash in `docs/evidence/m7-live-demo/README.md` |
@@ -82,7 +82,7 @@ Both agents are deterministic TypeScript (no LLM), dry-run by default, and send 
 ### Keeper (`packages/keeper/`)
 
 - Reads the hook (and, for a MANAGED hook, the ENS manifest) on each block, decides with one pure function, simulates `poke` or `reopen`, then sends it or only logs it. Details: `packages/keeper/README.md`.
-- **TESTED (LOCAL):** 270 unit tests in 10 files, run in the CI job `agents`; re-run 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/keeper-unit-tests.txt`).
+- **TESTED (LOCAL):** 272 unit tests passed and 1 skipped, in 11 files, run in the CI job `agents`; re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-keeper-unit-tests.txt`). The anvil e2e (local only, not in CI) passed 3 of 3 (`docs/evidence/docs-final/2026-12-06-final3-keeper-anvil-e2e.txt`).
 - **TESTED (FORK):** on a local anvil fork of Sepolia it poked a new manifest to PENDING, promoted it after T, and quarantined the pool on an unannounced change (`docs/evidence/agents-fork/fork-story-transcript.txt`). Not in CI; nothing was sent to Sepolia.
 - **`eth_getLogs` limit:** during the fork run our Sepolia RPC provider refused `eth_getLogs` over more than 10 blocks, so the keeper reads events in chunks of at most 10 blocks (`DEFAULT_LOG_CHUNK_BLOCKS = 10n` in `packages/keeper/src/snapshot.ts`).
 - **DEMONSTRATED (SEPOLIA)** against the MANAGED hook only: it recorded manifests, refreshed the heartbeat, cancelled, promoted, quarantined and reopened (`docs/evidence/m7-live-demo/README.md`). Never run against the SNAPSHOT hooks: a first live `poke` there would quarantine both SNAPSHOT pools (`packages/keeper/README.md`, "Sepolia warning").
@@ -90,7 +90,7 @@ Both agents are deterministic TypeScript (no LLM), dry-run by default, and send 
 ### LP exit agent (`packages/lp-exit-agent/`)
 
 - Removes an agent-owned v4 position through the PositionManager when the hook is QUARANTINED or EXIT_ONLY (optionally PENDING). `lp-setup` mints that position while the hook is ACTIVE. Details: `packages/lp-exit-agent/README.md`.
-- **TESTED (LOCAL):** 53 unit tests in 4 files, run in the CI job `agents`; re-run 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`).
+- **TESTED (LOCAL):** 53 unit tests in 4 files, run in the CI job `agents`; re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-lp-exit-agent-unit-tests.txt`).
 - **TESTED (FORK):** in the same fork run it withdrew its whole position after the keeper's quarantine (`docs/evidence/agents-fork/fork-story-transcript.txt`, step 6).
 - **DEMONSTRATED (SEPOLIA):** it withdrew position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3). That quarantine was the accidental one in attempt 2, so by step I its position was already empty.
 
@@ -129,6 +129,8 @@ packages/keeper/             deterministic keeper: calls poke and reopen (dry-ru
 packages/lp-exit-agent/      deterministic LP exit agent: removes its position on QUARANTINED or EXIT_ONLY (dry-run by default)
 packages/mock-chain/         MOCK fixtures and demo scenarios for the UI (no contract, every value fake)
 tools/bw-cli/                `bw`, the issuer CLI (offline fingerprint, publish --dry-run; no keys, no network)
+ui/                          read-only dashboard over the MANAGED hook on Sepolia (Vite; see "UI")
+gates/                       pre-M3 gate prototypes and stubs (g2, g3g7, g5, g8, ts) and run-gates.sh
 scripts/                     vendor-deps.sh, check-secrets.sh, m1-verify.sh, local-dryrun.sh (local anvil only),
                              sepolia-preflight.sh (read-only)
 docs/interfaces.md           the canonical spec (fields, mask, encoding, spec params, vectors, JSON formats)
@@ -149,19 +151,19 @@ npm install --ignore-scripts           # exact-pinned TS deps (viem 2.58.4, type
 
 ### Foundry profiles
 
-Run from `contracts/`. Counts are from the last full run, 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`, forge 1.9.0); every test passed.
+Run from `contracts/`. Counts are from the last full run, re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-forge-*.txt`, forge 1.9.0); every test passed.
 
 | Profile | Command | What it covers | Tests |
 |---|---|---|---|
 | default | `forge build && forge test` | the M1 gate (`test/m1`); the build skips `script/` | 53 |
 | pending | `FOUNDRY_PROFILE=pending forge test` | hook, library and invariant suites (`test/pending`) | 121 |
-| m3 | `FOUNDRY_PROFILE=m3 forge test` | hook stage 1/2, LeakyBucket, invariant coverage, the gas gate (`test/m3`) | 56 |
+| m3 | `FOUNDRY_PROFILE=m3 forge test` | hook stage 1/2, LeakyBucket, invariant coverage, the gas gate (`test/m3`) | 63 |
 | integration | `FOUNDRY_PROFILE=integration forge test` | ReplayDOT, ReplayDOTCapDepth, ReplayGALA (`test/integration`) | 16 |
 | script | `FOUNDRY_PROFILE=script forge build` | compiles the deploy scripts (`script/`); no tests | build only |
 
 - `integration` and `script` compile with `bytecode_hash = "none"`, the P24 workaround for our own replay tokens (see "Known limits"). The hook built there has a different codehash from the default build.
 - An `m3` run rewrites the tracked file `docs/evidence/m3/hook-stage2-invariant-coverage.txt`; restore it with `git checkout --` if you did not mean to update it.
-- CI (`.github/workflows/ci.yml`) runs the secrets gate, the default profile (with `forge fmt --check src test/m1` and `forge build --sizes`), the pending, m3 and integration tests, the script build, and the fingerprint package.
+- CI (`.github/workflows/ci.yml`) runs the secrets gate, the default profile (with `forge fmt --check src test/m1` and `forge build --sizes`), the m3 profile (job `contracts-m3`, with the gas gate) and the integration profile, the script build, the keeper and LP exit agent unit tests (job `agents`), and the fingerprint package. The pending suite must **build**, but its test step runs with `continue-on-error: true`, so a failing pending test does not fail CI. The anvil and fork e2e tests are not in CI.
 
 ### Deploy scripts
 
@@ -213,7 +215,7 @@ npm test -w @breakwater/lp-exit-agent  # LP exit agent unit tests
 
 ## Known limits (decided 2026-12-04)
 
-- **Role set grown past 10 (register R26, P13).** A role set grown past 10 pauses swaps; LP removal still works. If the admins plus minters exceed 10 after deploy, every swap reverts `FieldUnreadable(1)` or `FieldUnreadable(2)` until the set shrinks back, even after the notice period. Measured on the G7 stub (`gates/g3g7/test/G7ReviewerS.t.sol`), not on a real hook.
+- **Role set grown past 10 (register R26, P13).** If the admins plus minters exceed 10 after deploy, every swap reverts `FieldUnreadable(1)` or `FieldUnreadable(2)`; LP removal still works. On the real hook, `test_M4_SM12_tooManyMintersIsFieldUnreadableAndQuarantines` (pending profile, `contracts/test/pending/hook/HookStateMachine.t.sol`) grants 9 extra minters (11 members), checks that a swap reverts `FieldUnreadable(2)`, and checks that the next `poke` moves the pool to **QUARANTINED**. From then on, shrinking the set does not resume swaps: the pool needs `reopen()` (a published manifest that matures within Q) or it becomes EXIT_ONLY after Q. Only before any `poke` would a set that shrinks back let swaps through again (the earlier G7 stub measurement, `gates/g3g7/test/G7ReviewerS.t.sol`).
 - **Facade tokens: coverage not claimed (register R27; reviewer S finding S-12, reviewer 2 finding R2-2).** A token whose code CALLs a replaceable ledger or logic contract can change balances or supply rules without changing its own codehash, roles or upgrade path. Breakwater does **not** claim to detect this for any such token. The P6 opcode walk refuses `DELEGATECALL` and `CALLCODE` only, not `CALL`.
 - **Opcode walk false refusal (register R29, P24 option (a)).** The opcode walk may refuse an honest token whose metadata trailer contains a DELEGATECALL byte (estimated ~9.5%). The issuer recompiles to change the hash. Trailer skipping is roadmap work and needs its own review. The walk still fails closed. The case is pinned on real bytes in `gates/g5/test/G5KnownLimitTrailer.t.sol`.
 - **30k gas per getter (register R26b, U-9).** Each token getter call gets at most `GETTER_GAS` = 30,000 gas. A getter that needs more is treated as unreadable (`FieldUnreadable`), so swaps on that pool revert while LP removal still works. This matters mainly for F3 (Safe owners), which the MVP does not read.
