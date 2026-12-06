@@ -25,7 +25,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 - **Requirement for the Sepolia deploy task.** The Sepolia deployment of the replay token must use the same setting (`bytecode_hash = "none"`). Otherwise the hook may refuse it at deploy.
 - **Side effect.** The profile setting applies to everything built in that profile, including the hook. The hook's codehash in this run therefore differs from the default build. Its behaviour does not.
 
-### Setup
+### Setup (ReplayDOT)
 
 - **Tokens.** rDOT (`ReplayDOT`) is ERC-20 plus `AccessControlEnumerable`, 18 decimals, a plain U0 token. Its pair is mUSD (`MockUSD`), 6 decimals with an open mint.
 - **Roles at start.**
@@ -48,7 +48,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 - **Replay 1b.** `runRestore` does the same, but renounces both roles before the swap.
 - **Epoch bump.** `controlEpoch` moves only when a role actually changes (OpenZeppelin's `_grantRole`/`_revokeRole` return true). This was decided by Jan. The `IControlEpoch` comment ("every role grant/revoke") is ambiguous on this point. The interface is unchanged.
 
-### Reserves (position reserves at the current price, unclaimed fees excluded)
+### Reserves (ReplayDOT; position reserves at the current price, unclaimed fees excluded)
 
 | Pool | When | rDOT (raw, 18 dec) | mUSD (raw, 6 dec) |
 |---|---|---|---|
@@ -59,7 +59,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 
 The three pools start with identical reserves, asserted by `test_setup_twinPoolsAreIdenticalAndTheTokenIsAcceptedByTheHook`.
 
-### Results
+### Results (ReplayDOT)
 
 **1. Hookless pool: drained** (`test_attack_hooklessPoolIsDrained`).
 
@@ -125,12 +125,12 @@ These runs used mints of cap + 1 and of exactly the cap. The 5,000,000 rDOT head
 - **Test count.** The suite has 8 tests, not 9 as earlier notes said. The file has eight `test_` functions, and forge ran eight.
 - **Reserve arithmetic.** On the hookless pool the mUSD reserve fell by 949895586244 raw against a payout of 949895586242 (rounding of the position-reserve view). The rDOT reserve rose by 4,984,999.999… rDOT: the 5,000,000 minted less the 0.3% fee, which stays outside the position reserves.
 
-### Open questions (for Jan)
+### Open questions (for Jan, ReplayDOT)
 
 1. **F7 cap against pool depth.** Without HAS_EPOCH, a restore-before-swap mint of exactly the cap (1,000,000 rDOT) took 8356 bps of this pool's mUSD. Should the demo cap, or deploy guidance, size `velocityCap` against pool depth?
 2. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
 
-### Not covered
+### Not covered (ReplayDOT)
 
 - Sepolia (DEMONSTRATED) runs, transaction hashes, gas measurements, and salt mining for a deployable hook address.
 - P18 (F2 strict subset) and P19 (per-window sell cap) are not decided. The hook compares F2 exactly.
@@ -150,7 +150,7 @@ No deployment, no fork, no RPC, no transaction hash. Nothing here is DEMONSTRATE
 
 The Gala pattern is a bulk mint by a minter that **already holds the role**. No role ever changes. F1, F2 and F4 stay equal, so **only F7** (the supply-velocity cap) can see it. This is the opposite of ReplayDOT, where a role change was the signal. The hook's `ControlDrift` is therefore never raised here, and the test asserts that.
 
-### Setup
+### Setup (ReplayGALA)
 
 - **Token.** rGALA (`ReplayGALA`) is ERC-20 plus `AccessControlEnumerable`, 18 decimals, a plain U0 token, with no `controlEpoch`. Its pair is mUSD, 6 decimals with an open mint.
 - **Roles.**
@@ -163,7 +163,7 @@ The Gala pattern is a bulk mint by a minter that **already holds the role**. No 
 - **Router.** The attacker takes the router address as a constructor argument; the test passes the v4-core `PoolSwapTest` that the fixture deploys. No `PoolSwapTest` source is copied into `src/`.
 - **Attack (one transaction).** `ReplayGALAMinter.mintAndDump(amount, key)` mints `amount` rGALA to itself, then swaps all of it for mUSD. No role is granted or revoked.
 
-### Reserves (position reserves at the current price, unclaimed fees excluded)
+### Reserves (ReplayGALA; position reserves at the current price, unclaimed fees excluded)
 
 | Pool | When | rGALA (raw, 18 dec) | mUSD (raw, 6 dec) |
 |---|---|---|---|
@@ -174,7 +174,7 @@ The Gala pattern is a bulk mint by a minter that **already holds the role**. No 
 
 `velocityCap` = 3921957168473807941712 raw (≈3,921.96 rGALA, 2% of the reserve). The 5 x cap mint is 19609785842369039708560 raw (≈19,609.79 rGALA). Unit conversions are in `replaygala-derived-arithmetic.txt`.
 
-### Results
+### Results (ReplayGALA)
 
 **1. Hookless pool: drained** (`test_attack_hooklessPoolIsDrained_aboveCap`).
 
@@ -228,7 +228,7 @@ Window 2 pays less than window 1 (about 96%) because window 1 already moved the 
 | exactly the cap | protected, window 1 | succeeds (bounded, not blocked) | 195 |
 | exactly the cap | protected, next window | succeeds again | 191 (188 of the original reserve) |
 
-### Open questions (for Jan)
+### Open questions (for Jan, ReplayGALA)
 
 1. **Cap size.** At the default 2% of the token reserve, a mint of exactly the cap still takes 195 bps of the mUSD per window, repeatable every window (383 bps over two). Is 2% the number to demo? The ReplayDOT cap table (`docs/gas-report.md`, same pool shape) shows other sizes: 98, 195, 474 and 906 bps at 1, 2, 5 and 10%.
 2. **What "caught" means for the demo.** The hook stops the 5 x cap mint and not an exactly-cap one. The demo text must say "bounded, not blocked", as in every doc.
@@ -236,7 +236,7 @@ Window 2 pays less than window 1 (about 96%) because window 1 already moved the 
 4. **Hook codehash.** The integration profile also builds the hook with `bytecode_hash = "none"`, so its codehash differs from the default build. This matters for any later pinned-hash or deploy comparison.
 5. **Real GALA.** The test token has 18 decimals and fake values; it models a pattern and is not a claim about the real token.
 
-### Not covered
+### Not covered (ReplayGALA)
 
 - Sepolia (DEMONSTRATED) runs, transaction hashes, deployment, salt mining, gas CI.
 - The `poke()` path after the F7 trip (quarantine, `reopen`): covered by the hook suites, not replayed here.

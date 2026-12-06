@@ -1354,17 +1354,16 @@ The first run compiles the contracts and can take several minutes. Local side ef
 
  research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
 
-AI usage log
+## AI usage log
 
 | Date | Person (role) | Tool | Task / file | What the AI produced | What the human changed or verified |
-
+|---|---|---|---|---|---|
 | TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
-
 | 2026-12-04 to 2026-12-06 | UI designer (teammate: Gillian Rozario) | Figma; AI use: TBD | Figma UI design "Breakwater Product UI", made by the teammate; `ui/` was checked against it (`ui/FIGMA-CHECK.md`) | TBD | TBD |
 
-Rules we followed
+## Rules we followed
 
-- No secrets, passwords, private keys, seed phrases, API keys, or `.env` contents were pasted into AI tools.
+- No private keys, seed phrases or `.env` contents were pasted into AI tools. Two exceptions, both on 2026-12-06 and listed under "Exceptions" below: the Sepolia RPC URL, with its API key, was given to Claude Code, and Claude Code used a keystore password file the lead created.
 - Every AI output was reviewed by a human before use.
 - AI was not used in the hook's enforcement path.
 - Agents are deterministic code.
