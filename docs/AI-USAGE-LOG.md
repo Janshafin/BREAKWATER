@@ -1312,6 +1312,19 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - `scripts/check-secrets.sh`: clean.
 - **Not covered:** no Sepolia call and no transaction; the fork e2e was not re-run (its transcript is cited as recorded). Steps H and I have still not run.
 
+### 2026-12-06 — Final checks: F7 quarantine LP line in mock-chain matches the LP exit agent (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d3/final-checks`. Only `packages/mock-chain/` changed (plus this entry). No git command, no RPC, no key, no Sepolia call.
+- **Finding (read-only):** `packages/lp-exit-agent/src/policy.ts:25-26`: `decideExit` exits on every QUARANTINED pool, whatever the field, so it exits on an F7 quarantine. Its log line (`src/log.ts:11-20`) has no `rule` key; it logs `state: "QUARANTINED"`, `action: "exit"` and the reason "hook QUARANTINED: swaps and adds revert (L192, L202); remove liquidity". The agent only removes the position through the PositionManager and never sells. The `quarantined-f7` fixture showed a hold.
+- **What the AI changed:**
+  - `scripts/fixtures-render.ts`: `quarantined-f7`'s LP line is now `{ rule: null, decision: "exit", withdrawTx: <fake>, swapTx: null, quoteId: null, received: <mock amount>, impact: null }`; `velocity-exceeded` and `reopened` stay holds. The fixtures were regenerated with `npm run gen:fixtures -w @breakwater/mock-chain`, not edited by hand.
+  - `README.md`: the PROPOSED trigger note and the ASSUMED rows (F7 hold: fixtures 10, 12, 14; F7 quarantine exit: fixture 11). D3's note added verbatim: packages/lp-exit-agent (jan) never sells and logs a different shape; the swapTx/quoteId/impact fields in other fixtures' exit lines describe a sale the real agent does not make. Open with jan.
+  - `src/fixtures.ts`: the matching ASSUMED comment.
+  - `test/fixtures.states.test.ts`: one test that the `quarantined-f7` LP line is an exit with `rule: null`, a `withdrawTx`, and `swapTx`, `quoteId` and `impact` null; `velocity-exceeded` and `reopened` hold.
+- **Human decision (D3):** the AI's first draft gave the F7 exit a sale (`swapTx`, `quoteId`, `impact`). D3 checked the agent and rejected it before any test ran: withdrawal only.
+- **What the AI ran and saw:** `npm run gen:fixtures -w @breakwater/mock-chain` exit 0; `npm run typecheck -w @breakwater/mock-chain` clean; `npm test -w @breakwater/mock-chain` `Tests 381 passed (381)`, 7 files, including the `gala-supply-velocity` scenario test; `bash scripts/check-secrets.sh` (Git Bash): `secret gate: clean`.
+- **Not changed, open with jan:** the other exit lines (fixtures 3–9, 13, 15) still show a sale. The pending, cancelled and activated fixtures (3–7) and `drift-f1-swap-reverted` (8) show exits, while the agent holds on PENDING by default (`exitOnPending` off) and on ACTIVE.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan

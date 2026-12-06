@@ -184,6 +184,13 @@ const lpExitAdmin: LpAgentLogLine = {
 const lpExitUnreadable: LpAgentLogLine = {
   rule: "unverifiableDiff", decision: "exit", withdrawTx: TX(0x34), swapTx: TX(0x35), quoteId: "mock-quote-0003", received: "2410000000", impact: 19,
 };
+// F7 quarantine: the LP agent exits on every QUARANTINED pool, whatever the field
+// (packages/lp-exit-agent/src/policy.ts, decideExit). No MVP trigger covers F7, so `rule` stays null. The agent only
+// removes the position through the PositionManager and never sells: no swapTx, quoteId or impact. `received` is the
+// made-up amount of the withdrawn paired asset.
+const lpExitF7Quarantine: LpAgentLogLine = {
+  rule: null, decision: "exit", withdrawTx: TX(0x36), swapTx: null, quoteId: null, received: "2420000000", impact: null,
+};
 
 // ------------------------------------------------------------------ fixtures
 const fx = (
@@ -239,7 +246,7 @@ export function buildStateFixtures(): Fixture[] {
       [], { ok: false, error: { errorName: "VelocityExceeded", args: [GALA_MINTED.toString(), VELOCITY_CAP.toString()] } }, [kHeartbeat, kVelocity570], [lpHold]),
     fx("quarantined-f7", "Quarantined on F7, re-confirmed by the issuer", GALA,
       board("QUARANTINED", "ManifestPending", null, false, 7), status("QUARANTINED", M, RECONFIRMED_AT_730, ts(580)), fields(FH2, FH2),
-      [evQuarantinedF7, evReconfirmF7], POOL_QUARANTINED, [kHeartbeat, kVelocity570, kQuarF7580, kReconfirm730], [lpHold], P23_TAG),
+      [evQuarantinedF7, evReconfirmF7], POOL_QUARANTINED, [kHeartbeat, kVelocity570, kQuarF7580, kReconfirm730], [lpExitF7Quarantine], P23_TAG),
     fx("restore-bounded", "Restore-before-swap: bounded, not blocked", SCENARIO_LABELS.restoreBeforeSwap,
       board("ACTIVE", null, null), status("ACTIVE", M), fields(FH2, FH2),
       [], { ok: true }, [kHeartbeat, kRestore570], [lpHold]),

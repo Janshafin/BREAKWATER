@@ -74,7 +74,8 @@ Conventions: the snapshot time is the `ts` of the last keeper line; `keeperLog[]
 These shapes and words are AI-worded and not yet approved:
 - **Keeper log line** (task sheet / Figma brief): `{ ts, block, state, action: "poke" | "trip" | "reopen" | "none", reason, txHash }`. `ts` and `block` are decimal strings; `state` is the pool state after the line; `txHash` is `null` when nothing was sent (`action: "none"`).
 - **LP-agent log line** (task sheet / Figma brief): `{ rule, decision: "exit" | "hold", withdrawTx, swapTx, quoteId, received, impact }`. `rule` is one of `MVP_TRIGGERS` or `null` (an observation with no trigger); `received` is a decimal string in base units; `impact` is in basis points; the transaction fields and `quoteId` are `null` when nothing was sent.
-- **Trigger notes:** `unverifiableDiff` maps to `FieldUnreadable` or a malformed or absent manifest; F7 `VelocityExceeded` is observation-only (`rule: null`, flag for team).
+- **Trigger notes:** `unverifiableDiff` maps to `FieldUnreadable` or a malformed or absent manifest; F7 `VelocityExceeded` is observation-only (`rule: null`, flag for team). An F7 quarantine is an exit with `rule: null`: no `MVP_TRIGGERS` entry covers F7, and the LP agent exits on every QUARANTINED pool (`packages/lp-exit-agent/src/policy.ts`, `decideExit`).
+- **LP-agent shape mismatch:** packages/lp-exit-agent (jan) never sells and logs a different shape {ts, block, state, action, reason, to, calldata, txHash}; the swapTx/quoteId/impact fields in other fixtures' exit lines describe a sale the real agent does not make. Open with jan.
 - **Scenario format** and every scenario caption, fixture title and keeper `reason` string. The plan names the 4 scenarios but not their format.
 
 The labels in `src/labels.ts` are the approved ones, word for word. Restore-before-swap is always "bounded, not blocked" (P7); the guard tests fail on any other use of "blocked".
@@ -107,7 +108,8 @@ Behaviours the fixtures show that no rule, test or decision fixes yet, with the 
 | `totalSupply` before the GALA mint is 50,000,000 tokens. | `Reopened.oldSupply` is the old F7 checkpoint (A-H15) | 14 |
 | The F7 row of the field table never shows drift; the board and the swap error carry the F7 state. | F7 is a rule, never hashed (`interfaces.md` §1) | all |
 | An unreadable field is shown with `liveHash: null` and `drift: true`. | `_readLive` returns no live hash for it (A-H13) | 13 |
-| The LP agent holds on F7 (`rule: null`). | Decision 3: F7 is observation-only, flag for team | 10–12, 14 |
+| The LP agent holds on F7 `VelocityExceeded` and after the reopen (`rule: null`). | Decision 3: F7 is observation-only, flag for team; the pool is ACTIVE there, and after the reopen the position was already removed | 10, 12, 14 |
+| The LP agent exits on the F7 quarantine (`rule: null`, `decision: "exit"`): `withdrawTx` set, `swapTx`, `quoteId` and `impact` null; the `received` amount is made up. | `decideExit` in `packages/lp-exit-agent/src/policy.ts` exits on every QUARANTINED pool, whatever the field; the agent only removes the position and never sells; no MVP trigger covers F7 | 11 |
 | The LP agent exits on F1 drift (`newAdmin`) and on an unreadable field (`unverifiableDiff`); its amounts and quote ids are made up. | `MVP_TRIGGERS`; the PROPOSED `unverifiableDiff` mapping | 8, 9, 13, 15 |
 | `field-unreadable` uses the MOCK banner as its label. | Only approved labels are used (`src/labels.ts`); none covers it | 13 |
 | The keeper is the one who calls `reopen()`. | `reopen()` is permissionless | 14 |
