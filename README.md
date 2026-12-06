@@ -7,6 +7,7 @@
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
 A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run on 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`): default 53, pending 121, m3 56, integration 16.
+A read-only verifier re-checks the Sepolia claims against Sepolia: **331 checks, 331 PASS, 0 FAIL** on 2026-12-06 (200 for the SNAPSHOT run, 131 for the MANAGED setup and live demo; `docs/sepolia-verification.md`, `docs/evidence/m5-verify/verify-output.txt`).
 Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
 | Claim | Mechanism | Local test(s) | Sepolia transaction | Status |
