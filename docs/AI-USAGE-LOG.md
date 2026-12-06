@@ -1356,11 +1356,11 @@ The first run compiles the contracts and can take several minutes. Local side ef
 
 AI usage log
 
-| Date | Person (role, not name) | Tool | Task / file | What the AI produced | What the human changed or verified |
+| Date | Person (role) | Tool | Task / file | What the AI produced | What the human changed or verified |
 
 | TBD | Documentation writer | ChatGPT | T1 — AI usage log template and work planning | Drafted the AI usage log structure and explained the documentation workflow | Human must verify the template, replace placeholders with actual work details, and obtain Jan's approval |
 
-| TBD | UI designer (teammate: Gillian Rozario) | Figma; AI use: TBD | Figma UI design "Breakwater Product UI", made by the teammate; `ui/` was checked against it (`ui/FIGMA-CHECK.md`) | TBD | TBD |
+| 2026-12-04 to 2026-12-06 | UI designer (teammate: Gillian Rozario) | Figma; AI use: TBD | Figma UI design "Breakwater Product UI", made by the teammate; `ui/` was checked against it (`ui/FIGMA-CHECK.md`) | TBD | TBD |
 
 Rules we followed
 
