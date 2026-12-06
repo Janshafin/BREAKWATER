@@ -144,6 +144,12 @@ docs/evidence/               raw outputs behind every number in the docs (m3/ lo
 
 ## Setup
 
+**Prerequisites:**
+- Foundry **1.9.0** (`forge`, `cast`, `anvil`), the version CI pins. `cast` must be on PATH for `npm run check:cast`, and `anvil` for the e2e tests.
+- Node.js **24 or later** (`"engines": { "node": ">=24" }`) and npm.
+- `bash`, `curl`, `tar` and `shasum` (used by `scripts/vendor-deps.sh`).
+- **OS:** tested on macOS (local runs) and Linux (CI, `ubuntu-latest`). Windows is not tested. Under Git Bash, `scripts/vendor-deps.sh` used to fail because Windows `shasum` prints ` *` before each path; the script now normalises that marker, but no full Windows run has been done.
+
 ```bash
 scripts/vendor-deps.sh                 # fetch the pinned Solidity deps into contracts/lib and verify digests (no git)
 npm install --ignore-scripts           # exact-pinned TS deps (viem 2.58.4, typescript 5.9.3, vitest 4.1.12, ...)
@@ -181,6 +187,8 @@ cd ../../tools/bw-cli && npm run typecheck && npm test
 cd ../..
 npm test -w @breakwater/keeper         # keeper unit tests
 npm test -w @breakwater/lp-exit-agent  # LP exit agent unit tests
+BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper   # keeper e2e on a local anvil (not in CI; needs anvil and forge;
+                                                        # run with SPEC_FILE, REPLAY and FOUNDRY_PROFILE unset)
 ```
 
 ## Pinned Solidity dependencies (`contracts/deps.lock`)

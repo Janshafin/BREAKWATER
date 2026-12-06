@@ -21,7 +21,10 @@ RECORD=0
 [[ "${1:-}" == "--record" ]] && RECORD=1
 
 tree_digest() {
-  (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -d' ' -f1)
+  # Windows shasum (Git Bash) marks binary mode with " *" before the path; normalise it to the two-space form
+  # used on macOS and Linux, so the digest is the same on every OS.
+  (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 \
+    | sed -e 's/^\([0-9a-fA-F]\{64\}\) \*/\1  /' | shasum -a 256 | cut -d' ' -f1)
 }
 
 mkdir -p "$LIB"
