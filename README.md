@@ -7,6 +7,7 @@
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
 A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run on 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`): default 53, pending 121, m3 56, integration 16.
+A read-only verifier re-checks the Sepolia claims against Sepolia: **331 checks, 331 PASS, 0 FAIL** on 2026-12-06 (200 for the SNAPSHOT run, 131 for the MANAGED setup and live demo; `docs/sepolia-verification.md`, `docs/evidence/m5-verify/verify-output.txt`).
 Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
 | Claim | Mechanism | Local test(s) | Sepolia transaction | Status |
@@ -94,6 +95,17 @@ Both agents are deterministic TypeScript (no LLM), dry-run by default, and send 
 - **DEMONSTRATED (SEPOLIA):** it withdrew position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3). That quarantine was the accidental one in attempt 2, so by step I its position was already empty.
 
 The fork run's transactions exist only on the local fork: they are not Sepolia transactions. The Sepolia hashes are in `docs/evidence/m7-live-demo/README.md`.
+
+## UI (`ui/`)
+
+`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`.
+
+```sh
+cd ui
+cp .env.example .env     # set SEPOLIA_RPC_URL to a PUBLIC Sepolia RPC (it is inlined into the bundle); .env is never committed
+npm install --no-workspaces
+npm run dev              # or: npm run build && npm run preview
+```
 
 ## Layout
 
