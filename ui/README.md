@@ -1,3 +1,15 @@
+# Breakwater UI v2 (d1/ui-v2)
+
+Light redesign with a landing page. See `REDESIGN-NOTES.md` for the inspection, ranking and checks.
+
+## PR description
+**What:** white product UI (one blue accent, borders not shadows, Bricolage Grotesque / Public Sans / IBM Plex Mono via @fontsource, no CDN), a landing page at `/` with a live Sepolia status strip, a three-step explainer and a Proof block, a shared hash component (short, monospace, copy button, full hash on hover), an ENS-vs-active-vs-live comparison on Pool detail, a Refresh button, keyboard and mobile work. Dark theme dropped.
+**Honesty:** all values come from Sepolia reads, the repo spec/evidence files (labelled), or read "unavailable". No wallet, no keys, no writes. Public RPC only; `.env` is not committed.
+**Not done:** see section 5 of `REDESIGN-NOTES.md` (unchecked items) and the skipped features in its table.
+**UI design:** Figma file by TBD (designer name to be added).
+
+---
+
 # Breakwater UI (read-only, Sepolia)
 
 Static web app (Vite, plain JS, [viem](https://viem.sh)) for the Figma "Breakwater Product UI". It reads the MANAGED hook

@@ -10,8 +10,9 @@
     "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
-    "@fontsource/instrument-sans": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.0",
     "viem": "^2.58.10",
     "vite": "^8.4.1"
   },
