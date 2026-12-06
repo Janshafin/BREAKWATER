@@ -3,7 +3,7 @@ import "@fontsource/instrument-sans/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./style.css";
 import { readAll, readTxReceipts, rpcConfigured } from "./chain.js";
-import { HOOK, TOKEN, RESOLVER, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS } from "./config.js";
+import { HOOK, TOKEN, RESOLVER, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NA = (why) => `<span class="na" title="${esc(why || "not readable from the chain right now")}">unavailable</span>`;
@@ -13,6 +13,8 @@ const txLink = (h) => `<a class="pill link" href="${ETHERSCAN}/tx/${h}" target="
 const ZERO = "0x" + "0".repeat(64);
 const when = (ts) => new Date(Number(ts) * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+const EXIT_NOTE = (v) => `<span class="exit-note" title="Computed: block time ${v.now} ≥ quarantinedAt ${Number(v.st.quarantinedAt)} + Q ${SPEC.Q} s (Q from the repo spec). The stored state is still QUARANTINED.">EXIT_ONLY on the next poke</span>`;
+const CAP = (t) => `<span class="cap">${t}</span>`;
 const GLYPH = { ACTIVE: "●", PENDING: "◐", QUARANTINED: "■", EXIT_ONLY: "⇥" };
 
 const NAV = [["board", "Board"], ["replays", "Replays"], ["coverage", "Coverage"], ["issuer", "Issuer"], ["docs", "Docs"]];
@@ -30,23 +32,31 @@ function derive(d) {
   v.inSync = v.live && v.active ? v.live.toLowerCase() === v.active.toLowerCase() : null;
   v.pending = st && st.pendingSwapHash !== ZERO ? st : null;
   v.now = d.block.ok ? Number(d.block.value.timestamp) : null;
+  // Computed from chain values: QUARANTINED past quarantinedAt + Q means the next poke records EXIT_ONLY (stored state stays QUARANTINED).
+  v.exitDeadline = st && v.state === "QUARANTINED" ? Number(st.quarantinedAt) + SPEC.Q : null;
+  v.exitNext = Boolean(v.exitDeadline && v.now && v.now >= v.exitDeadline);
+  v.events = d.events?.ok ? d.events.value : null;
+  v.lastEvent = v.events?.length ? v.events[v.events.length - 1] : null;
   return v;
 }
 const stateChip = (state) => (state ? `<span class="chip s-${state}">${GLYPH[state]} ${state}</span>` : `<span class="chip plain">${NA("hook status() could not be read")}</span>`);
 const fieldName = (n) => { const f = FIELDS.find(([id]) => id === `F${n}`); return f ? `F${n} ${f[1]}` : `F${n}`; };
 
 function shell(page, inner) {
+  const cur = (k) => (page === k || (page === "pool" && k === "board") ? 'aria-current="page"' : "");
   return `<header class="topbar"><a class="brand" href="#/board">Breakwater</a>
-    <nav class="nav" aria-label="Primary">${NAV.map(([k, l]) => `<a href="#/${k}" ${page === k || (page === "pool" && k === "board") ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-    <span class="net-tag" title="No wallet, no transactions: this build only reads Sepolia">Sepolia · read-only</span></header>
-    <main id="main">${inner}</main><footer class="footer">BREAKWATER&nbsp;&nbsp;/&nbsp;&nbsp;CONTROL PLANE</footer>`;
+    <nav class="nav" aria-label="Primary">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}>${l}</a>`).join("")}</nav>
+    <span class="net-tag" title="No wallet, no transactions: this build only reads Sepolia">Sepolia · read-only</span>
+    <button class="btn primary" disabled title="Disabled: this build is read-only and never connects a wallet">Connect wallet</button></header>
+    <main id="main">${inner}</main><footer class="footer">BREAKWATER&nbsp;&nbsp;/&nbsp;&nbsp;CONTROL PLANE</footer>
+    <nav class="bottomnav" aria-label="Primary (mobile)">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}><i>${cur(k) ? "●" : "·"}</i>${l}</a>`).join("")}</nav>`;
 }
 function intro(n, label, title, text) {
   return `<div><div class="eyebrow">${n} / ${label}</div><h1>${title}</h1><p class="lede">${text}</p></div>`;
 }
 function rpcPanel(d) {
   if (!rpcConfigured) return `<section class="card err" role="alert"><h2>RPC not configured</h2><p>Set <span class="mono">SEPOLIA_RPC_URL</span> in <span class="mono">ui/.env</span> (see <span class="mono">.env.example</span>) and restart. Every chain value on this page reads “unavailable” until then.</p></section>`;
-  if (d && !d.reachable) return `<section class="card err" role="alert"><h2>Could not reach the Sepolia RPC</h2><p>${esc(d.block?.error || "no answer")}. Every chain value reads “unavailable” until the RPC answers. Reload to retry.</p></section>`;
+  if (d && !d.reachable) return `<section class="card err" role="alert"><h2>Could not reach the Sepolia RPC</h2><p>${esc((d.block?.error || "no answer").replace(/\.+$/, ""))}. Every chain value reads “unavailable” until the RPC answers. Reload to retry.</p></section>`;
   return "";
 }
 function snapshotLine(v) {
@@ -56,77 +66,125 @@ function snapshotLine(v) {
 }
 
 // ---- Board ----------------------------------------------------------------------------------------------------------
+const skeleton = (cols, rows = 3) => Array.from({ length: rows }, () => `<tr aria-hidden="true">${Array.from({ length: cols }, () => `<td><span class="sk"></span></td>`).join("")}</tr>`).join("");
+function boardLoading() {
+  return shell("board", `${intro("01", "MONITOR", "Pool board", "Monitor protected pools, control changes and withdrawal status.")}
+    <div class="row"><h2 class="grow">Protected pools</h2><a class="btn" href="#/replays">Open replays</a></div><p class="load" role="status">Reading chain…</p>
+    <div class="table"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Band headroom</th><th>Withdraw</th><th></th></tr></thead><tbody>${skeleton(9)}</tbody></table></div>`);
+}
 function board(v) {
   const s = v.state;
-  let changed = NA("no Quarantined event read"), window_ = `<span class="pill">—</span>`;
+  let changed = NA("no Quarantined event read"), window_ = `<span class="pill">${v.reachable ? "—" : NA()}</span>`;
   const q = v.d?.quarantine;
   if (v.reachable && s === "ACTIVE") changed = "—";
   else if (v.reachable && q?.ok && q.value) changed = esc(fieldName(q.value.field));
   else if (v.reachable && q && !q.ok) changed = NA(q.error);
   if (v.pending && v.now) window_ = `<span class="pill" data-countdown="${Number(v.st.pendingFirstSeen) + SPEC.T}">${mmss(Number(v.st.pendingFirstSeen) + SPEC.T - v.now)}</span>`;
-  else if (s === "QUARANTINED" && v.now) window_ = `<span class="pill">closed</span>`;
+  else if (s === "QUARANTINED" && v.exitDeadline && v.now) window_ = v.exitNext ? `<span class="pill" title="Reopen window ended at ${when(v.exitDeadline)} (Q from repo spec)">window closed</span>` : `<span class="pill" data-countdown="${v.exitDeadline}">${mmss(v.exitDeadline - v.now)}</span> ${CAP("to exit-only")}`;
   const mode = v.reachable ? (v.d.mode.ok ? (Number(v.d.mode.value) === 0 ? "Managed" : "Snapshot · issuer not adopted") : NA(v.d.mode.error)) : NA();
-  return shell("board", `${intro("01", "MONITOR", "Pool board", "Monitor protected pools, control changes and withdrawal status.")}${rpcPanel(v.d)}
-    <div class="row"><h2 class="grow">Protected pools</h2><a class="btn" href="#/replays">Open replays</a></div>
-    <div class="table"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last poke</th><th>Band headroom</th><th>Withdraw</th><th>Details</th></tr></thead><tbody>
-      <tr><td><div class="tok">${ENS_NAME}</div><div class="sub">ReplayGALA ${short(TOKEN)}</div></td>
-      <td><span class="chip plain">${mode}</span></td><td>${stateChip(s)}</td><td class="m">${changed}</td><td>${window_}</td>
-      <td class="m">${NA("the hook does not store the time of the last poke")}</td><td>${NA("not exposed by the hook")}</td>
-      <td class="ok" style="font-weight:600;font-size:14px" title="The hook never gates liquidity removal">open</td>
-      <td><a class="btn" href="#/pool">Open pool</a></td></tr></tbody></table></div>
-    <p>This build reads one pool: the MANAGED hook on Sepolia. Poke is a write transaction, so it is not offered here. There is no wallet connection.</p>${snapshotLine(v)}`);
+  const last = v.lastEvent ? `<span title="Latest hook event (${esc(v.lastEvent.name)}), block ${v.lastEvent.block}. The hook does not store poke times.">${when(v.lastEvent.ts).slice(11, 19)} UTC</span>` : NA("no hook event read; the hook does not store poke times");
+  const err = v.reachable ? "" : `<section class="card err" role="alert"><h2>RPC unavailable</h2><p>${esc((v.d?.block?.error || "no answer").replace(/\.+$/, ""))}. Chain values read “unavailable”. Reload to retry.</p></section>`;
+  return shell("board", `${intro("01", "MONITOR", "Pool board", "Monitor protected pools, control changes and withdrawal status.")}
+    <div class="row"><h2 class="grow">Protected pools</h2><a class="btn" href="#/replays">Open replays</a></div>${rpcConfigured ? err : rpcPanel(v.d)}
+    <div class="table cards"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Band headroom</th><th>Withdraw</th><th></th></tr></thead><tbody>
+      <tr><td class="tk"><a class="tok" href="#/pool" style="text-decoration:none">${ENS_NAME}</a><div class="sub">ReplayGALA ${short(TOKEN)}</div></td>
+      <td data-l="Mode"><span class="chip plain">${mode}</span></td>
+      <td data-l="State">${stateChip(s)}${v.exitNext ? `<div>${EXIT_NOTE(v)}</div>` : ""}</td>
+      <td class="m" data-l="Changed field">${changed}</td><td data-l="Window">${window_}</td>
+      <td class="m" data-l="Last event">${last}</td>
+      <td data-l="Band headroom">${NA("Price band (F8) is not enabled for this pool: fieldMask 4 in the repo spec, so there is no headroom to compute")}</td>
+      <td data-l="Withdraw" class="ok" style="font-weight:600;font-size:14px" title="The hook never gates liquidity removal">open</td>
+      <td><button class="btn" disabled title="Poke is a write transaction: disabled in this read-only build">Poke</button></td></tr></tbody></table></div>
+    <p>One pool is configured: the MANAGED hook on Sepolia. Poke is a write transaction and stays disabled; there is no wallet connection.</p>${snapshotLine(v)}`);
 }
 
 // ---- Pool detail ----------------------------------------------------------------------------------------------------
 function poolMessage(v) {
   if (!v.reachable || !v.state) return "Pool state unavailable: the hook could not be read.";
-  const st = v.st;
+  const st = v.st, q = v.d.quarantine?.ok ? v.d.quarantine.value : null;
   switch (v.state) {
     case "ACTIVE": return v.inSync === false ? "Active: live fields differ from the active manifest; the next poke decides." : v.inSync ? "Active: live fields match the active manifest." : "Active: the live fields could not be read.";
     case "PENDING": return `Pending: a change was announced; window closes in <span data-countdown="${Number(st.pendingFirstSeen) + SPEC.T}">${mmss(Number(st.pendingFirstSeen) + SPEC.T - v.now)}</span>.`;
-    case "QUARANTINED": return `Quarantined since ${when(st.quarantinedAt)}: swaps are paused. Liquidity providers can still withdraw.`;
-    default: return "Exit only: swaps and adds are paused for good. Liquidity providers can still withdraw.";
+    case "QUARANTINED": return `Quarantined: ${q ? esc(fieldName(q.field).slice(3).toLowerCase().replace(/_/g, " ")) : "a control field"} changed with no notice. Swaps paused. Withdrawals open.`;
+    default: return "Exit only: swaps and adds are paused for good. Withdrawals open.";
   }
+}
+const evReason = (e) => {
+  const a = e.args || {};
+  switch (e.name) {
+    case "Quarantined": return `${fieldName(Number(a.field))} drifted`;
+    case "ManifestCancelled": return ["reverted to active", "expired", "replaced"][Number(a.reason)] ?? `reason ${a.reason}`;
+    case "ManifestPending": return `swap hash ${short(a.swapHash)}`;
+    case "ManifestActivated": return `swap hash ${short(a.swapHash)}`;
+    case "Reopened": return `swap hash ${short(a.swapHash)}`;
+    default: return "—";
+  }
+};
+function agentLog(v) {
+  if (!v.reachable) return `<section class="card"><h2>Agent log</h2><p>${NA()}</p></section>`;
+  const ev = v.d.events;
+  if (!ev?.ok) return `<section class="card"><h2>Agent log</h2><p>${NA(ev?.error)}</p></section>`;
+  const rows = [...ev.value].reverse().slice(0, 12);
+  return `<section class="card"><h2>Agent log</h2>${CAP("Hook events read from chain, newest first. Keeper and LP-agent decisions that emit no event are not logged on chain.")}
+    ${rows.length ? `<div class="table dense cards compact" style="border:0"><table><thead><tr><th>Time · block</th><th>Action</th><th>Reason</th><th>Transaction</th></tr></thead><tbody>${rows.map((e) => `<tr><td class="m" data-l="Time · block">${when(e.ts).slice(11, 19)}<br>${e.block}</td><td class="m" data-l="Action" style="overflow-wrap:anywhere">${esc(e.name)}</td><td data-l="Reason">${esc(evReason(e))}</td><td data-l="Transaction">${txLink(e.tx)}</td></tr>`).join("")}</tbody></table></div>` : `<p>No hook events yet since deploy (block ${HOOK_DEPLOY_BLOCK_TXT}).</p>`}</section>`;
+}
+const HOOK_DEPLOY_BLOCK_TXT = "12278181";
+function timeline(v) {
+  const ev = v.events;
+  if (!v.reachable || !ev) return `<section class="card"><h2>Timeline</h2><p>${NA(v.d?.events?.error)}</p></section>`;
+  const keep = ev.filter((e) => ["Quarantined", "Reopened", "ExitOnly", "ManifestActivated"].includes(e.name)).reverse();
+  return `<section class="card"><h2>Timeline</h2>${CAP("State changes from hook events")}${keep.length ? keep.map((e) => `<div class="mono" style="font-size:12px;line-height:17px">${esc(e.name)}${e.name === "Quarantined" ? `(F${Number(e.args.field)})` : ""} · ${when(e.ts)} · ${txLink(e.tx)}</div>`).join("") : "<p>No state changes yet.</p>"}</section>`;
+}
+function poolLoading() {
+  return shell("pool", `<div><div class="eyebrow">01 / MONITOR&nbsp;&nbsp;/&nbsp;&nbsp;POOL DETAIL</div><h1>${ENS_NAME}</h1><p class="load" role="status">Reading chain…</p></div>
+    <div class="cols"><section class="card"><h2>Field comparison</h2><div class="table dense"><table><tbody>${skeleton(7, 6)}</tbody></table></div></section><section class="card"><h2>Manifest hashes</h2><span class="sk" style="width:100%"></span><span class="sk" style="width:80%"></span></section></div>`);
 }
 function pool(v) {
   const d = v.d; const st = v.st; const mask = SPEC.fieldMask;
-  const rows = FIELDS.map(([id, name, label, tier], i) => {
-    const bit = id[0] === "F" ? Number(id.slice(1)) : 10 + Number(id.slice(1)) - 1;
-    const monitored = id[0] === "F" && (mask >> bit) & 1;
-    let status = `<span class="na">— not in this pool’s field mask</span>`, hl = "";
+  const minters = d?.minters;
+  const rows = FIELDS.map(([id, name, label, tier]) => {
+    const bit = id[0] === "F" ? Number(id.slice(1)) : -1;
+    const monitored = bit >= 0 && (mask >> bit) & 1;
+    let status = `<span class="na">— not in this pool’s field mask</span>`, hl = "", live = NA("the hook exposes one swap hash, not per-field values"), exp = NA("the hook exposes one swap hash, not per-field values");
     if (monitored) {
       if (v.inSync === true) status = `<span class="ok">✓ match</span>`;
       else if (v.inSync === false) { status = `<span class="bad">■ changed</span>`; hl = "hl"; }
       else status = NA();
+      if (id === "F2") live = minters?.ok ? `${minters.value.length} minters (below)` : NA(minters?.error);
     }
-    return `<tr class="${hl}"><td class="m">${id}</td><td class="m">${name}</td><td>${label}</td><td>${tier}</td><td class="m">${NA("the hook exposes one swap hash, not per-field values")}</td><td class="m">${NA("the hook exposes one swap hash, not per-field values")}</td><td>${status}</td></tr>`;
+    return `<tr class="${hl} ${monitored ? "" : "off"}"><td class="m" data-l="ID">${id}</td><td class="m" data-l="Field">${name}</td><td data-l="Label">${label}</td><td data-l="Tier">${tier}</td><td class="m" data-l="Expected (manifest)">${exp}</td><td class="m" data-l="Live">${live}</td><td data-l="Status">${status}</td></tr>`;
   }).join("");
-  const hashRow = (k, val, extra = "") => `<dt>${k}</dt><dd>${val ?? NA()}${extra}</dd>`;
+  const hashRow = (k, val) => `<dt>${k}</dt><dd>${val ?? NA()}</dd>`;
   const pend = v.pending;
+  const ensBad = v.reachable && d?.ens && !d.ens.ok;
+  const q = d?.quarantine?.ok ? d.quarantine.value : null;
   return shell("pool", `<div><div class="eyebrow">01 / MONITOR&nbsp;&nbsp;/&nbsp;&nbsp;POOL DETAIL</div>
-    <div class="row" style="margin-top:8px"><h1 class="grow" style="margin:0">${ENS_NAME}</h1>${stateChip(v.state)}<a class="btn" href="#/coverage">Open coverage</a></div>
-    <p class="banner" style="margin-top:8px" aria-live="polite">${poolMessage(v)}</p></div>${rpcPanel(d)}
+    <div class="row" style="margin-top:8px"><h1 class="grow" style="margin:0">${ENS_NAME}</h1>${stateChip(v.state)}<button class="btn" disabled title="Poke is a write transaction: disabled in this read-only build">Poke pool</button><a class="btn" href="#/coverage">Open coverage</a></div>
+    <p class="banner" style="margin-top:8px" aria-live="polite">${poolMessage(v)}</p>
+    ${v.state === "QUARANTINED" && q ? `<div class="mono sub" style="margin-top:6px">${esc(fieldName(q.field))} · from the latest Quarantined event, block ${q.block}, quarantined ${when(st.quarantinedAt)}</div>` : ""}
+    ${v.exitNext ? `<div class="card soft" style="margin-top:12px"><strong>${EXIT_NOTE(v)}</strong><span>Computed from chain values: block time ${when(v.now)} is past quarantinedAt + Q (${when(v.exitDeadline)}; Q = ${SPEC.Q} s, repo spec). The stored state is still QUARANTINED; anyone’s next poke records EXIT_ONLY.</span></div>` : ""}
+    ${ensBad ? `<p class="banner bad" style="font-size:16px;line-height:22px;margin-top:8px">Manifest unavailable — promotions blocked; swaps continue only while control matches the active manifest.</p>` : ""}</div>${rpcPanel(d)}
     <div class="cols"><div class="stack">
       <section class="card" style="padding:0;gap:0"><div style="padding:12px"><h2>Field comparison</h2></div>
-        <div class="table dense" style="border:0;border-top:1px solid var(--rule)"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Tier</th><th>Expected (manifest)</th><th>Live</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-      <section class="card"><h2>Pool spec</h2><p class="sub">From <span class="mono">contracts/config/gala-managed-sepolia.json</span> in this repo, not read from chain.</p>
-        <div class="mono" style="font-size:13px;line-height:18px">T ${SPEC.T} s &nbsp;·&nbsp; Q ${SPEC.Q} s &nbsp;·&nbsp; P ${SPEC.P} s &nbsp;·&nbsp; G ${SPEC.G} s<br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}%<br>specHash (chain): ${d?.specHash?.ok ? esc(d.specHash.value) : NA()}</div></section>
+        <div class="table dense cards" style="border:0;border-top:1px solid var(--rule)"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Tier</th><th>Expected (manifest)</th><th>Live</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="row" style="padding:12px;border-top:1px solid var(--rule)"><span class="sub grow">Whole-pool swap hash, not per field</span>
+          <button class="btn small" data-copy="${esc(v.active || "")}" ${v.active ? "" : "disabled"}>Copy active hash</button><button class="btn small" data-copy="${esc(v.live || "")}" ${v.live ? "" : "disabled"}>Copy live hash</button></div></section>
+      <section class="card"><h2>Live minter set (F2)</h2>${CAP("MINTER_ROLE members of the token, read from chain. The expected set is not exposed by the hook.")}
+        ${minters?.ok ? `<div class="mono" style="font-size:12px;line-height:17px">${minters.value.map((a) => addrLink(a)).join(" · ")}</div>` : `<p>${NA(minters?.error)}</p>`}</section>
+      <section class="card"><h2>Pool spec</h2>${CAP("From contracts/config/gala-managed-sepolia.json in this repo, not read from chain, except specHash.")}
+        <div class="mono" style="font-size:13px;line-height:18px">T ${SPEC.T} s &nbsp;·&nbsp; Q ${SPEC.Q} s &nbsp;·&nbsp; P ${SPEC.P} s &nbsp;·&nbsp; G ${SPEC.G} s<br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}% · fieldMask ${SPEC.fieldMask} (F2 only)<br><span style="overflow-wrap:anywhere">specHash (chain): ${d?.specHash?.ok ? esc(d.specHash.value) : NA()}</span></div></section>
     </div><div class="stack">
       <section class="card"><h2>Manifest hashes</h2><dl class="kv">
-        ${hashRow("Active", st ? esc(v.active) : null)}
-        ${hashRow("Live", v.live ? esc(v.live) : null, d?.live?.ok ? "" : "")}
+        ${hashRow("Active", st ? esc(v.active) : null)}${hashRow("Live", v.live ? esc(v.live) : null)}
         ${hashRow("Match", v.inSync === null ? null : v.inSync ? `<span class="ok">✓ live = active</span>` : `<span class="bad">■ live ≠ active</span>`)}
-        ${hashRow("Trip hash", st ? esc(st.activeTripHash) : null)}</dl>
-        ${d?.live && !d.live.ok ? `<p class="sub">Live hash: ${esc(d.live.error)}</p>` : ""}</section>
+        ${hashRow("Trip hash", st ? esc(st.activeTripHash) : null)}</dl>${d?.live && !d.live.ok ? `<p class="sub">Live hash: ${esc(d.live.error)}</p>` : ""}</section>
       <section class="card"><h2>Pending manifest</h2>${!v.reachable || !st ? `<p>${NA()}</p>` : !pend ? `<p>None. The pending slot is empty.</p>` : `<dl class="kv">
-        ${hashRow("Swap hash", esc(pend.pendingSwapHash))}${hashRow("Trip hash", esc(pend.pendingTripHash))}
-        ${hashRow("First seen", when(pend.pendingFirstSeen))}${hashRow("Last seen", when(pend.pendingLastSeen))}</dl>`}
+        ${hashRow("Swap hash", esc(pend.pendingSwapHash))}${hashRow("Trip hash", esc(pend.pendingTripHash))}${hashRow("First seen", when(pend.pendingFirstSeen))}${hashRow("Last seen", when(pend.pendingLastSeen))}</dl>`}
         ${st ? `<dl class="kv">${hashRow("Quarantined at", Number(st.quarantinedAt) ? when(st.quarantinedAt) : "—")}${hashRow("Last reopened", Number(st.reopenedAt) ? when(st.reopenedAt) : "never")}</dl>` : ""}</section>
       <section class="card"><h2>ENS manifest</h2><div class="mono" style="font-size:12px">breakwater.manifest · ${ENS_NAME}</div>
         <div class="code">${d?.ens?.ok ? esc(d.ens.value) : d?.ens ? `unavailable (${esc(d.ens.error)})` : "unavailable"}</div>
-        <div class="sub">Resolver ${addrLink(RESOLVER)}</div>
-        <a class="btn" href="https://sepolia.app.ens.domains/${ENS_NAME}" target="_blank" rel="noreferrer">View in ENS app ↗</a></section>
-      <section class="card"><h2>Evidence</h2><p>The live demo transactions (announced change, unannounced change, quarantine, hookless twin) are listed with Etherscan links under Replays.</p><a class="btn" href="#/replays">Open demo transactions</a></section>
+        <div class="sub">Resolver ${addrLink(RESOLVER)}</div><a class="btn" href="https://sepolia.app.ens.domains/${ENS_NAME}" target="_blank" rel="noreferrer">View in ENS app ↗</a></section>
+      ${agentLog(v)}${timeline(v)}
     </div></div>${snapshotLine(v)}`);
 }
 
@@ -137,7 +195,7 @@ function replays(v, tx) {
   const card = (n, title, r, errText, poolId) => {
     const o = outcome(r); const isObj = o && typeof o === "object";
     return `<section class="card"><div class="sub">POOL ${n}</div><h2>${title}</h2>
-      <p class="result" style="color:${isObj ? o.c : "inherit"}">${isObj ? (o.t === "Reverted" ? "■ " : "") + o.t : o}</p><hr>
+      <p class="result" style="color:${isObj ? o.c : "inherit"}">${isObj ? (o.t === "Reverted" ? "■ " : "") + o.t : "○ Outcome " + o}</p><hr>
       <h3>Reserves</h3><div class="mono" style="font-size:13px">MockUSD&nbsp;&nbsp;${NA("pool reserves are not read by this build")}<br>Token&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${NA("pool reserves are not read by this build")}</div>
       <div style="font-size:12px;font-weight:600">Decoded error</div><div class="mono" style="font-size:16px;line-height:22px">${errText}</div>
       <div class="sub">pool ${short(poolId)} · ${r ? `tx ${txLink(r.hash)} · block ${r.onchain.ok ? r.onchain.block : r.block}` : NA()}</div></section>`;
@@ -146,14 +204,14 @@ function replays(v, tx) {
   const trs = tx.rows.map((r) => {
     const oc = r.onchain.ok ? (r.onchain.status === 1 ? `<span class="ok">✓ status 1</span>` : `<span class="warn">■ status 0 (reverted)</span>`) : NA(r.onchain.error);
     const agree = r.onchain.ok ? (r.onchain.status === r.recordedStatus ? "" : ` <span class="bad">differs from M7 evidence (${r.recordedStatus})</span>`) : "";
-    return `<tr><td class="m">${esc(r.id)}</td><td>${esc(r.step)}</td><td>${txLink(r.hash)}</td><td class="m">${r.onchain.ok ? r.onchain.block : r.block}</td><td>${oc}${agree}</td></tr>`;
+    return `<tr><td class="m" data-l="#">${esc(r.id)}</td><td data-l="Step">${esc(r.step)}</td><td data-l="Transaction">${txLink(r.hash)}</td><td class="m" data-l="Block">${r.onchain.ok ? r.onchain.block : r.block}</td><td data-l="Receipt">${oc}${agree}</td></tr>`;
   }).join("");
-  return shell("replays", `${intro("02", "COMPARE", "Replays", "Compare the same testnet trade across a hookless pool and a Breakwater pool.")}${rpcPanel(v.d)}
-    <div class="row"><span class="btn primary" aria-current="true">ReplayGALA</span><span class="sub">The only replay run on Sepolia so far.</span></div>
-    <div class="row"><h3 class="grow">Unannounced minter grant, Sepolia, 2026-12-06</h3><a class="btn" aria-disabled="true" title="Replays are write transactions: not available in a read-only build">Run replay</a><a class="btn" href="#recorded">Show recorded run</a></div>
+  return shell("replays", `${intro("02", "COMPARE", "Replays", "Compare the same testnet replay across a hookless pool and a Breakwater pool.")}${rpcPanel(v.d)}
+    <div class="row"><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayDOT</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayDOT 1b</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayANKR</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplaySAND</span><span class="btn primary" aria-current="true">ReplayGALA</span><span class="sub">Only ReplayGALA was run on Sepolia; the others are not available.</span></div>
+    <div class="row"><h3 class="grow">Unannounced minter grant, Sepolia, 2026-12-06</h3><button class="btn primary" disabled title="Replays send transactions: disabled in this read-only build">Run replay</button><a class="btn" href="#recorded">Show recorded run</a></div>
     <p class="eyebrow">● Recorded run · transaction status below is read from Sepolia now; the decoded error is from docs/evidence/m7-live-demo (commit 8d5bf97), not decoded here.</p>
     <div class="twin">${card("01", "Hookless pool", hookless, "—", POOL_HOOKLESS)}${card("02", "Breakwater pool", prot, "PoolQuarantined()", POOL_PROTECTED)}</div>
-    <section id="recorded" class="stack"><h2>Demo transactions (24)</h2><div class="table"><table><thead><tr><th>#</th><th>Step</th><th>Transaction</th><th>Block</th><th>Receipt on Sepolia</th></tr></thead><tbody>${trs}</tbody></table></div></section>`);
+    <section id="recorded" class="stack"><h2>Demo transactions (${tx.rows.length})</h2>${tx.rows.length ? "" : `<p>No demo transactions listed.</p>`}<div class="table cards"><table><thead><tr><th>#</th><th>Step</th><th>Transaction</th><th>Block</th><th>Receipt on Sepolia</th></tr></thead><tbody>${trs}</tbody></table></div></section>`);
 }
 
 // ---- Coverage -------------------------------------------------------------------------------------------------------
@@ -163,24 +221,35 @@ function coverage() {
   return shell("coverage", `${intro("03", "SCOPE", "Coverage", "What Breakwater blocks or bounds in a protected pool.")}
     <div class="results"><span>● Same transaction</span><span>◐ Next block</span><span>▲ Above a cap</span><span>■ Price band</span></div>
     <div class="card soft"><strong>Price band bound</strong><span>At a 20% band, at most about 10.6% of a full-range pool’s paired asset per window.</span></div>
-    <div class="table"><table><thead><tr><th>Incident</th><th>Net and field</th><th>Result in the protected pool</th><th>Reason and source</th></tr></thead><tbody>
-      ${COVERAGE.map(([a, b, c]) => `<tr><td style="font-size:14px">${esc(a)}</td><td class="m">${esc(b)}</td><td style="font-size:14px">${esc(c)}</td><td>${NA("reason and source were not provided in the design file")}</td></tr>`).join("")}</tbody></table></div>
+    <div class="table cards"><table><thead><tr><th>Incident</th><th>Net and field</th><th>Result in the protected pool</th><th>Reason and source</th></tr></thead><tbody>
+      ${COVERAGE.map(([a, b, c]) => `<tr><td style="font-size:14px">${esc(a)}</td><td class="m" data-l="Net and field">${esc(b)}</td><td style="font-size:14px" data-l="Result">${esc(c)}</td><td data-l="Reason and source">${NA("reason and source were not provided in the design file")}</td></tr>`).join("")}</tbody></table></div>
     <section class="card" style="padding:12px"><h2>Limits</h2><ol class="limits" style="padding-left:0;list-style:none">${LIMITS.map((l, i) => `<li>${i + 1}. ${esc(l)}</li>`).join("")}</ol><div><a class="btn" href="#/board">Back to board</a></div></section>`);
 }
 
 // ---- Issuer (read-only) ---------------------------------------------------------------------------------------------
+let issuerStep = 1;
+const STEPS = ["Connect wallet", "Fingerprint preview", "Publish to ENS", "Deploy hook", "Create pool", "Announce a change"];
 function issuer(v) {
-  const d = v.d;
-  return shell("issuer", `${intro("04", "ISSUER", "Issuer", "Manifest and hook facts for the demo issuer. Publishing, deploying and announcing changes need a wallet and are not part of this build.")}${rpcPanel(d)}
-    <section class="card"><h2>Connect wallet</h2><p>Not available. This build never connects a wallet, holds a key or sends a transaction.</p><div><a class="btn primary" aria-disabled="true">Connect wallet</a></div></section>
-    <section class="card"><h2>Issuer on Sepolia</h2><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>Token</dt><dd>${addrLink(TOKEN)}</dd><dt>Hook</dt><dd>${addrLink(HOOK)}</dd>
-      <dt>Mode</dt><dd>${v.reachable ? (d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d.mode.error)) : NA()}</dd>
-      <dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl></section>
-    <section class="card"><h2>Issuer steps</h2><ol style="margin:0;padding-left:20px"><li>Fingerprint preview</li><li>Publish to ENS</li><li>Deploy hook</li><li>Create pool</li><li>Announce a change</li></ol><p class="sub">All five are write flows. They are done with the <span class="mono">bw</span> CLI, see Docs.</p></section>${snapshotLine(v)}`);
+  const d = v.d, n = issuerStep, off = (t) => `<button class="btn primary" disabled title="Needs a wallet and a transaction: disabled in this read-only build">${t}</button>`;
+  const field = (l, val) => `<label class="fld"><span>${l}</span><div class="inp mono">${val}</div></label>`;
+  let body = "";
+  if (n === 1) body = `<p>Connect your wallet, then enter the token and OApp addresses.</p><div class="card soft err"><strong class="bad">! Wallet not connected. Wallet connection is disabled in this read-only build.</strong></div>${off("Connect wallet")}
+    ${field("Token address", `${esc(TOKEN)} ${CAP("repo deployments file")}`)}${field("OApp address", `none ${CAP("zero address in the repo spec")}`)}<div><button class="btn" data-step="2">Preview fingerprint</button></div>`;
+  if (n === 2) body = `<p>Review the control-plane fields before publishing.</p><div class="table dense"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Value</th></tr></thead><tbody>${FIELDS.map(([id, nm, l]) => `<tr><td class="m">${id}</td><td class="m">${nm}</td><td>${esc(l)}</td><td class="m">${id === "F2" ? (d?.minters?.ok ? `${d.minters.value.length} live minters` : NA(d?.minters?.error)) : NA("the hook exposes one swap hash, not per-field values")}</td></tr>`).join("")}</tbody></table></div>
+    <dl class="kv"><dt>Active swap hash</dt><dd>${v.active ? esc(v.active) : NA()}</dd><dt>Live swap hash</dt><dd>${v.live ? esc(v.live) : NA()}</dd></dl>${off("Review ENS publication")}`;
+  if (n === 3) body = `<p>The issuer publishes the manifest as an ENS text record.</p><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl>${off("Publish to ENS")}`;
+  if (n === 4) body = `<p>The hook that guards the pool.</p><dl class="kv"><dt>Hook</dt><dd>${addrLink(HOOK)}</dd><dt>Mode</dt><dd>${v.reachable && d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d?.mode?.error)}</dd><dt>Deploy transaction</dt><dd>${txLink(HOOK_DEPLOY_TX)} ${CAP("repo deployments file")}</dd></dl>${off("Deploy hook")}`;
+  if (n === 5) body = `<p>The two pools of the demo: protected by the hook, and a hookless twin.</p><dl class="kv"><dt>Protected pool id</dt><dd>${POOL_PROTECTED}</dd><dt>Hookless pool id</dt><dd>${POOL_HOOKLESS}</dd></dl>${CAP("Pool ids from the repo deployments file")}${off("Create pool")}`;
+  if (n === 6) body = `<p>Edit the fields, preview the window, and publish the announcement.</p>${field("Field", `<span class="na">disabled in this read-only build</span>`)}${field("Updated value", `<span class="na">disabled in this read-only build</span>`)}
+    <div class="card soft"><strong>Window preview</strong><span class="pill">${mmss(SPEC.T)}</span><span class="mono">Closes at: unavailable · depends on the publish time. Window T = ${SPEC.T} s ${CAP("repo spec")}</span></div>
+    <p>${v.pending ? `Pending now: swap hash ${esc(v.st.pendingSwapHash)}, first seen ${when(v.st.pendingFirstSeen)}.` : v.reachable ? "Nothing is pending on chain right now." : NA()}</p>${off("Publish announcement")}`;
+  return shell("issuer", `${intro("04", "PUBLISH", "Issuer", "Publish a manifest and manage announced control changes. Read-only here: every publishing step is disabled.")}${rpcPanel(d)}
+    <div class="stepper"><nav class="steps" aria-label="Issuer steps">${STEPS.map((t, i) => `<button class="step" data-step="${i + 1}" ${i + 1 === n ? 'aria-current="step"' : ""}><span class="mono">0${i + 1}</span> ${t}</button>`).join("")}</nav>
+    <section class="card big"><div class="eyebrow">STEP 0${n} / 06</div><h2 class="t">${STEPS[n - 1]}</h2>${body}</section></div>${snapshotLine(v)}`);
 }
 
 // ---- Docs -----------------------------------------------------------------------------------------------------------
-const cmd = (t) => `<div class="code"><div class="sub" style="margin-bottom:8px">COMMAND</div>${esc(t)}</div>`;
+const cmd = (t) => `<div class="code"><div class="row" style="margin-bottom:8px"><span class="sub grow">COMMAND</span><button class="btn small" data-copy="${esc(t)}">Copy</button></div>${esc(t)}</div>`;
 function docs() {
   return shell("docs", `${intro("05", "REFERENCE", "Docs", "Quickstart, MCP, and the Breakwater CLI.")}<div class="docs">
     <nav class="card" aria-label="On this page"><h2>On this page</h2><a href="#quick">Quickstart</a><a href="#mcp">MCP configuration</a><a href="#ccp">check_control_plane</a><a href="#cli">CLI commands</a><a href="#claim">What we do not claim</a></nav>
@@ -210,8 +279,9 @@ async function render() {
   if (r === "coverage") app.innerHTML = coverage();
   else if (r === "docs") app.innerHTML = docs();
   else {
-    app.innerHTML = shell(r, `<p class="sub" role="status">Reading Sepolia…</p>`);
+    if (!cache) { app.innerHTML = r === "pool" ? poolLoading() : r === "board" ? boardLoading() : shell(r, `<p class="load" role="status">Reading chain…</p>`); window.__loading = true; }
     if (!cache) { const d = await readAll(); cache = { d, at: Date.now() }; }
+    window.__loading = false;
     const v = derive(cache.d);
     if (r === "replays") { if (!txCache) txCache = await readTxReceipts(); app.innerHTML = replays(v, txCache); }
     else app.innerHTML = r === "pool" ? pool(v) : r === "issuer" ? issuer(v) : board(v);
@@ -220,6 +290,10 @@ async function render() {
   window.scrollTo(0, 0);
   window.__ready = true;
 }
+document.addEventListener("click", (e) => {
+  const st = e.target.closest("[data-step]"); if (st) { issuerStep = Number(st.dataset.step); render(); return; }
+  const cp = e.target.closest("[data-copy]"); if (cp && cp.dataset.copy) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const o = cp.textContent; cp.textContent = "Copied"; setTimeout(() => (cp.textContent = o), 1200); }).catch(() => {}); }
+});
 addEventListener("hashchange", () => { window.__ready = false; render(); });
 clearInterval(timer); timer = setInterval(tick, 1000);
 render();

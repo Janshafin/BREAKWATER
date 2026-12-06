@@ -20,6 +20,15 @@ the `breakwater.manifest` ENS text record (resolver `resolve(dnsName, text(...))
 Demo tx hashes: `src/demoTxs.json`, taken from `docs/evidence/m7-live-demo/README.md` at commit `8d5bf97`
 (that file is not on `main` or `d1/ui`); each row shows its receipt as read from Sepolia, not the recorded one.
 
+## Second pass (d1/ui-fix)
+Checked against the Figma frames; see `FIGMA-CHECK.md` for the frame-by-frame table. Added: Issuer 6-step stepper, Agent log and Timeline (hook events from chain),
+live minter set (F2), disabled Poke / Connect wallet / Run replay (labelled), loading and RPC-error states, mobile card layout with bottom nav, dark mobile,
+copy buttons, and the "EXIT_ONLY on the next poke" note (computed from chain time and repo-spec Q; the stored state stays QUARANTINED).
+
+## PR description
+UI second pass: verify against Figma and fix deviations with real data only. No wallet, no writes, no keys. `ui/` only. Screenshots in `ui/screenshots/`.
+Still different or not buildable (reasons in `FIGMA-CHECK.md`): per-field expected/live values, band headroom, board empty/row-change states, replay run states, several Issuer frames, mobile frames not compared one by one.
+
 ## Deviations from the design (and why)
 - Design values are mock data. None are shown; anything not readable shows **unavailable**.
 - Board has one row (the one real pool). Poke, Run replay, Connect wallet and the Issuer write flows are inert or omitted (no writes, no wallet).
@@ -28,4 +37,4 @@ Demo tx hashes: `src/demoTxs.json`, taken from `docs/evidence/m7-live-demo/READM
 - Pool spec numbers (T, Q, P, G) come from `contracts/config/gala-managed-sepolia.json`, labelled as repo config, not chain.
 - Replays: only ReplayGALA exists on Sepolia; reserves are not read ("unavailable"); the decoded error `PoolQuarantined()` is from the M7 evidence, labelled so.
 - Coverage "reason and source" and the MCP command/args are TBD in the design, so they show "unavailable"/TBD.
-- Not done: Dark mobile, loading/empty skeleton states beyond a "Reading Sepolia…" line, row-state-change animation, band headroom meter (the hook does not expose it).
+- Not done: row-state-change animation, empty board state, replay run states, band headroom meter (F8 not enabled for this pool).
