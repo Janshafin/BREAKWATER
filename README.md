@@ -16,7 +16,7 @@ All of the v4 integration is one contract, [`contracts/src/BreakwaterHook.sol`](
 | `beforeSwap`: state check, live control-plane fingerprint vs the active manifest, supply-velocity bucket; returns `ZERO_DELTA` | `_beforeSwap`, [`BreakwaterHook.sol` L196-L215](contracts/src/BreakwaterHook.sol#L196-L215) |
 | The flag set the address must carry | `HOOK_FLAGS`, [`contracts/script/lib/ReplayScriptBase.sol` L40-L41](contracts/script/lib/ReplayScriptBase.sol#L40-L41) |
 | Address mining (v4-periphery `HookMiner` against the CREATE2 deployer `0x4e59…956C`) | `_mine`, [`ReplayScriptBase.sol` L332-L338](contracts/script/lib/ReplayScriptBase.sol#L332-L338); compute-only script [`contracts/script/MineHookSalt.s.sol`](contracts/script/MineHookSalt.s.sol) |
-| Deploy with the mined salt, then check the address bits | [`contracts/script/DeployHook.s.sol` L41-L50](contracts/script/DeployHook.s.sol#L41-L50) |
+| Deploy with the mined salt, then check the address bits | [`contracts/script/DeployHook.s.sol` L41-L51](contracts/script/DeployHook.s.sol#L41-L51) |
 | Pool creation (protected + hookless twin) | [`contracts/script/CreateTwinPools.s.sol`](contracts/script/CreateTwinPools.s.sol) |
 
 **Deployed on Sepolia (11155111)**, PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. All three hooks have low 14 address bits = 10368 (the three flags); re-read from chain in `docs/sepolia-verification.md`.
