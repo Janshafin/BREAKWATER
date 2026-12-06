@@ -97,3 +97,44 @@ hr { border: 0; border-top: 1px solid var(--rule); width: 100%; margin: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: background-color .12s; } }
 #app { display: flex; flex-direction: column; min-height: 100vh; flex: 1; }
+
+/* ---- additions: disabled buttons, captions, skeletons, exit note, issuer stepper, mobile cards + bottom nav ---- */
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.primary:disabled { background: var(--button); color: var(--on-button); }
+.cap { font: 400 11px/15px "JetBrains Mono", monospace; color: var(--muted); display: inline-block; }
+.exit-note { display: inline-block; margin-top: 4px; font: 600 12px/17px "Instrument Sans", sans-serif; color: var(--exit); border: 1px dashed var(--exit); border-radius: 2px; padding: 0 8px; }
+.sk { display: block; height: 10px; width: 80%; background: var(--soft); border-radius: 2px; }
+.load { font-weight: 600; margin: 0; }
+.banner.bad { color: var(--quarantined); }
+.stepper { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
+.steps { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; display: flex; flex-direction: column; }
+.step { text-align: left; background: transparent; border: 0; border-top: 1px solid var(--rule); padding: 8px 12px; font: 400 13px/18px "Instrument Sans", sans-serif; color: var(--ink); cursor: pointer; }
+.step:first-child { border-top: 0; } .step .mono { font-size: 11px; margin-right: 6px; }
+.step[aria-current="step"] { background: var(--soft); font-weight: 600; }
+.card.big { padding: 24px; gap: 12px; } h2.t { font-size: 28px; line-height: 38px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 12px; }
+.inp { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; padding: 8px 12px; font-weight: 400; font-size: 12px; overflow-wrap: anywhere; }
+.bottomnav { display: none; }
+@media (max-width: 900px) {
+  .topbar { flex-wrap: nowrap; } .topbar .nav, .topbar .net-tag { display: none; }
+  .topbar .btn { margin-left: auto; height: 44px; }
+  body { padding-bottom: 56px; }
+  .bottomnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px; background: var(--surface); border-top: 1px solid var(--rule); z-index: 5; }
+  .bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; line-height: 17px; text-decoration: none; }
+  .bottomnav a i { font-style: normal; line-height: 17px; } .bottomnav a[aria-current="page"] { font-weight: 600; }
+  .stepper { grid-template-columns: minmax(0, 1fr); }
+  .steps { flex-direction: row; overflow-x: auto; } .step { white-space: nowrap; border-top: 0; border-left: 1px solid var(--rule); } .step:first-child { border-left: 0; }
+  .table.cards { background: transparent; border: 0; overflow: visible; }
+  .table.cards table, .table.cards tbody, .table.cards tr, .table.cards td { display: block; width: 100%; }
+  .table.cards thead { display: none; }
+  .table.cards tr { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; padding: 12px; margin-bottom: 8px; }
+  .table.cards td { border: 0; padding: 3px 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .table.cards td[data-l]::before { content: attr(data-l) ":"; color: var(--muted); font-size: 12px; min-width: 88px; }
+  .table.cards tr.hl { background: var(--soft); } .table.cards tr.hl td { background: transparent; }
+  .table.cards td.tk { display: block; }
+  .table.cards tr.off { padding: 8px 12px; } .table.cards tr.off td[data-l="Label"], .table.cards tr.off td[data-l="Tier"], .table.cards tr.off td[data-l="Expected (manifest)"], .table.cards tr.off td[data-l="Live"] { display: none; }
+  .table.cards tr.off td[data-l="ID"], .table.cards tr.off td[data-l="Field"] { display: inline-flex; width: auto; margin-right: 8px; } .table.cards tr.off td[data-l]::before { display: none; }
+}
+.table.compact .pill { padding: 0 6px; font-size: 11px; } .table.compact td, .table.compact th { padding: 5px 8px; }
+.card.big > .btn, .card.big > div > .btn { align-self: flex-start; }
+.table.compact td.m { font-size: 11px; }

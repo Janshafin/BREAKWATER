@@ -20,3 +20,4 @@ export const FIELDS = [
   ["F6","LZ_RECEIVE_LIB(eid)","authoritative","swap"],["F7","SUPPLY_VELOCITY","rule","swap"],["F8","PRICE_BAND","rule","swap"],["F9","CUSTODY_OUTFLOW","rule","swap"],
   ["T1","LZ_ULN_CONFIG(eid)","authoritative","trip"],["T2","LZ_EXECUTOR_CONFIG(eid)","authoritative","trip"],["T3","LZ_PEER(eid)","self-reported","trip"],
 ];
+export const HOOK_DEPLOY_TX = "0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb"; // deployments/11155111-managed.json
