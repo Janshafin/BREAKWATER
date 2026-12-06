@@ -1306,7 +1306,9 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **What the AI ran and saw:**
   - `npm test -w @breakwater/keeper`: `Tests 270 passed (270)`, 10 files.
   - `npm test -w @breakwater/lp-exit-agent`: `Tests 53 passed (53)`, 4 files.
-  - A grep over the seven files found no "211", "not on main" or "d1/agents" left. A script checked that every backticked path in them exists.
+  - A grep over the seven files found no "211", "not on main" or "d1/agents" left.
+  - A script checked every backticked path in the seven files. Every path this change added exists. The only misses were pre-existing README entries: `test/m1`, `test/pending`, `test/m3`, `test/integration` and `script/` are relative to `contracts/`, where they exist; `contracts/lib/` and `oz49/` are git-ignored vendored dependencies that `scripts/vendor-deps.sh` recreates.
+  - A second script confirmed that each of the seven files states 270, the LP agent's 53, TESTED (LOCAL), TESTED (FORK), the fork transcript, both package paths and "on main".
   - `scripts/check-secrets.sh`: clean.
 - **Not covered:** no Sepolia call and no transaction; the fork e2e was not re-run (its transcript is cited as recorded). Steps H and I have still not run.
 

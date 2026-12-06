@@ -9,7 +9,7 @@
 - The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md`, `packages/keeper/`, `packages/lp-exit-agent/` and `docs/evidence/agents-fork/fork-story-transcript.txt`.
 
 **Labels.**
-- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`).
+- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`; agent unit tests in `docs/evidence/agents-merged/`).
 - TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600); every transaction went to the fork only; not in CI (`docs/evidence/agents-fork/fork-story-transcript.txt`).
 - DEMONSTRATED (SEPOLIA): a Sepolia tx hash backs it.
 - MEASURED: a recorded read or receipt.

@@ -68,7 +68,7 @@ Sentences for after the run (not part of any text above):
 
 | Label | Meaning |
 |---|---|
-| **TESTED (LOCAL)** | A named test passed. The suites were re-run on 2026-12-06 for this file, with outputs in `docs/evidence/submission-docs/`. |
+| **TESTED (LOCAL)** | A named test passed. The suites were re-run on 2026-12-06 for this file, with outputs in `docs/evidence/submission-docs/`; the agent unit tests were re-run on `main` at `07cc7cc`, with outputs in `docs/evidence/agents-merged/`. |
 | **TESTED (FORK)** | Ran on a local anvil fork of Sepolia (block 12278600). Every transaction went to the fork only, nothing was sent to Sepolia, and the run is not in CI. Fork tx hashes are not Sepolia hashes. Evidence: `docs/evidence/agents-fork/fork-story-transcript.txt`. |
 | **MEASURED** | Read from a saved output, a config file or a chain read. MEASURED (SEPOLIA) means read on Sepolia, backed by a tx hash or a read-only call recorded in `docs/evidence/`. |
 | **DEMONSTRATED (SEPOLIA)** | A Sepolia transaction shows the behaviour. Used only where a tx hash backs it. |

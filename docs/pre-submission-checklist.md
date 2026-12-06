@@ -12,8 +12,8 @@
 | [x] | All four Foundry profiles green: default 53, pending 121, m3 56, integration 16 (`docs/evidence/submission-docs/forge-*.txt`, base `1759ec4`) | D1 |
 | [ ] | The same four profiles re-run on the final `main` commit, if it differs from `1759ec4` | D1 |
 | [ ] | `FOUNDRY_PROFILE=script forge build` green on the final `main` | D1 |
-| [x] | Keeper unit tests green: 270 (`docs/evidence/agents-merged/keeper-unit-tests.txt`, `main` at `07cc7cc`) | D3 |
-| [x] | LP exit agent unit tests green: 53 (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`, `main` at `07cc7cc`) | D1 |
+| [x] | Keeper (`packages/keeper/`) unit tests green, TESTED (LOCAL): 270 unit tests (`docs/evidence/agents-merged/keeper-unit-tests.txt`, `main` at `07cc7cc`) | D3 |
+| [x] | LP exit agent (`packages/lp-exit-agent/`) unit tests green, TESTED (LOCAL): 53 unit tests (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`, `main` at `07cc7cc`) | D1 |
 | [x] | Agents fork e2e passed on a local Sepolia fork, TESTED (FORK), nothing sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`) | D1 |
 | [ ] | Root `npm test` and `npm run typecheck` green on the final `main`: fingerprint, mock-chain, bw-cli, keeper, lp-exit-agent | D3 |
 | [ ] | CI green on the final `main` commit (`.github/workflows/ci.yml`) | D1 |
