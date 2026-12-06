@@ -1293,6 +1293,23 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - Not staged: `contracts/broadcast/`, `contracts/cache-script/`, `signed-*.hex` and `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/`.
   - `contracts/src`, `contracts/test`, `docs/interfaces.md` and `contracts/deployments/11155111.json` were not changed.
 
+### 2026-12-06 — Docs updated after PR #30 put both agents on main (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d1/docs-agents-merged`, cut from `origin/main` at `07cc7cc` (the PR #30 merge). Only `README.md` and `docs/` changed.
+- **What the AI changed:**
+  - `README.md`, `docs/demo-script.md`, `docs/SUBMISSION.md`, `docs/judge-qa.md`, `docs/test-map.md`, `docs/coverage-matrix.md` and `docs/pre-submission-checklist.md` now say that both agents are on `main` (`packages/keeper/`, `packages/lp-exit-agent/`): keeper 270 unit tests and LP exit agent 53, both TESTED (LOCAL); the full MANAGED story TESTED (FORK) on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`).
+  - Every "211", "in progress on `d1/agents`" and "not on `main`" claim, and every `agents/keeper/` path, was removed or replaced.
+  - A TESTED (FORK) label was defined wherever labels are defined. Fork tx hashes are stated as not Sepolia hashes. Nothing MANAGED is labelled DEMONSTRATED (SEPOLIA). The step H and I slots are unchanged and still read "not run yet".
+  - README: a new "Agents" section, with one line on the `eth_getLogs` 10-block limit that the fork run hit and the keeper's 10-block chunking (`packages/keeper/src/snapshot.ts`).
+  - `docs/SUBMISSION.md`: the agent sentences in the long description and in "How it's made" were rewritten. Recounted with Python `len()` and `str.split()`: long description 1529 characters, 249 words (limit 250); how it's made 1493 characters, 238 words (limit 250); the other texts are unchanged and within their limits. "Open for Jan" items 2 and 3 were rewritten.
+  - New evidence: `docs/evidence/agents-merged/keeper-unit-tests.txt` and `docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`.
+- **What the AI ran and saw:**
+  - `npm test -w @breakwater/keeper`: `Tests 270 passed (270)`, 10 files.
+  - `npm test -w @breakwater/lp-exit-agent`: `Tests 53 passed (53)`, 4 files.
+  - A grep over the seven files found no "211", "not on main" or "d1/agents" left. A script checked that every backticked path in them exists.
+  - `scripts/check-secrets.sh`: clean.
+- **Not covered:** no Sepolia call and no transaction; the fork e2e was not re-run (its transcript is cited as recorded). Steps H and I have still not run.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan

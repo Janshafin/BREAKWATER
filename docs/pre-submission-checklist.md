@@ -12,13 +12,15 @@
 | [x] | All four Foundry profiles green: default 53, pending 121, m3 56, integration 16 (`docs/evidence/submission-docs/forge-*.txt`, base `1759ec4`) | D1 |
 | [ ] | The same four profiles re-run on the final `main` commit, if it differs from `1759ec4` | D1 |
 | [ ] | `FOUNDRY_PROFILE=script forge build` green on the final `main` | D1 |
-| [x] | Keeper unit tests green: 211 (`docs/evidence/submission-docs/keeper-unit-tests.txt`) | D3 |
-| [ ] | Root `npm test` and `npm run typecheck` green on the final `main`: fingerprint, mock-chain, bw-cli, keeper | D3 |
+| [x] | Keeper unit tests green: 270 (`docs/evidence/agents-merged/keeper-unit-tests.txt`, `main` at `07cc7cc`) | D3 |
+| [x] | LP exit agent unit tests green: 53 (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`, `main` at `07cc7cc`) | D1 |
+| [x] | Agents fork e2e passed on a local Sepolia fork, TESTED (FORK), nothing sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`) | D1 |
+| [ ] | Root `npm test` and `npm run typecheck` green on the final `main`: fingerprint, mock-chain, bw-cli, keeper, lp-exit-agent | D3 |
 | [ ] | CI green on the final `main` commit (`.github/workflows/ci.yml`) | D1 |
 | [ ] | `contracts/src/BreakwaterHook.sol` unchanged since the frozen hook: git blob `b5bb2dd041e6131ef4c6b0b3b5c4882c09546095` (`docs/evidence/m6-managed/README.md`, E1) | D1 |
 | [ ] | Decide whether to add tests for the gaps in `docs/test-map.md` (2 partial, 3 uncovered). Tests only: the hook stays frozen | Lead |
 | [ ] | Keeper anvil e2e (`BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper`) run and its output saved, or described as never run | D3 |
-| [ ] | LP-exit agent (in progress on `d1/agents`): merged to `main` with tests, or described as in progress everywhere | D1 |
+| [x] | LP exit agent merged to `main` with tests: PR #30, merge `07cc7cc` (`packages/lp-exit-agent/`) | D1 |
 | [ ] | `docs/interfaces.md` approved by D2 and D4, or left marked PROPOSED | D2, D4 |
 
 ## Sepolia evidence
@@ -38,10 +40,10 @@
 
 | ☐ | Item | Owner |
 |---|---|---|
-| [ ] | `README.md` claims table and "Not done" list updated after the live run: MANAGED setup, real ENS writes, keeper on `main` (`docs/SUBMISSION.md`, "Open for Jan" 1–2) | D1 |
+| [ ] | `README.md` claims table and "Not done" list updated after the live run: MANAGED setup, real ENS writes (`docs/SUBMISSION.md`, "Open for Jan" 1). The agents on `main` are already in the README | D1 |
 | [ ] | `docs/demo-script.md` ENS answer and "What is not done" segment updated to match | D1 |
 | [x] | Submission texts counted by script: short ≤100 characters; long and how-it's-made ≤250 words; each prize text ≤80 words (`docs/SUBMISSION.md`) | D1 |
-| [ ] | Texts re-counted after any edit | D1 |
+| [x] | Texts re-counted after any edit: last re-count 2026-12-06 after the agents update (long description 249 words, how it's made 238) | D1 |
 | [ ] | Every submission text grepped (case-insensitive) for the banned-word list in the submission brief. Only the Safe product name may remain, and the paste-ready texts use "multisig" | D1 |
 | [ ] | Web name search finished by hand (`docs/SUBMISSION.md`, "Name search (web)") | Lead |
 | [ ] | `FEEDBACK.md` reviewed for any sponsor feedback prize | Lead |

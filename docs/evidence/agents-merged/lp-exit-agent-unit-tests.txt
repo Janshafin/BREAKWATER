@@ -1,0 +1,14 @@
+# npm test -w @breakwater/lp-exit-agent, on main at 07cc7cc (PR #30 merge), 2026-12-06T07:07Z
+
+> @breakwater/lp-exit-agent@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/lp-exit-agent
+
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  12:37:27
+   Duration  1.27s (transform 1.43s, setup 0ms, import 4.08s, tests 107ms, environment 0ms)
+
