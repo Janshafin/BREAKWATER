@@ -394,6 +394,21 @@ describe("storyline", () => {
     expect(BigInt(q.status.pendingFirstSeen) + T < BigInt(q.status.quarantinedAt) + Q, "can mature before Q").toBe(true);
   });
 
+  it("quarantined-f7: the LP agent exits (decideExit exits on every QUARANTINED pool) by withdrawal only, with no sale", () => {
+    const q = getStateFixture("quarantined-f7");
+    expect(q.board.state).toBe("QUARANTINED");
+    expect(q.lpAgentLog).toHaveLength(1);
+    const l = q.lpAgentLog[0]!;
+    expect([l.rule, l.decision]).toEqual([null, "exit"]);
+    expect(l.withdrawTx).toMatch(FAKE_TX_HASH_RE);
+    // packages/lp-exit-agent only removes the position through the PositionManager; it never sells
+    expect([l.swapTx, l.quoteId, l.impact]).toEqual([null, null, null]);
+    expect(l.received).toMatch(/^[1-9][0-9]*$/);
+    for (const id of ["velocity-exceeded", "reopened"] as const) {
+      expect(getStateFixture(id).lpAgentLog.map((x) => [x.rule, x.decision]), id).toEqual([[null, "hold"]]);
+    }
+  });
+
   it("labels: DOT on F1, GALA on F7, restore-before-swap verbatim, and restore never credits F0", () => {
     expect(getStateFixture("drift-f1-swap-reverted").label).toBe(SCENARIO_LABELS.dotAdminChange);
     expect(getStateFixture("quarantined-f1").label).toBe(SCENARIO_LABELS.dotAdminChange);

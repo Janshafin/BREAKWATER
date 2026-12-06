@@ -2,6 +2,10 @@
 
 The ETHGlobal disclosure requires this log. Each entry records what the AI produced, what humans decided, and how the output was verified.
 
+## D3 disclosure (all D3 entries)
+
+This paragraph covers every D3 entry in this log: Task A (`readLiveFields`, with its review-and-fixes and interfaces-review sections), the D3 interfaces docs fixes, the D3 approval of `docs/interfaces.md`, Task B (mock-chain, steps 1–10), Task C (`bw` CLI, steps 1–7), the ajv move, Task D (keeper, steps 1–11), and the 2026-12-06 final checks. For each of them, the planning and the prompts were drafted with Claude (claude.ai chat, Claude Opus 5.5) and reviewed by me (D3) before they were run in Claude Code; the model in each entry's **Tool** line is the one that ran in Claude Code. I checked every result myself. Paths are left as they were when each entry was written; where one has since moved, a note says so.
+
 ## 2026-12-02/03 — M1 foundation (before kickoff, disclosed in README)
 
 - **Tool:** Claude Code (Claude Opus 5.5), acting as orchestrator with four specialist sub-agents and one independent reviewer.
@@ -237,7 +241,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ## 2026-12-04 — Task B (D3): mock-chain (Claude Opus 5.5)
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
-- **Planning and prompts (all my D3 entries: Task A read.ts, the interfaces docs fixes, Task B):** each step was planned and its prompt drafted with Claude (claude.ai chat, Claude Opus 5.5), then reviewed by me before running it in Claude Code. I checked every result myself before committing.
+- **Planning and prompts (Task A read.ts, the interfaces docs fixes, Task B; for every D3 entry see "D3 disclosure" at the top):** each step was planned and its prompt drafted with Claude (claude.ai chat, Claude Opus 5.5), then reviewed by me before running it in Claude Code. I checked every result myself before committing.
 - **Scope:** `packages/mock-chain`, a package of MOCK fixtures and demo scenarios for the UI to use before any contract is deployed. This entry covers **steps 1–2 only** (scaffold, and the generated ABI with its sync test). Fixtures, types and scenarios come in later steps. A read-only planning pass came first, using `docs/interfaces.md`, `README.md`, `abi/IBreakwaterHook.json`, `IBreakwaterHook.sol`, the pending tests S2/S3/S4/S5 and `docs/gates.md` §T12.
 
 ### What the AI generated
@@ -956,7 +960,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 
 - **Tool:** Claude Code (Claude Opus 5.5), single session, no sub-agents.
 - **Planning and prompts:** the task and its prompts were drafted with Claude (claude.ai chat), then reviewed by me before running them in Claude Code. A read-only planning pass in Claude Code (`BreakwaterHook.sol`, `IBreakwaterHook.sol`, `docs/interfaces.md` §10–§11, pending README A-H3–A-H16, `docs/sepolia-run-sheet.md`, `packages/fingerprint/src/read.ts`, `packages/mock-chain` `KeeperLogLine`) produced the plan, which I approved as written, including its choices. I checked every result myself.
-- **Scope:** build steps 1–2 only: the `agents/keeper` scaffold, and the pure policy `decide(snapshot, now)` with its table tests. No chain reads, sending, CLI or e2e yet.
+- **Scope:** build steps 1–2 only: the `agents/keeper` (now packages/keeper, moved by jan in PR #30) scaffold, and the pure policy `decide(snapshot, now)` with its table tests. No chain reads, sending, CLI or e2e yet.
 
 ### Findings from the planning pass (reported, nothing changed)
 - `trip()` is not in `BreakwaterHook`. It exists only in `IBreakwaterHookVariants.sol` (P3, cut), and the trip tier is a constant in the MVP. The keeper never emits `trip`.
@@ -976,13 +980,13 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 3. Dry-run is the default; live sending needs `KEEPER_PK` from the environment and `--yes-live`.
 
 ### What the AI generated
-- `agents/keeper/package.json` (`@breakwater/keeper`, same pins as the other packages: viem 2.58.4, tsx 4.23.15, typescript 5.9.3, vitest 4.1.12, @types/node 24.19.4, plus `@breakwater/fingerprint` and `@breakwater/mock-chain` 0.1.0), and `tsconfig.json` and `vitest.config.ts` copied from bw-cli.
+- `agents/keeper/package.json` (now packages/keeper, moved by jan in PR #30) (`@breakwater/keeper`, same pins as the other packages: viem 2.58.4, tsx 4.23.15, typescript 5.9.3, vitest 4.1.12, @types/node 24.19.4, plus `@breakwater/fingerprint` and `@breakwater/mock-chain` 0.1.0), and `tsconfig.json` and `vitest.config.ts` copied from bw-cli.
 - `src/types.ts`: `Snapshot`, `Decision`, `Timings`, `Margins`, `LastSent`, `RuleId`.
 - `src/decide.ts`: rules G1–G2, Q1–Q6 and D1–D8 in precedence order, plus a repeat guard (D3 for a frozen promotion, R0 otherwise) keyed on every hook value a poke or reopen changes.
 - `src/index.ts`, and `test/decide.test.ts` (61 tests): every rule, every listed boundary, coverage of all rule IDs, purity, and never `trip`.
 
 ### Install
-- `npm install --ignore-scripts` at the repo root, run after explicit approval; exit 0. `package-lock.json`: 19 lines added (the `agents/keeper` entry and its link), nothing else. npm reported 2 high-severity vulnerabilities (the same as before); not changed.
+- `npm install --ignore-scripts` at the repo root, run after explicit approval; exit 0. `package-lock.json`: 19 lines added (the `agents/keeper` entry (now packages/keeper, moved by jan in PR #30) and its link), nothing else. npm reported 2 high-severity vulnerabilities (the same as before); not changed.
 
 ### Verification (from the repo root, 2026-12-05)
 - `npm run typecheck -w @breakwater/keeper`: no errors (exit 0). The first run failed with TS6133 (an unused `deadlineMargin`), which was fixed.
@@ -1311,6 +1315,19 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - A second script confirmed that each of the seven files states 270, the LP agent's 53, TESTED (LOCAL), TESTED (FORK), the fork transcript, both package paths and "on main".
   - `scripts/check-secrets.sh`: clean.
 - **Not covered:** no Sepolia call and no transaction; the fork e2e was not re-run (its transcript is cited as recorded). Steps H and I have still not run.
+
+### 2026-12-06 — Final checks: F7 quarantine LP line in mock-chain matches the LP exit agent (D3; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5), no sub-agents. Branch `d3/final-checks`. Only `packages/mock-chain/` changed (plus this entry). No git command, no RPC, no key, no Sepolia call.
+- **Finding (read-only):** `packages/lp-exit-agent/src/policy.ts:25-26`: `decideExit` exits on every QUARANTINED pool, whatever the field, so it exits on an F7 quarantine. Its log line (`src/log.ts:11-20`) has no `rule` key; it logs `state: "QUARANTINED"`, `action: "exit"` and the reason "hook QUARANTINED: swaps and adds revert (L192, L202); remove liquidity". The agent only removes the position through the PositionManager and never sells. The `quarantined-f7` fixture showed a hold.
+- **What the AI changed:**
+  - `scripts/fixtures-render.ts`: `quarantined-f7`'s LP line is now `{ rule: null, decision: "exit", withdrawTx: <fake>, swapTx: null, quoteId: null, received: <mock amount>, impact: null }`; `velocity-exceeded` and `reopened` stay holds. The fixtures were regenerated with `npm run gen:fixtures -w @breakwater/mock-chain`, not edited by hand.
+  - `README.md`: the PROPOSED trigger note and the ASSUMED rows (F7 hold: fixtures 10, 12, 14; F7 quarantine exit: fixture 11). D3's note added verbatim: packages/lp-exit-agent (jan) never sells and logs a different shape; the swapTx/quoteId/impact fields in other fixtures' exit lines describe a sale the real agent does not make. Open with jan.
+  - `src/fixtures.ts`: the matching ASSUMED comment.
+  - `test/fixtures.states.test.ts`: one test that the `quarantined-f7` LP line is an exit with `rule: null`, a `withdrawTx`, and `swapTx`, `quoteId` and `impact` null; `velocity-exceeded` and `reopened` hold.
+- **Human decision (D3):** the AI's first draft gave the F7 exit a sale (`swapTx`, `quoteId`, `impact`). D3 checked the agent and rejected it before any test ran: withdrawal only.
+- **What the AI ran and saw:** `npm run gen:fixtures -w @breakwater/mock-chain` exit 0; `npm run typecheck -w @breakwater/mock-chain` clean; `npm test -w @breakwater/mock-chain` `Tests 381 passed (381)`, 7 files, including the `gala-supply-velocity` scenario test; `bash scripts/check-secrets.sh` (Git Bash): `secret gate: clean`.
+- **Not changed, open with jan:** the other exit lines (fixtures 3–9, 13, 15) still show a sale. The pending, cancelled and activated fixtures (3–7) and `drift-f1-swap-reverted` (8) show exits, while the agent holds on PENDING by default (`exitOnPending` off) and on ACTIVE.
 
 ## Pre-kickoff planning
 

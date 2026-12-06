@@ -223,11 +223,11 @@
   "lpAgentLog": [
     {
       "rule": null,
-      "decision": "hold",
-      "withdrawTx": null,
+      "decision": "exit",
+      "withdrawTx": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee36",
       "swapTx": null,
       "quoteId": null,
-      "received": null,
+      "received": "2420000000",
       "impact": null
     }
   ]

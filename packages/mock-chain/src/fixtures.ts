@@ -49,7 +49,9 @@
  * - the F7 bucket is empty before the mint in fixtures 10–12 (no movement since deploy), so `minted` = the mint;
  * - the F7 row of the field table never shows drift (it is a rule, not a hash); the F7 state is shown by the board
  *   and the swap error;
- * - the LP agent holds on F7 (rule null), per the "flag for team" decision; it exits on F1 drift (rule newAdmin);
+ * - the LP agent holds on F7 VelocityExceeded (rule null, pool still ACTIVE), per the "flag for team" decision; it
+ *   exits on the F7 quarantine (fixture 11, rule null: lp-exit-agent's decideExit exits on every QUARANTINED pool)
+ *   and holds after the reopen (fixture 14: the position was already removed); it exits on F1 drift (rule newAdmin);
  * - fixture 13: an unreadable field is shown with `liveHash: null` and `drift: true` (the hook has no live hash for
  *   it); the label is the MOCK banner (no approved scenario label covers it); the LP agent exits with rule
  *   `unverifiableDiff` (the PROPOSED FieldUnreadable mapping);
