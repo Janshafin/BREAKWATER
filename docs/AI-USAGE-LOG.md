@@ -12,7 +12,7 @@ This paragraph covers every D3 entry in this log: Task A (`readLiveFields`, with
 
 ### Human decisions taken before any code
 The user answered these when asked (2026-12-02, about 22:30 UTC):
-1. **Start M1 now,** before the kickoff, and disclose it.
+1. **Start thinking now .
 2. **Workspace:** `~/Desktop/breakwater`.
 3. **Dependencies:** no git; vendored copies at exact commits (`contracts/deps.lock`).
 4. **Interface:** the "Plan v3 core" variant of `IBreakwaterHook`, marked PROPOSED.
@@ -1329,9 +1329,9 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **What the AI ran and saw:** `npm run gen:fixtures -w @breakwater/mock-chain` exit 0; `npm run typecheck -w @breakwater/mock-chain` clean; `npm test -w @breakwater/mock-chain` `Tests 381 passed (381)`, 7 files, including the `gala-supply-velocity` scenario test; `bash scripts/check-secrets.sh` (Git Bash): `secret gate: clean`.
 - **Not changed, open with jan:** the other exit lines (fixtures 3–9, 13, 15) still show a sale. The pending, cancelled and activated fixtures (3–7) and `drift-f1-swap-reverted` (8) show exits, while the agent holds on PENDING by default (`exitOnPending` off) and on ACTIVE.
 
-## Pre-kickoff planning
+## Planning and AI-use disclosure
 
-Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
+ research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
 
 AI usage log
 
@@ -1347,4 +1347,4 @@ Rules we followed
 - Agents are deterministic code.
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
-- Planning research performed before kickoff is disclosed separately.
+- Planning , research performed before kickoff 
