@@ -11,7 +11,7 @@ Goal: `keeper.breakwater-demo.eth` and `lp-exit.breakwater-demo.eth` resolve liv
 | `UniversalResolver(0xeEeE…EeEe).findResolver(dns("breakwater-demo.eth"))` | `0xC8Cc69230608844166767da2eF2a1525351f309F`, offset 0 | our resolver (M6 step B3) |
 | `findResolver(dns("keeper.breakwater-demo.eth"))` | same resolver, offset 7 | subnames already fall back (wildcard) to our resolver; no subregistry exists |
 | `ETHRegistry(0xd4eb…a8b4).getSubregistry("breakwater-demo")` | `0x0` | M6 step B6 registered the name with no subregistry |
-| `PermissionedResolver(0xC8Cc…309F).roles(ROOT, deployer)` | bits 4 and 132 = `ROLE_SET_TEXT` + `ROLE_SET_TEXT_ADMIN` | the deployer can write **text** records for any name on this resolver, but **not** `addr` (`ROLE_SET_ADDRESS` = bit 0, admin bit 128: not held, and nobody can grant them) |
+| `PermissionedResolver(0xC8Cc…309F).roles(ROOT, deployer)` | bits 4 and 132 = `ROLE_SET_TEXT` + `ROLE_SET_TEXT_ADMIN` | the deployer can write **text** records for any name on this resolver, but **not** `addr`: the deployer holds neither `ROLE_SET_ADDRESS` (bit 0) nor its admin (bit 128), so it cannot grant it to itself (other accounts not checked) |
 | `ETHRegistry.roles(labelhash("breakwater-demo"), deployer)` | bits 20, 24, 148, 152, 156 | the deployer holds `ROLE_SET_SUBREGISTRY` and `ROLE_SET_RESOLVER` (+ admins) on `breakwater-demo.eth` |
 
 Role constants: `docs/evidence/g1/upstream/src/resolver_libraries_PermissionedResolverLib.sol`, `registry_libraries_RegistryRolesLib.sol`. The resolver's `initialize` grants roles and then runs `calls` through `multicall` with the factory as `msg.sender`, so records are written in a separate transaction (`resolver_PermissionedResolver.sol` L119-L126).
@@ -74,11 +74,11 @@ cast code $PR --rpc-url "$SEPOLIA_RPC_URL"; cast code $PG --rpc-url "$SEPOLIA_RP
 cast send $F "deployProxy(address,uint256,bytes)" $PRI $S1 $(cast calldata "initialize((address,uint256)[],bytes[])" "[($D,$RROLES)]" "[]") --rpc-url "$SEPOLIA_RPC_URL" --account breakwater-sepolia
 # TX2
 C=()
-for pair in "$KN $KEEPER keeper" "$LN $LPA lp-exit-agent"; do set -- ${=pair}   # zsh; in bash use: set -- $pair
-  C+=$(cast calldata "setAddress(bytes,uint256,bytes)" $1 60 $2)
-  C+=$(cast calldata "setText(bytes,string,string)" $1 breakwater.role $3)
-  C+=$(cast calldata "setText(bytes,string,string)" $1 breakwater.hook $HOOK)
-  C+=$(cast calldata "setText(bytes,string,string)" $1 url $REPO)
+for pair in "$KN $KEEPER keeper" "$LN $LPA lp-exit-agent"; do set -- ${=pair}   # run in zsh
+  C+=("$(cast calldata "setAddress(bytes,uint256,bytes)" $1 60 $2)")
+  C+=("$(cast calldata "setText(bytes,string,string)" $1 breakwater.role $3)")
+  C+=("$(cast calldata "setText(bytes,string,string)" $1 breakwater.hook $HOOK)")
+  C+=("$(cast calldata "setText(bytes,string,string)" $1 url $REPO)")
 done
 cast send $PR "multicall(bytes[])" "[$(IFS=,; echo "${C[*]}")]" --rpc-url "$SEPOLIA_RPC_URL" --account breakwater-sepolia
 # TX3
@@ -111,5 +111,5 @@ All six transactions: status 1. Reads afterwards: `findResolver(keeper…)` and 
 
 ## Risks
 
-- `setSubregistry` changes how every `*.breakwater-demo.eth` subname is looked up; there are no other subnames today. The hook reads only `breakwater-demo.eth` itself (constructor, `poke`, `reopen`), whose resolver is unchanged.
+- `setSubregistry` changes how every `*.breakwater-demo.eth` subname is looked up; there are no other subnames today. The hook and the keeper find the manifest's resolver with `root.getSubregistry("eth")` then `ETHRegistry.getResolver("breakwater-demo")` (`contracts/src/lib/ManifestReader.sol` L89-L103, mirrored in `packages/keeper/src/ens.ts`); neither reads `getSubregistry("breakwater-demo")`, so TX4 does not change what they read. The resolver of `breakwater-demo.eth` is unchanged (checked on the fork).
 - Role bitmaps were chosen from the upstream constants above; `register` was called with `roleBitmap = 0` (the deployer controls the subregistry root, not the tokens).
