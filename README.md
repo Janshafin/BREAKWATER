@@ -6,7 +6,7 @@
 
 ## Uniswap v4 integration
 
-All of the v4 integration is one contract, [`contracts/src/BreakwaterHook.sol`](contracts/src/BreakwaterHook.sol), built on OpenZeppelin `uniswap-hooks` `BaseHook` (pins in `contracts/deps.lock`). Line numbers are for this commit.
+All of the v4 integration is one contract, [`contracts/src/BreakwaterHook.sol`](contracts/src/BreakwaterHook.sol), built on OpenZeppelin `uniswap-hooks` `BaseHook` (pins in `contracts/deps.lock`). It has three permissions: `beforeInitialize`, `beforeAddLiquidity` and `beforeSwap`. It has no remove-liquidity permission, so an LP exit never calls the hook. The pool fee is static: 0.30% (3000 pips) in the MVP spec. The hook is deployed by CREATE2 with a mined salt, so its address encodes the permission bits. Line numbers are for this commit.
 
 | What | Where |
 |---|---|
@@ -129,7 +129,7 @@ The fork run's transactions exist only on the local fork: they are not Sepolia t
 
 ## UI (`ui/`)
 
-`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`. Live: https://janshafin.github.io/BREAKWATER/ (see "Live demo").
+`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`. Live: https://ui-rho-swart.vercel.app/ (see "Live demo").
 
 ```sh
 cd ui
