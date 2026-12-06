@@ -8,7 +8,9 @@
 
 Each mapping was checked against the test body, or against the "Checks" column of `contracts/test/pending/README.md`. None was inferred from the test name alone.
 
-**Label:** every test named here is **TESTED (LOCAL)**. All profiles were re-run on 2026-12-06 at `c0ff626` (forge 1.9.0) and every test passed (`docs/evidence/docs-final/`). The counts below are from that run. They equal the earlier saved runs (`docs/evidence/submission-docs/forge-*.txt`, `docs/evidence/m3/deploy-v2-*.txt`).
+**Label:** every test named here is **TESTED (LOCAL)**. All profiles and packages were re-run on 2026-12-06 on branch `d1/keeper-fix` at `8ac3073` (forge 1.9.0) and every test passed. The counts below are from that run. Only the m3 profile and the keeper differ from the earlier runs at `c0ff626` (`docs/evidence/docs-final/`, `docs/evidence/submission-docs/forge-*.txt`): m3 went from 56 to 63 (new file `HookGapClosers.t.sol`, 7 tests) and the keeper from 270 to 272 passed plus 1 skipped. This branch added tests only. It changed no file in `contracts/src/` or `packages/keeper/src/`. The evidence folder was not touched, so the evidence files still show the older counts.
+
+**Live demo code version:** the Sepolia live demo (2026-12-06, about 14:38 to 15:53 IST) ran on `main` as of `d3effb7` (inferred from commit times; the evidence does not name the commit). `packages/keeper/src/` is identical from `d3effb7` to `0fd98b1`. The keeper changes in `d1/keeper-fix` came after the demo and are tests only (see "Keeper: known issue" at the end).
 
 **ENS:**
 - Every MANAGED-mode test runs against the standalone ENS mocks in `contracts/test/pending/mocks/MockENS.sol`, not against a real ENS.
@@ -45,14 +47,17 @@ Each mapping was checked against the test body, or against the "Checks" column o
 | | | `contracts/test/m3/HookP18P19Gas.t.sol` | 2 |
 | | | `contracts/test/m3/InvariantCoverage.t.sol` (4 invariants) | 1 |
 | | | `contracts/test/pending/invariant/BreakwaterInvariants.t.sol` (also run under m3) | 1 |
-| | | **m3 total** (`docs/evidence/submission-docs/forge-m3.txt`) | **56** |
+| | | `contracts/test/m3/HookGapClosers.t.sol` (new on `d1/keeper-fix`; closes the gaps T6b, T13a, T14a, T14b and the `HAS_OAPP` / `HAS_CUSTODY` refusal) | 7 |
+| | | **m3 total** (56 in `docs/evidence/submission-docs/forge-m3.txt`; 63 with the new file, re-run 2026-12-06 at `8ac3073`, output not saved in the evidence folder) | **63** |
 | integration | `FOUNDRY_PROFILE=integration forge test` | `contracts/test/integration/ReplayDOT.t.sol` | 8 |
 | | | `contracts/test/integration/ReplayGALA.t.sol` | 7 |
 | | | `contracts/test/integration/ReplayDOTCapDepth.t.sol` | 1 |
 | | | **integration total** (`docs/evidence/submission-docs/forge-integration.txt`) | **16** |
 | script | `FOUNDRY_PROFILE=script forge build` | `contracts/script/*.s.sol`: build only, no tests; compiled 122 files with solc 0.8.26, exit 0 (`docs/evidence/submission-docs/forge-script-build.txt`) | 0 |
-| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 10 files in `packages/keeper/test/` | **270** (`docs/evidence/docs-final/keeper-unit-tests.txt`, re-run 2026-12-06 at `c0ff626`) |
-| LP exit agent (TypeScript) | `npm test -w @breakwater/lp-exit-agent` (repo root) | 4 files in `packages/lp-exit-agent/test/` | **53** (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`, re-run 2026-12-06 at `c0ff626`) |
+| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 11 files in `packages/keeper/test/` | **272 passed, 1 skipped** (273 in all), re-run 2026-12-06 at `8ac3073`. Before: 270 in 10 files (`docs/evidence/docs-final/keeper-unit-tests.txt`, at `c0ff626`). New: `rpc-pin.test.ts` (1) and one passing ENS-block test in `loop.test.ts`. The skipped test is the known issue for tx A1-6, see "Keeper: known issue" below |
+| keeper anvil e2e (local anvil, not in CI) | `BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper` (needs `anvil` and `forge`) | `packages/keeper/test/e2e/anvil.e2e.test.ts` | **3 passed** of 3, re-run 2026-12-06 at `8ac3073`. Before this branch 2 of 3 failed, because the test looked for log text the keeper no longer prints. Only the log-text matching changed; what is asserted did not. Output not saved in the evidence folder |
+| LP exit agent (TypeScript) | `npm test -w @breakwater/lp-exit-agent` (repo root) | 4 files in `packages/lp-exit-agent/test/` | **53** (re-run 2026-12-06 at `8ac3073`; unchanged from `docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`) |
+| other packages (TypeScript) | `npm test --workspaces --if-present` (repo root) | fingerprint 8 files, mock-chain 7 files, bw-cli 5 files | **463**, **381**, **203** (re-run 2026-12-06 at `8ac3073`; unchanged) |
 | agents fork e2e, **TESTED (FORK)**, not in CI | `BW_FORK_E2E=1 npm run test:e2e -w @breakwater/lp-exit-agent` (needs `SEPOLIA_RPC_URL` and anvil; local fork only, nothing sent to Sepolia) | `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts` ("the whole story": keeper and LP exit agent) | 1 (`docs/evidence/agents-fork/fork-story-transcript.txt`) |
 
 The `m3` run rewrites `docs/evidence/m3/hook-stage2-invariant-coverage.txt`. That file was restored with `git checkout --` after this run.
@@ -85,7 +90,7 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 | T5a | grace does not expire a live pending | | `test_poke_graceDoesNotExpireAPendingThatIsLive` (m3) | covered |
 | T6 | PENDING → ACTIVE (promotion) | `poke`: live == a matured pending **and** ENS still names it in this poke; `ManifestActivated`, and the pending slot is cleared | `test_M4_D6_permissionlessPokePromotesAfterEnsReread` (p); `invariant_M4_I4_activationNeverBeforeFirstSeenPlusT` (p) | covered |
 | T6a | after promotion, the old control plane is drift | | `test_M4_D7_nextSwapFollowsTheNewActiveState` (p) | covered |
-| T6b | matured pending, ENS unreadable at `poke` → no promotion (fail-frozen) | | `test_M4_D6_…` (p) asserts **only** that no promotion happens (assumption A-H14). The resulting state (PENDING, unchanged) is not asserted | **PARTIAL** |
+| T6b | matured pending, ENS unreadable at `poke` → no promotion (fail-frozen) | | `test_M4_D6_…` (p) asserts that no promotion happens (assumption A-H14). `test_T6b_maturedPendingWithUnreadableEnsLeavesTheWholeStateUntouched` (m3) asserts the rest: state PENDING, active, pending slot, `firstSeen` and `lastSeen` unchanged, no event | covered (closed on `d1/keeper-fix`) |
 | T7 | heartbeat P (PENDING) | `poke` refreshes `lastSeen`. A gap above P restarts `firstSeen` | `test_M4_S5b_heartbeatLapseRestartsTheNoticeClock` (p) | covered |
 | T7a | heartbeat while QUARANTINED | `poke` refreshes `lastSeen` only, and `firstSeen` stays (HK-3, an accepted limit). `reopen` needs `lastSeen` within P | `test_HK3_quarantinedPokeAfterGapKeepsFirstSeen_reopenNeedsFreshHeartbeat` (m3) | covered |
 | T8 | ACTIVE or PENDING → QUARANTINED (drift) | `poke`: live ≠ active and ≠ a matured pending. This includes live == an **immature** pending (A-H4) | `test_M4_SM09_pokeQuarantinesOnUnannouncedDrift` (p); A-H4 is used in `test_M4_R1_…`, `test_M4_A1_…`, `test_M4_SM08_…` (p); `test_F7c_hasEpoch_epochBumpIsDriftOnField0` (m3) | covered |
@@ -95,12 +100,12 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 | T11 | QUARANTINED → EXIT_ONLY (Q) | The first `poke` at or after `quarantinedAt + Q`, whatever is pending | `test_M4_SM01_qLimitLeadsToExitOnlyWhateverIsPending`, `test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing`, `test_M4_R5_noPokeAfterQThenReopenReverts`, `test_M4_S6b_snapshotDriftQuarantinesThenExitOnly` (p); `test_F7_noReconfirmationEndsInExitOnlyAndRemovalWorks` (m3) | covered |
 | T12 | EXIT_ONLY is absorbing | `poke` does nothing; `reopen` reverts `NotQuarantined` | `test_M4_R3_…` (p); `invariant_M4_I3_exitOnlyIsAbsorbing` (p); `test_F7_noReconfirmationEndsInExitOnlyAndRemovalWorks` (m3) | covered |
 | T13 | QUARANTINED → ACTIVE (`reopen`, drift case) | Order (A-H6): state, Q window, eligibility (`firstSeen > quarantinedAt`), maturity T, live == pending, ENS and heartbeat. On success the F7 checkpoint is re-baselined | `test_M4_R1_…`, `test_M4_R2_…`, `test_M4_R3_…`, `test_M4_R4_…`, `test_M4_R6_reopenResetsF7CheckpointAndLogsSupplies` (p); `test_reopen_checkOrder`, `test_reopen_failureLeavesTheStateUntouched`, `test_HK3_…` (m3) | covered |
-| T13a | QUARANTINED → ACTIVE (`reopen` after F7) | The issuer re-confirms: pending == active is accepted (P23 (4)) | `test_F7c_hasEpoch_overCapMintQuarantinesThenReopensAfterReconfirmation` (m3) | **PARTIAL:** tested only on a `HAS_EPOCH` token. No test of an F7 reopen without `HAS_EPOCH` was found |
+| T13a | QUARANTINED → ACTIVE (`reopen` after F7) | The issuer re-confirms: pending == active is accepted (P23 (4)) | `test_F7c_hasEpoch_overCapMintQuarantinesThenReopensAfterReconfirmation` (m3); `test_T13a_f7QuarantineThenReopenByReconfirmation_withoutHasEpoch` (m3), on a token without `HAS_EPOCH` | covered (closed on `d1/keeper-fix`) |
 | T13b | `reopen` outside QUARANTINED | `NotQuarantined` | `test_M4_SM11_reopenOutsideQuarantineRevertsNotQuarantined` (p) | covered |
 | T13c | `reopen` in SNAPSHOT | `NoEligiblePending` (A-H7: nothing is ever pending) | `test_M4_S6b_snapshotDriftQuarantinesThenExitOnly` (p) | covered |
 | T14 | QUARANTINED, `poke` records a pending manifest | It records and keeps the heartbeat, never promotes, and never moves `quarantinedAt` (A-H5) | fixture `_quarantineThenAcknowledge` (asserts all three), used by `test_HK3_…` (m3) and the R tests (p) | covered |
-| T14a | QUARANTINED, grace expiry of the pending slot | The code runs the G check while QUARANTINED too | none found | **GAP** |
-| T14b | QUARANTINED, ENS names the active manifest (cancel, reason 0) or a third manifest (REPLACED, reason 2) | | none found | **GAP** |
+| T14a | QUARANTINED, grace expiry of the pending slot | The code runs the G check while QUARANTINED too | `test_T14a_quarantinedGraceExpiryCancelsThePendingSlot` (m3): nothing at exactly T + G, `ManifestCancelled(…, 1)` one second later, state and `quarantinedAt` unchanged | covered (closed on `d1/keeper-fix`) |
+| T14b | QUARANTINED, ENS names the active manifest (cancel, reason 0) or a third manifest (REPLACED, reason 2) | | `test_T14b_quarantinedEnsBackToActiveCancelsThePending` (reason 0) and `test_T14b_quarantinedEnsThirdManifestReplacesThePending` (reason 2, new pending with `firstSeen` = now) (m3) | covered (closed on `d1/keeper-fix`) |
 | T15 | swap path, drift | `ControlDrift(field, expected, live)` with field hashes of the lowest differing field | `test_M3_S2_…`, `test_M3_S1_…` (p); `test_F4_codeChangeRevertsControlDriftWithFieldHashes` (m3); `invariant_M4_I2_noSwapUnlessLiveMatchesActiveOrMaturedPending` (p) | covered |
 
 ## Rules
@@ -117,16 +122,16 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 | **One pool per hook, fee 3000, the pool must hold the token** | `test_M3_SM13_…`, `test_M3_SM14_…`, `test_M3_SM15_…` (p) | covered |
 | **Permissions are exactly beforeInitialize, beforeAddLiquidity, beforeSwap** | `test_M3_SM16_permissionBitsAreExactlyTheThreeCoreFlags` (p) | covered |
 | **Every event carries the caller** | `test_events_everyHookEventCarriesTheCallerAsIndexedTopic` (m3) | covered |
-| **Non-MVP field bits refused at deploy** | `HAS_SAFE`: `test_nonMvpFieldMaskBitsAreUnsupportedToken` (m3). `HAS_OAPP`, `HAS_CUSTODY`: none found | **GAP** for `HAS_OAPP` and `HAS_CUSTODY` |
+| **Non-MVP field bits refused at deploy** | `HAS_SAFE`: `test_nonMvpFieldMaskBitsAreUnsupportedToken` (m3). `HAS_OAPP`: `test_nonMvpFieldMaskBit_hasOappIsUnsupportedToken`; `HAS_CUSTODY`: `test_nonMvpFieldMaskBit_hasCustodyIsUnsupportedToken` (m3, both with an otherwise valid spec so only the MVP-field-set check can refuse) | covered (closed on `d1/keeper-fix`) |
 | **Proxy classes refused at deploy** | `test_M3_CT02b_…`, `test_M3_CT07b_…` (p); `test_C2_classesU1U3U4RevertUnreadableUpgradePath_class5IsInvalidSpec` (m3) | covered |
 
 ## Gaps, in one list
 
-1. **T6b (PARTIAL).** The state after a matured pending that ENS did not confirm is not asserted.
-2. **T13a (PARTIAL).** An F7 reopen by re-confirmation is tested only on a `HAS_EPOCH` token.
-3. **T14a (GAP).** Grace expiry of the pending slot while QUARANTINED.
-4. **T14b (GAP).** Cancel-to-active and REPLACED while QUARANTINED.
-5. **Rule (GAP).** Constructor refusal of `HAS_OAPP` and `HAS_CUSTODY`.
+1. ~~**T6b (PARTIAL).**~~ Closed on `d1/keeper-fix`: `test_T6b_maturedPendingWithUnreadableEnsLeavesTheWholeStateUntouched`.
+2. ~~**T13a (PARTIAL).**~~ Closed: `test_T13a_f7QuarantineThenReopenByReconfirmation_withoutHasEpoch`.
+3. ~~**T14a (GAP).**~~ Closed: `test_T14a_quarantinedGraceExpiryCancelsThePendingSlot`.
+4. ~~**T14b (GAP).**~~ Closed: `test_T14b_quarantinedEnsBackToActiveCancelsThePending`, `test_T14b_quarantinedEnsThirdManifestReplacesThePending`.
+5. ~~**Rule (GAP).**~~ Closed: `test_nonMvpFieldMaskBit_hasOappIsUnsupportedToken`, `test_nonMvpFieldMaskBit_hasCustodyIsUnsupportedToken`.
 6. **Sepolia (not a test gap; what ran live).** SNAPSHOT: only deploy → ACTIVE and the swap-path reverts; `poke` and `reopen` were never called on the SNAPSHOT hooks. MANAGED: the live demo of 2026-12-06 (`docs/evidence/m7-live-demo/README.md`) ran, **DEMONSTRATED (SEPOLIA)**:
    - T1 (deploy, M6); T2 HR-2 [`0x42ff35a7…77df`](https://sepolia.etherscan.io/tx/0x42ff35a7d7dc5555ec418db89e7bfb1d82a43b9d7faba5e2daf65d5b2cab77df); T5 grace expiry A1-4 [`0x03c0affb…26b1`](https://sepolia.etherscan.io/tx/0x03c0affbbbdf00cc8cfff01267ae70afd5506aee084d9f4b3371b94e615926b1); T4 cancel after ENS reverted A1-8 [`0x9e9a186e…a041`](https://sepolia.etherscan.io/tx/0x9e9a186e5f0dd8e67cc48d1e407fb7f1003fc2b31fe9c13fd069ea438ef2a041); T7 heartbeat (A1-3); T6 promotion HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144);
    - T8 quarantine on drift A2-2 [`0x11d6520f…1fed`](https://sepolia.etherscan.io/tx/0x11d6520f63844060e2c670343f521cd6a16f506d1f5525e3465caf92d8151fed) (by operator error) and I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56) (as planned); T14 a manifest recorded while QUARANTINED A2-5 [`0x856b57d8…3d06`](https://sepolia.etherscan.io/tx/0x856b57d8ce76c79b983d3be6c8aa39205fc0bad388f0a0f11d7bc8c23b8f3d06); T13 reopen A2-6 [`0x124c01d8…797b`](https://sepolia.etherscan.io/tx/0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b);
@@ -135,4 +140,12 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
    - Attempt 1 of the demo missed the grant window; attempt 2 quarantined the pool by an operator error. Both are recorded, not hidden.
    - The agents' local-fork e2e (TESTED (FORK), `docs/evidence/agents-fork/fork-story-transcript.txt`) ran T2/T6 and the drift quarantine too; its transactions are fork-only.
 
-The hook is frozen, so filling these gaps means adding tests only.
+The hook is frozen, so filling these gaps meant adding tests only: the seven new tests are all in `contracts/test/m3/HookGapClosers.t.sol`, and `contracts/src/` is unchanged. Items 1 to 5 are closed there. Item 6 is not a test gap and is unchanged. These tests ran locally against the ENS mocks (TESTED (LOCAL)); none of them ran on Sepolia.
+
+## Keeper: known issue (not fixed in this branch)
+
+Tx A1-6 in `docs/evidence/m7-live-demo/README.md`: the keeper poked on "ENS is back to the active manifest" one block before the issuer's M1 record was mined, so the poke had no effect (harmless). What this branch found:
+
+- The keeper already reads the chain view and ENS at the same block. Every ENS `eth_call` and every chain read carries the evaluated block number. `packages/keeper/test/rpc-pin.test.ts` checks this on the request a real viem client builds, and a loop test shows a record changed in block 11 is not seen at block 10. So no keeper source change fixes it.
+- The live log shows a poke "sent" at block 12281431 and "mined in block 12281431" (`HI-keeper.jsonl`). A transaction sent after the keeper read head 12281431 cannot be in block 12281431 on a consistent chain, and the M1 record (A1-7) is in block 12281432. That is consistent with the RPC answering a pinned call from a different or later view than the head it reported. This is not proven; the cause is not established.
+- The failing reproduction is `test.skip("KNOWN ISSUE (A1-6) …")` in `packages/keeper/test/loop.test.ts`. It models a node that answers ENS from block + 1. It fails without the skip (the keeper sends the poke). A fix would need block-hash pinning (EIP-1898) or a re-check after sending, which is a redesign, so it is held back.
