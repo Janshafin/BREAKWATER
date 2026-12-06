@@ -69,6 +69,19 @@ jobs:
       - run: scripts/vendor-deps.sh
       - run: cd contracts && FOUNDRY_PROFILE=integration forge test
 
+  agents:
+    name: agents (keeper and LP exit agent unit tests; the fork e2e stays local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck -w @breakwater/keeper
+      - run: npm test -w @breakwater/keeper
+      - run: npm run typecheck -w @breakwater/lp-exit-agent
+      - run: npm test -w @breakwater/lp-exit-agent
+
   fingerprint-ts:
     runs-on: ubuntu-latest
     steps:

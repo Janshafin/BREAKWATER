@@ -1261,6 +1261,38 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - No Sepolia call was made: the facts are copied from the evidence files.
 - **Not covered:** steps H and I, a live keeper run, and the LP-exit agent.
 
+### 2026-12-06 — Stream B: keeper agent and LP exit agent (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5). Web-fetch sub-agents were used only to read the Uniswap v4 deployments page; there were no other sub-agents. Worktree `~/Desktop/bw-agents`, branch `d1/agents` from `origin/main` (`1759ec4`).
+- **Step 1 case:** `origin/d3/keeper` had 0 commits beyond `origin/main` (merged as PR #24). The real keeper code was already on `main` in `agents/keeper`, so the branch was cut from `origin/main` and the keeper was built on. It moved to `packages/keeper` (git mv, history kept).
+- **What the AI generated:**
+  - **Keeper (`packages/keeper`):**
+    - `decide(state, ensManifest, now, spec)` rewritten as a pure function. It has rules G1–G2, Q1–Q7, D1–D10 and the R0 repeat guard, each citing BreakwaterHook.sol lines, and `predictUpdate` mirrors `_updatePending` (L372-408).
+    - `src/ens.ts` reads the manifest the way the hook's ManifestReader does: RootRegistry → ETHRegistry → resolver → `resolve(text)`, with the same gas and size caps, and the specHash and tripHash filter.
+    - MANAGED specs need `labels`, checked against `ensNode`.
+    - The dry-run line now includes the calldata.
+    - `eth_getLogs` is read in chunks of at most 10 blocks: the Sepolia provider refuses wider ranges, which the fork run surfaced. The first-tick lookback dropped from 5000 to 300 blocks.
+    - The viem block-number cache is off (`cacheTime: 0`).
+  - **New package `packages/lp-exit-agent`:**
+    - the exit policy;
+    - action encoding through `V4Planner` and `Actions` from `@uniswap/v4-sdk` 2.4.7 (DECREASE_LIQUIDITY or BURN_POSITION, plus TAKE_PAIR; MINT_POSITION + SETTLE_PAIR for setup);
+    - SDK amount math (`@uniswap/sdk-core` 7.22.0), position reads, the watcher CLI `lp-exit-agent`, and the setup CLI `lp-setup`.
+    - The setup refuses outside ACTIVE, and refuses a short wallet with a transfer instruction, never a mint.
+    - The Sepolia PositionManager, Permit2, StateView, PoolManager and PoolSwapTest addresses were copied from https://docs.uniswap.org/contracts/v4/deployments (fetched 2026-12-06).
+  - **Tests:** 270 keeper and 53 LP unit tests; the fork e2e `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts`.
+  - **Docs and CI:** both READMEs; one CI job, `agents`; `docs/evidence/agents-fork/` (the e2e transcript and a dry-run of both CLIs on a fork).
+- **What the AI ran and saw:**
+  - `npm ci --ignore-scripts` followed by the CI job's commands: keeper `Tests 270 passed (270)`, LP agent `Tests 53 passed (53)`, both typechecks clean.
+  - The fork e2e on `anvil --fork-url "$SEPOLIA_RPC_URL" --fork-block-number 12278600` (127.0.0.1, unlocked accounts and impersonation, no keys) passed, `Tests 1 passed (1)`. The story: M2 published → keeper D7 poke → PENDING → T elapses, X granted → keeper D2 promotion → swaps work → unannounced grant to Y → keeper D4 poke → QUARANTINED, swap reverts `PoolQuarantined()` → LP agent `modifyLiquidities` mined, liquidity → 0.
+  - Read-only Sepolia calls: `eth_blockNumber`, `status()`, one `eth_getLogs` probe (which returned the provider's 10-block limit error), plus the fork's upstream reads.
+- **Not covered:** nothing was sent to Sepolia. `poke()` was called only on the local fork. Nothing is DEMONSTRATED (SEPOLIA). The keeper's SNAPSHOT anvil e2e (`packages/keeper/test/e2e/anvil.e2e.test.ts`) compiles but was not run in this stream.
+- **Hygiene:**
+  - The RPC URL was never printed: anvil's output was discarded, and every command output went through a filter that replaced the URL.
+  - No key was used: the fork used anvil's unlocked accounts, and the unit tests use a synthetic, never-funded key string.
+  - `scripts/check-secrets.sh` was run before the commit.
+  - Not staged: `contracts/broadcast/`, `contracts/cache-script/`, `signed-*.hex` and `docs/evidence/m4-sepolia/2.1-failed-broadcast-folder/`.
+  - `contracts/src`, `contracts/test`, `docs/interfaces.md` and `contracts/deployments/11155111.json` were not changed.
+
 ## Pre-kickoff planning
 
 Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
