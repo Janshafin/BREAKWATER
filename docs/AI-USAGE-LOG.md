@@ -2,7 +2,7 @@
 
 The ETHGlobal disclosure requires this log. Each entry records what the AI produced, what humans decided, and how the output was verified.
 
-## 2026-12-02/03 — M1 foundation (before kickoff, disclosed in README)
+## 2026-12-02/03 — M1 foundation (planned before kickoff, disclosed in README)
 
 - **Tool:** Claude Code (Claude Opus 5.5), acting as orchestrator with four specialist sub-agents and one independent reviewer.
 
@@ -582,7 +582,7 @@ The user answered these when asked (2026-12-02, about 22:30 UTC):
 ## Pre-kickoff planning
 
 | Date | Tool | What it produced | Human review / verification |
-| TBD  | TBD  | Research and planning documents created before kickoff | TBD |
+| TBD  | TBD  | Research and planning documents created planned before kickoff | TBD |
 
 AI usage log
 
@@ -603,4 +603,4 @@ Rules we followed
 - Agents are deterministic code.
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
-- Planning research performed before kickoff is disclosed separately.
+- Planning research performed  planned before kickoff is disclosed separately.

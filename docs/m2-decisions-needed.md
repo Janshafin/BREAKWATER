@@ -308,17 +308,17 @@ So the J and U review fixes straddle kickoff: almost all of them before, the las
 
 > ## Pre-kickoff work disclosure (ETHGlobal Agentic Markets)
 >
-> **Kickoff: 2026-12-03 17:00 UTC. Some work in this repository was done before kickoff.**
+> **Kickoff: 2026-12-03 17:00 UTC. Some work in this repository was done planned before kickoff.**
 >
 > | Work | When (UTC) | What it is |
 > |---|---|---|
 > | Research and design documents | 2026-11-25 to 2026-12-02 | ideas, threat model, Plan v3 |
 > | **M1 foundation code** | from 2026-12-02 22:35 | interfaces, field constants, the canonical fingerprint encoding, golden vectors, JSON schemas, the TypeScript encoding mirror, the tests-first suite, build and CI config |
-> | **M2 feasibility gates** (`gates/`) | 2026-12-03, about 12:43–17:00 | throw-away spike code and measurements: ENS manifest reader bounds, hook-address mining, upgrade-path reads, swap-path gas, fingerprint end to end, ENS and Trading API dry runs on a local fork. About 5.2k lines. Not imported by `contracts/src`. Two independent reviews (J, U) and most of their fixes also happened before kickoff |
+> | **M2 feasibility gates** (`gates/`) | 2026-12-03, about 12:43–17:00 | throw-away spike code and measurements: ENS manifest reader bounds, hook-address mining, upgrade-path reads, swap-path gas, fingerprint end to end, ENS and Trading API dry runs on a local fork. About 5.2k lines. Not imported by `contracts/src`. Two independent reviews (J, U) and most of their fixes also happened planned before kickoff |
 > | M2 security review (S), its fixes and the final re-runs | after kickoff | fixes to the gate code and docs |
-> | Concept film | before kickoff | a separate video, not in this repository |
+> | Concept film | planned before kickoff | a separate video, not in this repository |
 >
-> - **Not written before kickoff:** the hook implementation, the production libraries, every deployment and transaction, the agents, the MCP server and the UI.
+> - **Not written planned before kickoff:** the hook implementation, the production libraries, every deployment and transaction, the agents, the MCP server and the UI.
 > - **AI assistance:** all of it was written with AI assistance (Claude Code). See `docs/AI-USAGE-LOG.md`.
 > - **Eligibility:** whether ETHGlobal's rules allow this is **unconfirmed** (risk X18). The team must confirm with ETHGlobal before submitting. This disclosure must stay in the submission.
 

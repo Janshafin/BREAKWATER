@@ -153,7 +153,7 @@ Independent review found 1 BLOCKER, 3 MAJOR, 7 MINOR and 9 NIT. **The reviewer f
    - **Q6.** A minimum notice period T.
    - **Q3.** `quarantineField` in `Status`.
    - Tests-first assumptions A-B1…A-H16 in `contracts/test/pending/README.md`.
-5. **X18.** Whether ETHGlobal accepts M1 code written before kickoff. A human must confirm this with ETHGlobal.
+5. **X18.** Whether ETHGlobal accepts M1 code written planned before kickoff. A human must confirm this with ETHGlobal.
 6. **Dependency pins.**
    - Convert the vendored deps to submodules at the same commits once a repo exists (not done: no git was allowed).
    - The LayerZero interfaces cite `main` @ `9c741e7` rather than a release tag (P3 only).
