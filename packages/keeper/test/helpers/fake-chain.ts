@@ -97,6 +97,13 @@ export class FakeChain implements KeeperClient {
   getBlockNumberError: Error | null = null;
   /** The `breakwater.manifest` text the fake resolver returns ("" = unset), or `revert` for a reverting resolver. */
   ensText: string | { revert: true } = "";
+  /**
+   * Optional ENS history: from block `k` on, the resolver returns `ensHistory.get(k)` (the nearest lower entry wins; before
+   * the first entry, `ensText`). Lets a test change the record between blocks.
+   */
+  readonly ensHistory = new Map<bigint, string | { revert: true }>();
+  /** Test-only fault: the node answers ENS calls with the state of `block + ensServedLead` (0 = honours the pin). */
+  ensServedLead = 0n;
   readonly receipts = new Map<Hash32, Deferred>();
   readonly receiptWaits: { hash: Hash32; timeout: number }[] = [];
 
@@ -113,6 +120,12 @@ export class FakeChain implements KeeperClient {
     for (const k of this.blocks.keys()) if (k <= n && (best === null || k > best)) best = k;
     if (best === null) throw new Error(`fake chain: no state at or before block ${n}`);
     return this.blocks.get(best) as BlockState;
+  }
+
+  ensTextAt(n: bigint): string | { revert: true } {
+    let best: bigint | null = null;
+    for (const k of this.ensHistory.keys()) if (k <= n && (best === null || k > best)) best = k;
+    return best === null ? this.ensText : (this.ensHistory.get(best) as string | { revert: true });
   }
 
   async getBlockNumber(): Promise<bigint> {
@@ -162,8 +175,9 @@ export class FakeChain implements KeeperClient {
     if (functionName === "getSubregistry" && args.to === ROOT) return { data: word(ETH_REGISTRY) };
     if (functionName === "getResolver" && args.to === ETH_REGISTRY) return { data: word(RESOLVER) };
     if (functionName === "resolve" && args.to === RESOLVER) {
-      if (typeof this.ensText !== "string") throw callRevert();
-      const inner = encodeAbiParameters([{ type: "string" }], [this.ensText]);
+      const text = this.ensTextAt(args.blockNumber + this.ensServedLead);
+      if (typeof text !== "string") throw callRevert();
+      const inner = encodeAbiParameters([{ type: "string" }], [text]);
       return { data: encodeAbiParameters([{ type: "bytes" }], [inner]) };
     }
     throw new Error(`fake chain: unexpected call ${functionName} to ${args.to}`);

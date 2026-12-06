@@ -309,6 +309,40 @@ describe("loop: MANAGED reads ENS at the snapshot block", () => {
     expect(await keeper.tick()).toMatchObject({ kind: "evaluated", ens: { kind: "invalid" }, decision: { rule: "D10" } });
   });
 
+  // The A1-6 shape (docs/evidence/m7-live-demo/README.md): active A, pending C (the issuer's M2, heartbeat not due), live == active.
+  // The issuer's M1 record (ENS back to A) is mined in block 11. The keeper evaluates block 10.
+  function pendingThenWithdrawn() {
+    const s = managedSetup();
+    s.chain.blocks.set(1n, { ...activeBlock(1010n), state: "PENDING", pending: C, pendingFirstSeen: 1000n, pendingLastSeen: 1000n });
+    s.chain.head = 10n;
+    s.chain.ensHistory.set(1n, formatManifest(C, MVP_TRIP_HASH, managed.specHash));
+    s.chain.ensHistory.set(11n, formatManifest(A, MVP_TRIP_HASH, managed.specHash));
+    return s;
+  }
+
+  test("ENS and the chain are read at the same block: a record changed in block 11 is not seen at block 10", async () => {
+    const { chain, signer, keeper } = pendingThenWithdrawn();
+    const r = await keeper.tick();
+    expect(r).toMatchObject({ kind: "evaluated", block: 10n, decision: { action: "none", rule: "D10" }, ens: { kind: "ok", swapHash: C } });
+    expect(signer.sent).toHaveLength(0);
+    expect(chain.callsOf("call").every((c) => c.blockNumber === 10n)).toBe(true);
+    // One block later the record has changed, and the keeper (correctly) cancels the pending manifest.
+    chain.head = 11n;
+    chain.blocks.set(11n, { ...activeBlock(1022n), state: "PENDING", pending: C, pendingFirstSeen: 1000n, pendingLastSeen: 1000n });
+    expect(await keeper.tick()).toMatchObject({ block: 11n, decision: { action: "poke", rule: "D6" }, ens: { kind: "ok", swapHash: A } });
+  });
+
+  // KNOWN ISSUE, not fixed in this branch. On Sepolia (tx A1-6) the keeper acted on an ENS record that was mined one block
+  // after the block it was evaluating, although every ENS eth_call carries the pinned block number (test/rpc-pin.test.ts) and
+  // the keeper reads both at the same block. If the node answers a pinned call with a later state, the keeper cannot see it:
+  // a fix needs block-hash pinning (EIP-1898) or a post-send re-check, which is a redesign. This test models that node fault.
+  test.skip("KNOWN ISSUE (A1-6): a node that answers ENS from block + 1 makes the keeper send a poke for the block it is evaluating", async () => {
+    const { chain, signer, keeper } = pendingThenWithdrawn();
+    chain.ensServedLead = 1n;
+    await keeper.tick();
+    expect(signer.sent, "the keeper must not poke on ENS state from a later block").toHaveLength(0);
+  });
+
   test("SNAPSHOT never calls ENS", async () => {
     const { chain, keeper } = setup();
     chain.blocks.set(1n, activeBlock(1000n));
