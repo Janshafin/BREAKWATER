@@ -1,4 +1,4 @@
-# Breakwater CI (GitHub Actions, github.com/Janshafin/BREAKWATER).
+# Breakwater CI (GitHub Actions).
 # NOTE: the third-party actions are pinned to major tags, not to full commit SHAs.
 name: ci
 on: [push, pull_request]
@@ -26,7 +26,7 @@ jobs:
       - run: cd contracts && forge test -vv
 
   contracts-pending:
-    name: contracts (pending suite; must COMPILE; its tests run but do not gate)
+    name: contracts (tests-first M3/M4; must COMPILE, tests expected red until then)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

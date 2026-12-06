@@ -1364,7 +1364,7 @@ The first run compiles the contracts and can take several minutes. Local side ef
 ## Rules we followed
 
 - No private keys, seed phrases or `.env` contents were pasted into AI tools. Two exceptions, both on 2026-12-06 and listed under "Exceptions" below: the Sepolia RPC URL, with its API key, was given to Claude Code, and Claude Code used a keystore password file the lead created.
-- Every AI output was reviewed by a human before use.
+- Every AI output was reviewed by a human before use, except the step-I commands of the MANAGED live demo, which ran live without a review of each command first (see "Exceptions" below).
 - AI was not used in the hook's enforcement path.
 - Agents are deterministic code.
 - AI-generated claims and facts were checked against project source documents.

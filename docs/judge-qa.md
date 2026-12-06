@@ -113,7 +113,7 @@ Yes. One key was deployer, issuer and attacker on the SNAPSHOT run, and deployer
 Claude Code drafted code, tests and docs, and ran builds and read-only checks. People signed the deployer's transactions, except in the live demo's step H redo and step I: Claude Code signed those, as instructed, through a keystore. The keeper and the LP exit agent signed their own transactions with their own keys (KEEPER_PK, LP_PK). No AI runs in the hook or agents. Every session is logged.
 *MEASURED (log): `docs/AI-USAGE-LOG.md`; `docs/evidence/m7-live-demo/README.md` ("Who signed what").*
 
-## Hard questions (added after the external audit, 2026-12-06)
+## Hard questions
 
 **21. Which real tokens qualify today?**
 The rules are in `README.md` "Supported tokens":
@@ -132,7 +132,7 @@ Yes. Breakwater does not stop an issuer from changing their own token. It guaran
 - **What the notice buys:** during T the hook is PENDING, and anyone can see it on chain and in ENS. The LP exit agent can leave on PENDING (`--exit-on-pending`), and removal is never blocked.
 
 Whether 1 hour is enough is a policy choice we have not tested with real LPs.
-*Source: `contracts/src/BreakwaterHook.sol` (`MIN_T = 3600`, `MIN_P = 600`, `MIN_T_TESTNET = 60`, `_floorsOk`); `docs/interfaces.md` §2 V13; `packages/lp-exit-agent/README.md`.*
+*TESTED (LOCAL) for the V13 floor: `test_V13_mainnetFloorsApply`, `test_V13_sepoliaAndLocalFloorIs60Seconds`, `test_V13_floorFollowsBlockChainidNotSpecChainId` (`contracts/test/m3/HookStage1.t.sol`); the rest is design. Source: `contracts/src/BreakwaterHook.sol` (`MIN_T = 3600`, `MIN_P = 600`, `MIN_T_TESTNET = 60`, `_floorsOk`); `docs/interfaces.md` §2 V13; `packages/lp-exit-agent/README.md`.*
 
 **23. Is a permanent EXIT_ONLY acceptable? What about a renounce, a role set past 10, or operator error?**
 EXIT_ONLY is permanent by design. A quarantined pool that is not reopened within Q becomes EXIT_ONLY at the first `poke` after `quarantinedAt + Q`, and nothing can reopen it after that. All three cases lead there unless the issuer reopens in time:
@@ -156,10 +156,10 @@ It protects the LPs **in that pool**, and nothing else:
 - In the SNAPSHOT replays, the hookless twin lost 9621 bps of its mUSD to the DOT-pattern attack, and the protected pool reverted it.
 
 The hookless-twin trade during PENDING (runbook H2b) was not run.
-*Source: `docs/evidence/m7-live-demo/README.md` (I6a, I6b); `docs/replays.md`.*
+*DEMONSTRATED (SEPOLIA): I6a, I6b. Source: `docs/evidence/m7-live-demo/README.md` (I6a, I6b); `docs/replays.md`.*
 
 **25. How is velocityCap set, and how much can be extracted per day at the demo's parameters?**
 - **The cap:** `velocityCap` and `velocityWindow` are spec parameters fixed at deploy. For the MANAGED demo hook the deploy scripts computed `velocityCap` as **2% of the pool's token reserve**: 3,921,957,168,473,807,941,712 raw, about 3,921.96 tokens, per `velocityWindow` = 3600 s (`contracts/config/gala-managed-sepolia.json`).
 - **Per window:** the hook rate-limits net supply growth per window, and that is **bounded, not blocked**. A mint of up to the cap passes and can repeat each window. In the local test with a cap of the same size (2% of the reserve, `ReplayDOTCapDepth.t.sol`), one window let an attacker take **19,301,143,155 raw mUSD (about 19,301 mUSD), 195 bps** of the pool's mUSD reserve (`docs/gas-report.md` (c)).
 - **Per day:** 24 windows allow up to 24 × 3,921.96 ≈ 94,127 tokens of unflagged supply growth. **We have not measured a per-day extraction.** 24 × 195 bps is only a rough upper bound, because each window sells into a smaller reserve.
-*Source: `contracts/config/gala-managed-sepolia.json`; `docs/gas-report.md` (c); `contracts/test/integration/ReplayDOTCapDepth.t.sol`.*
+*MEASURED (local) per window; per day NOT MEASURED. Source: `contracts/config/gala-managed-sepolia.json`; `docs/gas-report.md` (c); `contracts/test/integration/ReplayDOTCapDepth.t.sol`.*

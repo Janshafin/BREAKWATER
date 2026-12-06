@@ -45,7 +45,7 @@
 
 ## How we used AI
 
-**Count:** 545 characters, 89 words.
+**Count:** 647 characters, 108 words.
 
 > We built Breakwater with Claude Code as a coding assistant: it drafted contracts, tests, scripts and docs, and ran local builds and read-only checks. People reviewed every change. People signed the deployer's transactions in their own terminals, except in the live demo's step H redo and step I, where Claude Code signed them through a keystore at our instruction. The keeper and the LP exit agent signed their own transactions with their own keys (KEEPER_PK, LP_PK). No AI runs in the hook or the agents: all are deterministic code. Each session is logged in docs/AI-USAGE-LOG.md with what the AI generated, what it ran and what a human verified.
 

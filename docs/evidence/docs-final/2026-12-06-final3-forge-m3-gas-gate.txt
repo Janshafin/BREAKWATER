@@ -1,4 +1,4 @@
-# FOUNDRY_PROFILE=m3 forge test --match-path test/m3/HookGas.t.sol -vv  (contracts/; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 19:00 IST; forge Version: 1.9.0-Homebrew); full output
+# FOUNDRY_PROFILE=m3 forge test --match-path test/m3/HookGas.t.sol -vv  (contracts/; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:59:10 IST (file write time); forge Version: 1.9.0-Homebrew); full output
 No files changed, compilation skipped
 
 Ran 2 tests for test/m3/HookGas.t.sol:HookGasTest
