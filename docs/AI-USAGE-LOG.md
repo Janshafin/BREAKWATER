@@ -6,7 +6,7 @@ The ETHGlobal disclosure requires this log. Each entry records what the AI produ
 
 This paragraph covers every D3 entry in this log: Task A (`readLiveFields`, with its review-and-fixes and interfaces-review sections), the D3 interfaces docs fixes, the D3 approval of `docs/interfaces.md`, Task B (mock-chain, steps 1–10), Task C (`bw` CLI, steps 1–7), the ajv move, Task D (keeper, steps 1–11), and the 2026-12-06 final checks. For each of them, the planning and the prompts were drafted with Claude (claude.ai chat, Claude Opus 5.5) and reviewed by me (D3) before they were run in Claude Code; the model in each entry's **Tool** line is the one that ran in Claude Code. I checked every result myself. Paths are left as they were when each entry was written; where one has since moved, a note says so.
 
-## 2026-12-02/03 — M1 foundation (before kickoff, disclosed in README)
+ ## 2026-12-02/03 — M1 foundation and initial development
 
 - **Tool:** Claude Code (Claude Opus 5.5), acting as orchestrator with four specialist sub-agents and one independent reviewer.
 
