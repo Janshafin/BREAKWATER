@@ -23,6 +23,7 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 | Hook deployment | about 32.2M gas each (a 44.5M gas limit was mined) | [chain] |
 | MANAGED live demo, step H | notice period T = 60 s; change live at F + 120 s; keeper promoted at F + 132 s; the next protected swap succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (HR-1 to HR-4, I0) |
 | MANAGED live demo, step I | unannounced minter: swap reverted `ControlDrift` field 2; keeper quarantined; swap reverted `PoolQuarantined`; hookless twin trade succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (I2 to I6b) |
+| MANAGED quarantine limit | Q = 900 s (fifteen minutes): from `quarantinedAt + Q` the first `poke` moves the hook to EXIT_ONLY; the demo pool was left QUARANTINED at block 12281732 | [doc] `contracts/config/gala-managed-sepolia.json`; [chain] `docs/evidence/m7-live-demo/README.md` |
 | MANAGED live demo, what went wrong | attempt 1 missed the grant window; attempt 2 sent the grant before its manifest, so the pool was quarantined, the LP agent withdrew, and the pool was reopened later | [chain] `docs/evidence/m7-live-demo/README.md` (A1, A2 rows) |
 | mUSD, tokens | test tokens with no value | [doc] and visible in the code |
 
@@ -40,7 +41,7 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **3:00 to 3:30. The MANAGED live demo.** *Say:* "We then ran the MANAGED mode live on Sepolia. The issuer published a new manifest in ENS; our keeper poked it to PENDING; the new minter was granted after the 60-second notice period; the keeper promoted it, and swaps kept working. Then we granted a minter with no announcement: the next swap reverted with ControlDrift, the keeper quarantined the pool, swaps reverted with PoolQuarantined, and the same trade on the hookless twin went through. It did not go cleanly: our first attempt missed the grant window, and in the second we sent the grant before its manifest, so the pool was quarantined and our LP agent withdrew. We published the manifest afterwards and the pool reopened after a full notice period." [chain] `docs/evidence/m7-live-demo/README.md`.
 
-**3:30 to 4:00. What is not done.** *Say, from the README "Caveats, and what is not done" list:* "The attacks ran in SNAPSHOT mode, with our own tokens and one burner key. The MANAGED pool is now quarantined; after fifteen minutes the first poke from anyone moves it to exit-only, by design, and we did not show that step. We have not shown on Sepolia a change made live before the notice period ends. The revert reasons come from replaying the call one block earlier. No external audit." [doc] `README.md`; [chain] `docs/evidence/m7-live-demo/README.md`.
+**3:30 to 4:00. What is not done.** *Say, from the README "Caveats, and what is not done" list:* "The attacks ran in SNAPSHOT mode, with our own tokens and one burner key. We left the MANAGED pool quarantined; fifteen minutes after a quarantine, the first poke from anyone moves it to exit-only, by design, and we did not show that step. We have not shown on Sepolia a change made live before the notice period ends. The revert reasons come from replaying the call one block earlier. No external audit." [doc] `README.md`; [chain] `docs/evidence/m7-live-demo/README.md`.
 
 ## Judge Q&A
 

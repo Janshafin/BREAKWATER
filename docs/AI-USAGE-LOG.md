@@ -1369,3 +1369,4 @@ Rules we followed
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
 - Planning research performed before kickoff is disclosed separately.
+- **Exceptions, on 2026-12-06 (the MANAGED live demo; entry "M7: MANAGED live demo on Sepolia" above):** the RPC URL, with its API key, was given to Claude Code through a local file for read-only calls, and the AI later exposed it in its own session output (not in the repo; the key is to be rotated). For the H redo and step I, the AI signed deployer transactions with a keystore and a password file at the lead's instruction, and its gated grant script and step-I commands ran live without a human review of each command first. The lead set the rules and gates beforehand.
