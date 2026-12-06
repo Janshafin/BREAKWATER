@@ -1,9 +1,9 @@
-# Sepolia claims checked against Sepolia (read-only), 2026-12-05
+# Sepolia claims checked against Sepolia (read-only), 2026-12-05, re-run 2026-12-06
 
-**Result: 200 checks, 200 PASS, 0 FAIL.** Raw output: `docs/evidence/m5-verify/verify-output.txt`. Script: `docs/evidence/m5-verify/verify_sepolia.py`.
+**Result: 331 checks, 331 PASS, 0 FAIL** (run 2026-12-06, head block 12282234): sections 1–9, the SNAPSHOT run, 200 checks (the same 200 as the 2026-12-05 run); section 10, the MANAGED setup and live demo, 131 checks. Raw output: `docs/evidence/m5-verify/verify-output.txt`. Script: `docs/evidence/m5-verify/verify_sepolia.py`.
 Label for everything in this file: **MEASURED (read-only)**. The script sends only read calls (`eth_getTransactionReceipt`, `eth_getTransactionByHash`, `eth_getBlockByNumber`, `eth_getCode`, `eth_getBalance`, `eth_getTransactionCount`, `eth_getStorageAt`, `eth_call`). It signs nothing and sends no transaction. The RPC URL is read from `SEPOLIA_RPC_URL`, is never printed, and was grepped out of the saved output (0 matches).
 
-Re-run: `python3 -I docs/evidence/m5-verify/verify_sepolia.py` from the repo root with `SEPOLIA_RPC_URL` set. The node must serve historical state (the one used did).
+Re-run: `zsh docs/evidence/m5-verify/run-verify.zsh` from the repo root. It asks for the RPC URL without echoing it, never stores it, and writes `verify-output.txt`. The node must serve historical state (the one used did).
 
 ## What was checked
 
@@ -23,6 +23,7 @@ Re-run: `python3 -I docs/evidence/m5-verify/verify_sepolia.py` from the repo roo
 | Orphaned set, first account | code at the six orphaned addresses; the old signer carries the EIP-7702 designator `0xef0100` + `63c0c19a282a1b52b07dd5a65b58948a07dae32b` (state today); the two first-attempt transactions were sent by the old signer | all equal |
 | Links | 10 Etherscan transaction links: each link's hash equals the hash in its row and is a mined transaction | all equal (the pages themselves were not opened) |
 | Gas per byte | gas-report (e): the five ratios recomputed (floor) from the receipts and sizes the table uses | all equal |
+| Section 10: MANAGED setup and live demo (131 checks) | every transaction row in `docs/evidence/m7-live-demo/README.md` (block and status against the receipt); sender, target and decoded event of each demo transaction; ENS `breakwater.manifest` at each `setText` block and at the A2-1 and HR-3 grant blocks; F, the grant at F + 120 s and the promotion at F + 132 s; the LP exit (liquidity 2243777691081831 → 0); the reopen; the I3b and I6a reverts by `eth_call` replay (`ControlDrift(2, …)`, `PoolQuarantined()`); the final state pinned at block 12281732 (QUARANTINED, live S4, ENS M3, supply unchanged, minters D, X, Y, Z, nonces 73/12/6); the M6 deploy receipts | all equal. INFO, not a check: at head block 12282234 the hook was still QUARANTINED (state 2), QA + 7212 s, so no one had poked it into EXIT_ONLY yet |
 
 ## Findings (nothing here changes a result; two are precision notes)
 
