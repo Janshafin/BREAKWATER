@@ -1,0 +1,20 @@
+# FOUNDRY_PROFILE=default forge test  (contracts/, branch d1/docs-final at c0ff626, 2026-12-06 16:11:01 IST, forge Version: 1.9.0-Homebrew); deps verified by scripts/vendor-deps.sh
+Compiling 96 files with Solc 0.8.26
+Solc 0.8.26 finished in 2.72s
+Compiler run successful!
+Ran 16 tests for test/m1/InterfaceSelectors.t.sol:InterfaceSelectorsTest
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 11.39ms (4.25ms CPU time)
+Ran 3 tests for test/m1/HookFlagsProbe.t.sol:HookFlagsProbeTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 11.59ms (3.50ms CPU time)
+Ran 2 tests for test/m1/EncodingGas.t.sol:EncodingGasTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 10.13ms (2.04ms CPU time)
+Ran 8 tests for test/m1/FieldIds.t.sol:FieldIdsTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 27.64ms (20.55ms CPU time)
+Ran 1 test for test/m1/FingerprintVectors.t.sol:FingerprintVectorsTest
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 455.97ms (447.88ms CPU time)
+Ran 2 tests for test/m1/HookMinerFeasibility.t.sol:HookMinerFeasibilityTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.30s (628.29ms CPU time)
+Ran 21 tests for test/m1/FingerprintEncoding.t.sol:FingerprintEncodingTest
+Suite result: ok. 21 passed; 0 failed; 0 skipped; finished in 2.87s (10.79s CPU time)
+Ran 7 test suites in 2.88s (5.69s CPU time): 53 tests passed, 0 failed, 0 skipped (53 total tests)
+[exit 0]

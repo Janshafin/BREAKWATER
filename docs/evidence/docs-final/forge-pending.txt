@@ -1,0 +1,55 @@
+# FOUNDRY_PROFILE=pending forge test  (contracts/, branch d1/docs-final at c0ff626, 2026-12-06 16:11:07 IST, forge Version: 1.9.0-Homebrew); deps verified by scripts/vendor-deps.sh
+Compiling 177 files with Solc 0.8.26
+Solc 0.8.26 finished in 7.49s
+Compiler run successful!
+Ran 15 tests for test/pending/unit/UpgradePath.t.sol:UpgradePathPendingTest
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 13.10ms (1.84ms CPU time)
+Ran 6 tests for test/pending/hook/HookReopen.t.sol:HookReopenPendingTest
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 48.15ms (67.09ms CPU time)
+Ran 9 tests for test/pending/hook/HookSwapPath.t.sol:HookSwapPathPendingTest
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 49.66ms (47.04ms CPU time)
+Ran 12 tests for test/pending/hook/HookConstructor.t.sol:HookConstructorPendingTest
+Suite result: ok. 12 passed; 0 failed; 0 skipped; finished in 62.71ms (55.59ms CPU time)
+Ran 24 tests for test/pending/unit/BoundedCall.t.sol:BoundedCallPendingTest
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 64.66ms (56.64ms CPU time)
+Ran 4 tests for test/pending/hook/HookLpExit.t.sol:HookLpExitPendingTest
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 24.83ms (24.02ms CPU time)
+Ran 16 tests for test/pending/hook/HookStateMachine.t.sol:HookStateMachinePendingTest
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 114.56ms (107.45ms CPU time)
+Ran 7 tests for test/pending/hook/HookEnsIsolation.t.sol:HookEnsIsolationPendingTest
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 104.25ms (43.46ms CPU time)
+Ran 27 tests for test/pending/unit/ManifestReader.t.sol:ManifestReaderPendingTest
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 155.20ms (264.16ms CPU time)
+Ran 1 test for test/pending/invariant/BreakwaterInvariants.t.sol:BreakwaterInvariantsPendingTest
+BreakwaterInvariantsPendingTest invariants:
+ BreakwaterInvariantsPendingTest invariants (runs: 256, calls: 16384, reverts: 0)
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| PoolHandler | addLiquidity      | 1241  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | grantMinter       | 1199  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | mint              | 1236  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | poke              | 1273  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | publish           | 1269  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | removeLiquidity   | 2498  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | reopen            | 1326  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | revokeMinter      | 1319  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioPromotion | 1237  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | scenarioReopen    | 1303  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | swap              | 1231  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| PoolHandler | warp              | 1252  | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.83s (2.81s CPU time)
+Ran 10 test suites in 2.85s (3.47s CPU time): 121 tests passed, 0 failed, 0 skipped (121 total tests)
+[exit 0]

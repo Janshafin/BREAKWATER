@@ -1,0 +1,22 @@
+# npm run typecheck --workspaces --if-present  (repo root, c0ff626, 2026-12-06 17:16:39 IST)
+
+> @breakwater/fingerprint@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @breakwater/keeper@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @breakwater/lp-exit-agent@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @breakwater/mock-chain@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @breakwater/bw-cli@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+[exit 0]

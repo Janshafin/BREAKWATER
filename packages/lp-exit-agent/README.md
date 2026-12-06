@@ -11,7 +11,7 @@ It ships two tools:
 - `lp-exit-agent`, the watcher;
 - `lp-setup`, which mints the agent-owned position while the hook is ACTIVE (adds revert outside ACTIVE, L189-192).
 
-**Nothing in this package has been run against live Sepolia. No claim here is DEMONSTRATED (SEPOLIA).**
+**Live Sepolia, MANAGED hook only:** on 2026-12-06 `lp-setup` minted position 42992 and the agent withdrew it from the quarantined MANAGED pool (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)): DEMONSTRATED (SEPOLIA). That quarantine came from an operator error in the live demo, not the planned step (`docs/evidence/m7-live-demo/README.md`). The fork e2e below sends nothing to Sepolia.
 
 ## Uniswap v4 addresses (Sepolia, 11155111)
 

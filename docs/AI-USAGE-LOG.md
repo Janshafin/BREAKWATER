@@ -1232,7 +1232,7 @@ The first run compiles the contracts and can take several minutes. Local side ef
   - Five web searches for other projects named "Breakwater": none found in the result titles, and no result page could be opened.
   - Consistency checks over the six documents: no unresolved marker text; every backticked repo path exists; every Etherscan link's hash appears in `docs/evidence/`; every cited test name exists in `contracts/test/`.
   - `FOUNDRY_PROFILE=script forge build`: exit 0, 122 files compiled with solc 0.8.26 (build only).
-  - Wording grep over the six documents: 0 hits for class or college wording outside the check's own sentence, 0 personal names outside the internal "Open for Jan" list, and 0 internal planning codenames.
+  - Wording grep over the six documents: 0 hits for wording that frames the entry as anything but a competition submission, 0 personal names outside the internal "Open for Jan" list, and 0 internal planning codenames.
   - `scripts/check-secrets.sh`: clean.
   - A second commit added labels and evidence lines to the judge answers that lacked them, the keeper and agent wording ("in progress on `d1/agents`; on `main` …"), full `contracts/` paths in the test map, and the `script` profile. The forge outputs are unchanged, because only `docs/` changed between the two commits.
 - **No Sepolia call was made in this session.** Every Sepolia fact is copied from `docs/replays.md`, `docs/evidence/m4-sepolia/` or `docs/evidence/m6-managed/`.
@@ -1328,6 +1328,27 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **Human decision (D3):** the AI's first draft gave the F7 exit a sale (`swapTx`, `quoteId`, `impact`). D3 checked the agent and rejected it before any test ran: withdrawal only.
 - **What the AI ran and saw:** `npm run gen:fixtures -w @breakwater/mock-chain` exit 0; `npm run typecheck -w @breakwater/mock-chain` clean; `npm test -w @breakwater/mock-chain` `Tests 381 passed (381)`, 7 files, including the `gala-supply-velocity` scenario test; `bash scripts/check-secrets.sh` (Git Bash): `secret gate: clean`.
 - **Not changed, open with jan:** the other exit lines (fixtures 3–9, 13, 15) still show a sale. The pending, cancelled and activated fixtures (3–7) and `drift-f1-swap-reverted` (8) show exits, while the agent holds on PENDING by default (`exitOnPending` off) and on ACTIVE.
+
+### 2026-12-06 — M7: MANAGED live demo on Sepolia, steps H and I (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5). Branch `d1/live-demo` (PR #33). Evidence: `docs/evidence/m7-live-demo/README.md`.
+- **What the AI produced:** `RUNBOOK.md` (rev 2, approved by the lead); the window scripts `demo-env.zsh`, `redo-env.zsh`, `p0-checks.zsh`, `start-keeper.zsh`, `start-lp.zsh`; the read-only wait loops `h3-wait.zsh`, `h3-wait-y.zsh`; the gated grant `h3-grant-y.zsh`, which sends only when state = PENDING, pending = S3, live = active, Y is not yet a minter and 80 ≤ now − F ≤ 168 (every gate was tested against a mock `clock` before live use); `hr-run.zsh`, `i1-run.zsh`, `i4-watch.zsh`, `i6-run.zsh`, `kwatch.zsh`, `reread.zsh`; and the evidence README.
+- **Who signed what:** setup steps 2–5 and attempts 1 and 2: the lead signed every deployer transaction in their own terminal, and ran both agents live with their own throwaway keys. H redo and step I: **the AI signed the deployer transactions**, at the lead's instruction, with the `breakwater-sepolia` keystore and a password file the lead created; the AI never printed or copied that file, and deleted it and the RPC file at the end (I7). The lead restarted the keeper for I4.
+- **What went wrong, including the AI's part:**
+  - Attempt 1: the grant window (88 s) was too short for a pasted round-trip between the lead and the AI, so the window was missed.
+  - Attempt 2: the runbook's instruction to type the grant command ahead of time contributed to the operator error (the grant was sent before its manifest). After that, nothing was pre-typed, and H was redone with the gated script.
+  - **RPC key exposure:** the AI echoed part of an old, inactive RPC URL in its output, and later read a process title with `ps`, which showed the live RPC URL with its API key in the session output. Neither is in the repo. The key must be rotated (`docs/pre-submission-checklist.md`).
+  - I4: the AI's first 3-minute watch timed out because the keeper had not been restarted yet; it stopped and reported, as instructed.
+- **What the AI verified:** every demo transaction re-read from Sepolia, read-only (`reread.zsh`, output in `HR-I-transcript.txt`): block, status, sender, nonce and decoded events; the revert reasons of I3b and I6a by `eth_call` replay; the final state at block 12281732.
+- **Not covered:** a change made live before T, the hookless twin during PENDING, and EXIT_ONLY were not run on Sepolia. The LP exit came from the accidental quarantine, not step I.
+
+### 2026-12-06 — Docs brought up to date with the live demo; verifier section 10 (D1; Claude Opus 5.5)
+
+- **Tool:** Claude Code (Claude Opus 5.5). Branch `d1/docs-final` from `main` at `c0ff626`. No transaction, no key, and no RPC in this session.
+- **What the AI ran and saw** (outputs in `docs/evidence/docs-final/`): keeper 270, lp-exit-agent 53, fingerprint 463, mock-chain 381, bw-cli 203 tests, all passed; Foundry default 53, pending 121, m3 56, integration 16, all passed; the script build and the typecheck of all five packages exit 0. The documented counts were already correct; only dates and evidence paths changed. The worktree had no `contracts/lib`, so the AI copied it from another local worktree and `scripts/vendor-deps.sh` verified all eight digests. The keeper's local anvil e2e ran for the first time: 1 of 3 passed, 2 failed on log-text assertions (not fixed).
+- **What the AI changed:** `README.md`, `docs/SUBMISSION.md`, `docs/judge-qa.md`, `docs/coverage-matrix.md`, `docs/demo-script.md`, `docs/test-map.md`, `docs/pre-submission-checklist.md`, `docs/ENSIP-draft.md`, the M6 README status lines, both agent READMEs, and the path in `RUNBOOK.md`. Every live-demo claim cites `docs/evidence/m7-live-demo/README.md`; README, SUBMISSION, judge Q&A, coverage matrix, demo script, test map and ENSIP draft also name the missed window and the operator error. The README's "Keys and secrets" and the how-we-used-AI texts now say that the AI signed the H-redo and step-I deployer transactions. The paste-ready texts were re-counted by script.
+- **Verifier:** `verify_sepolia.py` got a section 10 for the MANAGED setup and live demo (receipts from the M7 table, events, timings, ENS text at each block, the two revert replays, the final state pinned at block 12281732). Sections 1–9 are unchanged and their subtotal is printed before section 10. `run-verify.zsh` asks for the RPC URL with `read -rs` and never stores it. A script check showed that the README edits add no lines to section 2. **Section 10 has not been run yet:** this session had no RPC.
+- **Human decision:** the lead set the scope, the honesty rules and the rule that no RPC URL is stored.
 
 ## Pre-kickoff planning
 

@@ -1,0 +1,12 @@
+# FOUNDRY_PROFILE=integration forge test  (contracts/, branch d1/docs-final at c0ff626, 2026-12-06 16:11:29 IST, forge Version: 1.9.0-Homebrew); deps verified by scripts/vendor-deps.sh
+Compiling 159 files with Solc 0.8.26
+Solc 0.8.26 finished in 4.76s
+Compiler run successful!
+Ran 7 tests for test/integration/ReplayGALA.t.sol:ReplayGALATest
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 11.81ms (9.06ms CPU time)
+Ran 8 tests for test/integration/ReplayDOT.t.sol:ReplayDOTTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 15.84ms (7.11ms CPU time)
+Ran 1 test for test/integration/ReplayDOTCapDepth.t.sol:ReplayDOTCapDepthTest
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.88ms (1.40ms CPU time)
+Ran 3 test suites in 20.02ms (44.53ms CPU time): 16 tests passed, 0 failed, 0 skipped (16 total tests)
+[exit 0]
