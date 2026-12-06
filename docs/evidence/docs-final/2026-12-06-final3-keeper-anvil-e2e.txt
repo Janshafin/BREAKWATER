@@ -1,0 +1,15 @@
+# BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper  (local anvil chain 31337 only; repo root; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:58:39 IST; anvil Version: 1.9.0-Homebrew, node v24.21.0; run with SPEC_FILE, REPLAY and FOUNDRY_PROFILE unset)
+
+> @breakwater/keeper@0.1.0 test:e2e
+> vitest run -c vitest.e2e.config.ts
+
+
+ RUN  v4.1.12 <repo>/packages/keeper
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:58:40
+   Duration  18.76s (transform 184ms, setup 0ms, import 840ms, tests 17.70s, environment 0ms)
+
+# exit 0

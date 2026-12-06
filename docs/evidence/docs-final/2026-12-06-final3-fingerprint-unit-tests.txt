@@ -1,0 +1,15 @@
+# npm test -w @breakwater/fingerprint  (repo root; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:56:35 IST; node v24.21.0)
+
+> @breakwater/fingerprint@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/fingerprint
+
+
+ Test Files  8 passed (8)
+      Tests  463 passed (463)
+   Start at  18:56:37
+   Duration  966ms (transform 627ms, setup 0ms, import 3.40s, tests 251ms, environment 2ms)
+
+# exit 0

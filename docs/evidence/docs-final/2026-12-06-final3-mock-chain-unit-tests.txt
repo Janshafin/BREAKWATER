@@ -1,0 +1,15 @@
+# npm test -w @breakwater/mock-chain  (repo root; branch d1/docs-final3 at dd4d924 = origin/main; 2026-12-06 18:56:38 IST; node v24.21.0)
+
+> @breakwater/mock-chain@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>/packages/mock-chain
+
+
+ Test Files  7 passed (7)
+      Tests  381 passed (381)
+   Start at  18:56:38
+   Duration  1.21s (transform 1.19s, setup 0ms, import 4.39s, tests 247ms, environment 1ms)
+
+# exit 0
