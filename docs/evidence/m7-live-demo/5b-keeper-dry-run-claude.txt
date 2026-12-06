@@ -1,0 +1,6 @@
+# Step 5b: keeper dry-run (read-only), run by Claude Code on 2026-12-06. KEEPER_PK and LP_PK unset; cast chain-id = 11155111 first. Nothing was sent.
+# (repo root) KEEPER_RPC_URL=<SEPOLIA_RPC_URL, not printed> npm run -s keeper -w @breakwater/keeper -- --hook 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880 --spec $PWD/contracts/config/gala-managed-sepolia.json --once --dry-run
+keeper: dry-run, chain 11155111, hook 0x43651dd473ba23f77581cfd7b8164a1cfbae2880, MANAGED, F7 watch on, once
+{"ts":"1796543376","block":"12281033","state":"ACTIVE","action":"none","reason":"in sync","txHash":null}
+exit 0
+# after (block 12281033): hook status() = (0, 0x369f127c…f498a7, 0x64aa30b1…5c4dbf, 0, 0, 0, 0, 0, 0); keeper nonce 0; LP nonce 5

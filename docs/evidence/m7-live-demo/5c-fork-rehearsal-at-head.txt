@@ -1,0 +1,36 @@
+# Fork rehearsal of steps H and I (local anvil fork of Sepolia at block 12281046), run by Claude Code on 2026-12-06.
+# BW_FORK_E2E=1 BW_FORK_BLOCK=12281046 npm run -s test:e2e (packages/lp-exit-agent): 1 test passed, 64 s. Every tx below went to the local anvil only; none to Sepolia.
+# On the fork the test mints its own position (#42993, anvil LP account); the live demo uses position 42992.
+fork: anvil (anvil) on 127.0.0.1, Sepolia block 12281046, chain id 11155111
+1. preconditions
+  hook 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880 ACTIVE, active == live == ENS M1 0x369f127c… (read RootRegistry → ETHRegistry → resolver → resolve(text))
+  PositionManager.poolManager() == 0xE03A1074c86CFeDd5C142C4F04F1a1536e203543, permit2() == 0x000000000022D473030F116dDEE9F6B43aC78BA3
+  keeper [D10] NONE: in sync
+2. LP setup while ACTIVE
+  deployer TRANSFERRED 5200 mUSD and 1020 tokens to the LP wallet (no mint)
+  lp-setup (live, LP wallet): 5 txs (2 ERC-20 approve, 2 Permit2 approve, 1 MINT_POSITION+SETTLE_PAIR); position #42993, liquidity 2243777691081831, full range; token totalSupply unchanged
+  LP agent: hook ACTIVE: keep the position
+  swap 1 token → mUSD on the protected pool: ok (5019409 raw mUSD out)
+3. issuer publishes manifest M2 (minters = deployer + X) in ENS
+  setText(breakwater-demo.eth, breakwater.manifest, M2) by the ENS owner: swapHash 0xd0b1ed84…
+  keeper [D7] POKE: new ENS manifest 0xd0b1ed84… → PENDING, notice T starts (L401-407)
+  keeper tx 0x7555b59c04209e2a6ad56ab1938e98a84798a1c12683f4e4b5057492ddbd0bf9 → mined in block 12281056: new ENS manifest 0xd0b1ed84… → PEND…
+  hook → PENDING, pending 0xd0b1ed84…, firstSeen 1796543628
+  swap while PENDING (live == active): ok
+4. after T = 60 s the issuer grants MINTER_ROLE to X (the announced change)
+  keeper [D10] NONE: in sync; pending 0xd0b1ed84… matured, waits for the live change
+  live == pending == M2; a swap now reverts PromotionRequired() until someone pokes
+  keeper [D2] POKE: promote matured pending 0xd0b1ed84…, ENS-confirmed, 233s left in the heartbeat window (L274-278)
+  keeper tx 0xae8f4169875c147a2077eb90a62962560b56cf3c13459e4002ed5ba1130a9493 → mined in block 12281060: promote matured pending 0xd0b1ed84……
+  hook → ACTIVE, active = M2 0xd0b1ed84… (promoted 72s after lastSeen, inside P = 300)
+  swap after promotion: ok
+5. unannounced change: MINTER_ROLE granted to Y with no manifest
+  swap reverts ControlDrift(2,0x85014…) before any poke
+  keeper [D4] POKE: unannounced drift live 0x2f6cb212… != active 0xd0b1ed84… → quarantine (L269-272)
+  keeper tx 0x834ff71dca7e539bc4145ecdbb82282db7790926a562b8c8e662559b8c988463 → mined in block 12281063: unannounced drift live 0x2f6cb212… …
+  hook → QUARANTINED at 1796543710; swap eth_call reverts PoolQuarantined(); a mined swap tx has status 0 (0x38491173…)
+6. LP exit agent
+  dry-run: would send modifyLiquidities to 0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4 (calldata in the line): DECREASE_LIQUIDITY+TA…
+  live: modifyLiquidities(DECREASE_LIQUIDITY+TAKE_PAIR) mined 0xb39dde0dc7179da013e71fcdb5f553bd0db257fbfad3696cac785d64421f53e9; position #42993 liquidity 2243777691081831 → 0; LP received 5034462313 raw mUSD and 1000015144030449354000 raw tokens
+  keeper [Q7] NONE: quarantined field 2; no pending manifest (L295)
+PASS: every step above was asserted on the fork; no transaction was sent to Sepolia
