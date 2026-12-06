@@ -1,8 +1,9 @@
-import "@fontsource/instrument-sans/400.css";
-import "@fontsource/instrument-sans/600.css";
-import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/public-sans/400.css";
+import "@fontsource/public-sans/600.css";
+import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
-import { readAll, readTxReceipts, rpcConfigured } from "./chain.js";
+import { readAll, readTxReceipts, rpcConfigured, demoTxs } from "./chain.js";
 import { HOOK, TOKEN, RESOLVER, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -15,10 +16,12 @@ const when = (ts) => new Date(Number(ts) * 1000).toISOString().replace("T", " ")
 const mmss = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 const EXIT_NOTE = (v) => `<span class="exit-note" title="Computed: block time ${v.now} ≥ quarantinedAt ${Number(v.st.quarantinedAt)} + Q ${SPEC.Q} s (Q from the repo spec). The stored state is still QUARANTINED.">EXIT_ONLY on the next poke</span>`;
 const CAP = (t) => `<span class="cap">${t}</span>`;
+// Hash: monospace, shortened, full value on hover/focus (title), copy button.
+const H = (h) => (h ? `<span class="hash"><code tabindex="0" title="${esc(h)}">${esc(h.slice(0, 10))}…${esc(h.slice(-4))}</code><button type="button" class="copy" data-copy="${esc(h)}" aria-label="Copy full hash ${esc(h.slice(0, 10))}…">Copy</button></span>` : NA());
 const GLYPH = { ACTIVE: "●", PENDING: "◐", QUARANTINED: "■", EXIT_ONLY: "⇥" };
 
 const NAV = [["board", "Board"], ["replays", "Replays"], ["coverage", "Coverage"], ["issuer", "Issuer"], ["docs", "Docs"]];
-const route = () => { const r = (location.hash.replace(/^#\/?/, "") || "board").split("?")[0]; return NAV.some(([k]) => k === r) || r === "pool" ? r : "board"; };
+const route = () => { const r = (location.hash.replace(/^#\/?/, "") || "home").split("?")[0]; return NAV.some(([k]) => k === r) || r === "pool" || r === "home" ? r : "home"; };
 
 // ---- derived view of the chain read ------------------------------------------------------------------------------
 function derive(d) {
@@ -44,11 +47,10 @@ const fieldName = (n) => { const f = FIELDS.find(([id]) => id === `F${n}`); retu
 
 function shell(page, inner) {
   const cur = (k) => (page === k || (page === "pool" && k === "board") ? 'aria-current="page"' : "");
-  return `<header class="topbar"><a class="brand" href="#/board">Breakwater</a>
+  return `<a class="skip" href="#main" data-skip>Skip to content</a><header class="topbar"><a class="brand" href="#/">Breakwater</a>
     <nav class="nav" aria-label="Primary">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}>${l}</a>`).join("")}</nav>
-    <span class="net-tag" title="No wallet, no transactions: this build only reads Sepolia">Sepolia · read-only</span>
-    <button class="btn primary" disabled title="Disabled: this build is read-only and never connects a wallet">Connect wallet</button></header>
-    <main id="main">${inner}</main><footer class="footer">BREAKWATER&nbsp;&nbsp;/&nbsp;&nbsp;CONTROL PLANE</footer>
+    <span class="net-tag" title="No wallet, no transactions: this build only reads Sepolia">Sepolia · read-only</span></header>
+    <main id="main" tabindex="-1">${inner}</main><footer class="footer"><span>BREAKWATER / CONTROL PLANE</span><span>UI design: Figma file by TBD (designer name to be added)</span></footer>
     <nav class="bottomnav" aria-label="Primary (mobile)">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}><i>${cur(k) ? "●" : "·"}</i>${l}</a>`).join("")}</nav>`;
 }
 function intro(n, label, title, text) {
@@ -62,7 +64,40 @@ function rpcPanel(d) {
 function snapshotLine(v) {
   if (!v.reachable) return `<p class="sub">Snapshot: ${NA()}</p>`;
   const b = v.d.block.value;
-  return `<p class="sub">Read at Sepolia block <a href="${ETHERSCAN}/block/${b.number}" target="_blank" rel="noreferrer">${b.number}</a> · ${when(b.timestamp)} · hook ${addrLink(HOOK)}</p>`;
+  return `<p class="sub">Read at Sepolia block <a href="${ETHERSCAN}/block/${b.number}" target="_blank" rel="noreferrer">${b.number}</a> · ${when(b.timestamp)} · hook ${addrLink(HOOK)} · <button type="button" class="btn small" data-refresh>Refresh</button></p>`;
+}
+
+// ---- Landing --------------------------------------------------------------------------------------------------------
+const PROOF = [["HR-1", "Issuer announces the next manifest on ENS"], ["HR-2", "Keeper records it: hook PENDING, notice window starts"], ["HR-3", "Announced minter grant lands after the window opens; swaps keep working"], ["HR-4", "Keeper promotes the manifest: ACTIVE"],
+  ["I2", "Unannounced minter grant (keeper stopped)"], ["I3b", "Protected swap reverts: ControlDrift"], ["I4", "Keeper quarantines the pool"], ["I6a", "Protected swap reverts: PoolQuarantined"],
+  ["I6b", "Same trade on the hookless twin succeeds"], ["A2-3", "LP agent removes its liquidity: exit is never blocked"]];
+const TESTS = [["fingerprint", 463], ["mock-chain", 381], ["bw-cli", 203], ["keeper", 270], ["lp-exit-agent", 53]];
+function landing(v, tx) {
+  const rows = tx ? Object.fromEntries(tx.rows.map((r) => [r.id, r])) : {};
+  const strip = !v.reachable ? `<section class="strip err" role="alert"><div><span class="lab">Live status</span>${NA(v.d?.block?.error || "RPC not reachable")}</div><button class="btn small" data-refresh>Refresh</button></section>`
+    : `<section class="strip" aria-label="Live status of the hook on Sepolia" aria-live="polite">
+      <div><span class="lab">Hook state</span>${stateChip(v.state)}</div>
+      <div><span class="lab">Active vs live manifest</span>${v.inSync === null ? NA() : v.inSync ? `<span class="ok"><strong>✓ match</strong></span>` : `<span class="bad"><strong>■ differ</strong></span> <span class="sub">live hash is not the active one</span>`}</div>
+      ${v.exitNext ? `<div><span class="lab">Next</span>${EXIT_NOTE(v)}</div>` : ""}
+      <div class="grow"><span class="lab">Read from Sepolia</span><span class="sub">block ${v.d.block.value.number} · ${when(v.d.block.value.timestamp)}</span></div>
+      <a class="btn" href="#/pool">See why</a><button class="btn small" data-refresh>Refresh</button></section>`;
+  const proofRows = PROOF.map(([id, label]) => { const r = rows[id] || demoTxs.find((t) => t.id === id); const oc = r?.onchain;
+    const st = !oc ? "" : oc.ok ? (oc.status === 1 ? `<span class="ok">✓ status 1</span>` : `<span class="warn">■ reverted (status 0)</span>`) : NA(oc.error);
+    return `<tr><td data-l="What">${esc(label)}</td><td data-l="Transaction">${r ? txLink(r.hash) : NA()}</td><td data-l="Receipt">${tx ? st : ""}</td></tr>`; }).join("");
+  return shell("home", `<section class="hero"><div class="eyebrow">Uniswap v4 hook · live on Sepolia · read-only view</div><h1 class="display">Breakwater</h1><p class="promise">Say it before you change it.</p>
+    <p class="lede">Breakwater is a Uniswap v4 hook that watches a token’s control settings (admins, minters, bridge configuration) and compares them with a manifest the issuer announced on ENS. A change that was announced and waited out is allowed; an unannounced one pauses swaps, and liquidity providers can still withdraw.</p>
+    <div class="row"><a class="btn primary" href="#/board">Open the board</a><a class="btn" href="#/pool">See the pool</a><a class="btn" href="#/replays">Watch the replay</a></div></section>
+    ${strip}
+    <section aria-labelledby="how"><h2 id="how" style="margin-bottom:16px">How it works</h2><ol class="steps3">
+      <li><h3>Publish the notice on ENS</h3><p>The issuer writes the next manifest to its ENS text record before touching the token.</p></li>
+      <li><h3>Wait out the notice</h3><p>The hook sees the pending manifest and starts a notice window (T = ${SPEC.T} s in the demo, repo config).</p></li>
+      <li><h3>The hook allows it or blocks swaps</h3><p>If the live change matches the announcement it becomes active. If not, swaps pause. <span class="never">Liquidity removal is never blocked.</span></p></li></ol></section>
+    <section aria-labelledby="proof"><h2 id="proof" style="margin-bottom:16px">Proof</h2><div class="proofgrid">
+      <div class="card"><h3>Live demo on Sepolia</h3>${CAP("Labels from docs/evidence/m7-live-demo/README.md. Status is read from Sepolia now.")}
+        <div class="table dense cards"><table><thead><tr><th>What happened</th><th>Transaction</th><th>Receipt</th></tr></thead><tbody>${proofRows}</tbody></table></div>
+        <div class="row"><a class="btn small" href="#/replays">All ${demoTxs.length} transactions</a></div></div>
+      <div class="stack"><div class="card"><h3>Sepolia verifier</h3><div class="big-num"><span class="ok">200</span> PASS · 0 FAIL</div>${CAP("docs/evidence/m5-verify/verify-output.txt")}</div>
+        <div class="card"><h3>Unit tests (local runs)</h3><div class="table dense"><table><tbody>${TESTS.map(([n, c]) => `<tr><td class="m">${n}</td><td class="m">${c} passed</td></tr>`).join("")}</tbody></table></div>${CAP("docs/evidence/docs-final/*-unit-tests.txt")}</div></div></div></section>`);
 }
 
 // ---- Board ----------------------------------------------------------------------------------------------------------
@@ -98,6 +133,18 @@ function board(v) {
     <p>One pool is configured: the MANAGED hook on Sepolia. Poke is a write transaction and stays disabled; there is no wallet connection.</p>${snapshotLine(v)}`);
 }
 
+function compare(v) {
+  const ens = v.d?.ens?.ok ? v.d.ens.value : null;
+  const m = ens && /^bw1:(0x[0-9a-f]{64}):(0x[0-9a-f]{64}):(0x[0-9a-f]{64})$/i.exec(ens);
+  const named = m ? m[1].toLowerCase() : null;
+  const eq = (a, b) => (a && b ? (a.toLowerCase() === b.toLowerCase() ? `<span class="ok">✓ same</span>` : `<span class="bad">■ differs</span>`) : NA());
+  const act = v.active, live = v.live;
+  return `<section class="card"><h2>Announced vs active vs live</h2>${CAP("Swap hash named in the ENS record, stored by the hook, and recomputed from the token now")}
+    <div class="table dense cards"><table><thead><tr><th>Source</th><th>Swap hash</th><th>Compared with active</th></tr></thead><tbody>
+    <tr><td data-l="Source">ENS manifest (announced)</td><td data-l="Swap hash">${named ? H(named) : NA(ens ? "record is not in the bw1 format" : v.d?.ens?.error)}</td><td data-l="Compared">${eq(named, act)}</td></tr>
+    <tr><td data-l="Source">Hook active (stored)</td><td data-l="Swap hash">${act ? H(act) : NA()}</td><td data-l="Compared">—</td></tr>
+    <tr><td data-l="Source">Live (token now)</td><td data-l="Swap hash">${live ? H(live) : NA(v.d?.live?.error)}</td><td data-l="Compared">${eq(live, act)}</td></tr></tbody></table></div></section>`;
+}
 // ---- Pool detail ----------------------------------------------------------------------------------------------------
 function poolMessage(v) {
   if (!v.reachable || !v.state) return "Pool state unavailable: the hook could not be read.";
@@ -126,7 +173,7 @@ function agentLog(v) {
   if (!ev?.ok) return `<section class="card"><h2>Agent log</h2><p>${NA(ev?.error)}</p></section>`;
   const rows = [...ev.value].reverse().slice(0, 12);
   return `<section class="card"><h2>Agent log</h2>${CAP("Hook events read from chain, newest first. Keeper and LP-agent decisions that emit no event are not logged on chain.")}
-    ${rows.length ? `<div class="table dense cards compact" style="border:0"><table><thead><tr><th>Time · block</th><th>Action</th><th>Reason</th><th>Transaction</th></tr></thead><tbody>${rows.map((e) => `<tr><td class="m" data-l="Time · block">${when(e.ts).slice(11, 19)}<br>${e.block}</td><td class="m" data-l="Action" style="overflow-wrap:anywhere">${esc(e.name)}</td><td data-l="Reason">${esc(evReason(e))}</td><td data-l="Transaction">${txLink(e.tx)}</td></tr>`).join("")}</tbody></table></div>` : `<p>No hook events yet since deploy (block ${HOOK_DEPLOY_BLOCK_TXT}).</p>`}</section>`;
+    ${rows.length ? `<div class="table dense cards compact" style="border:0"><table><thead><tr><th>Time · block</th><th>Event</th><th>Transaction</th></tr></thead><tbody>${rows.map((e) => `<tr><td class="m" data-l="Time · block">${when(e.ts).slice(11, 19)}<br>${e.block}</td><td data-l="Event"><strong class="m" style="font-size:12px">${esc(e.name)}</strong><br>${esc(evReason(e))}</td><td data-l="Transaction">${txLink(e.tx)}</td></tr>`).join("")}</tbody></table></div>` : `<p>No hook events yet since deploy (block ${HOOK_DEPLOY_BLOCK_TXT}).</p>`}</section>`;
 }
 const HOOK_DEPLOY_BLOCK_TXT = "12278181";
 function timeline(v) {
@@ -172,17 +219,18 @@ function pool(v) {
       <section class="card"><h2>Live minter set (F2)</h2>${CAP("MINTER_ROLE members of the token, read from chain. The expected set is not exposed by the hook.")}
         ${minters?.ok ? `<div class="mono" style="font-size:12px;line-height:17px">${minters.value.map((a) => addrLink(a)).join(" · ")}</div>` : `<p>${NA(minters?.error)}</p>`}</section>
       <section class="card"><h2>Pool spec</h2>${CAP("From contracts/config/gala-managed-sepolia.json in this repo, not read from chain, except specHash.")}
-        <div class="mono" style="font-size:13px;line-height:18px">T ${SPEC.T} s &nbsp;·&nbsp; Q ${SPEC.Q} s &nbsp;·&nbsp; P ${SPEC.P} s &nbsp;·&nbsp; G ${SPEC.G} s<br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}% · fieldMask ${SPEC.fieldMask} (F2 only)<br><span style="overflow-wrap:anywhere">specHash (chain): ${d?.specHash?.ok ? esc(d.specHash.value) : NA()}</span></div></section>
+        <div class="mono" style="font-size:13px;line-height:18px">T ${SPEC.T} s &nbsp;·&nbsp; Q ${SPEC.Q} s &nbsp;·&nbsp; P ${SPEC.P} s &nbsp;·&nbsp; G ${SPEC.G} s<br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}% · fieldMask ${SPEC.fieldMask} (F2 only)<br><span style="overflow-wrap:anywhere">specHash (chain): ${d?.specHash?.ok ? H(d.specHash.value) : NA()}</span></div></section>
     </div><div class="stack">
+      ${compare(v)}
       <section class="card"><h2>Manifest hashes</h2><dl class="kv">
-        ${hashRow("Active", st ? esc(v.active) : null)}${hashRow("Live", v.live ? esc(v.live) : null)}
+        ${hashRow("Active", st ? H(v.active) : null)}${hashRow("Live", v.live ? H(v.live) : null)}
         ${hashRow("Match", v.inSync === null ? null : v.inSync ? `<span class="ok">✓ live = active</span>` : `<span class="bad">■ live ≠ active</span>`)}
-        ${hashRow("Trip hash", st ? esc(st.activeTripHash) : null)}</dl>${d?.live && !d.live.ok ? `<p class="sub">Live hash: ${esc(d.live.error)}</p>` : ""}</section>
+        ${hashRow("Trip hash", st ? H(st.activeTripHash) : null)}</dl>${d?.live && !d.live.ok ? `<p class="sub">Live hash: ${esc(d.live.error)}</p>` : ""}</section>
       <section class="card"><h2>Pending manifest</h2>${!v.reachable || !st ? `<p>${NA()}</p>` : !pend ? `<p>None. The pending slot is empty.</p>` : `<dl class="kv">
-        ${hashRow("Swap hash", esc(pend.pendingSwapHash))}${hashRow("Trip hash", esc(pend.pendingTripHash))}${hashRow("First seen", when(pend.pendingFirstSeen))}${hashRow("Last seen", when(pend.pendingLastSeen))}</dl>`}
+        ${hashRow("Swap hash", H(pend.pendingSwapHash))}${hashRow("Trip hash", H(pend.pendingTripHash))}${hashRow("First seen", when(pend.pendingFirstSeen))}${hashRow("Last seen", when(pend.pendingLastSeen))}</dl>`}
         ${st ? `<dl class="kv">${hashRow("Quarantined at", Number(st.quarantinedAt) ? when(st.quarantinedAt) : "—")}${hashRow("Last reopened", Number(st.reopenedAt) ? when(st.reopenedAt) : "never")}</dl>` : ""}</section>
       <section class="card"><h2>ENS manifest</h2><div class="mono" style="font-size:12px">breakwater.manifest · ${ENS_NAME}</div>
-        <div class="code">${d?.ens?.ok ? esc(d.ens.value) : d?.ens ? `unavailable (${esc(d.ens.error)})` : "unavailable"}</div>
+        <div class="code">${d?.ens?.ok ? esc(d.ens.value) : d?.ens ? `unavailable (${esc(d.ens.error)})` : "unavailable"}</div>${d?.ens?.ok ? `<div><button type="button" class="btn small" data-copy="${esc(d.ens.value)}">Copy record</button></div>` : ""}
         <div class="sub">Resolver ${addrLink(RESOLVER)}</div><a class="btn" href="https://sepolia.app.ens.domains/${ENS_NAME}" target="_blank" rel="noreferrer">View in ENS app ↗</a></section>
       ${agentLog(v)}${timeline(v)}
     </div></div>${snapshotLine(v)}`);
@@ -236,13 +284,13 @@ function issuer(v) {
   if (n === 1) body = `<p>Connect your wallet, then enter the token and OApp addresses.</p><div class="card soft err"><strong class="bad">! Wallet not connected. Wallet connection is disabled in this read-only build.</strong></div>${off("Connect wallet")}
     ${field("Token address", `${esc(TOKEN)} ${CAP("repo deployments file")}`)}${field("OApp address", `none ${CAP("zero address in the repo spec")}`)}<div><button class="btn" data-step="2">Preview fingerprint</button></div>`;
   if (n === 2) body = `<p>Review the control-plane fields before publishing.</p><div class="table dense"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Value</th></tr></thead><tbody>${FIELDS.map(([id, nm, l]) => `<tr><td class="m">${id}</td><td class="m">${nm}</td><td>${esc(l)}</td><td class="m">${id === "F2" ? (d?.minters?.ok ? `${d.minters.value.length} live minters` : NA(d?.minters?.error)) : NA("the hook exposes one swap hash, not per-field values")}</td></tr>`).join("")}</tbody></table></div>
-    <dl class="kv"><dt>Active swap hash</dt><dd>${v.active ? esc(v.active) : NA()}</dd><dt>Live swap hash</dt><dd>${v.live ? esc(v.live) : NA()}</dd></dl>${off("Review ENS publication")}`;
+    <dl class="kv"><dt>Active swap hash</dt><dd>${H(v.active)}</dd><dt>Live swap hash</dt><dd>${H(v.live)}</dd></dl>${off("Review ENS publication")}`;
   if (n === 3) body = `<p>The issuer publishes the manifest as an ENS text record.</p><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl>${off("Publish to ENS")}`;
   if (n === 4) body = `<p>The hook that guards the pool.</p><dl class="kv"><dt>Hook</dt><dd>${addrLink(HOOK)}</dd><dt>Mode</dt><dd>${v.reachable && d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d?.mode?.error)}</dd><dt>Deploy transaction</dt><dd>${txLink(HOOK_DEPLOY_TX)} ${CAP("repo deployments file")}</dd></dl>${off("Deploy hook")}`;
   if (n === 5) body = `<p>The two pools of the demo: protected by the hook, and a hookless twin.</p><dl class="kv"><dt>Protected pool id</dt><dd>${POOL_PROTECTED}</dd><dt>Hookless pool id</dt><dd>${POOL_HOOKLESS}</dd></dl>${CAP("Pool ids from the repo deployments file")}${off("Create pool")}`;
   if (n === 6) body = `<p>Edit the fields, preview the window, and publish the announcement.</p>${field("Field", `<span class="na">disabled in this read-only build</span>`)}${field("Updated value", `<span class="na">disabled in this read-only build</span>`)}
     <div class="card soft"><strong>Window preview</strong><span class="pill">${mmss(SPEC.T)}</span><span class="mono">Closes at: unavailable · depends on the publish time. Window T = ${SPEC.T} s ${CAP("repo spec")}</span></div>
-    <p>${v.pending ? `Pending now: swap hash ${esc(v.st.pendingSwapHash)}, first seen ${when(v.st.pendingFirstSeen)}.` : v.reachable ? "Nothing is pending on chain right now." : NA()}</p>${off("Publish announcement")}`;
+    <p>${v.pending ? `Pending now: swap hash ${H(v.st.pendingSwapHash)}, first seen ${when(v.st.pendingFirstSeen)}.` : v.reachable ? "Nothing is pending on chain right now." : NA()}</p>${off("Publish announcement")}`;
   return shell("issuer", `${intro("04", "PUBLISH", "Issuer", "Publish a manifest and manage announced control changes. Read-only here: every publishing step is disabled.")}${rpcPanel(d)}
     <div class="stepper"><nav class="steps" aria-label="Issuer steps">${STEPS.map((t, i) => `<button class="step" data-step="${i + 1}" ${i + 1 === n ? 'aria-current="step"' : ""}><span class="mono">0${i + 1}</span> ${t}</button>`).join("")}</nav>
     <section class="card big"><div class="eyebrow">STEP 0${n} / 06</div><h2 class="t">${STEPS[n - 1]}</h2>${body}</section></div>${snapshotLine(v)}`);
@@ -265,8 +313,6 @@ function docs() {
 // ---- render ---------------------------------------------------------------------------------------------------------
 const app = document.getElementById("app");
 let cache = null, txCache = null, timer = null;
-const theme = new URLSearchParams(location.search).get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-document.documentElement.dataset.theme = theme;
 
 function tick() {
   if (!cache?.d?.block?.ok) return;
@@ -276,7 +322,11 @@ function tick() {
 }
 async function render() {
   const r = route();
-  if (r === "coverage") app.innerHTML = coverage();
+  if (r === "home") {
+    if (!cache) { app.innerHTML = shell("home", `<p class="load" role="status">Reading chain…</p>`); cache = { d: await readAll(), at: Date.now() }; }
+    if (!txCache) txCache = await readTxReceipts();
+    app.innerHTML = landing(derive(cache.d), txCache);
+  } else if (r === "coverage") app.innerHTML = coverage();
   else if (r === "docs") app.innerHTML = docs();
   else {
     if (!cache) { app.innerHTML = r === "pool" ? poolLoading() : r === "board" ? boardLoading() : shell(r, `<p class="load" role="status">Reading chain…</p>`); window.__loading = true; }
@@ -292,6 +342,8 @@ async function render() {
 }
 document.addEventListener("click", (e) => {
   const st = e.target.closest("[data-step]"); if (st) { issuerStep = Number(st.dataset.step); render(); return; }
+  if (e.target.closest("[data-refresh]")) { cache = null; txCache = null; render(); return; }
+  const sk = e.target.closest("[data-skip]"); if (sk) { e.preventDefault(); document.getElementById("main")?.focus(); return; }
   const cp = e.target.closest("[data-copy]"); if (cp && cp.dataset.copy) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const o = cp.textContent; cp.textContent = "Copied"; setTimeout(() => (cp.textContent = o), 1200); }).catch(() => {}); }
 });
 addEventListener("hashchange", () => { window.__ready = false; render(); });
