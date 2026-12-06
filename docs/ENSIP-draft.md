@@ -190,7 +190,7 @@ The Sepolia ENSv2 addresses used are RootRegistry `0xb458d6a3a77919449d03e7a6903
   - a MANAGED hook at `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` was deployed (tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`). Its constructor read the manifest through the production `ManifestReader`, and the hook then reported ACTIVE with the manifest's hashes.
 
   Source: `docs/evidence/m6-managed/README.md`.
-- **Sepolia, live demo on `breakwater-demo.eth`: not run yet.** It is planned to show an announced change in `breakwater.manifest` being promoted after T (step H), and an unannounced change reverting (step I). Slots: step H tx *not run yet*; step I tx *not run yet*. Nothing in this draft claims either step.
+- **Sepolia, live demo on `breakwater-demo.eth` (2026-12-06), DEMONSTRATED (SEPOLIA):** an announced change in `breakwater.manifest` was promoted after T (step H: HR-1 [`0xa956dee0…93d1`](https://sepolia.etherscan.io/tx/0xa956dee0abc169e58791e9b7d6d9e33df07cb939f59e6009bc82433799bd93d1), HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144)), and an unannounced change made swaps revert and the pool quarantined (step I: I3b [`0xd1e7d269…1d28`](https://sepolia.etherscan.io/tx/0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28), I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56)). It was not one clean take: attempt 1 missed the grant window, and attempt 2 quarantined the pool by an operator error. Source: `docs/evidence/m7-live-demo/README.md`.
 
 ## Open questions
 

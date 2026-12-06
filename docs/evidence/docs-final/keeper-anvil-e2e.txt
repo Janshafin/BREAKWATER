@@ -1,0 +1,73 @@
+# BW_ANVIL_E2E=1 npm run test:e2e -w @breakwater/keeper  (local anvil chain 31337 only; branch d1/docs-final at c0ff626, 2026-12-06 16:13:26 IST, anvil Version: 1.9.0-Homebrew)
+
+> @breakwater/keeper@0.1.0 test:e2e
+> vitest run -c vitest.e2e.config.ts
+
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/untitled folder/bw-agents/packages/keeper
+
+stdout | test/e2e/anvil.e2e.test.ts > anvil e2e: unannounced drift → keeper poke → QUARANTINED within 2 blocks > items 7-8: an admin grant with no manifest is quarantined by the keeper's poke within 2 blocks
+[e2e] drift mined in block 24; Quarantined(caller #1, field 1) in block 25; poke tx 0x9badad0cf86e261a1fe686b82a27e83185d27affe7d6b70693d050a1a6e465c3
+
+ ❯ test/e2e/anvil.e2e.test.ts (3 tests | 2 failed) 22489ms
+     × items 7-8: an admin grant with no manifest is quarantined by the keeper's poke within 2 blocks 5025ms
+     × item 9 (tail): after Q the keeper pokes the pool to EXIT_ONLY, then logs only `none: exit-only` 4963ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/e2e/anvil.e2e.test.ts > anvil e2e: unannounced drift → keeper poke → QUARANTINED within 2 blocks > items 7-8: an admin grant with no manifest is quarantined by the keeper's poke within 2 blocks
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/e2e/anvil.e2e.test.ts:274:143
+    272|
+    273|     // The dry-run keeper saw the same drift, said what it would send,…
+    274|     expect(dryLog.lines.some((l) => l.action === "poke" && l.txHash ==…
+       |                                                                                                                                               ^
+    275|     expect(dryLog.lines.every((l) => l.txHash === null)).toBe(true);
+    276|     expect(await nonceOf(KEEPER_DRY)).toBe(nonceDry0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/e2e/anvil.e2e.test.ts > anvil e2e: unannounced drift → keeper poke → QUARANTINED within 2 blocks > item 9 (tail): after Q the keeper pokes the pool to EXIT_ONLY, then logs only `none: exit-only`
+AssertionError: expected [ 'none', …(2) ] to deeply equal [ 'none', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "none",
+-   "exit-only (absorbing)",
++   "exit-only (absorbing): poke is a no-op (L239)",
+    "EXIT_ONLY",
+  ]
+
+ ❯ test/e2e/anvil.e2e.test.ts:292:76
+    290|     const after = liveLog.lines.slice(mark).filter((l) => l.txHash ===…
+    291|     expect(after.length).toBeGreaterThanOrEqual(2);
+    292|     for (const l of after.slice(-2)) expect([l.action, l.reason, l.sta…
+       |                                                                            ^
+    293|     expect(await nonceOf(KEEPER_LIVE)).toBe(nonceLive0 + 2);
+    294|   }, 120_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  16:13:27
+   Duration  23.29s (transform 130ms, setup 0ms, import 698ms, tests 22.49s, environment 0ms)
+
+npm error Lifecycle script `test:e2e` failed with error:
+npm error code 1
+npm error path /Users/janshafin/Desktop/untitled folder/bw-agents/packages/keeper
+npm error workspace @breakwater/keeper@0.1.0
+npm error location /Users/janshafin/Desktop/untitled folder/bw-agents/packages/keeper
+npm error command failed
+npm error command sh -c vitest run -c vitest.e2e.config.ts
+[exit 1]

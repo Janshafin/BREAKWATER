@@ -8,12 +8,12 @@
 
 Each mapping was checked against the test body, or against the "Checks" column of `contracts/test/pending/README.md`. None was inferred from the test name alone.
 
-**Label:** every test named here is **TESTED (LOCAL)**. All profiles were re-run on 2026-12-06 on this branch (base `1759ec4`, forge 1.9.0) and every test passed. The counts below are from that run. They equal the earlier saved runs (`docs/evidence/m3/deploy-v2-*.txt`).
+**Label:** every test named here is **TESTED (LOCAL)**. All profiles were re-run on 2026-12-06 at `c0ff626` (forge 1.9.0) and every test passed (`docs/evidence/docs-final/`). The counts below are from that run. They equal the earlier saved runs (`docs/evidence/submission-docs/forge-*.txt`, `docs/evidence/m3/deploy-v2-*.txt`).
 
 **ENS:**
 - Every MANAGED-mode test runs against the standalone ENS mocks in `contracts/test/pending/mocks/MockENS.sol`, not against a real ENS.
 - On Sepolia, one MANAGED hook was deployed and read a real manifest in its constructor. That is MEASURED (SEPOLIA), in `docs/evidence/m6-managed/README.md`.
-- None of that hook's state transitions has run on Sepolia yet.
+- Its state transitions then ran live on Sepolia in the MANAGED live demo, 2026-12-06 (`docs/evidence/m7-live-demo/README.md`). Which transitions: gap 6 below.
 
 ## Suites and counts (re-run 2026-12-06)
 
@@ -51,8 +51,8 @@ Each mapping was checked against the test body, or against the "Checks" column o
 | | | `contracts/test/integration/ReplayDOTCapDepth.t.sol` | 1 |
 | | | **integration total** (`docs/evidence/submission-docs/forge-integration.txt`) | **16** |
 | script | `FOUNDRY_PROFILE=script forge build` | `contracts/script/*.s.sol`: build only, no tests; compiled 122 files with solc 0.8.26, exit 0 (`docs/evidence/submission-docs/forge-script-build.txt`) | 0 |
-| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 10 files in `packages/keeper/test/` | **270** (`docs/evidence/agents-merged/keeper-unit-tests.txt`, re-run on `main` at `07cc7cc`) |
-| LP exit agent (TypeScript) | `npm test -w @breakwater/lp-exit-agent` (repo root) | 4 files in `packages/lp-exit-agent/test/` | **53** (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`, re-run on `main` at `07cc7cc`) |
+| keeper (TypeScript) | `npm test -w @breakwater/keeper` (repo root) | 10 files in `packages/keeper/test/` | **270** (`docs/evidence/docs-final/keeper-unit-tests.txt`, re-run 2026-12-06 at `c0ff626`) |
+| LP exit agent (TypeScript) | `npm test -w @breakwater/lp-exit-agent` (repo root) | 4 files in `packages/lp-exit-agent/test/` | **53** (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`, re-run 2026-12-06 at `c0ff626`) |
 | agents fork e2e, **TESTED (FORK)**, not in CI | `BW_FORK_E2E=1 npm run test:e2e -w @breakwater/lp-exit-agent` (needs `SEPOLIA_RPC_URL` and anvil; local fork only, nothing sent to Sepolia) | `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts` ("the whole story": keeper and LP exit agent) | 1 (`docs/evidence/agents-fork/fork-story-transcript.txt`) |
 
 The `m3` run rewrites `docs/evidence/m3/hook-stage2-invariant-coverage.txt`. That file was restored with `git checkout --` after this run.
@@ -127,9 +127,12 @@ Profiles in the tables below: (p) pending, (m3) m3, (i) integration.
 3. **T14a (GAP).** Grace expiry of the pending slot while QUARANTINED.
 4. **T14b (GAP).** Cancel-to-active and REPLACED while QUARANTINED.
 5. **Rule (GAP).** Constructor refusal of `HAS_OAPP` and `HAS_CUSTODY`.
-6. **Sepolia.** No transition other than deploy → ACTIVE has run on Sepolia, in either mode: `poke` and `reopen` were not called there.
-   - The MANAGED live demo will cover T2/T6 (step H, an announced change) and T8 or the swap-path revert (step I, an unannounced change).
-   - Slots: step H tx *not run yet*; step I tx *not run yet*.
-   - On a local Sepolia fork (TESTED (FORK), not Sepolia), the agents' e2e ran T2/T6 (new manifest → PENDING → promotion after T) and the unannounced-drift quarantine (`docs/evidence/agents-fork/fork-story-transcript.txt`). Those fork transactions fill neither slot.
+6. **Sepolia (not a test gap; what ran live).** SNAPSHOT: only deploy → ACTIVE and the swap-path reverts; `poke` and `reopen` were never called on the SNAPSHOT hooks. MANAGED: the live demo of 2026-12-06 (`docs/evidence/m7-live-demo/README.md`) ran, **DEMONSTRATED (SEPOLIA)**:
+   - T1 (deploy, M6); T2 HR-2 [`0x42ff35a7…77df`](https://sepolia.etherscan.io/tx/0x42ff35a7d7dc5555ec418db89e7bfb1d82a43b9d7faba5e2daf65d5b2cab77df); T5 grace expiry A1-4 [`0x03c0affb…26b1`](https://sepolia.etherscan.io/tx/0x03c0affbbbdf00cc8cfff01267ae70afd5506aee084d9f4b3371b94e615926b1); T4 cancel after ENS reverted A1-8 [`0x9e9a186e…a041`](https://sepolia.etherscan.io/tx/0x9e9a186e5f0dd8e67cc48d1e407fb7f1003fc2b31fe9c13fd069ea438ef2a041); T7 heartbeat (A1-3); T6 promotion HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144);
+   - T8 quarantine on drift A2-2 [`0x11d6520f…1fed`](https://sepolia.etherscan.io/tx/0x11d6520f63844060e2c670343f521cd6a16f506d1f5525e3465caf92d8151fed) (by operator error) and I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56) (as planned); T14 a manifest recorded while QUARANTINED A2-5 [`0x856b57d8…3d06`](https://sepolia.etherscan.io/tx/0x856b57d8ce76c79b983d3be6c8aa39205fc0bad388f0a0f11d7bc8c23b8f3d06); T13 reopen A2-6 [`0x124c01d8…797b`](https://sepolia.etherscan.io/tx/0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b);
+   - the swap path: `ControlDrift` I3b [`0xd1e7d269…1d28`](https://sepolia.etherscan.io/tx/0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28) and `PoolQuarantined` I6a [`0x99431144…1b85`](https://sepolia.etherscan.io/tx/0x99431144848df2b8151f2d1db91ca706179c2c8ab299235b6d633eb425241b85) (status 0; reasons by eth_call replay).
+   - Not run on Sepolia: T3, T6a, T6b, T9 to T12 (EXIT_ONLY), T13a to T13c, T14a, T14b, and a live == immature pending swap (`NoticeNotElapsed`). The final state is QUARANTINED as of block 12281732; from QA + 900 s the first `poke` by anyone moves it to EXIT_ONLY (T11), by design.
+   - Attempt 1 of the demo missed the grant window; attempt 2 quarantined the pool by an operator error. Both are recorded, not hidden.
+   - The agents' local-fork e2e (TESTED (FORK), `docs/evidence/agents-fork/fork-story-transcript.txt`) ran T2/T6 and the drift quarantine too; its transactions are fork-only.
 
 The hook is frozen, so filling these gaps means adding tests only.

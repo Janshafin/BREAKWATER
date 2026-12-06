@@ -6,16 +6,16 @@
 
 **Sources.**
 - Answers marked "(from the demo script)" come from `docs/demo-script.md` (Judge Q&A), shortened.
-- The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md`, `packages/keeper/`, `packages/lp-exit-agent/` and `docs/evidence/agents-fork/fork-story-transcript.txt`.
+- The ENS and agent answers use newer evidence: `docs/evidence/m6-managed/README.md`, `docs/evidence/m7-live-demo/README.md` (the MANAGED live demo), `packages/keeper/`, `packages/lp-exit-agent/` and `docs/evidence/agents-fork/fork-story-transcript.txt`.
 
 **Labels.**
-- TESTED (LOCAL): the tests were re-run on 2026-12-06 (`docs/evidence/submission-docs/`; agent unit tests in `docs/evidence/agents-merged/`).
+- TESTED (LOCAL): the tests were re-run on 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/`).
 - TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600); every transaction went to the fork only; not in CI (`docs/evidence/agents-fork/fork-story-transcript.txt`).
 - DEMONSTRATED (SEPOLIA): a Sepolia tx hash backs it.
 - MEASURED: a recorded read or receipt.
 - PROPOSED: designed, not built.
 
-**What these answers do not claim.** The MANAGED live demo on Sepolia (steps H and I) has not run, and no answer claims it.
+**What these answers do not claim.** The MANAGED live demo on Sepolia (steps H and I) ran on 2026-12-06, but not as one clean take: attempt 1 missed the grant window and attempt 2 quarantined the pool by an operator error (`docs/evidence/m7-live-demo/README.md`). No answer claims a change made live before T, or EXIT_ONLY, on Sepolia.
 
 ## Idea
 
@@ -52,8 +52,8 @@ It is a one-time cost per pool. On Sepolia the two SNAPSHOT hooks used 32,204,32
 ## ENS
 
 **8. Where does ENS come in?**
-The issuer publishes `breakwater.manifest`, a 204-character commitment, as an ENS text record. The hook reads it only in `poke`, `reopen` and its constructor, never in swaps. On Sepolia, `breakwater-demo.eth` holds it, and a MANAGED hook's constructor read it. The live announced and unannounced change demo has not run yet.
-*TESTED (LOCAL): `test_M3_D4_noEnsCallDuringSwaps`. MEASURED (SEPOLIA): manifest tx `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`, hook deploy tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb` (`docs/evidence/m6-managed/README.md`).*
+The issuer publishes `breakwater.manifest`, a 204-character commitment, as an ENS text record. The hook reads it only in `poke`, `reopen` and its constructor, never in swaps. On Sepolia, `breakwater-demo.eth` holds it. Live, an announced change was promoted after T; an unannounced one reverted swaps and was quarantined.
+*TESTED (LOCAL): `test_M3_D4_noEnsCallDuringSwaps`. MEASURED (SEPOLIA): manifest tx `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`, hook deploy tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb` (`docs/evidence/m6-managed/README.md`). DEMONSTRATED (SEPOLIA): HR-1 [`0xa956dee0…93d1`](https://sepolia.etherscan.io/tx/0xa956dee0abc169e58791e9b7d6d9e33df07cb939f59e6009bc82433799bd93d1), HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144) (promotion), I3b [`0xd1e7d269…1d28`](https://sepolia.etherscan.io/tx/0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28) (`ControlDrift`), I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56) (quarantine), `docs/evidence/m7-live-demo/README.md`.*
 
 **9. What if ENS is down or the record is garbage?**
 The design is fail-frozen. An unreadable or malformed record counts as "no manifest". Promotions freeze, swaps whose live state matches the active one continue, and `poke` never reverts on ENS data. This was not exercised on Sepolia.
@@ -71,15 +71,15 @@ It can start, replace or cancel a public countdown. While a value is pending, li
 
 **12. Who calls `poke` and `reopen`?**
 Anyone can: the hook has no owner. On `main` there is a deterministic TypeScript keeper with no LLM. On each block it reads the hook, decides with one pure function, simulates the call, then sends it or only logs it. Dry-run is the default.
-*TESTED (LOCAL): `packages/keeper/README.md`; 270 unit tests (`docs/evidence/agents-merged/keeper-unit-tests.txt`).*
+*TESTED (LOCAL): `packages/keeper/README.md`; 270 unit tests (`docs/evidence/docs-final/keeper-unit-tests.txt`).*
 
 **13. Has the keeper run on a real chain?**
-Only on a local Sepolia fork. There it poked a new manifest, promoted it after T, and quarantined an unannounced change. It has never sent a Sepolia transaction: a first live `poke` there quarantines both SNAPSHOT pools, so running it live is a team decision.
-*TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt`; `packages/keeper/README.md` ("Sepolia warning").*
+Yes, on Sepolia, against the MANAGED hook only. It recorded manifests, cancelled them, promoted one after T, quarantined unannounced changes twice, and reopened once. Never against the SNAPSHOT hooks: a live `poke` would quarantine both SNAPSHOT pools.
+*DEMONSTRATED (SEPOLIA): HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144) (promote), I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56) (quarantine), A2-6 [`0x124c01d8…797b`](https://sepolia.etherscan.io/tx/0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b) (reopen); every keeper tx in `docs/evidence/m7-live-demo/README.md`. TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt`.*
 
 **14. Is there an LP agent?**
-Yes, on `main`: a deterministic LP exit agent with no LLM. When the hook is QUARANTINED or EXIT_ONLY it removes its own position through the v4 PositionManager. Dry-run is the default. On the Sepolia fork it withdrew its whole position after the quarantine; never on Sepolia.
-*TESTED (LOCAL): 53 unit tests (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt` (step 6); `packages/lp-exit-agent/README.md`.*
+Yes, on `main`: a deterministic LP exit agent with no LLM. When the hook is QUARANTINED or EXIT_ONLY it removes its own position through the v4 PositionManager. Dry-run is default. On Sepolia it withdrew its whole position from the quarantined MANAGED pool; that quarantine came from our operator error.
+*DEMONSTRATED (SEPOLIA): A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996) (`docs/evidence/m7-live-demo/README.md`). TESTED (LOCAL): 53 unit tests (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`); TESTED (FORK): `docs/evidence/agents-fork/fork-story-transcript.txt` (step 6); `packages/lp-exit-agent/README.md`.*
 
 ## Security and limits
 
@@ -102,7 +102,7 @@ The MVP accepts only non-proxy (U0) tokens. Proxies are refused at deploy, becau
 ## Process
 
 **18. How do I know the numbers are not made up?** (from the demo script)
-A read-only script re-reads 200 facts from Sepolia: receipts, balances, pool state, supplies and revert data. Its last recorded run printed `PASS: 200   FAIL: 0`. It never prints the RPC URL. Run it yourself.
+A read-only script re-reads 200 facts from the SNAPSHOT run: receipts, balances, pool state, supplies and revert data. Its last recorded run printed `PASS: 200   FAIL: 0`. A MANAGED section was added afterwards. It never prints the RPC URL. Run it yourself.
 *MEASURED (SEPOLIA): `docs/evidence/m5-verify/verify_sepolia.py`; `docs/sepolia-verification.md`; run recorded in `docs/AI-USAGE-LOG.md` (2026-12-06 fix entry).*
 
 **19. One key played every role?** (from the demo script)
@@ -110,5 +110,5 @@ Yes. One key was deployer, issuer and attacker on the SNAPSHOT run, and deployer
 *MEASURED (SEPOLIA): `docs/replays.md` "Sepolia runs"; `docs/evidence/m6-managed/README.md` (header).*
 
 **20. How did you use AI?**
-Claude Code drafted code, tests and docs, and ran local builds and read-only checks. People reviewed the output and signed every transaction; the AI never held a key. No AI runs in the hook or the agents. Each session is logged with what was generated, run and verified.
-*MEASURED (log): `docs/AI-USAGE-LOG.md`.*
+Claude Code drafted code, tests and docs, and ran builds and read-only checks. People signed every transaction except the deployer's in the live demo's last two steps: Claude Code signed those, as instructed, through a keystore. No AI runs in the hook or agents. Every session is logged.
+*MEASURED (log): `docs/AI-USAGE-LOG.md`; `docs/evidence/m7-live-demo/README.md` ("Who signed what").*

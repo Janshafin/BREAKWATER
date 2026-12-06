@@ -1,6 +1,6 @@
 # M6: one Breakwater hook in MANAGED mode on Sepolia, reading a real ENS text record (setup phase)
 
-**Status: setup A1 to G3 complete (2026-12-06).** The demo steps (H, I) have not run; they run later, during the recording.
+**Status: setup A1 to G3 complete (2026-12-06).** This page records the setup only. **Update:** the demo steps H and I ran later on 2026-12-06; their transactions are in `docs/evidence/m7-live-demo/README.md`.
 
 Public data only: addresses, transaction hashes, blocks, gas and decoded reads. No key, password, RPC URL or commitment secret is recorded here. Every transaction was signed by Jan in his own terminal with the `breakwater-sepolia` keystore. The agent only prepared the commands and checked the results read-only.
 
@@ -255,7 +255,7 @@ F total 2,262,839 gas, equal to the plan's figure from the SNAPSHOT run's receip
 | Token `allowance(deployer, PoolSwapTest)` | max uint | 115792089237316195423570985008687907145322777615575939309044024064031040839935 | MEASURED (SEPOLIA) |
 | Deployer nonce, latest and pending | 58 and 58 | 58 and 58 | MEASURED (SEPOLIA) |
 
-**Setup A1 to G3 is complete.** The demo steps H and I have not run. Nothing on this page DEMONSTRATES the hook blocking or allowing a swap on Sepolia yet: that is the recorded demo.
+**Setup A1 to G3 is complete.** Nothing on this page DEMONSTRATES the hook blocking or allowing a swap on Sepolia: that is the live demo, in `docs/evidence/m7-live-demo/README.md`.
 
 ## Verifier on main (after setup)
 

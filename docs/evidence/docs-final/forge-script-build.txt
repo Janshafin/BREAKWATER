@@ -1,0 +1,17 @@
+# FOUNDRY_PROFILE=script forge build  (contracts/, c0ff626, 2026-12-06 17:16:36 IST, forge Version: 1.9.0-Homebrew); last 15 lines
+   │       
+   │       // casting to 'uint8' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/lib/ManifestReader.sol:193:20
+    │
+193 │             acc = (acc << 4) | nibble;
+    │                    ━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+[exit 0]

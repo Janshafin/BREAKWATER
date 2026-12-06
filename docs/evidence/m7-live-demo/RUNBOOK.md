@@ -34,7 +34,7 @@ Rules for every window:
 ### Every new window, before anything runs
 
 ```sh
-cd /Users/janshafin/Desktop/bw-agents
+cd "/Users/janshafin/Desktop/untitled folder/bw-agents"   # path at run time (2026-12-06); it was /Users/janshafin/Desktop/bw-agents when rev 2 was approved
 cast chain-id --rpc-url "$SEPOLIA_RPC_URL"          # expect exactly 11155111
 cast block-number --rpc-url "$SEPOLIA_RPC_URL"      # expect a recent block, no error
 ```

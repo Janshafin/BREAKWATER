@@ -1,12 +1,12 @@
 # Breakwater
 
-**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. Two deterministic agents (no LLM) are on `main` (PR #30): the keeper (`packages/keeper/`), **TESTED (LOCAL)** with 270 unit tests, and the LP exit agent (`packages/lp-exit-agent/`), **TESTED (LOCAL)** with 53 unit tests (`docs/evidence/agents-merged/`). Together they ran the full MANAGED story on a local fork of Sepolia: **TESTED (FORK)** (`docs/evidence/agents-fork/fork-story-transcript.txt`). Neither has sent a Sepolia transaction. How AI was used: [`docs/AI-USAGE-LOG.md`](docs/AI-USAGE-LOG.md).
+**Breakwater is a Uniswap v4 hook that makes a swap revert when the token's control plane (admins, minters, code) has changed without the issuer's public notice.** The notice is a manifest (in MANAGED mode, an ENSv2 text record; in SNAPSHOT mode, a pinned set with no ENS). The hook (`contracts/src/BreakwaterHook.sol`) is built and frozen for now: P18 and P19 are not adopted. Two deterministic agents (no LLM) are on `main` (PR #30): the keeper (`packages/keeper/`), **TESTED (LOCAL)** with 270 unit tests, and the LP exit agent (`packages/lp-exit-agent/`), **TESTED (LOCAL)** with 53 unit tests (`docs/evidence/agents-merged/`). Together they ran the full MANAGED story on a local fork of Sepolia: **TESTED (FORK)** (`docs/evidence/agents-fork/fork-story-transcript.txt`). On 2026-12-06 both ran live on Sepolia against the MANAGED hook, and the MANAGED live demo (steps H and I) is **DEMONSTRATED (SEPOLIA)**, every transaction in `docs/evidence/m7-live-demo/README.md`. It was not one clean take: attempt 1 missed the grant window, and attempt 2 quarantined the pool by an operator error ("MANAGED live demo on Sepolia" below). How AI was used: [`docs/AI-USAGE-LOG.md`](docs/AI-USAGE-LOG.md).
 
-**Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). Not shown on Sepolia.
+**Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). On Sepolia, the LP exit agent removed its whole position from the QUARANTINED MANAGED pool (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)): **DEMONSTRATED (SEPOLIA)** for that one pool.
 
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
-A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green: default 53 (`docs/evidence/m3/deploy-v2-default.txt`), pending 121 (`deploy-v2-pending.txt`), m3 56 (`deploy-v2-m3.txt`), integration 16 (`deploy-v2-integration.txt`).
+A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run on 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`): default 53, pending 121, m3 56, integration 16.
 Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGALA (Sepolia)"); they used **our own test tokens, SNAPSHOT mode, one burner key for every role** (Plan v3 N7 deviation).
 
 | Claim | Mechanism | Local test(s) | Sepolia transaction | Status |
@@ -16,31 +16,38 @@ Sepolia transactions are in `docs/replays.md` ("ReplayDOT (Sepolia)", "ReplayGAL
 | A swap reverts when a mint above the F7 cap reaches the pool (GALA pattern, mint half) | F7 | `test_M4_S3_galaMintAboveVelocityCapRevertsVelocityExceeded` (pending); `ReplayGALA.t.sol` `test_attack_protectedPoolRevertsVelocityExceeded_aboveCap` | `0xdecd028b3c931b181544996697c28fa629f3b25f1cdf8bd7cc7716f3f6e17976` reverted, `VelocityExceeded` (5 x cap) | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** (ReplayGALA, SNAPSHOT) |
 | Replaced code on a U0 token is drift (Ankr, code half). **The proxy-upgrade half is withdrawn:** U2 tokens are refused in the MVP (decision U2-a, reviewer S finding S-1) | F4; refusal at deploy | `test_F4_codeChangeRevertsControlDriftWithFieldHashes` (m3); `test_M3_CT02b_u2ProxyIsRefusedAtDeploy`, `test_M3_S1_ankrAtomicUpgradeMintSwapRevertsControlDriftF4` (pending; it checks the U2 refusal) | none | TESTED (LOCAL) |
 | Restore-before-swap is **bounded, not blocked**: drift undone before the next observation (a swap or a `poke`) is not detected; the net `totalSupply` increase between observations is rate-bounded by the F7 cap per window and repeatable each window. Balance credits that leave `totalSupply` unchanged, and tokens whose code CALLs a replaceable ledger, are not covered | LeakyBucket | `ReplayDOT.t.sol` `test_replay1b_withoutEpochOnlyTheF7CapBoundsIt`; `ReplayGALA.t.sol` `test_attack_protectedPoolAllowsAMintOfExactlyTheCap`, `test_attack_capIsPerWindow_theSameMintSucceedsAgainAfterTheWindow`; `ReplayDOTCapDepth.t.sol`; `testFuzz_acceptedIncreaseIsRateBounded` (m3) | none: the Sepolia run used a 5 x cap mint only, so this limit was **not** exercised there | TESTED (LOCAL) |
-| A change can't take effect before the notice period T | pending manifest + clock | `test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed`, `test_M4_S5a_flipFlopRestartsTheNoticeClock`, `test_M4_S5b_heartbeatLapseRestartsTheNoticeClock`, D5 to D7 (pending) | none | TESTED (LOCAL), against standalone ENS mocks only |
+| A change can't take effect before the notice period T | pending manifest + clock | `test_M4_S4_changeBeforeNoticeRevertsNoticeNotElapsed`, `test_M4_S5a_flipFlopRestartsTheNoticeClock`, `test_M4_S5b_heartbeatLapseRestartsTheNoticeClock`, D5 to D7 (pending) | none for a change made after publication but before T: that case was not run on Sepolia. The two Sepolia cases (announced after T, and unannounced) are in the rows below | TESTED (LOCAL), against standalone ENS mocks only |
 | ENS is never read in the swap path | `ManifestReader` only in poke/reopen/constructor | `test_M3_D1_resolverRevertsSwapOutputUnchanged`, `D2`, `D3`, `test_M3_D4_noEnsCallDuringSwaps` (pending) | none | TESTED (LOCAL), against standalone ENS mocks only |
-| The hook never blocks liquidity removal | no remove permission | `test_M4_A1_removalWorksInEveryState`, `test_M3_A2_hookNeverCalledDuringRemovalActive`, `test_M4_A2b_hookNeverCalledDuringRemovalExitOnly`, `test_M3_A3_pausedTokenClearPathRecoversPairedAsset` (pending); `test_lpExit_stillWorksAfterTheRevertedAttack` (both replays). There is no test named A4 | none | TESTED (LOCAL) |
+| The hook never blocks liquidity removal | no remove permission | `test_M4_A1_removalWorksInEveryState`, `test_M3_A2_hookNeverCalledDuringRemovalActive`, `test_M4_A2b_hookNeverCalledDuringRemovalExitOnly`, `test_M3_A3_pausedTokenClearPathRecoversPairedAsset` (pending); `test_lpExit_stillWorksAfterTheRevertedAttack` (both replays). There is no test named A4 | A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996): the LP exit agent removed position 42992 from the QUARANTINED MANAGED pool, liquidity to 0 | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** (MANAGED pool, one position) |
+| An **announced** change (published in ENS, made live after T) is promoted by `poke`, and swaps keep working | MANAGED: ENS manifest, pending + clock, `poke` | `test_M4_D6_permissionlessPokePromotesAfterEnsReread`, `test_M4_D7_nextSwapFollowsTheNewActiveState` (pending) | step H (redo): issuer publishes M3 HR-1 [`0xa956dee0…93d1`](https://sepolia.etherscan.io/tx/0xa956dee0abc169e58791e9b7d6d9e33df07cb939f59e6009bc82433799bd93d1); keeper makes the hook PENDING HR-2 [`0x42ff35a7…77df`](https://sepolia.etherscan.io/tx/0x42ff35a7d7dc5555ec418db89e7bfb1d82a43b9d7faba5e2daf65d5b2cab77df); new minter granted 120 s after (T = 60 s) HR-3 [`0x74eea868…741f`](https://sepolia.etherscan.io/tx/0x74eea868f247799c2a185c4296eac33f3c76801e6c3b7edf8de7f0225c91741f); keeper promotes at 132 s HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144); protected swap succeeds I0 [`0xe65c7df0…36cb`](https://sepolia.etherscan.io/tx/0xe65c7df0421f150dd50c18e1d80a73c2bebea46ca7f3af13c5b394f3afb536cb) | TESTED (LOCAL); TESTED (FORK); **DEMONSTRATED (SEPOLIA)** (MANAGED) |
+| An **unannounced** change on a MANAGED hook makes swaps revert; `poke` quarantines the pool; the hookless twin still trades | F2 in `beforeSwap`; `poke` → QUARANTINED | `test_M4_SM09_pokeQuarantinesOnUnannouncedDrift` (pending) | step I: minter granted with no manifest I2 [`0x6ad4285d…304e`](https://sepolia.etherscan.io/tx/0x6ad4285d64b058a7e419d7f6d39d35f3c08f564f282c8c579d61debe154d304e); protected swap reverted, `ControlDrift(2, …)` by eth_call replay I3b [`0xd1e7d269…1d28`](https://sepolia.etherscan.io/tx/0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28); keeper quarantines I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56); protected swap reverted, `PoolQuarantined()` by replay I6a [`0x99431144…1b85`](https://sepolia.etherscan.io/tx/0x99431144848df2b8151f2d1db91ca706179c2c8ab299235b6d633eb425241b85); same trade on the hookless twin succeeds I6b [`0xfd2d9b47…af3b`](https://sepolia.etherscan.io/tx/0xfd2d9b47f71d433aa313bfbe7227cf455bf206280f45bd688866fd8d2200af3b) | TESTED (LOCAL); TESTED (FORK); **DEMONSTRATED (SEPOLIA)** (MANAGED) |
+| A quarantined pool can be reopened after the change is published and a full notice period passes | `reopen()` | `test_M4_R1_pendingFirstSeenBeforeQuarantineRevertsNoEligiblePending`, `test_M4_R2_reopenBeforeTRevertsNoticeNotElapsed`, `test_M4_R3_reopenAtQRevertsAndExitOnlyIsAbsorbing` (pending) | after the accidental quarantine A2-2 [`0x11d6520f…1fed`](https://sepolia.etherscan.io/tx/0x11d6520f63844060e2c670343f521cd6a16f506d1f5525e3465caf92d8151fed): issuer publishes M2 A2-4 [`0x3a840aee…a623`](https://sepolia.etherscan.io/tx/0x3a840aee6ef12a511ae30729d63b1c3e7b5a77770b8cb1392e87a6b2f7fea623), keeper records it A2-5 [`0x856b57d8…3d06`](https://sepolia.etherscan.io/tx/0x856b57d8ce76c79b983d3be6c8aa39205fc0bad388f0a0f11d7bc8c23b8f3d06), keeper reopens 72 s later A2-6 [`0x124c01d8…797b`](https://sepolia.etherscan.io/tx/0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b) | TESTED (LOCAL); **DEMONSTRATED (SEPOLIA)** (MANAGED) |
 
-**Not done (no evidence in this repo):**
+**Caveats, and what is not done:**
 
-- **The MANAGED live demo on Sepolia (steps H and I)** has not run. Step H is an announced change promoted by `poke` after T; step I is an unannounced change that reverts. So nothing on Sepolia shows the notice period, promotion or a MANAGED revert yet. Slots for the tx hashes: step H *not run yet*; step I *not run yet*.
-  - **What exists is the MANAGED setup (steps A1 to G3), MEASURED (SEPOLIA)** (`docs/evidence/m6-managed/README.md`; addresses in `contracts/deployments/11155111-managed.json`):
+- **MANAGED live demo on Sepolia: done, but not as planned.** Every transaction, with what it shows, is in `docs/evidence/m7-live-demo/README.md`. What went wrong, said plainly:
+  - **Attempt 1 missed its window.** The operator did not send the minter grant between F+80 and F+180, so nothing was sent. The keeper cancelled the pending manifest on grace expiry (A1-4 [`0x03c0affb…26b1`](https://sepolia.etherscan.io/tx/0x03c0affbbbdf00cc8cfff01267ae70afd5506aee084d9f4b3371b94e615926b1)), and again after the issuer set ENS back (A1-7 [`0xff4951e8…fbe1`](https://sepolia.etherscan.io/tx/0xff4951e8f5036645093bfff90c0c978107c0e320d895b00efa5254c48d9ffbe1), A1-8 [`0x9e9a186e…a041`](https://sepolia.etherscan.io/tx/0x9e9a186e5f0dd8e67cc48d1e407fb7f1003fc2b31fe9c13fd069ea438ef2a041)).
+  - **Attempt 2 was an operator error.** The grant was sent before its manifest was republished (A2-1 [`0x67910b4d…3b50`](https://sepolia.etherscan.io/tx/0x67910b4d792842b0dbeb78f432e7873c4d56a8b9eb2265238a996d99df933b50)). To the hook that was an unannounced change: the keeper quarantined the pool one block later (A2-2 [`0x11d6520f…1fed`](https://sepolia.etherscan.io/tx/0x11d6520f63844060e2c670343f521cd6a16f506d1f5525e3465caf92d8151fed)) and the LP exit agent withdrew (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)). The pool was later reopened (A2-6 [`0x124c01d8…797b`](https://sepolia.etherscan.io/tx/0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b)).
+  - Step H was then redone with a new manifest M3, and step I followed (rows above). Neither the hook nor the agents know the attempt-2 grant was a mistake; they treated it as what it was on-chain, an unannounced change.
+  - **Final state:** QUARANTINED as of block 12281732, active manifest M3, live fingerprint drifted (one extra minter). From QA + 900 s (QA = 1796552604) the first `poke` by anyone moves the hook to EXIT_ONLY, by design; nothing can reopen it after that. We stopped our keeper before that point, so EXIT_ONLY itself was not demonstrated.
+  - Not shown on Sepolia: a change published but made live before T; the hookless twin during PENDING; EXIT_ONLY. The revert reasons of the two failed swaps come from eth_call replays; the mined transactions show status 0 only.
+  - **The MANAGED setup (steps A1 to G3), MEASURED (SEPOLIA)** (`docs/evidence/m6-managed/README.md`; addresses in `contracts/deployments/11155111-managed.json`):
     - the name `breakwater-demo.eth` was registered (tx `0x04f44d93013b3c496316e91796d8e24a56997c54e175173dbf95a3d90742981d`);
     - **real ENS writes:** `breakwater.fields` (tx `0x4075e3820799dbbabe96e2ec1b1703d05e63989b491ccc20c8f983b9b691f8ab`) and `breakwater.manifest` (tx `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`);
     - **a real ENS read:** the MANAGED hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` was deployed (tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`). Its constructor read the manifest from ENS through the production `ManifestReader`, and read-only checks afterwards gave `mode()` 0 and ACTIVE with the manifest's hashes;
     - twin pools were created (F1 to F6), and the swap router was approved (G3).
   - The SNAPSHOT attack runs above are separate.
-- **Agents on Sepolia:** the keeper and the LP exit agent are on `main` and TESTED (LOCAL) and TESTED (FORK), but neither has sent a transaction on Sepolia. The keeper's SNAPSHOT anvil end-to-end test (`packages/keeper/test/e2e/anvil.e2e.test.ts`) is written but has never run.
-- **Hook state after the Sepolia attacks:** not re-read (`poke` and `reopen` were not run on Sepolia).
+- **Agents on Sepolia:** both ran live against the MANAGED hook only (above). Neither has run against the two SNAPSHOT hooks.
+- **Keeper anvil e2e** (`packages/keeper/test/e2e/anvil.e2e.test.ts`, local anvil only): first run on 2026-12-06, **1 of 3 tests passed, 2 failed** (`docs/evidence/docs-final/keeper-anvil-e2e.txt`). The keeper did quarantine the pool one block after the drift; both failures are assertions on log text that the keeper no longer prints. Not fixed.
+- **SNAPSHOT hook state after the Sepolia attacks:** re-read read-only by the verifier (section 8 of `docs/evidence/m5-verify/verify-output.txt`); no `poke` or `reopen` was sent to the SNAPSHOT hooks.
 - **Gas CI:** the gas gate test is in the `m3` profile, which CI does not run.
 
 ## Next steps
 
-Not built yet:
+Not done yet:
 
-- The MANAGED live demo on Sepolia (steps H and I): `poke` reading an announced change from ENS and promoting it after T, and an unannounced change reverting. The setup is in place (see "Not done").
-- Keeper: a run on Sepolia. It is built, unit-tested and run on a local Sepolia fork, never on Sepolia itself.
-- LP exit agent: a run on Sepolia. It is built, unit-tested and run on a local Sepolia fork, never on Sepolia itself.
-- Re-reading the hook state after the Sepolia attacks (not yet recorded).
+- MANAGED demo cases not yet run on Sepolia: a change made live before T, the hookless twin during PENDING, and EXIT_ONLY.
+- Keeper anvil e2e: fix the two failing log-text assertions.
 - Gas regression check in CI.
 
 ## Build status
@@ -60,11 +67,12 @@ Not built yet:
 | `BoundedCall`, `UpgradePath`, `ManifestReader`, `LeakyBucket` (`contracts/src/lib/`) | M3/M4 | built; covered by the pending and m3 suites (TESTED (LOCAL)) |
 | `BreakwaterHook` | M3/M4 | built and **frozen** (P18 and P19 not adopted); TESTED (LOCAL): m3 56 passed (`deploy-v2-m3.txt`) |
 | Replays: ReplayDOT, ReplayGALA | M3 | TESTED (LOCAL): integration 16 passed (`deploy-v2-integration.txt`); DEMONSTRATED (SEPOLIA) for the four attack transactions in `docs/replays.md` |
-| Keeper (`packages/keeper/`) | M3–M8 | on `main`; TESTED (LOCAL): 270 unit tests passed (`docs/evidence/agents-merged/keeper-unit-tests.txt`); TESTED (FORK): the MANAGED story on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`); SNAPSHOT anvil e2e never run; never run on Sepolia |
-| LP exit agent (`packages/lp-exit-agent/`) | M3–M8 | on `main`; TESTED (LOCAL): 53 unit tests passed (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): it removed its position after the quarantine in the same fork run; never run on Sepolia |
+| Keeper (`packages/keeper/`) | M3–M8 | on `main`; TESTED (LOCAL): 270 unit tests passed (`docs/evidence/agents-merged/keeper-unit-tests.txt`); TESTED (FORK): the MANAGED story on a local Sepolia fork (`docs/evidence/agents-fork/fork-story-transcript.txt`); DEMONSTRATED (SEPOLIA): its pokes and its reopen in the MANAGED live demo (`docs/evidence/m7-live-demo/README.md`); SNAPSHOT anvil e2e run once, 1 of 3 passed (`docs/evidence/docs-final/keeper-anvil-e2e.txt`) |
+| LP exit agent (`packages/lp-exit-agent/`) | M3–M8 | on `main`; TESTED (LOCAL): 53 unit tests passed (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`); TESTED (FORK): it removed its position after the quarantine in the same fork run; DEMONSTRATED (SEPOLIA): it removed position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3) |
 | MCP server, web UI | M3–M8 | not built |
 | Sepolia deployments and transactions | M3+ | DEMONSTRATED (SEPOLIA), 2026-12-05: the replay contracts, two hooks, four pools and four attacks (hashes in `docs/replays.md`, evidence in `docs/evidence/m4-sepolia/`). SNAPSHOT mode |
-| Sepolia MANAGED setup (M6) | M6 | MEASURED (SEPOLIA), 2026-12-05 to 2026-12-06: setup steps A1 to G3, including the ENS name, the two text-record writes, the MANAGED hook reading its manifest at deploy, and the twin pools (hashes in `docs/evidence/m6-managed/README.md`, addresses in `contracts/deployments/11155111-managed.json`). The live demo steps H and I have **not** run |
+| Sepolia MANAGED setup (M6) | M6 | MEASURED (SEPOLIA), 2026-12-05 to 2026-12-06: setup steps A1 to G3, including the ENS name, the two text-record writes, the MANAGED hook reading its manifest at deploy, and the twin pools (hashes in `docs/evidence/m6-managed/README.md`, addresses in `contracts/deployments/11155111-managed.json`) |
+| Sepolia MANAGED live demo (M7) | M7 | **DEMONSTRATED (SEPOLIA)**, 2026-12-06: steps H and I, with a missed window (attempt 1) and an operator error (attempt 2) on the way; every hash in `docs/evidence/m7-live-demo/README.md` |
 
 ## Agents
 
@@ -73,19 +81,19 @@ Both agents are deterministic TypeScript (no LLM), dry-run by default, and send 
 ### Keeper (`packages/keeper/`)
 
 - Reads the hook (and, for a MANAGED hook, the ENS manifest) on each block, decides with one pure function, simulates `poke` or `reopen`, then sends it or only logs it. Details: `packages/keeper/README.md`.
-- **TESTED (LOCAL):** 270 unit tests in 10 files, run in the CI job `agents` (`docs/evidence/agents-merged/keeper-unit-tests.txt`).
+- **TESTED (LOCAL):** 270 unit tests in 10 files, run in the CI job `agents`; re-run 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/keeper-unit-tests.txt`).
 - **TESTED (FORK):** on a local anvil fork of Sepolia it poked a new manifest to PENDING, promoted it after T, and quarantined the pool on an unannounced change (`docs/evidence/agents-fork/fork-story-transcript.txt`). Not in CI; nothing was sent to Sepolia.
 - **`eth_getLogs` limit:** during the fork run our Sepolia RPC provider refused `eth_getLogs` over more than 10 blocks, so the keeper reads events in chunks of at most 10 blocks (`DEFAULT_LOG_CHUNK_BLOCKS = 10n` in `packages/keeper/src/snapshot.ts`).
-- Never run on Sepolia. A first live `poke` there would quarantine both SNAPSHOT pools (`packages/keeper/README.md`, "Sepolia warning").
+- **DEMONSTRATED (SEPOLIA)** against the MANAGED hook only: it recorded manifests, refreshed the heartbeat, cancelled, promoted, quarantined and reopened (`docs/evidence/m7-live-demo/README.md`). Never run against the SNAPSHOT hooks: a first live `poke` there would quarantine both SNAPSHOT pools (`packages/keeper/README.md`, "Sepolia warning").
 
 ### LP exit agent (`packages/lp-exit-agent/`)
 
 - Removes an agent-owned v4 position through the PositionManager when the hook is QUARANTINED or EXIT_ONLY (optionally PENDING). `lp-setup` mints that position while the hook is ACTIVE. Details: `packages/lp-exit-agent/README.md`.
-- **TESTED (LOCAL):** 53 unit tests in 4 files, run in the CI job `agents` (`docs/evidence/agents-merged/lp-exit-agent-unit-tests.txt`).
+- **TESTED (LOCAL):** 53 unit tests in 4 files, run in the CI job `agents`; re-run 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/lp-exit-agent-unit-tests.txt`).
 - **TESTED (FORK):** in the same fork run it withdrew its whole position after the keeper's quarantine (`docs/evidence/agents-fork/fork-story-transcript.txt`, step 6).
-- Never run on Sepolia.
+- **DEMONSTRATED (SEPOLIA):** it withdrew position 42992 from the quarantined MANAGED pool (`docs/evidence/m7-live-demo/README.md`, A2-3). That quarantine was the accidental one in attempt 2, so by step I its position was already empty.
 
-The fork run's transactions exist only on the local fork: they are not Sepolia transactions and fill neither the step H nor the step I slot.
+The fork run's transactions exist only on the local fork: they are not Sepolia transactions. The Sepolia hashes are in `docs/evidence/m7-live-demo/README.md`.
 
 ## Layout
 
@@ -116,7 +124,8 @@ docs/replays.md              ReplayDOT and ReplayGALA: local tests and the Sepol
 docs/deploy-runbook.md       script order, inputs, compile setting, salt mining, SNAPSHOT vs MANAGED
 docs/sepolia-run-sheet.md    the command sheet used for the Sepolia run
 docs/gas-report.md           measured hook gas, P18/P19 prototypes, F7 cap vs pool depth, Sepolia observations
-docs/evidence/               raw outputs behind every number in the docs (m3/ local, m4-sepolia/ Sepolia)
+docs/evidence/               raw outputs behind every number in the docs (m3/ local, m4-sepolia/ SNAPSHOT on Sepolia,
+                             m6-managed/ MANAGED setup, m7-live-demo/ MANAGED live demo)
 ```
 
 ## Setup
@@ -128,7 +137,7 @@ npm install --ignore-scripts           # exact-pinned TS deps (viem 2.58.4, type
 
 ### Foundry profiles
 
-Run from `contracts/`. Counts are from the last full run (`docs/evidence/m3/readme-ci-cleanup-verify.txt`, forge 1.9.0); every test passed.
+Run from `contracts/`. Counts are from the last full run, 2026-12-06 at `c0ff626` (`docs/evidence/docs-final/forge-*.txt`, forge 1.9.0); every test passed.
 
 | Profile | Command | What it covers | Tests |
 |---|---|---|---|
@@ -205,6 +214,8 @@ npm test -w @breakwater/lp-exit-agent  # LP exit agent unit tests
 
 ## Keys and secrets (Plan v3 N7)
 
-- Nothing in this repo signs anything. The `.env` file holds only non-secret configuration (see `.env.example`).
-- A human runs every signing command in their own terminal, using a Foundry keystore through `--account`.
+- No script in this repo holds a key. The `.env` file holds only non-secret configuration (see `.env.example`).
+- Deploy scripts and issuer transactions are signed with a Foundry keystore through `--account`. For the SNAPSHOT run, the MANAGED setup and attempts 1 and 2 of the live demo, a human signed every one in their own terminal.
+- **Exception, the MANAGED live demo's H redo and step I:** at the lead's instruction, Claude Code signed the deployer transactions with the `breakwater-sepolia` keystore and a password file the lead created for that session; the file was deleted afterwards (`docs/evidence/m7-live-demo/README.md`, "Who signed what").
+- The keeper and the LP exit agent sign only when a key is in their environment (`KEEPER_PK`, `LP_PK`) **and** `--yes-live` is given; they use throwaway wallets.
 - `scripts/check-secrets.sh` scans for the known patterns in CI. It has a self-test. It is a safety net, not a guarantee.

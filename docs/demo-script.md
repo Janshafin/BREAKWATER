@@ -1,6 +1,6 @@
 # Demo script and judge Q&A (about 4 minutes)
 
-**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = we re-read it from Sepolia on 2026-12-05 (`docs/sepolia-verification.md`, 200 of 200 checks). `[local]` = a named test that we re-ran on 2026-12-05 and that passed (default 53, pending 121, m3 56, integration 16). `[fork]` = TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600), every transaction went to the fork only, and nothing was sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`). `[doc]` = stated in the repo and **not** re-checked; we say so when we use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
+**Rule for this file:** every fact below was checked, and the check is named in square brackets. `[chain]` = we re-read it from Sepolia: the SNAPSHOT run on 2026-12-05 (`docs/sepolia-verification.md`, 200 of 200 checks), the MANAGED live demo on 2026-12-06 (`docs/evidence/m7-live-demo/reread.zsh`, output in `docs/evidence/m7-live-demo/HR-I-transcript.txt`). `[local]` = a named test that we re-ran on 2026-12-06 and that passed (default 53, pending 121, m3 56, integration 16; `docs/evidence/docs-final/`). `[fork]` = TESTED (FORK): it ran on a local anvil fork of Sepolia (block 12278600), every transaction went to the fork only, and nothing was sent to Sepolia (`docs/evidence/agents-fork/fork-story-transcript.txt`). `[doc]` = stated in the repo and **not** re-checked; we say so when we use it. Nothing here is invented, simulated or taken from a mock: every transaction on screen is a real Sepolia transaction. Anything not built is said as not built.
 
 Before you start: open the four Etherscan pages in tabs (we checked their hashes against Sepolia, not the pages themselves), and have a terminal ready. If you show a terminal, never `echo` or print `SEPOLIA_RPC_URL`; the commands below only name the variable.
 
@@ -21,6 +21,10 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 | Cost of the four attacks | 398,749,895,828,480 wei in total (about 0.0004 ETH) | [chain] |
 | Hook swap overhead | worst asserted case 86,566 gas steady, 89,546 with an F7 write, target 105,000 | [doc] `gas-report.md` (a); the gate test is in the m3 profile, which passed when we re-ran it on 2026-12-05 |
 | Hook deployment | about 32.2M gas each (a 44.5M gas limit was mined) | [chain] |
+| MANAGED live demo, step H | notice period T = 60 s; change live at F + 120 s; keeper promoted at F + 132 s; the next protected swap succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (HR-1 to HR-4, I0) |
+| MANAGED live demo, step I | unannounced minter: swap reverted `ControlDrift` field 2; keeper quarantined; swap reverted `PoolQuarantined`; hookless twin trade succeeded | [chain] `docs/evidence/m7-live-demo/README.md` (I2 to I6b) |
+| MANAGED quarantine limit | Q = 900 s (fifteen minutes): from `quarantinedAt + Q` the first `poke` moves the hook to EXIT_ONLY; the demo pool was left QUARANTINED at block 12281732 | [doc] `contracts/config/gala-managed-sepolia.json`; [chain] `docs/evidence/m7-live-demo/README.md` |
+| MANAGED live demo, what went wrong | attempt 1 missed the grant window; attempt 2 sent the grant before its manifest, so the pool was quarantined, the LP agent withdrew, and the pool was reopened later | [chain] `docs/evidence/m7-live-demo/README.md` (A1, A2 rows) |
 | mUSD, tokens | test tokens with no value | [doc] and visible in the code |
 
 ## Script
@@ -33,11 +37,11 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
 
 **1:30 to 2:30. With the hook (same attack, protected twin pool).** *Show:* the DOT protected tx, status Fail, and the GALA protected tx. *Say:* "The same attack against the identical pool with our hook reverts. DOT: `ControlDrift` on field 1, the admin set. GALA: `VelocityExceeded`, moved 19.6 thousand tokens against a cap of 3.9 thousand. The protected pools' reserves did not change." *Be precise:* "The revert reason is decoded by replaying the same call one block earlier; a mined revert carries no reason in its receipt." [chain] (a reverted receipt carries no revert reason; the decode is an `eth_call` at block - 1)
 
-**2:30 to 3:00. Prove it yourself.** *Just before recording,* run `python3 -I docs/evidence/m5-verify/verify_sepolia.py | tail -3` in a second terminal (it takes about a minute; read-only, and it never prints the RPC URL). *Show:* switch to that tab and show `PASS: 200   FAIL: 0`. *Say:* "This script re-reads every number in our docs from Sepolia. We ran it just before recording; it takes about a minute."
+**2:30 to 3:00. Prove it yourself.** *Just before recording,* run `zsh docs/evidence/m5-verify/run-verify.zsh` in a second terminal from the repo root (it asks for the RPC URL without echoing it, never stores it, and is read-only; it takes a few minutes). *Show:* the subtotal for sections 1 to 9, `PASS: 200   FAIL: 0`, and the line for section 10, the MANAGED live demo. *Say:* "This script re-reads the numbers in our docs from Sepolia, including every transaction of the live MANAGED demo." Say only the counts on screen: section 10 had no recorded run when this script was written.
 
-**3:00 to 3:30. The hook today.** *Say:* "We also read both hooks on December 5, read-only. They are still ACTIVE, because no one called `poke`. For DOT the hook's live fingerprint no longer equals the stored one, which is the condition a swap reverts on. For GALA it is equal, because no role changed; the velocity check is what stopped it." [chain, MEASURED, no transaction]
+**3:00 to 3:30. The MANAGED live demo.** *Say:* "We then ran the MANAGED mode live on Sepolia. The issuer published a new manifest in ENS; our keeper poked it to PENDING; the new minter was granted after the 60-second notice period; the keeper promoted it, and swaps kept working. Then we granted a minter with no announcement: the next swap reverted with ControlDrift, the keeper quarantined the pool, swaps reverted with PoolQuarantined, and the same trade on the hookless twin went through. It did not go cleanly: our first attempt missed the grant window, and in the second we sent the grant before its manifest, so the pool was quarantined and our LP agent withdrew. We published the manifest afterwards and the pool reopened after a full notice period." [chain] `docs/evidence/m7-live-demo/README.md`.
 
-**3:30 to 4:00. What is not done.** *Say, from the README "Not done" list:* "The attacks you saw ran in SNAPSHOT mode, with our own tokens and one burner key. We also set up a MANAGED hook on Sepolia: we registered breakwater-demo.eth, wrote the manifest to it, and the hook read that manifest when it was deployed. We have not yet run the live MANAGED demo of an announced and an unannounced change, and no `poke` or `reopen` has run on Sepolia. Our keeper and LP exit agent are on main and unit-tested, and they ran the whole MANAGED story on a local fork of Sepolia, but neither has sent a Sepolia transaction. A mint of exactly the cap is accepted and can repeat each window: that limit is documented as bounded, not blocked, and was not run on Sepolia." [doc, README]
+**3:30 to 4:00. What is not done.** *Say, from the README "Caveats, and what is not done" list:* "The attacks ran in SNAPSHOT mode, with our own tokens and one burner key. We left the MANAGED pool quarantined; fifteen minutes after a quarantine, the first poke from anyone moves it to exit-only, by design, and we did not show that step. We have not shown on Sepolia a change made live before the notice period ends. The revert reasons come from replaying the call one block earlier. No external audit." [doc] `README.md`; [chain] `docs/evidence/m7-live-demo/README.md`.
 
 ## Judge Q&A
 
@@ -54,9 +58,9 @@ Before you start: open the four Etherscan pages in tabs (we checked their hashes
   - `breakwater.fields` and `breakwater.manifest` were written: txs `0x4075e3820799dbbabe96e2ec1b1703d05e63989b491ccc20c8f983b9b691f8ab` and `0x46a1f36d8df65da022beae41fa4b8af86169ab4f58cb9b79c6dbed7bf42e750b`.
   - The MANAGED hook `0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880` read the manifest from ENS in its constructor: deploy tx `0xce55ccb150784cfe6fee9b37ce7edb0169ed4cebd1268dc6e2586ea97446f7cb`, followed by a read-only check that it is ACTIVE with the manifest's hashes.
 
-What does not exist yet: the live demo steps H (an announced change promoted after T) and I (an unannounced change reverting). Slots: step H tx *not run yet*; step I tx *not run yet*. Say this plainly. [doc] `docs/evidence/m6-managed/README.md`, `contracts/deployments/11155111-managed.json`; [local] tests pass.
+- **DEMONSTRATED (SEPOLIA), the live demo:** step H, an announced change promoted after T (HR-1 [`0xa956dee0…93d1`](https://sepolia.etherscan.io/tx/0xa956dee0abc169e58791e9b7d6d9e33df07cb939f59e6009bc82433799bd93d1), HR-4 [`0xf45f7f7a…6144`](https://sepolia.etherscan.io/tx/0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144)), and step I, an unannounced change reverting and quarantined (I3b [`0xd1e7d269…1d28`](https://sepolia.etherscan.io/tx/0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28), I4 [`0xac7b9449…7a56`](https://sepolia.etherscan.io/tx/0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56), I6a [`0x99431144…1b85`](https://sepolia.etherscan.io/tx/0x99431144848df2b8151f2d1db91ca706179c2c8ab299235b6d633eb425241b85)). Say plainly that attempt 1 missed the grant window and attempt 2 quarantined the pool by an operator error. [chain] `docs/evidence/m7-live-demo/README.md`; [local] tests pass.
 
-**Why did the notice period tests only run locally?** They need a clock and manifest changes. The SNAPSHOT runs cannot show them. The MANAGED hook is set up on Sepolia (MEASURED (SEPOLIA), `docs/evidence/m6-managed/README.md`), but the steps that exercise the notice period (H and I) have not run, so nothing on Sepolia shows or disproves them yet. [doc]
+**Why did the notice period tests only run locally?** They need a clock and manifest changes. The SNAPSHOT runs cannot show them. On Sepolia the MANAGED live demo showed the announced path: the change went live at F + 120 s and was promoted at F + 132 s, with T = 60 s. A change made live before T was not run on Sepolia, so that case is local only. [chain] `docs/evidence/m7-live-demo/README.md`
 
 **Can an attacker get around it?** Yes in three documented ways, and we say so: (1) restore-before-swap: drift undone before the next swap or poke is not seen, and net supply growth is only rate-bounded by the F7 cap per window, so a mint of exactly the cap can repeat each window; (2) tokens whose code calls a replaceable ledger are not covered; (3) a role set grown past 10 pauses swaps. See README "Known limits". [doc]; the F7 limit is [local] only, not exercised on Sepolia.
 
@@ -64,9 +68,9 @@ What does not exist yet: the live demo steps H (an announced change promoted aft
 
 **Deploying the hook cost 32 million gas. Is that a problem?** It is a one-time cost per pool: 32,204,326 and 32,195,006 gas on Sepolia, about 1,617 gas per runtime byte of the 19,909-byte hook, and the nodes mined a 44.5M gas limit. Our local estimate had been about 7M; the real figure is the Sepolia one. We did not investigate why the ratio is that high. [chain]
 
-**Does it block liquidity removal?** The hook does not use a remove permission and never blocks removal; tested locally (A1, A2, A2b, A3, and the replays' LP-exit tests). Withdrawal is still subject to the token's own transfer rules. **Not shown on Sepolia.** [local]
+**Does it block liquidity removal?** The hook does not use a remove permission and never blocks removal; tested locally (A1, A2, A2b, A3, and the replays' LP-exit tests). Withdrawal is still subject to the token's own transfer rules. On Sepolia our LP exit agent withdrew its whole position from the quarantined MANAGED pool (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)). [local]; [chain]
 
-**Who calls `poke`, and is there an LP agent?** Anyone can call `poke`; the hook has no owner. Two deterministic agents (no LLM) are on `main`: the keeper (`packages/keeper/`, 270 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests). On a local Sepolia fork the keeper poked a new manifest, promoted it after T, quarantined an unannounced change, and the LP agent then withdrew its position. Neither has sent a Sepolia transaction. [local] `docs/evidence/agents-merged/`; [fork]
+**Who calls `poke`, and is there an LP agent?** Anyone can call `poke`; the hook has no owner. Two deterministic agents (no LLM) are on `main`: the keeper (`packages/keeper/`, 270 unit tests) and the LP exit agent (`packages/lp-exit-agent/`, 53 unit tests). On Sepolia, against the MANAGED hook, the keeper recorded manifests, promoted one after T, quarantined unannounced changes and reopened once; the LP agent withdrew its position. Never against the SNAPSHOT hooks. [local] `docs/evidence/agents-merged/`; [fork]
 
 **Who controls the hook? One key played every role.** Yes: one burner key was deployer, issuer and attacker on Sepolia, a deviation from the plan that wanted separate holders. [doc]; the single sender on all four attacks is [chain].
 
@@ -75,20 +79,18 @@ What does not exist yet: the live demo steps H (an announced change promoted aft
 **Is the hook audited?** No audit is claimed anywhere in the repo. The repo has internal reviews and registered findings (`docs/m2-review-findings.md`). [doc]
 
 **What would you do next?** The items in the README "Next steps":
-- the MANAGED live demo on Sepolia (steps H and I); its setup is done and MEASURED (SEPOLIA);
-- a keeper run on Sepolia; the keeper (`packages/keeper/`) is on `main`, TESTED (LOCAL) with 270 unit tests, and TESTED (FORK);
-- an LP exit agent run on Sepolia; the agent (`packages/lp-exit-agent/`) is on `main`, TESTED (LOCAL) with 53 unit tests, and TESTED (FORK);
-- re-reading the hook state after the Sepolia attacks;
+- the MANAGED cases not run on Sepolia: a change made live before T, the hookless twin during PENDING, EXIT_ONLY;
+- fixing the keeper's local anvil e2e test (first run: 1 of 3 passed; the failures are log-text assertions);
 - a gas regression check in CI. [doc]
 
-**How do I know the numbers are not made up?** `docs/sepolia-verification.md`: a read-only script re-reads 200 facts from Sepolia (receipts, balances, pool state, supplies, revert data) and every one matches. Run it yourself. [chain]
+**How do I know the numbers are not made up?** `docs/sepolia-verification.md`: a read-only script re-reads 200 facts of the SNAPSHOT run from Sepolia (receipts, balances, pool state, supplies, revert data) and every one matches. A section for the MANAGED live demo was added afterwards. Run it yourself. [chain]
 
 ## Do not say
 
-- "ENS integration works" or "MANAGED mode runs" as if the live demo had run. What exists on Sepolia is the MANAGED setup (MEASURED (SEPOLIA)): the hook read its manifest once, at deploy. No `poke`, promotion or MANAGED revert has run there.
-- "DEMONSTRATED (SEPOLIA)" for anything MANAGED, until a step H or I tx hash exists.
-- "The keeper protects the pools" or "the LP agent exited on Sepolia": both are unit-tested and ran on a local Sepolia fork only, never on Sepolia.
-- That the fork run's transactions are Sepolia transactions, or that they fill the step H or I slot. They exist only on the local fork.
+- That the live demo went as planned. Attempt 1 missed the grant window; attempt 2 quarantined the pool by an operator error.
+- That EXIT_ONLY, or a change made live before T, was shown on Sepolia.
+- "The keeper protects the SNAPSHOT pools": it ran live against the MANAGED hook only.
+- That the fork run's transactions are Sepolia transactions. They exist only on the local fork.
 - "Audited", "production ready", "protects real tokens": none is claimed in the repo.
 - "Blocks all mints": the F7 limit is bounded, not blocked.
 - That the revert reason was read from the mined transaction.

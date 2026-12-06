@@ -9,7 +9,7 @@ The hook has no owner. Its two state-changing entry points, `poke()` and `reopen
 
 ## ⚠ Sepolia warning (plan flag 11)
 
-**Nothing in this package has been run against live Sepolia. No claim below is DEMONSTRATED (SEPOLIA).**
+**The keeper has run live on Sepolia against the MANAGED hook only** (the MANAGED live demo, 2026-12-06, `docs/evidence/m7-live-demo/README.md`). It has never been run against the SNAPSHOT hooks.
 
 The hookless drains on Sepolia (run sheet 4.6 and 4.7) changed the **shared** tokens:
 - the DOT attacker holds the admin role, so DOT's live control hash already differs from the one the hook stored;
@@ -17,7 +17,7 @@ The hookless drains on Sepolia (run sheet 4.6 and 4.7) changed the **shared** to
 
 So the **first live keeper poke on Sepolia quarantines both SNAPSHOT pools**. In SNAPSHOT a quarantine cannot be reopened, and the keeper's next poke at `quarantinedAt + Q` moves the pool to **EXIT_ONLY, which cannot be undone**.
 
-The MANAGED hook (`contracts/deployments/11155111-managed.json`) is in sync, so a dry-run against it logs `none: in sync`. A live poke on Sepolia is still a deliberate decision by Jan. It is not a default and not a test step. The fork e2e (`packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts`) pokes only a local anvil fork.
+The MANAGED hook (`contracts/deployments/11155111-managed.json`) was used for the live demo and is now QUARANTINED (as of block 12281732); from `quarantinedAt + Q` the first poke moves it to EXIT_ONLY, by design. A live poke on Sepolia is a deliberate decision by the lead. It is not a default and not a test step. The fork e2e (`packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts`) pokes only a local anvil fork.
 
 ## Usage
 
@@ -147,11 +147,11 @@ bash scripts/check-secrets.sh           # must print clean
 
 **TESTED (FORK):** the full MANAGED story, run on a local anvil fork of Sepolia: new manifest → keeper poke (D7) → announced change → promotion (D2) → swaps work → unannounced change → keeper poke (D4) → QUARANTINED → swaps revert. It lives in `packages/lp-exit-agent/test/e2e/fork-story.e2e.test.ts` (see that README). It is not in CI.
 
-**Not DEMONSTRATED (SEPOLIA):** nothing has been sent to Sepolia.
+**DEMONSTRATED (SEPOLIA), MANAGED hook only:** the same story ran live on 2026-12-06: D7 pokes, a heartbeat, grace-expiry and revert-to-active cancels, a D2 promotion, D4 quarantines and a reopen, every tx in `docs/evidence/m7-live-demo/README.md`. Not run against the SNAPSHOT hooks.
 
-### Anvil end-to-end test (SNAPSHOT, local chain): written, not run in Stream B
+### Anvil end-to-end test (SNAPSHOT, local chain): run once, 1 of 3 passed
 
-`test/e2e/anvil.e2e.test.ts` compiles, but Stream B has not run it, so it carries no TESTED label. The MANAGED story above is the e2e that was run. It is **excluded from `npm test`**. Without `BW_ANVIL_E2E=1` it is skipped before anything is spawned. With the variable set, it fails loudly if `anvil` or `forge` is missing.
+`test/e2e/anvil.e2e.test.ts` was first run on 2026-12-06: **1 of 3 tests passed, 2 failed** (`docs/evidence/docs-final/keeper-anvil-e2e.txt`). The keeper quarantined the pool one block after the drift; the failures are assertions on log text the keeper no longer prints (a dry-run reason prefix, and the EXIT_ONLY reason now ending `: poke is a no-op (L239)`). Not fixed, so it carries no TESTED label. The MANAGED story above is the e2e that was run. It is **excluded from `npm test`**. Without `BW_ANVIL_E2E=1` it is skipped before anything is spawned. With the variable set, it fails loudly if `anvil` or `forge` is missing.
 
 Prerequisites:
 1. Foundry installed, with `anvil` and `forge` on PATH.

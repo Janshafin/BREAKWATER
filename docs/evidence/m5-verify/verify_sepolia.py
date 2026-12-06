@@ -464,6 +464,256 @@ nocode = [a for a in sorted(addrs) if ok("eth_getCode", [a, "latest"]) == "0x"]
 info("distinct addresses in the Sepolia docs", len(addrs))
 info("addresses with no code (EOAs or zero address): expected = deployer, old signer, attacker EOA-like entries only", nocode)
 
+# ---- 10. MANAGED hook (M6 setup and the M7 live demo, steps H and I). Added 2026-12-06 after the live demo.
+# Sections 1 to 9 above are unchanged: their subtotal is printed first, so the original 200 checks stay visible.
+# Every state read here is pinned to a block, so the checks give the same answer on any later day. Reads at
+# "latest" are INFO only: from QA + 900 anyone may poke the hook into EXIT_ONLY, which is expected, not a failure.
+P9, F9 = PASS, FAIL
+out("\n## Subtotal, sections 1 to 9 (the SNAPSHOT run; unchanged by section 10)")
+out("PASS: %d   FAIL: %d" % (P9, F9))
+
+out("\n## 10. MANAGED hook: M6 setup and the M7 live demo (steps H and I), read-only")
+mdep = json.load(open("contracts/deployments/11155111-managed.json"))
+M7 = "docs/evidence/m7-live-demo/README.md"
+HOOKM, TOKM, RESM = mdep["hookGALA"].lower(), mdep["replayGALA"].lower(), mdep["resolver"].lower()
+NODE, POOL_P, POOL_0 = mdep["ensNode"].lower(), mdep["poolIdProtected"].lower(), mdep["poolIdHookless"].lower()
+KEEPER = "0xC5B4A606c8cFDd10B2EB90374dbC8cB10f52fc10".lower()
+LPW = "0x593d3132cCC89E8b91B03bdd155c08186455Ca64".lower()
+POSM = "0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4".lower()
+PST = "0x9b6b46e2c869aa39918db7f52f5557fe577b6eee"
+X, Y, Z = "0x00000000000000000000000000000000000a11ce", "0x0000000000000000000000000000000000000bad", "0x0000000000000000000000000000000000c0ffee"
+S1 = "0x369f127c304d435a1537f64cf4701ad980b2961a0a6ead0a48b61d6137f498a7"   # minters {D}
+S2 = "0xd0b1ed84d24660c2bb2352f6d46f323090ca18ebc5318d06b85ea8b19b88b256"   # {D, X}
+S3 = "0x2f6cb212a4331d7a8fa5055b55cd57bd42cede69d78ed4c08bf42e58b4e1bcf9"   # {D, X, Y}
+S4 = "0xb318e085649b8627e4d792faec922837fcbc0ba33c9e41fcf7ad7d3eff4109c7"   # {D, X, Y, Z}
+TRIP = "0x64aa30b1977c7fc3b2ccf5704b5ad880197cc8941ec647e8799522c8745c4dbf"
+SPEC = "0xc3874b6833f901695f40643505decde23eaec86ce98d6887a12e21057cb573c4"
+MAN = {s: "bw1:%s:%s:%s" % (s, TRIP, SPEC) for s in (S1, S2, S3)}
+QA, FINAL_BLOCK = 1796552604, 12281732
+W = lambda h, i: h[2 + 64 * i: 2 + 64 * (i + 1)]          # i-th 32-byte word of hex data, without 0x
+wb = lambda h, i: "0x" + W(h, i)
+wi = lambda h, i: int(W(h, i), 16)
+topic = lambda sig: cast("keccak", sig).lower()
+EV = {n: topic(s) for n, s in {
+    "ManifestPending": "ManifestPending(address,bytes32,bytes32,uint64)",
+    "ManifestCancelled": "ManifestCancelled(address,bytes32,uint8)",
+    "ManifestActivated": "ManifestActivated(address,bytes32,bytes32)",
+    "Quarantined": "Quarantined(address,uint8,bytes32,bytes32)",
+    "Reopened": "Reopened(address,bytes32,uint64,uint256,uint256)",
+    "RoleGranted": "RoleGranted(bytes32,address,address)",
+    "Swap": "Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)",
+}.items()}
+MINTER_ROLE = cast("keccak", "MINTER_ROLE").lower()
+addr_topic = lambda a: "0x" + a[2:].lower().rjust(64, "0")
+
+# 10a. Every transaction row in the M7 README: block and status against the receipt (columns found by header name).
+m7_rows, header = {}, None
+for ln, line in enumerate(open(M7, encoding="utf-8").read().split("\n"), 1):
+    if not line.startswith("|"):
+        header = None
+        continue
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    if header is None:
+        header = [c.lower() for c in cells]
+        continue
+    if set(line.replace("|", "").strip()) <= set("-: "):
+        continue
+    hs = sorted({h.lower() for h in HASH.findall(line)})
+    if len(hs) != 1 or "block" not in header or "status" not in header:
+        continue
+    h = hs[0]
+    r = txs.get(h) or receipt(h)
+    tag = "%s:%d %s..." % (M7, ln, h[:10])
+    if not r:
+        check(tag + " is a mined transaction", True, False)
+        continue
+    blk_doc = cells[header.index("block")].replace("*", "")
+    st_doc = cells[header.index("status")].replace("*", "")
+    check(tag + " block", blk_doc, str(toint(r["blockNumber"])))
+    check(tag + " status", st_doc, str(toint(r["status"])))
+    key = cells[0].replace("*", "")
+    m7_rows[key] = (h, r)
+info("M7 README rows with one tx hash, a Block and a Status column", len(m7_rows))
+
+# 10b. What each demo transaction shows: sender, target and the decoded event.
+def logs_of(r, emitter, name):
+    return [l for l in r["logs"] if l["address"].lower() == emitter and l["topics"][0].lower() == EV[name]]
+
+def row(key):
+    if key not in m7_rows:
+        check("row %s present in %s" % (key, M7), True, False)
+        return None, None
+    return m7_rows[key]
+
+ts_of = lambda r: toint(ok("eth_getBlockByNumber", [r["blockNumber"], False])["timestamp"])
+
+def text_at(blockhex):
+    data = cast("calldata", "resolve(bytes,bytes)", "0x0f627265616b77617465722d64656d6f0365746800",
+                cast("calldata", "text(bytes32,string)", NODE, "breakwater.manifest"))
+    raw = ok("eth_call", [{"to": RESM, "data": data}, blockhex])
+    inner = cast("abi-decode", "f()(bytes)", raw)
+    return cast("abi-decode", "f()(string)", inner).strip('"')
+
+DEPLOYERM = DEPLOYER
+for key, want in (("A1-1", S2), ("A1-7", S1), ("A2-4", S2), ("HR-1", S3)):
+    h, r = row(key)
+    if r:
+        t = tx(h)
+        check("%s setText: from deployer, to the resolver" % key, (DEPLOYERM, RESM), (t["from"].lower(), (t["to"] or "").lower()), M7)
+        check("%s ENS breakwater.manifest at its block" % key, MAN[want], text_at(r["blockNumber"]), M7)
+
+def pend(key, s):
+    h, r = row(key)
+    if not r:
+        return None
+    lg = logs_of(r, HOOKM, "ManifestPending")
+    check("%s ManifestPending(swapHash)" % key, s, wb(lg[0]["data"], 0) if lg else None, M7)
+    check("%s sent by the keeper" % key, KEEPER, tx(h)["from"].lower(), M7)
+    return wi(lg[0]["data"], 2) if lg else None
+
+F1 = pend("A1-2", S2)
+check("A1-2 firstSeen F", 1796548104, F1, M7)
+pend("A1-5", S2)
+for key, s, reason in (("A1-4", S2, 1), ("A1-8", S2, 0)):
+    h, r = row(key)
+    if r:
+        lg = logs_of(r, HOOKM, "ManifestCancelled")
+        check("%s ManifestCancelled(swapHash, reason)" % key, (s, reason), (wb(lg[0]["data"], 0), wi(lg[0]["data"], 1)) if lg else None, M7)
+for key in ("A1-3", "A1-6"):
+    h, r = row(key)
+    if r:
+        check("%s keeper poke with no event" % key, (KEEPER, 0), (tx(h)["from"].lower(), len(r["logs"])), M7)
+
+def granted(key, who):
+    h, r = row(key)
+    if r:
+        lg = [l for l in r["logs"] if l["address"].lower() == TOKM and l["topics"][0].lower() == EV["RoleGranted"]]
+        check("%s RoleGranted(MINTER_ROLE, account)" % key, (MINTER_ROLE, addr_topic(who)),
+              (lg[0]["topics"][1].lower(), lg[0]["topics"][2].lower()) if lg else None, M7)
+        check("%s sent by the deployer" % key, DEPLOYERM, tx(h)["from"].lower(), M7)
+    return r
+
+def quarantined(key):
+    h, r = row(key)
+    if r:
+        lg = logs_of(r, HOOKM, "Quarantined")
+        check("%s Quarantined(field)" % key, 2, wi(lg[0]["data"], 0) if lg else None, M7)
+        check("%s sent by the keeper" % key, KEEPER, tx(h)["from"].lower(), M7)
+    return r
+
+rA21, rA22 = granted("A2-1", X), quarantined("A2-2")
+if rA21 and rA22:
+    check("A2-2 mined one block after the grant A2-1", 1, toint(rA22["blockNumber"]) - toint(rA21["blockNumber"]), M7)
+    check("ENS at the grant block A2-1 still named M1 (the grant was unannounced)", MAN[S1], text_at(rA21["blockNumber"]), M7)
+    check("quarantinedAt (A2-2 block time)", 1796549472, ts_of(rA22), M7)
+
+h, r = row("A2-3")
+if r:
+    t = tx(h)
+    check("A2-3 LP exit: from the LP wallet to the PositionManager", (LPW, POSM), (t["from"].lower(), (t["to"] or "").lower()), M7)
+    liq = lambda b: toint(ok("eth_call", [{"to": POSM, "data": cast("calldata", "getPositionLiquidity(uint256)", "42992")}, b]))
+    check("position 42992 liquidity before A2-3", 2243777691081831, liq(hx(toint(r["blockNumber"]) - 1)), M7)
+    check("position 42992 liquidity after A2-3", 0, liq(r["blockNumber"]), M7)
+    st_call = lambda b: ok("eth_call", [{"to": HOOKM, "data": cast("sig", "status()")}, b])
+    check("hook state at the block before A2-3 (2 = QUARANTINED)", 2, wi(st_call(hx(toint(r["blockNumber"]) - 1)), 0), M7)
+
+pend("A2-5", S2)
+h, r = row("A2-6")
+if r:
+    lg = logs_of(r, HOOKM, "Reopened")
+    check("A2-6 Reopened(swapHash)", S2, wb(lg[0]["data"], 0) if lg else None, M7)
+    check("A2-6 reopened at", 1796549604, wi(lg[0]["data"], 1) if lg else None, M7)
+
+F = pend("HR-2", S3)
+check("HR-2 firstSeen F", 1796551620, F, M7)
+rHR3 = granted("HR-3", Y)
+h, rHR4 = row("HR-4")
+if rHR4:
+    lg = logs_of(rHR4, HOOKM, "ManifestActivated")
+    check("HR-4 ManifestActivated(swapHash)", S3, wb(lg[0]["data"], 0) if lg else None, M7)
+    check("HR-4 sent by the keeper", KEEPER, tx(h)["from"].lower(), M7)
+if F and rHR3 and rHR4:
+    check("HR-3 grant mined at F + 120 s (after T = 60)", 120, ts_of(rHR3) - F, M7)
+    check("HR-4 promotion at F + 132 s (before F + 300)", 132, ts_of(rHR4) - F, M7)
+    check("ENS at the grant block HR-3 named M3 (the grant was announced)", MAN[S3], text_at(rHR3["blockNumber"]), M7)
+
+def swapped(key, pool):
+    h, r = row(key)
+    if r:
+        lg = [l for l in r["logs"] if l["topics"][0].lower() == EV["Swap"]]
+        check("%s Swap event on pool" % key, pool, lg[0]["topics"][1].lower() if lg else None, M7)
+        check("%s sent by the deployer to PoolSwapTest" % key, (DEPLOYERM, PST), (tx(h)["from"].lower(), (tx(h)["to"] or "").lower()), M7)
+
+swapped("I0", POOL_P)
+granted("I2", Z)
+
+def replay_revert(key):
+    h, r = row(key)
+    if not r:
+        return None
+    t = tx(h)
+    res = rpc("eth_call", [{"from": t["from"], "to": t["to"], "data": t["input"], "value": t["value"]}, hx(toint(r["blockNumber"]) - 1)])
+    data = (res.get("error") or {}).get("data") or ""
+    if isinstance(data, dict):
+        data = data.get("data", "")
+    if not data.startswith("0x90bfb865"):      # WrappedError(address,bytes4,bytes,bytes) from v4 Hooks
+        return None
+    body = "0x" + data[10:]
+    reason_off = wi(body, 2)
+    n = int(body[2 + reason_off * 2: 2 + reason_off * 2 + 64], 16)
+    reason = "0x" + body[2 + reason_off * 2 + 64: 2 + reason_off * 2 + 64 + 2 * n]
+    return {"target": "0x" + W(body, 0)[24:], "selector": "0x" + W(body, 1)[:8], "reason": reason}
+
+d = replay_revert("I3b")
+check("I3b replay at block - 1: WrappedError from the hook's beforeSwap", (HOOKM, "0x575e24b4"), (d["target"], d["selector"]) if d else None, M7)
+if d:
+    rs = d["reason"]
+    check("I3b replay: ControlDrift(2, expected, live)", ("0x373f8580", 2,
+          "0x7c09449810233d63c2e18dafcf54bb83dccf14331a6b34cc8aff069fc5440d30", "0x43afbe32d5340be7edff92f3eaa9805fbe68349d8039349ff900e47cba7c11ef"),
+          (rs[:10], wi("0x" + rs[10:], 0), wb("0x" + rs[10:], 1), wb("0x" + rs[10:], 2)), M7 + " (field hashes from HR-I-transcript.txt)")
+quarantined("I4")
+h, rI4 = row("I4")
+if rI4:
+    check("I4 quarantinedAt QA", QA, ts_of(rI4), M7)
+d = replay_revert("I6a")
+check("I6a replay at block - 1: WrappedError(hook, beforeSwap, PoolQuarantined())", (HOOKM, "0x575e24b4", "0xb671a4a6"),
+      (d["target"], d["selector"], d["reason"][:10]) if d else None, M7)
+swapped("I6b", POOL_0)
+_, rI6a = row("I6a")
+_, rI6b = row("I6b")
+_, rI3b = row("I3b")
+if rI6a and rI6b and rI3b:
+    check("I3b and I6a mined with status 0, I6b with status 1", (0, 0, 1), (toint(rI3b["status"]), toint(rI6a["status"]), toint(rI6b["status"])), M7)
+
+# 10c. Final state, pinned at block 12281732 (the README's "Final state" table).
+FB = hx(FINAL_BLOCK)
+stf = ok("eth_call", [{"to": HOOKM, "data": cast("sig", "status()")}, FB])
+check("hook status() at %d: state, active, pending, quarantinedAt, reopenedAt" % FINAL_BLOCK, (2, S3, "0x" + "0" * 64, QA, 1796549604),
+      (wi(stf, 0), wb(stf, 1), wb(stf, 3), wi(stf, 7), wi(stf, 8)), M7 + " Final state")
+check("liveSwapHash() at %d" % FINAL_BLOCK, S4, ok("eth_call", [{"to": HOOKM, "data": cast("sig", "liveSwapHash()")}, FB]).lower(), M7)
+check("ENS breakwater.manifest at %d" % FINAL_BLOCK, MAN[S3], text_at(FB), M7)
+check("token totalSupply at %d (nothing minted)" % FINAL_BLOCK, 430000000000000000000000,
+      toint(ok("eth_call", [{"to": TOKM, "data": sel_ts}, FB])), M7)
+hr = lambda a: toint(ok("eth_call", [{"to": TOKM, "data": cast("calldata", "hasRole(bytes32,address)", MINTER_ROLE, a)}, FB]))
+check("MINTER_ROLE holders D, X, Y, Z at %d" % FINAL_BLOCK, (1, 1, 1, 1), (hr(DEPLOYERM), hr(X), hr(Y), hr(Z)), M7)
+check("nonces deployer, keeper, LP at %d" % FINAL_BLOCK, (73, 12, 6),
+      tuple(toint(ok("eth_getTransactionCount", [a, FB])) for a in (DEPLOYERM, KEEPER, LPW)), M7)
+check("MANAGED hook mode() (0 = MANAGED)", 0, toint(ok("eth_call", [{"to": HOOKM, "data": cast("sig", "mode()")}, FB])), "m6-managed/README.md")
+for k in ("replayGALADeploy", "resolverDeploy", "hookGALADeploy"):
+    r = receipt(mdep[k]["tx"])
+    check("M6 %s (step %s): block and status" % (k, mdep[k]["step"]), (mdep[k]["block"], 1),
+          (toint(r["blockNumber"]), toint(r["status"])) if r else None, "contracts/deployments/11155111-managed.json")
+
+# 10d. Now (INFO only): QUARANTINED, or EXIT_ONLY once someone has poked at or after QA + 900.
+try:
+    stn = ok("eth_call", [{"to": HOOKM, "data": cast("sig", "status()")}, "latest"])
+    head = ok("eth_getBlockByNumber", ["latest", False])
+    info("MANAGED hook state now (2 = QUARANTINED, 3 = EXIT_ONLY; either is expected after QA + 900 = %d)" % (QA + 900), wi(stn, 0))
+    info("head block time now minus QA", toint(head["timestamp"]) - QA)
+except Exception as e:
+    info("MANAGED hook read now", "failed (%s)" % e)
+out("Section 10 alone: PASS %d   FAIL %d" % (PASS - P9, FAIL - F9))
+
 out("\n## Summary")
 out("PASS: %d   FAIL: %d" % (PASS, FAIL))
 for f in FAILS:

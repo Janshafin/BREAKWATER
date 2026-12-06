@@ -1,0 +1,15 @@
+# npm test -w @breakwater/fingerprint  (repo root, branch d1/docs-final at c0ff626, 2026-12-06 16:10:13 IST, node v24.21.0)
+
+> @breakwater/fingerprint@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 /Users/janshafin/Desktop/untitled folder/bw-agents/packages/fingerprint
+
+
+ Test Files  8 passed (8)
+      Tests  463 passed (463)
+   Start at  16:10:13
+   Duration  730ms (transform 469ms, setup 0ms, import 2.66s, tests 253ms, environment 1ms)
+
+[exit 0]
