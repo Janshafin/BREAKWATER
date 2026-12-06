@@ -4,7 +4,9 @@ import "@fontsource/public-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import { readAll, readTxReceipts, rpcConfigured, demoTxs } from "./chain.js";
-import { HOOK, TOKEN, RESOLVER, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
+import { verifier } from "./verifier.js";
+import { tests as TESTS, matrix, md } from "./repoDocs.js";
+import { HOOK, TOKEN, RESOLVER, ENS_NAME, ENS_NODE, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NA = (why) => `<span class="na" title="${esc(why || "not readable from the chain right now")}">unavailable</span>`;
@@ -18,6 +20,7 @@ const EXIT_NOTE = (v) => `<span class="exit-note" title="Computed: block time ${
 const CAP = (t) => `<span class="cap">${t}</span>`;
 // Hash: monospace, shortened, full value on hover/focus (title), copy button.
 const H = (h) => (h ? `<span class="hash"><code tabindex="0" title="${esc(h)}">${esc(h.slice(0, 10))}…${esc(h.slice(-4))}</code><button type="button" class="copy" data-copy="${esc(h)}" aria-label="Copy full hash ${esc(h.slice(0, 10))}…">Copy</button></span>` : NA());
+const TERM = (title, text, note) => `<div class="term"><div class="row"><strong class="grow">${title}</strong><span class="tag">Run from the terminal</span><button type="button" class="btn small" data-copy="${esc(text)}">Copy</button></div>${note ? `<p class="sub">${note}</p>` : ""}<pre class="code">${esc(text)}</pre></div>`;
 const GLYPH = { ACTIVE: "●", PENDING: "◐", QUARANTINED: "■", EXIT_ONLY: "⇥" };
 
 const NAV = [["board", "Board"], ["replays", "Replays"], ["coverage", "Coverage"], ["issuer", "Issuer"], ["docs", "Docs"]];
@@ -47,11 +50,11 @@ const fieldName = (n) => { const f = FIELDS.find(([id]) => id === `F${n}`); retu
 
 function shell(page, inner) {
   const cur = (k) => (page === k || (page === "pool" && k === "board") ? 'aria-current="page"' : "");
-  return `<a class="skip" href="#main" data-skip>Skip to content</a><header class="topbar"><a class="brand" href="#/">Breakwater</a>
+  return `<a class="skip" href="#main" data-skip>Skip to content</a><header><div class="topbar"><a class="brand" href="#/">Breakwater</a>
     <nav class="nav" aria-label="Primary">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}>${l}</a>`).join("")}</nav>
-    <span class="net-tag" title="No wallet, no transactions: this build only reads Sepolia">Sepolia · read-only</span></header>
-    <main id="main" tabindex="-1">${inner}</main><footer class="footer"><span>BREAKWATER / CONTROL PLANE</span><span>UI design: Figma file by TBD (designer name to be added)</span></footer>
-    <nav class="bottomnav" aria-label="Primary (mobile)">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}><i>${cur(k) ? "●" : "·"}</i>${l}</a>`).join("")}</nav>`;
+    </div><div class="ro">Read-only view of Sepolia. No wallet needed.</div></header>
+    <main id="main" tabindex="-1">${inner}</main><footer class="footer"><span>BREAKWATER / CONTROL PLANE</span><span>UI design: Gillian Rozario (Figma)</span></footer>
+    <nav class="bottomnav" aria-label="Primary (mobile)">${NAV.map(([k, l]) => `<a href="#/${k}" ${cur(k)}><i aria-hidden="true">${cur(k) ? "●" : "·"}</i>${l}</a>`).join("")}</nav>`;
 }
 function intro(n, label, title, text) {
   return `<div><div class="eyebrow">${n} / ${label}</div><h1>${title}</h1><p class="lede">${text}</p></div>`;
@@ -71,7 +74,6 @@ function snapshotLine(v) {
 const PROOF = [["HR-1", "Issuer announces the next manifest on ENS"], ["HR-2", "Keeper records it: hook PENDING, notice window starts"], ["HR-3", "Announced minter grant lands after the window opens; swaps keep working"], ["HR-4", "Keeper promotes the manifest: ACTIVE"],
   ["I2", "Unannounced minter grant (keeper stopped)"], ["I3b", "Protected swap reverts: ControlDrift"], ["I4", "Keeper quarantines the pool"], ["I6a", "Protected swap reverts: PoolQuarantined"],
   ["I6b", "Same trade on the hookless twin succeeds"], ["A2-3", "LP agent removes its liquidity: exit is never blocked"]];
-const TESTS = [["fingerprint", 463], ["mock-chain", 381], ["bw-cli", 203], ["keeper", 270], ["lp-exit-agent", 53]];
 function landing(v, tx) {
   const rows = tx ? Object.fromEntries(tx.rows.map((r) => [r.id, r])) : {};
   const strip = !v.reachable ? `<section class="strip err" role="alert"><div><span class="lab">Live status</span>${NA(v.d?.block?.error || "RPC not reachable")}</div><button class="btn small" data-refresh>Refresh</button></section>`
@@ -96,8 +98,8 @@ function landing(v, tx) {
       <div class="card"><h3>Live demo on Sepolia</h3>${CAP("Labels from docs/evidence/m7-live-demo/README.md. Status is read from Sepolia now.")}
         <div class="table dense cards"><table><thead><tr><th>What happened</th><th>Transaction</th><th>Receipt</th></tr></thead><tbody>${proofRows}</tbody></table></div>
         <div class="row"><a class="btn small" href="#/replays">All ${demoTxs.length} transactions</a></div></div>
-      <div class="stack"><div class="card"><h3>Sepolia verifier</h3><div class="big-num"><span class="ok">200</span> PASS · 0 FAIL</div>${CAP("docs/evidence/m5-verify/verify-output.txt")}</div>
-        <div class="card"><h3>Unit tests (local runs)</h3><div class="table dense"><table><tbody>${TESTS.map(([n, c]) => `<tr><td class="m">${n}</td><td class="m">${c} passed</td></tr>`).join("")}</tbody></table></div>${CAP("docs/evidence/docs-final/*-unit-tests.txt")}</div></div></div></section>`);
+      <div class="stack"><div class="card"><h3>Sepolia verifier</h3>${verifier ? `<div class="big-num"><span class="${verifier.failures === 0 ? "ok" : "bad"}">${verifier.checks}</span> checks, ${verifier.failures} failure${verifier.failures === 1 ? "" : "s"}</div><p class="sub">(${verifier.snapshot} snapshot + ${verifier.live} live demo)</p>` : `<div class="big-num">${NA("verify-output.txt could not be read, or its totals do not agree")}</div>`}${CAP("Read from docs/evidence/m5-verify/verify-output.txt (recorded run)")}</div>
+        <div class="card"><h3>Unit tests (recorded runs)</h3><div class="table dense"><table><tbody>${TESTS.map((t) => `<tr><td class="m">${t.name}</td><td class="m">${t.ok ? `${t.passed} passed` : NA("test count not found in the evidence file")}</td></tr>`).join("")}</tbody></table></div>${CAP("Read from docs/evidence/docs-final/*-unit-tests.txt (recorded run at c0ff626). A later run is described in docs/coverage-matrix.md.")}</div></div></div></section>`);
 }
 
 // ---- Board ----------------------------------------------------------------------------------------------------------
@@ -105,7 +107,7 @@ const skeleton = (cols, rows = 3) => Array.from({ length: rows }, () => `<tr ari
 function boardLoading() {
   return shell("board", `${intro("01", "MONITOR", "Pool board", "Monitor protected pools, control changes and withdrawal status.")}
     <div class="row"><h2 class="grow">Protected pools</h2><a class="btn" href="#/replays">Open replays</a></div><p class="load" role="status">Reading chain…</p>
-    <div class="table"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Band headroom</th><th>Withdraw</th><th></th></tr></thead><tbody>${skeleton(9)}</tbody></table></div>`);
+    <div class="table"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Withdrawals</th></tr></thead><tbody>${skeleton(7)}</tbody></table></div>`);
 }
 function board(v) {
   const s = v.state;
@@ -121,16 +123,14 @@ function board(v) {
   const err = v.reachable ? "" : `<section class="card err" role="alert"><h2>RPC unavailable</h2><p>${esc((v.d?.block?.error || "no answer").replace(/\.+$/, ""))}. Chain values read “unavailable”. Reload to retry.</p></section>`;
   return shell("board", `${intro("01", "MONITOR", "Pool board", "Monitor protected pools, control changes and withdrawal status.")}
     <div class="row"><h2 class="grow">Protected pools</h2><a class="btn" href="#/replays">Open replays</a></div>${rpcConfigured ? err : rpcPanel(v.d)}
-    <div class="table cards"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Band headroom</th><th>Withdraw</th><th></th></tr></thead><tbody>
+    <div class="table cards"><table><thead><tr><th>Token</th><th>Mode</th><th>State</th><th>Changed field</th><th>Window</th><th>Last event</th><th>Withdrawals</th></tr></thead><tbody>
       <tr><td class="tk"><a class="tok" href="#/pool" style="text-decoration:none">${ENS_NAME}</a><div class="sub">ReplayGALA ${short(TOKEN)}</div></td>
       <td data-l="Mode"><span class="chip plain">${mode}</span></td>
       <td data-l="State">${stateChip(s)}${v.exitNext ? `<div>${EXIT_NOTE(v)}</div>` : ""}</td>
       <td class="m" data-l="Changed field">${changed}</td><td data-l="Window">${window_}</td>
       <td class="m" data-l="Last event">${last}</td>
-      <td data-l="Band headroom">${NA("Price band (F8) is not enabled for this pool: fieldMask 4 in the repo spec, so there is no headroom to compute")}</td>
-      <td data-l="Withdraw" class="ok" style="font-weight:600;font-size:14px" title="The hook never gates liquidity removal">open</td>
-      <td><button class="btn" disabled title="Poke is a write transaction: disabled in this read-only build">Poke</button></td></tr></tbody></table></div>
-    <p>One pool is configured: the MANAGED hook on Sepolia. Poke is a write transaction and stays disabled; there is no wallet connection.</p>${snapshotLine(v)}`);
+      <td data-l="Withdrawals" title="README: the hook has no remove-liquidity permission, so it never blocks removal">never blocked by the hook</td></tr></tbody></table></div>
+    <p>One pool is listed: the MANAGED hook on Sepolia. <a href="#/pool">Open the pool</a> to see what a poke would do and how to send one from a terminal.</p>${snapshotLine(v)}`);
 }
 
 function compare(v) {
@@ -186,40 +186,49 @@ function poolLoading() {
   return shell("pool", `<div><div class="eyebrow">01 / MONITOR&nbsp;&nbsp;/&nbsp;&nbsp;POOL DETAIL</div><h1>${ENS_NAME}</h1><p class="load" role="status">Reading chain…</p></div>
     <div class="cols"><section class="card"><h2>Field comparison</h2><div class="table dense"><table><tbody>${skeleton(7, 6)}</tbody></table></div></section><section class="card"><h2>Manifest hashes</h2><span class="sk" style="width:100%"></span><span class="sk" style="width:80%"></span></section></div>`);
 }
+function pokeCard(v) {
+  const I4 = demoTxs.find((t) => t.id === "I4"), A26 = demoTxs.find((t) => t.id === "A2-6");
+  const dry = `node packages/keeper/bin/keeper.mjs --hook ${HOOK} --spec contracts/config/gala-managed-sepolia.json --rpc "$SEPOLIA_RPC_URL" --once`;
+  const live = `cast send ${HOOK} "poke()" --rpc-url "$SEPOLIA_RPC_URL" --account <your-foundry-keystore-account>`;
+  const next = v.exitNext ? "As read now, a poke by anyone records EXIT_ONLY (see the note above)." : v.state ? `Current stored state: ${v.state}.` : "";
+  return `<section class="card"><h2>Poke and reopen</h2><p>Nobody has to be an owner: <code>poke()</code> and <code>reopen()</code> can be called by anyone, and the hook changes state only when someone calls one. This page cannot send them. ${next}</p>
+    ${TERM("1. See what a poke would do (sends nothing)", dry, "Dry-run is the keeper’s default. Needs <code>npm ci</code> in the repo root. Output on 2026-12-06: <code>would send poke() … Q elapsed → EXIT_ONLY</code>.")}
+    ${TERM("2. Send a real poke", live, "Sends a real Sepolia transaction from <b>your own</b> funded key, which this page never sees. On this hook it is irreversible: it records EXIT_ONLY. Only the owner of the demo should do this.")}
+    <p class="sub">Real examples from the evidence: the keeper’s poke that quarantined the pool (I4) ${I4 ? txLink(I4.hash) : NA()}; the keeper’s reopen (A2-6) ${A26 ? txLink(A26.hash) : NA()}. ${v.exitNext ? "<code>reopen()</code> is no longer possible on this hook: Q has elapsed." : ""}</p></section>`;
+}
 function pool(v) {
   const d = v.d; const st = v.st; const mask = SPEC.fieldMask;
   const minters = d?.minters;
-  const rows = FIELDS.map(([id, name, label, tier]) => {
-    const bit = id[0] === "F" ? Number(id.slice(1)) : -1;
-    const monitored = bit >= 0 && (mask >> bit) & 1;
-    let status = `<span class="na">— not in this pool’s field mask</span>`, hl = "", live = NA("the hook exposes one swap hash, not per-field values"), exp = NA("the hook exposes one swap hash, not per-field values");
-    if (monitored) {
-      if (v.inSync === true) status = `<span class="ok">✓ match</span>`;
-      else if (v.inSync === false) { status = `<span class="bad">■ changed</span>`; hl = "hl"; }
-      else status = NA();
-      if (id === "F2") live = minters?.ok ? `${minters.value.length} minters (below)` : NA(minters?.error);
-    }
-    return `<tr class="${hl} ${monitored ? "" : "off"}"><td class="m" data-l="ID">${id}</td><td class="m" data-l="Field">${name}</td><td data-l="Label">${label}</td><td data-l="Tier">${tier}</td><td class="m" data-l="Expected (manifest)">${exp}</td><td class="m" data-l="Live">${live}</td><td data-l="Status">${status}</td></tr>`;
+  const bitOn = (id) => id[0] === "F" && ((SPEC.fieldMask >> Number(id.slice(1))) & 1);
+  const watched = FIELDS.filter(([id]) => bitOn(id));
+  const ignored = FIELDS.filter(([id]) => !bitOn(id)).map(([id]) => id).join(", ");
+  const rows = watched.map(([id, name]) => {
+    let status = NA(), hl = "";
+    if (v.inSync === true) status = `<span class="ok">✓ match</span>`;
+    else if (v.inSync === false) { status = `<span class="bad">■ changed</span>`; hl = "hl"; }
+    const live = id === "F2" ? (minters?.ok ? `${minters.value.length} minters (listed below)` : NA(minters?.error)) : NA("the hook exposes one swap hash, not per-field values");
+    return `<tr class="${hl}"><td class="m" data-l="ID">${id}</td><td class="m" data-l="Field">${name}</td><td class="m" data-l="Live (chain)">${live}</td><td data-l="Status (whole-pool swap hash)">${status}</td></tr>`;
   }).join("");
   const hashRow = (k, val) => `<dt>${k}</dt><dd>${val ?? NA()}</dd>`;
   const pend = v.pending;
   const ensBad = v.reachable && d?.ens && !d.ens.ok;
   const q = d?.quarantine?.ok ? d.quarantine.value : null;
   return shell("pool", `<div><div class="eyebrow">01 / MONITOR&nbsp;&nbsp;/&nbsp;&nbsp;POOL DETAIL</div>
-    <div class="row" style="margin-top:8px"><h1 class="grow" style="margin:0">${ENS_NAME}</h1>${stateChip(v.state)}<button class="btn" disabled title="Poke is a write transaction: disabled in this read-only build">Poke pool</button><a class="btn" href="#/coverage">Open coverage</a></div>
+    <div class="row" style="margin-top:8px"><h1 class="grow" style="margin:0">${ENS_NAME}</h1>${stateChip(v.state)}<a class="btn" href="#/coverage">Open coverage</a></div>
     <p class="banner" style="margin-top:8px" aria-live="polite">${poolMessage(v)}</p>
     ${v.state === "QUARANTINED" && q ? `<div class="mono sub" style="margin-top:6px">${esc(fieldName(q.field))} · from the latest Quarantined event, block ${q.block}, quarantined ${when(st.quarantinedAt)}</div>` : ""}
     ${v.exitNext ? `<div class="card soft" style="margin-top:12px"><strong>${EXIT_NOTE(v)}</strong><span>Computed from chain values: block time ${when(v.now)} is past quarantinedAt + Q (${when(v.exitDeadline)}; Q = ${SPEC.Q} s, repo spec). The stored state is still QUARANTINED; anyone’s next poke records EXIT_ONLY.</span></div>` : ""}
     ${ensBad ? `<p class="banner bad" style="font-size:16px;line-height:22px;margin-top:8px">Manifest unavailable — promotions blocked; swaps continue only while control matches the active manifest.</p>` : ""}</div>${rpcPanel(d)}
     <div class="cols"><div class="stack">
-      <section class="card" style="padding:0;gap:0"><div style="padding:12px"><h2>Field comparison</h2></div>
-        <div class="table dense cards" style="border:0;border-top:1px solid var(--rule)"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Tier</th><th>Expected (manifest)</th><th>Live</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
-        <div class="row" style="padding:12px;border-top:1px solid var(--rule)"><span class="sub grow">Whole-pool swap hash, not per field</span>
+      <section class="card" style="padding:0;gap:0"><div style="padding:12px"><h2>Monitored fields</h2>${CAP("Which fields this pool watches comes from fieldMask in the repo spec. The status compares the whole-pool swap hash, not each field.")}</div>
+        <div class="table dense cards" style="border:0;border-top:1px solid var(--rule)"><table><thead><tr><th>ID</th><th>Field</th><th>Live (chain)</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="row" style="padding:12px;border-top:1px solid var(--rule)"><span class="sub grow">Not monitored by this pool (fieldMask ${SPEC.fieldMask}, repo spec): ${ignored}</span>
           <button class="btn small" data-copy="${esc(v.active || "")}" ${v.active ? "" : "disabled"}>Copy active hash</button><button class="btn small" data-copy="${esc(v.live || "")}" ${v.live ? "" : "disabled"}>Copy live hash</button></div></section>
       <section class="card"><h2>Live minter set (F2)</h2>${CAP("MINTER_ROLE members of the token, read from chain. The expected set is not exposed by the hook.")}
         ${minters?.ok ? `<div class="mono" style="font-size:12px;line-height:17px">${minters.value.map((a) => addrLink(a)).join(" · ")}</div>` : `<p>${NA(minters?.error)}</p>`}</section>
       <section class="card"><h2>Pool spec</h2>${CAP("From contracts/config/gala-managed-sepolia.json in this repo, not read from chain, except specHash.")}
-        <div class="mono" style="font-size:13px;line-height:18px">T ${SPEC.T} s &nbsp;·&nbsp; Q ${SPEC.Q} s &nbsp;·&nbsp; P ${SPEC.P} s &nbsp;·&nbsp; G ${SPEC.G} s<br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}% · fieldMask ${SPEC.fieldMask} (F2 only)<br><span style="overflow-wrap:anywhere">specHash (chain): ${d?.specHash?.ok ? H(d.specHash.value) : NA()}</span></div></section>
+        <div class="mono" style="font-size:13px;line-height:18px"><span class="nw">T ${SPEC.T} s</span> · <span class="nw">Q ${SPEC.Q} s</span> · <span class="nw">P ${SPEC.P} s</span> · <span class="nw">G ${SPEC.G} s</span><br>Velocity window: ${SPEC.velocityWindow} s · Base fee: ${(SPEC.baseFeePips / 10000).toFixed(2)}% · fieldMask ${SPEC.fieldMask} (F2 only)<br><span style="overflow-wrap:anywhere">specHash (chain): ${d?.specHash?.ok ? H(d.specHash.value) : NA()}</span></div></section>
+      ${pokeCard(v)}
     </div><div class="stack">
       ${compare(v)}
       <section class="card"><h2>Manifest hashes</h2><dl class="kv">
@@ -239,12 +248,13 @@ function pool(v) {
 // ---- Replays --------------------------------------------------------------------------------------------------------
 function replays(v, tx) {
   const byId = Object.fromEntries(tx.rows.map((r) => [r.id, r]));
-  const outcome = (r) => (!r ? NA("tx not in the evidence list") : !r.onchain.ok ? NA(r.onchain.error) : r.onchain.status === 1 ? { t: "Succeeded", c: "var(--ink)" } : { t: "Reverted", c: "var(--active)" });
-  const card = (n, title, r, errText, poolId) => {
-    const o = outcome(r); const isObj = o && typeof o === "object";
+  const outcome = (r) => (!r ? NA("tx not in the evidence list") : !r.onchain.ok ? NA(r.onchain.error) : r.onchain.status === 1 ? { t: "Succeeded", c: "var(--ink)" } : { t: "Reverted", c: "var(--ink)" });
+  const card = (n, title, r, errText, poolId, guarded = false) => {
+    let o = outcome(r); const isObj = o && typeof o === "object";
+    // A revert in the pool WITH the hook is the hook doing its job: neutral accent, a glyph and words, so colour alone never says "error" or "success".
+    if (isObj && guarded && o.t === "Reverted") o = { t: "Blocked as intended", c: "var(--primary-text)", glyph: "⛨ ", note: "Transaction status 0 on Sepolia: the hook refused the swap." };
     return `<section class="card"><div class="sub">POOL ${n}</div><h2>${title}</h2>
-      <p class="result" style="color:${isObj ? o.c : "inherit"}">${isObj ? (o.t === "Reverted" ? "■ " : "") + o.t : "○ Outcome " + o}</p><hr>
-      <h3>Reserves</h3><div class="mono" style="font-size:13px">MockUSD&nbsp;&nbsp;${NA("pool reserves are not read by this build")}<br>Token&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${NA("pool reserves are not read by this build")}</div>
+      <p class="result" style="color:${isObj ? o.c : "inherit"}">${isObj ? (o.glyph || (o.t === "Reverted" ? "■ " : "")) + o.t : "○ Outcome " + o}</p>${isObj && o.note ? `<p class="sub">${o.note}</p>` : ""}<hr>
       <div style="font-size:12px;font-weight:600">Decoded error</div><div class="mono" style="font-size:16px;line-height:22px">${errText}</div>
       <div class="sub">pool ${short(poolId)} · ${r ? `tx ${txLink(r.hash)} · block ${r.onchain.ok ? r.onchain.block : r.block}` : NA()}</div></section>`;
   };
@@ -255,59 +265,71 @@ function replays(v, tx) {
     return `<tr><td class="m" data-l="#">${esc(r.id)}</td><td data-l="Step">${esc(r.step)}</td><td data-l="Transaction">${txLink(r.hash)}</td><td class="m" data-l="Block">${r.onchain.ok ? r.onchain.block : r.block}</td><td data-l="Receipt">${oc}${agree}</td></tr>`;
   }).join("");
   return shell("replays", `${intro("02", "COMPARE", "Replays", "Compare the same testnet replay across a hookless pool and a Breakwater pool.")}${rpcPanel(v.d)}
-    <div class="row"><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayDOT</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayDOT 1b</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplayANKR</span><span class="btn" aria-disabled="true" title="Not run on Sepolia">ReplaySAND</span><span class="btn primary" aria-current="true">ReplayGALA</span><span class="sub">Only ReplayGALA was run on Sepolia; the others are not available.</span></div>
-    <div class="row"><h3 class="grow">Unannounced minter grant, Sepolia, 2026-12-06</h3><button class="btn primary" disabled title="Replays send transactions: disabled in this read-only build">Run replay</button><a class="btn" href="#recorded">Show recorded run</a></div>
-    <p class="eyebrow">● Recorded run · transaction status below is read from Sepolia now; the decoded error is from docs/evidence/m7-live-demo (commit 8d5bf97), not decoded here.</p>
-    <div class="twin">${card("01", "Hookless pool", hookless, "—", POOL_HOOKLESS)}${card("02", "Breakwater pool", prot, "PoolQuarantined()", POOL_PROTECTED)}</div>
+    <div class="row"><h2 class="grow">Unannounced minter grant, Sepolia, 2026-12-06</h2></div>
+    <p class="eyebrow">Recorded run on Sepolia. Transaction status is read from Sepolia now. The decoded error is from docs/evidence/m7-live-demo/README.md (REPO), not decoded here. Only the ReplayGALA replay was run on Sepolia.</p>
+    <div class="twin">${card("01", "Hookless pool", hookless, "none: the swap succeeded", POOL_HOOKLESS)}${card("02", "Breakwater pool", prot, "PoolQuarantined()", POOL_PROTECTED, true)}</div>
     <section id="recorded" class="stack"><h2>Demo transactions (${tx.rows.length})</h2>${tx.rows.length ? "" : `<p>No demo transactions listed.</p>`}<div class="table cards"><table><thead><tr><th>#</th><th>Step</th><th>Transaction</th><th>Block</th><th>Receipt on Sepolia</th></tr></thead><tbody>${trs}</tbody></table></div></section>`);
 }
 
-// ---- Coverage -------------------------------------------------------------------------------------------------------
-const LIMITS = ["Leakage up to the band per window, for causes Nets A and B cannot see.", "Restore tricks on tokens without F0 or U3, limited by Nets B and C.", "Other venues are protected only if they read the signal.", "UUPS and OZ 5 tokens are refused unless they use U4.", "In a real crash the pool follows with a lag, so honest sellers wait or route elsewhere. LPs are not harmed.", "T1–T3 are caught from the next block, and their same-transaction effects are limited by F7, F8 and F9."];
-const COVERAGE = [["Hyperbridge", "A: F1 (F0 if restored)", "● Blocked, same transaction"], ["SAND, Base", "A: F5; B: F7", "● Blocked, same transaction"], ["SAND, Ethereum vault", "B: F9 (lockbox listed)", "▲ Blocked once outflow passes the cap"], ["StablR, UXLINK", "A: F3", "— Blocked"], ["PlayDapp", "A: F2", "— Blocked"], ["Ankr", "A: F4 live", "● Blocked, same transaction"], ["pGALA, Seedify", "A: F1/F5; B: F7", "— Blocked"], ["Gala, Resolv", "B: F7; C: F8", "▲ Blocked above the cap, bounded below it"], ["DGLD (logic bug)", "C: F8", "■ Bounded"], ["B² (staking contract)", "B: F9 if the vault is listed, else C", "— Blocked or bounded"]];
+// ---- Coverage: docs/coverage-matrix.md, parsed at build time ---------------------------------------------------------
 function coverage() {
-  return shell("coverage", `${intro("03", "SCOPE", "Coverage", "What Breakwater blocks or bounds in a protected pool.")}
-    <div class="results"><span>● Same transaction</span><span>◐ Next block</span><span>▲ Above a cap</span><span>■ Price band</span></div>
-    <div class="card soft"><strong>Price band bound</strong><span>At a 20% band, at most about 10.6% of a full-range pool’s paired asset per window.</span></div>
-    <div class="table cards"><table><thead><tr><th>Incident</th><th>Net and field</th><th>Result in the protected pool</th><th>Reason and source</th></tr></thead><tbody>
-      ${COVERAGE.map(([a, b, c]) => `<tr><td style="font-size:14px">${esc(a)}</td><td class="m" data-l="Net and field">${esc(b)}</td><td style="font-size:14px" data-l="Result">${esc(c)}</td><td data-l="Reason and source">${NA("reason and source were not provided in the design file")}</td></tr>`).join("")}</tbody></table></div>
-    <section class="card" style="padding:12px"><h2>Limits</h2><ol class="limits" style="padding-left:0;list-style:none">${LIMITS.map((l, i) => `<li>${i + 1}. ${esc(l)}</li>`).join("")}</ol><div><a class="btn" href="#/board">Back to board</a></div></section>`);
+  const m = matrix;
+  if (!m) return shell("coverage", `${intro("03", "SCOPE", "Coverage", "What Breakwater blocks or bounds in a protected pool.")}<section class="card err" role="alert"><h2>Coverage matrix unavailable</h2><p>docs/coverage-matrix.md could not be read or its tables were not found. Nothing is shown rather than a guess.</p></section>`);
+  return shell("coverage", `${intro("03", "SCOPE", "Coverage", "What Breakwater blocks or bounds in a protected pool, pattern by pattern.")}
+    ${CAP("Source: docs/coverage-matrix.md in this repo (REPO)" + (m.status ? ", status " + esc(m.status.replace(/\.$/, "")) : "") + ". Every claim is labelled there TESTED (LOCAL), TESTED (FORK) or DEMONSTRATED (SEPOLIA).")}
+    <div class="table cards"><table><thead><tr><th>Pattern</th><th>Field</th><th>Result in a protected pool</th><th>Evidence and label</th></tr></thead><tbody>
+      ${m.patterns.map(([a, b, c, d]) => `<tr><td data-l="Pattern"><span class="cell">${md(a)}</span></td><td class="m" data-l="Field"><span class="cell">${md(b)}</span></td><td data-l="Result"><span class="cell">${md(c)}</span></td><td data-l="Evidence"><span class="cell">${md(d)}</span></td></tr>`).join("")}</tbody></table></div>
+    <h2>Behaviour</h2>
+    <div class="table cards"><table><thead><tr><th>Behaviour</th><th>Evidence and label</th></tr></thead><tbody>
+      ${m.behaviours.map(([a, b]) => `<tr><td data-l="Behaviour"><span class="cell">${md(a)}</span></td><td data-l="Evidence"><span class="cell">${md(b)}</span></td></tr>`).join("")}</tbody></table></div>
+    <section class="card"><h2>Not claimed</h2>${CAP("From docs/coverage-matrix.md")}<ul class="limits">${m.notClaimed.map((l) => `<li>${md(l)}</li>`).join("")}</ul></section>`);
 }
 
-// ---- Issuer (read-only) ---------------------------------------------------------------------------------------------
-let issuerStep = 1;
-const STEPS = ["Connect wallet", "Fingerprint preview", "Publish to ENS", "Deploy hook", "Create pool", "Announce a change"];
+// ---- Issuer (read-only): the ENS notice, plus the real commands to publish one -------------------------------------------
+const DNS_NAME = "0x0f627265616b77617465722d64656d6f0365746800"; // dnsName("breakwater-demo.eth"), docs/evidence/m7-live-demo/demo-env.zsh
+const TRY_VECTOR = `node -e 'const v=require("./packages/fingerprint/vectors.json").cases.find(c=>c.name==="all-masked-accesscontrol-u0");require("fs").writeFileSync("my-token.json",JSON.stringify({spec:v.spec,raw:v.raw}))'`;
 function issuer(v) {
-  const d = v.d, n = issuerStep, off = (t) => `<button class="btn primary" disabled title="Needs a wallet and a transaction: disabled in this read-only build">${t}</button>`;
-  const field = (l, val) => `<label class="fld"><span>${l}</span><div class="inp mono">${val}</div></label>`;
-  let body = "";
-  if (n === 1) body = `<p>Connect your wallet, then enter the token and OApp addresses.</p><div class="card soft err"><strong class="bad">! Wallet not connected. Wallet connection is disabled in this read-only build.</strong></div>${off("Connect wallet")}
-    ${field("Token address", `${esc(TOKEN)} ${CAP("repo deployments file")}`)}${field("OApp address", `none ${CAP("zero address in the repo spec")}`)}<div><button class="btn" data-step="2">Preview fingerprint</button></div>`;
-  if (n === 2) body = `<p>Review the control-plane fields before publishing.</p><div class="table dense"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Value</th></tr></thead><tbody>${FIELDS.map(([id, nm, l]) => `<tr><td class="m">${id}</td><td class="m">${nm}</td><td>${esc(l)}</td><td class="m">${id === "F2" ? (d?.minters?.ok ? `${d.minters.value.length} live minters` : NA(d?.minters?.error)) : NA("the hook exposes one swap hash, not per-field values")}</td></tr>`).join("")}</tbody></table></div>
-    <dl class="kv"><dt>Active swap hash</dt><dd>${H(v.active)}</dd><dt>Live swap hash</dt><dd>${H(v.live)}</dd></dl>${off("Review ENS publication")}`;
-  if (n === 3) body = `<p>The issuer publishes the manifest as an ENS text record.</p><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl>${off("Publish to ENS")}`;
-  if (n === 4) body = `<p>The hook that guards the pool.</p><dl class="kv"><dt>Hook</dt><dd>${addrLink(HOOK)}</dd><dt>Mode</dt><dd>${v.reachable && d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d?.mode?.error)}</dd><dt>Deploy transaction</dt><dd>${txLink(HOOK_DEPLOY_TX)} ${CAP("repo deployments file")}</dd></dl>${off("Deploy hook")}`;
-  if (n === 5) body = `<p>The two pools of the demo: protected by the hook, and a hookless twin.</p><dl class="kv"><dt>Protected pool id</dt><dd>${POOL_PROTECTED}</dd><dt>Hookless pool id</dt><dd>${POOL_HOOKLESS}</dd></dl>${CAP("Pool ids from the repo deployments file")}${off("Create pool")}`;
-  if (n === 6) body = `<p>Edit the fields, preview the window, and publish the announcement.</p>${field("Field", `<span class="na">disabled in this read-only build</span>`)}${field("Updated value", `<span class="na">disabled in this read-only build</span>`)}
-    <div class="card soft"><strong>Window preview</strong><span class="pill">${mmss(SPEC.T)}</span><span class="mono">Closes at: unavailable · depends on the publish time. Window T = ${SPEC.T} s ${CAP("repo spec")}</span></div>
-    <p>${v.pending ? `Pending now: swap hash ${H(v.st.pendingSwapHash)}, first seen ${when(v.st.pendingFirstSeen)}.` : v.reachable ? "Nothing is pending on chain right now." : NA()}</p>${off("Publish announcement")}`;
-  return shell("issuer", `${intro("04", "PUBLISH", "Issuer", "Publish a manifest and manage announced control changes. Read-only here: every publishing step is disabled.")}${rpcPanel(d)}
-    <div class="stepper"><nav class="steps" aria-label="Issuer steps">${STEPS.map((t, i) => `<button class="step" data-step="${i + 1}" ${i + 1 === n ? 'aria-current="step"' : ""}><span class="mono">0${i + 1}</span> ${t}</button>`).join("")}</nav>
-    <section class="card big"><div class="eyebrow">STEP 0${n} / 06</div><h2 class="t">${STEPS[n - 1]}</h2>${body}</section></div>${snapshotLine(v)}`);
+  const d = v.d, rec = d?.ens?.ok ? d.ens.value : null;
+  const m = rec && /^bw1:(0x[0-9a-f]{64}):(0x[0-9a-f]{64}):(0x[0-9a-f]{64})$/i.exec(rec);
+  const same = (a, b) => (a && b ? (a.toLowerCase() === b.toLowerCase() ? `<span class="ok">✓ equals the hook’s</span>` : `<span class="bad">■ differs from the hook’s</span>`) : NA());
+  const HR1 = demoTxs.find((t) => t.id === "HR-1");
+  return shell("issuer", `${intro("04", "PUBLISH", "Issuer", "How an issuer announces a change. This page only reads ENS; publishing is done from a terminal.")}${rpcPanel(d)}
+    <section class="card"><h2>Current notice on ENS</h2>${CAP("Read from Sepolia now through the resolver")}
+      <dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>Text record</dt><dd>breakwater.manifest</dd>
+      <dt>Record</dt><dd>${rec ? `<span class="hash"><code title="${esc(rec)}">${esc(rec.slice(0, 16))}…</code><button type="button" class="copy" data-copy="${esc(rec)}" aria-label="Copy the full ENS record">Copy</button></span>` : NA(d?.ens?.error)}</dd>
+      ${m ? `<dt>Swap hash</dt><dd>${H(m[1])} ${same(m[1], v.active)}</dd><dt>Trip hash</dt><dd>${H(m[2])} ${same(m[2], v.st?.activeTripHash)}</dd><dt>Spec hash</dt><dd>${H(m[3])} ${same(m[3], d?.specHash?.ok ? d.specHash.value : null)}</dd>` : ""}</dl>
+      <p class="sub">Format bw1:swapHash:tripHash:specHash (packages/fingerprint/src/manifest.ts).</p></section>
+    <section class="card"><h2>Publish a notice</h2><p>An issuer computes the fingerprint offline, checks what a publish would do, then writes the record to ENS. The first two commands send nothing and need no key. The last one is a real transaction from the ENS owner’s own key; this page never sees a key.</p>
+      ${TERM("1. Make a fields file", TRY_VECTOR, "Your own token needs a file <code>{ spec, raw }</code> (shape: tools/bw-cli/README.md). This line builds one from a test vector so you can try the next two steps. Run from the repo root after <code>npm ci</code>.")}
+      ${TERM("2. Compute the fingerprint (offline)", "node tools/bw-cli/bin/bw.mjs fingerprint --from-fields my-token.json", "Prints the field hashes, the swap and trip hashes and the 204-character manifest.")}
+      ${TERM("3. See what a publish would do (dry run)", "node tools/bw-cli/bin/bw.mjs publish --name plain.issuer.eth --from-fields my-token.json --dry-run", "Prints the two <code>setText</code> calls and sends nothing. <code>bw</code> has no live publish yet.")}
+      ${TERM("4. Publish for real: needs the ENS owner’s key", `cast send ${RESOLVER} "setText(bytes,string,string)" ${DNS_NAME} breakwater.manifest "<manifest from step 3>" --account <your-foundry-keystore-account> --rpc-url "$SEPOLIA_RPC_URL"`, `Sends a real Sepolia transaction that changes the notice. Real example from the evidence (HR-1, issuer publishes M3): ${HR1 ? txLink(HR1.hash) : NA()}`)}</section>${snapshotLine(v)}`);
 }
 
-// ---- Docs -----------------------------------------------------------------------------------------------------------
-const cmd = (t) => `<div class="code"><div class="row" style="margin-bottom:8px"><span class="sub grow">COMMAND</span><button class="btn small" data-copy="${esc(t)}">Copy</button></div>${esc(t)}</div>`;
+// ---- Docs: every command here was run or checked against the repo --------------------------------------------------------
 function docs() {
-  return shell("docs", `${intro("05", "REFERENCE", "Docs", "Quickstart, MCP, and the Breakwater CLI.")}<div class="docs">
-    <nav class="card" aria-label="On this page"><h2>On this page</h2><a href="#quick">Quickstart</a><a href="#mcp">MCP configuration</a><a href="#ccp">check_control_plane</a><a href="#cli">CLI commands</a><a href="#claim">What we do not claim</a></nav>
-    <section class="card big" id="quick"><h2 class="t">Quickstart</h2><h2 id="mcp">MCP configuration</h2>
-      <p>Add the Breakwater server to your MCP client’s configuration. This JSON is a template: the server command, arguments, and configuration values are TBD (not provided in the design file).</p>
-      ${cmd('{\n  "mcpServers": {\n    "breakwater": {\n      "command": "TBD",\n      "args": []\n    }\n  }\n}')}
-      <h2 id="ccp">check_control_plane</h2><p>Run check_control_plane once the server is configured. Request inputs: TBD. The example below shows the proposed response shape, not a live result.</p>
-      ${cmd('{\n  "state": "",\n  "pending": {},\n  "timeLeftSecs": 0,\n  "fieldsDiff": [],\n  "coverage": []\n}')}
-      <h2 id="cli">CLI commands</h2>${cmd("bw fingerprint\nbw publish\nbw grant-role\nbw mine-hook\nbw deploy-hook")}
-      <h2 id="claim">What we do not claim</h2><ol class="limits" style="padding-left:0;list-style:none">${LIMITS.map((l, i) => `<li>${i + 1}. ${esc(l)}</li>`).join("")}</ol></section></div>`);
+  const rpc = '--rpc-url "$SEPOLIA_RPC_URL"';
+  const stat = `cast call ${HOOK} "status()((uint8,bytes32,bytes32,bytes32,bytes32,uint64,uint64,uint64,uint64))" ${rpc}`;
+  const live = `cast call ${HOOK} "liveSwapHash()(bytes32)" ${rpc}`;
+  const ens = `cast call ${RESOLVER} "resolve(bytes,bytes)(bytes)" ${DNS_NAME} $(cast calldata "text(bytes32,string)" ${ENS_NODE} breakwater.manifest) ${rpc}`;
+  return shell("docs", `${intro("05", "REFERENCE", "Docs", "Commands that exist in this repo. Read-only ones first.")}<div class="docs">
+    <nav class="card" aria-label="On this page"><h2>On this page</h2><a href="#/docs" data-scroll="read">Read the hook</a><a href="#/docs" data-scroll="finger">Fingerprint and publish</a><a href="#/docs" data-scroll="agents">Keeper and LP exit agent</a><a href="#/docs" data-scroll="tests">Run the tests</a><a href="#/docs" data-scroll="claim">What is not built or claimed</a></nav>
+    <section class="card big"><h2 class="t">Quickstart</h2>
+      <p>Needs Node 24 and the repo checked out. Install once from the repo root (no keys, no network beyond npm):</p>${TERM("Install", "npm ci", "")}
+      <h2 id="read" tabindex="-1">Read the hook (read-only, needs <code>cast</code> and a Sepolia RPC URL)</h2>
+      <p>These are the same reads this page makes. <code>SEPOLIA_RPC_URL</code> is your own RPC URL.</p>
+      ${TERM("State, hashes, quarantine time", stat, "Order: state (0 ACTIVE, 1 PENDING, 2 QUARANTINED, 3 EXIT_ONLY), active swap hash, active trip hash, pending swap hash, pending trip hash, pendingFirstSeen, pendingLastSeen, quarantinedAt, reopenedAt.")}
+      ${TERM("Live swap hash (recomputed from the token now)", live, "")}${TERM("The ENS notice", ens, "Returns the record ABI-encoded.")}
+      <h2 id="finger" tabindex="-1">Fingerprint and publish</h2><p>The <code>bw</code> CLI has two commands: <code>fingerprint</code> and <code>publish --dry-run</code>. Both are offline and keyless. The steps, with a way to try them, are on the <a href="#/issuer">Issuer page</a>.</p>
+      <h2 id="agents" tabindex="-1">Keeper and LP exit agent</h2><p>Both are dry-run by default: they simulate and log, and sign nothing. Sending needs a key in the environment and <code>--yes-live</code>.</p>
+      ${TERM("Keeper, one dry-run block against the MANAGED hook", `node packages/keeper/bin/keeper.mjs --hook ${HOOK} --spec contracts/config/gala-managed-sepolia.json --rpc "$SEPOLIA_RPC_URL" --once`, "Reads the hook and ENS, then logs what it would send. See <code>packages/keeper/README.md</code>.")}
+      ${TERM("Both agents, usage", "node packages/keeper/bin/keeper.mjs --help\nnode packages/lp-exit-agent/bin/lp-exit-agent.mjs --help", "")}
+      <h2 id="tests" tabindex="-1">Run the tests</h2>
+      ${TERM("TypeScript packages", "npm test", "Runs every workspace’s tests (fingerprint, mock-chain, keeper, lp-exit-agent, bw-cli).")}
+      ${TERM("Contracts (Foundry)", "cd contracts && forge build && forge test", "The default profile. Other profiles: <code>FOUNDRY_PROFILE=pending|m3|integration forge test</code> (README.md).")}
+      ${TERM("Re-check the Sepolia claims", "zsh docs/evidence/m5-verify/run-verify.zsh", "Read-only. Asks for an RPC URL without echoing it, then rewrites docs/evidence/m5-verify/verify-output.txt.")}
+      <h2 id="claim" tabindex="-1">What is not built or claimed</h2>
+      <ul class="limits"><li>An MCP server is not built (README, “Build status”), so there is no MCP configuration here.</li><li>This UI sends no transaction and holds no key.</li>${(matrix?.notClaimed || []).map((l) => `<li>${md(l)}</li>`).join("")}</ul></section></div>`);
 }
 
 // ---- render ---------------------------------------------------------------------------------------------------------
@@ -320,6 +342,7 @@ function tick() {
   const now = base + (Date.now() - t0) / 1000;
   document.querySelectorAll("[data-countdown]").forEach((el) => { el.textContent = mmss(Number(el.dataset.countdown) - now); });
 }
+let refocus = null; // a function returning the element to put keyboard focus back on after a re-render triggered from a control (Refresh, issuer step)
 async function render() {
   const r = route();
   if (r === "home") {
@@ -337,13 +360,14 @@ async function render() {
     else app.innerHTML = r === "pool" ? pool(v) : r === "issuer" ? issuer(v) : board(v);
   }
   document.title = `Breakwater · ${r}`;
-  window.scrollTo(0, 0);
+  const keep = refocus; refocus = null;
+  if (keep) keep()?.focus({ preventScroll: true }); else window.scrollTo(0, 0);
   window.__ready = true;
 }
 document.addEventListener("click", (e) => {
-  const st = e.target.closest("[data-step]"); if (st) { issuerStep = Number(st.dataset.step); render(); return; }
-  if (e.target.closest("[data-refresh]")) { cache = null; txCache = null; render(); return; }
+  const rf = e.target.closest("[data-refresh]"); if (rf) { const i = [...document.querySelectorAll("[data-refresh]")].indexOf(rf); refocus = () => document.querySelectorAll("[data-refresh]")[i]; cache = null; txCache = null; window.__ready = false; render(); return; }
   const sk = e.target.closest("[data-skip]"); if (sk) { e.preventDefault(); document.getElementById("main")?.focus(); return; }
+  const sc = e.target.closest("[data-scroll]"); if (sc) { e.preventDefault(); const el = document.getElementById(sc.dataset.scroll); el?.scrollIntoView(); el?.focus({ preventScroll: true }); return; }
   const cp = e.target.closest("[data-copy]"); if (cp && cp.dataset.copy) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => { const o = cp.textContent; cp.textContent = "Copied"; setTimeout(() => (cp.textContent = o), 1200); }).catch(() => {}); }
 });
 addEventListener("hashchange", () => { window.__ready = false; render(); });

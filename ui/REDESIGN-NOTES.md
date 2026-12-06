@@ -1,3 +1,5 @@
+> **Note.** Written before round 3. The Issuer, Coverage and Docs screens it mentions have since been rebuilt on real sources; see `DATA-AUDIT.md`.
+
 # Redesign notes (d1/ui-v2)
 
 ## 1. Inspection of the app on `main` (d1/ui-fix, merged)

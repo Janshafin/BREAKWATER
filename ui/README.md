@@ -1,3 +1,21 @@
+# Breakwater UI (d1/ui-v2)
+
+UI design: Gillian Rozario (Figma)
+
+Read-only view of Sepolia. No wallet needed. No keys, no transactions.
+
+## PR description (round 3: remove everything fake or broken)
+**What changed**
+- **No mock data.** `DATA-AUDIT.md` classifies every value as CHAIN, REPO or STATIC. Figma mock content with no source in the repo was deleted: the incident table on Coverage, "10.6% price band", the MCP config and `check_control_plane` example on Docs, the `bw publish / grant-role / mine-hook / deploy-hook` commands (only `bw fingerprint` and `bw publish --dry-run` exist), replay buttons for tokens never run on Sepolia, reserves lines, band headroom, label/tier columns.
+- **No wallet and no fake buttons.** Connect wallet, Poke, Poke pool, Run replay and the disabled Issuer wizard are gone. Poke and publish are shown as copyable "run from the terminal" commands, with real hashes from the M7 evidence. The header says "Read-only view of Sepolia. No wallet needed."
+- **Real sources.** Coverage and the "what is not claimed" list are parsed from `docs/coverage-matrix.md`. The Landing verifier ("331 checks, 0 failures") is parsed from `docs/evidence/m5-verify/verify-output.txt`, and the test counts from `docs/evidence/docs-final/*-unit-tests.txt`.
+- **Bugs.** `scripts/sweep.mjs` loads every route and clicks every link and button at 1440 and 390 px: no console errors or warnings. Fixed: bare `#anchor` links on Docs and Replays that sent the router to the landing page, a horizontal overflow on mobile, wrapped Copy buttons, clipped terminal blocks, focus lost after Refresh, "Blocked as intended" for the Breakwater pool result.
+- Merged `origin/main` into this branch (merge, no rebase).
+
+**Not done / not checked:** see the final report in the PR conversation; `forge test` and `run-verify.zsh` were not run.
+
+---
+
 # Breakwater UI v2 (d1/ui-v2)
 
 Light redesign with a landing page. See `REDESIGN-NOTES.md` for the inspection, ranking and checks.
