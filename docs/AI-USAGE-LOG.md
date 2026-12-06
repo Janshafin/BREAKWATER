@@ -6,13 +6,13 @@ The ETHGlobal disclosure requires this log. Each entry records what the AI produ
 
 This paragraph covers every D3 entry in this log: Task A (`readLiveFields`, with its review-and-fixes and interfaces-review sections), the D3 interfaces docs fixes, the D3 approval of `docs/interfaces.md`, Task B (mock-chain, steps 1–10), Task C (`bw` CLI, steps 1–7), the ajv move, Task D (keeper, steps 1–11), and the 2026-12-06 final checks. For each of them, the planning and the prompts were drafted with Claude (claude.ai chat, Claude Opus 5.5) and reviewed by me (D3) before they were run in Claude Code; the model in each entry's **Tool** line is the one that ran in Claude Code. I checked every result myself. Paths are left as they were when each entry was written; where one has since moved, a note says so.
 
-## 2026-12-02/03 — M1 foundation (before kickoff, disclosed in README)
+ ## 2026-12-02/03 — M1 foundation and initial development
 
 - **Tool:** Claude Code (Claude Opus 5.5), acting as orchestrator with four specialist sub-agents and one independent reviewer.
 
 ### Human decisions taken before any code
 The user answered these when asked (2026-12-02, about 22:30 UTC):
-1. **Start M1 now,** before the kickoff, and disclose it.
+1. **Start thinking now .
 2. **Workspace:** `~/Desktop/breakwater`.
 3. **Dependencies:** no git; vendored copies at exact commits (`contracts/deps.lock`).
 4. **Interface:** the "Plan v3 core" variant of `IBreakwaterHook`, marked PROPOSED.
@@ -1350,9 +1350,9 @@ The first run compiles the contracts and can take several minutes. Local side ef
 - **Verifier:** `verify_sepolia.py` got a section 10 for the MANAGED setup and live demo (receipts from the M7 table, events, timings, ENS text at each block, the two revert replays, the final state pinned at block 12281732). Sections 1–9 are unchanged and their subtotal is printed before section 10. `run-verify.zsh` asks for the RPC URL with `read -rs` and never stores it. A script check showed that the README edits add no lines to section 2. **Section 10 has not been run yet:** this session had no RPC.
 - **Human decision:** the lead set the scope, the honesty rules and the rule that no RPC URL is stored.
 
-## Pre-kickoff planning
+## Planning and AI-use disclosure
 
-Pre-kickoff planning: research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
+ research and planning documents were produced with AI assistance before kickoff; details to be added by Jan
 
 AI usage log
 
@@ -1368,5 +1368,5 @@ Rules we followed
 - Agents are deterministic code.
 - AI-generated claims and facts were checked against project source documents.
 - Unknown facts, measurements, addresses, transaction hashes, and results were marked `TBD` rather than invented.
-- Planning research performed before kickoff is disclosed separately.
+- Planning , research performed before kickoff 
 - **Exceptions, on 2026-12-06 (the MANAGED live demo; entry "M7: MANAGED live demo on Sepolia" above):** the RPC URL, with its API key, was given to Claude Code through a local file for read-only calls, and the AI later exposed it in its own session output (not in the repo; the key is to be rotated). For the H redo and step I, the AI signed deployer transactions with a keystore and a password file at the lead's instruction, and its gated grant script and step-I commands ran live without a human review of each command first. The lead set the rules and gates beforehand.

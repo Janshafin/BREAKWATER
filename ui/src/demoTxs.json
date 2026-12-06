@@ -1,0 +1,170 @@
+[
+ {
+  "id": "A1-1",
+  "step": "attempt 1: issuer publishes M2",
+  "hash": "0x9defe6164d6a7f3ba35efa5ede85ecaff593f31bd3042f179add79f698560c19",
+  "block": 12281379,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-2",
+  "step": "keeper D7 poke",
+  "hash": "0xf4e245192687acfe9e2bd63585b71254c8101e5e2804952491a0bb4e7404b02a",
+  "block": 12281380,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-3",
+  "step": "keeper heartbeat",
+  "hash": "0xcee71ec4a261671a6ea999aab27cd9c87bb0f70fa7166bc88aabb9491708f150",
+  "block": 12281403,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-4",
+  "step": "keeper grace-expiry cancel",
+  "hash": "0x03c0affbbbdf00cc8cfff01267ae70afd5506aee084d9f4b3371b94e615926b1",
+  "block": 12281410,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-5",
+  "step": "keeper re-records M2",
+  "hash": "0xafc3cf210c32c2f815ef4797d4a91429a25dc56a877a410142e3dd46b6698a37",
+  "block": 12281411,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-6",
+  "step": "keeper poke, no effect",
+  "hash": "0xfde7ed49836f1bdd16e46956b511204737f7ab54554371334663160ea927ce4c",
+  "block": 12281431,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-7",
+  "step": "issuer withdraws: ENS back to M1",
+  "hash": "0xff4951e8f5036645093bfff90c0c978107c0e320d895b00efa5254c48d9ffbe1",
+  "block": 12281432,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A1-8",
+  "step": "keeper cancels the pending M2",
+  "hash": "0x9e9a186e5f0dd8e67cc48d1e407fb7f1003fc2b31fe9c13fd069ea438ef2a041",
+  "block": 12281434,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-1",
+  "step": "operator error: grantRole(X) while ENS = M1",
+  "hash": "0x67910b4d792842b0dbeb78f432e7873c4d56a8b9eb2265238a996d99df933b50",
+  "block": 12281481,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-2",
+  "step": "keeper quarantine",
+  "hash": "0x11d6520f63844060e2c670343f521cd6a16f506d1f5525e3465caf92d8151fed",
+  "block": 12281482,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-3",
+  "step": "LP agent exit",
+  "hash": "0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996",
+  "block": 12281483,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-4",
+  "step": "issuer publishes M2 after the fact",
+  "hash": "0x3a840aee6ef12a511ae30729d63b1c3e7b5a77770b8cb1392e87a6b2f7fea623",
+  "block": 12281483,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-5",
+  "step": "keeper records M2 for reopen",
+  "hash": "0x856b57d8ce76c79b983d3be6c8aa39205fc0bad388f0a0f11d7bc8c23b8f3d06",
+  "block": 12281484,
+  "recordedStatus": 1
+ },
+ {
+  "id": "A2-6",
+  "step": "keeper reopen",
+  "hash": "0x124c01d8b73b32b3b9c347b345d0e025f7812026e2e5d7e6b30e6e943ae9797b",
+  "block": 12281490,
+  "recordedStatus": 1
+ },
+ {
+  "id": "HR-1",
+  "step": "issuer publishes M3",
+  "hash": "0xa956dee0abc169e58791e9b7d6d9e33df07cb939f59e6009bc82433799bd93d1",
+  "block": 12281639,
+  "recordedStatus": 1
+ },
+ {
+  "id": "HR-2",
+  "step": "keeper D7 poke",
+  "hash": "0x42ff35a7d7dc5555ec418db89e7bfb1d82a43b9d7faba5e2daf65d5b2cab77df",
+  "block": 12281640,
+  "recordedStatus": 1
+ },
+ {
+  "id": "HR-3",
+  "step": "grantRole(Y), the announced change",
+  "hash": "0x74eea868f247799c2a185c4296eac33f3c76801e6c3b7edf8de7f0225c91741f",
+  "block": 12281649,
+  "recordedStatus": 1
+ },
+ {
+  "id": "HR-4",
+  "step": "keeper promote",
+  "hash": "0xf45f7f7a06c5aed9d481733a9dbc05ec3dafeac22f9e81f1b1cd8406347d6144",
+  "block": 12281650,
+  "recordedStatus": 1
+ },
+ {
+  "id": "I0",
+  "step": "protected swap after the promotion",
+  "hash": "0xe65c7df0421f150dd50c18e1d80a73c2bebea46ca7f3af13c5b394f3afb536cb",
+  "block": 12281658,
+  "recordedStatus": 1
+ },
+ {
+  "id": "I2",
+  "step": "grantRole(Z), unannounced (keeper stopped)",
+  "hash": "0x6ad4285d64b058a7e419d7f6d39d35f3c08f564f282c8c579d61debe154d304e",
+  "block": 12281659,
+  "recordedStatus": 1
+ },
+ {
+  "id": "I3b",
+  "step": "protected swap, mined",
+  "hash": "0xd1e7d2698a9579d26eaf92cd5adf06fecbb220cf4c1f8348cb7f90fed0f91d28",
+  "block": 12281660,
+  "recordedStatus": 0
+ },
+ {
+  "id": "I4",
+  "step": "keeper quarantine (restarted by the operator)",
+  "hash": "0xac7b9449b9736c4101c2b33dcb6eeb590a4106ea15f44b7d3243ae9840ce7a56",
+  "block": 12281717,
+  "recordedStatus": 1
+ },
+ {
+  "id": "I6a",
+  "step": "protected swap, mined",
+  "hash": "0x99431144848df2b8151f2d1db91ca706179c2c8ab299235b6d633eb425241b85",
+  "block": 12281720,
+  "recordedStatus": 0
+ },
+ {
+  "id": "I6b",
+  "step": "the same trade on the hookless twin",
+  "hash": "0xfd2d9b47f71d433aa313bfbe7227cf455bf206280f45bd688866fd8d2200af3b",
+  "block": 12281721,
+  "recordedStatus": 1
+ }
+]
