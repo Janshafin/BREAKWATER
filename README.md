@@ -4,6 +4,35 @@
 
 **Liquidity removal:** Breakwater never blocks liquidity removal through its hook. Actual withdrawal remains subject to the underlying token's transfer restrictions. Status: **TESTED (LOCAL)** (tests A1, A2, A2b, A3 and the replays' LP-exit tests, listed in the table below). On Sepolia, the LP exit agent removed its whole position from the QUARANTINED MANAGED pool (A2-3 [`0x85c4e7b2…4996`](https://sepolia.etherscan.io/tx/0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996)): **DEMONSTRATED (SEPOLIA)** for that one pool.
 
+## Uniswap v4 integration
+
+All of the v4 integration is one contract, [`contracts/src/BreakwaterHook.sol`](contracts/src/BreakwaterHook.sol), built on OpenZeppelin `uniswap-hooks` `BaseHook` (pins in `contracts/deps.lock`). Line numbers are for this commit.
+
+| What | Where |
+|---|---|
+| Permission flags: `beforeInitialize`, `beforeAddLiquidity`, `beforeSwap` (and nothing else) | `getHookPermissions()`, [`BreakwaterHook.sol` L167-L171](contracts/src/BreakwaterHook.sol#L167-L171) |
+| `beforeInitialize`: one pool per hook, must hold the token and use the spec's static fee | `_beforeInitialize`, [`BreakwaterHook.sol` L174-L180](contracts/src/BreakwaterHook.sol#L174-L180) |
+| `beforeAddLiquidity`: adds allowed only while ACTIVE | `_beforeAddLiquidity`, [`BreakwaterHook.sol` L183-L193](contracts/src/BreakwaterHook.sol#L183-L193) |
+| `beforeSwap`: state check, live control-plane fingerprint vs the active manifest, supply-velocity bucket; returns `ZERO_DELTA` | `_beforeSwap`, [`BreakwaterHook.sol` L196-L215](contracts/src/BreakwaterHook.sol#L196-L215) |
+| The flag set the address must carry | `HOOK_FLAGS`, [`contracts/script/lib/ReplayScriptBase.sol` L40-L41](contracts/script/lib/ReplayScriptBase.sol#L40-L41) |
+| Address mining (v4-periphery `HookMiner` against the CREATE2 deployer `0x4e59…956C`) | `_mine`, [`ReplayScriptBase.sol` L332-L338](contracts/script/lib/ReplayScriptBase.sol#L332-L338); compute-only script [`contracts/script/MineHookSalt.s.sol`](contracts/script/MineHookSalt.s.sol) |
+| Deploy with the mined salt, then check the address bits | [`contracts/script/DeployHook.s.sol` L41-L51](contracts/script/DeployHook.s.sol#L41-L51) |
+| Pool creation (protected + hookless twin) | [`contracts/script/CreateTwinPools.s.sol`](contracts/script/CreateTwinPools.s.sol) |
+
+**Deployed on Sepolia (11155111)**, PoolManager `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`. All three hook addresses end in `…2880`, so their low 14 bits are `0x2880` = 10368, exactly the three flags (for the two SNAPSHOT hooks also re-read from chain in `docs/sepolia-verification.md`).
+
+| Hook | Address | Protected pool id | Hookless twin pool id | Source |
+|---|---|---|---|---|
+| MANAGED (GALA replay, ENS manifest `breakwater-demo.eth`) | [`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`](https://sepolia.etherscan.io/address/0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880) | `0x631c8808905389d0cf93b4facd90234a450fff5ce497090156fd324ff03d8e8d` | `0xc8bf4140ecf1bd52126041db8c72ea3d9962add432be3ac8580712e9927daeb8` | `contracts/deployments/11155111-managed.json` |
+| SNAPSHOT (DOT replay) | [`0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880`](https://sepolia.etherscan.io/address/0xd00fDF57e59FbBF810Ad4a28Bf802B56044ca880) | `0x970eb1c599034b60fe4a0b1c562968bf5357a7949c937428caa829d10932f474` | `0x5b2407d53b9c7e03adeff42a1cbb0214bf45cfc05f237390e3dc0b41b09acf69` | `contracts/deployments/11155111.json`, `docs/replays.md` |
+| SNAPSHOT (GALA replay) | [`0xa804c25B26543F47B991fb0EF7145ffe13Ed6880`](https://sepolia.etherscan.io/address/0xa804c25B26543F47B991fb0EF7145ffe13Ed6880) | `0x4620050e1be64f98d386f87734c8dfe82772109637371834aca9935acba7a78c` | `0x3834c0bfff4d7618d4ddfd2e8b6b7d105b9332230e6aca6a54de071d52845336` | `contracts/deployments/11155111.json`, `docs/replays.md` |
+
+Developer feedback on building this hook: [`FEEDBACK.md`](FEEDBACK.md).
+
+## Live demo
+
+**https://janshafin.github.io/BREAKWATER/** — the read-only UI (`ui/`), built and published by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`. It is a static page: every hook value, the ENS manifest and the demo receipts are read in your browser from Sepolia through a public RPC (no keyed URL is in the build). To turn it on once: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the "Pages" workflow. Until that setting is on, the URL returns 404.
+
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
 A claim is **TESTED (LOCAL)** only when a named test passed in a saved run. It is **TESTED (FORK)** when it ran on a local anvil fork of Sepolia (block 12278600), with every transaction sent to the fork only; fork runs are not in CI, and their tx hashes are not Sepolia hashes. It is **DEMONSTRATED (SEPOLIA)** only when a Sepolia transaction hash exists. Test names are in `contracts/test/` (profile `pending`, `m3` or `integration`). Last saved runs, all green, re-run 2026-12-06 on `main` at `dd4d924` (`docs/evidence/docs-final/2026-12-06-final3-forge-{default,pending,m3,integration}.txt`): default 53, pending 121, m3 63, integration 16.
@@ -98,7 +127,7 @@ The fork run's transactions exist only on the local fork: they are not Sepolia t
 
 ## UI (`ui/`)
 
-`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`.
+`ui/` is a read-only dashboard over the MANAGED hook on Sepolia (`0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880`). It has no wallet, holds no key and sends no transaction. Every value it shows is read from the chain (the hook's state, its swap hashes, the ENS manifest, hook events and the demo transactions' receipts); where the chain exposes nothing, it shows "unavailable" instead of a design value. The Issuer publishing actions are disabled, and so are the other write actions. Screens and layout are not described here because the visual design is being redone; details in `ui/README.md`. Live: https://janshafin.github.io/BREAKWATER/ (see "Live demo").
 
 ```sh
 cd ui

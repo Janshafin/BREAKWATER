@@ -1,0 +1,46 @@
+# Publish the read-only UI (ui/) to GitHub Pages: https://janshafin.github.io/BREAKWATER/
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+# The RPC below is a PUBLIC, keyless Sepolia endpoint; it is inlined into the bundle. Never put a keyed URL here.
+# NOTE: the actions are pinned to major tags, not to full commit SHAs (same as ci.yml).
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    env:
+      SEPOLIA_RPC_URL: https://ethereum-sepolia-rpc.publicnode.com
+      UI_BASE: /BREAKWATER/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-workspaces
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
