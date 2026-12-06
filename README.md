@@ -31,7 +31,7 @@ Developer feedback on building this hook: [`FEEDBACK.md`](FEEDBACK.md).
 
 ## Live demo
 
-**https://janshafin.github.io/BREAKWATER/** — the read-only UI (`ui/`), built and published by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`. It is a static page: every hook value, the ENS manifest and the demo receipts are read in your browser from Sepolia through a public RPC (no keyed URL is in the build). To turn it on once: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the "Pages" workflow. Until that setting is on, the URL returns 404.
+**https://ui-rho-swart.vercel.app/** — the read-only UI (`ui/`), built and published by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`. It is a static page: every hook value, the ENS manifest and the demo receipts are read in your browser from Sepolia through a public RPC (no keyed URL is in the build). To turn it on once: repository **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the "Pages" workflow. Until that setting is on, the URL returns 404.
 
 ## Security claims (Plan v3 N6: PLANNED → TESTED (LOCAL) → DEMONSTRATED (SEPOLIA))
 
