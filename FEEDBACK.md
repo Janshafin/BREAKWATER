@@ -2,7 +2,7 @@
 
 Breakwater is a v4 hook that makes `beforeSwap` revert when a token's control plane changed without notice. We built it against the pinned v4 stack, tested it locally, deployed two hooks and four pools on Sepolia, and ran four attack transactions through them (`docs/replays.md`).
 
-Everything below comes from that work. Each item names where the evidence is. **observed** = we saw it and the repo records it. **not investigated** = we did not find the cause. **suggestion** = our opinion, not a measurement. We do not speak for Uniswap or for anyone's roadmap. Sepolia facts were re-read from chain on 2026-12-05 (`docs/sepolia-verification.md`).
+Everything below comes from that work. Each item names where the evidence is. **observed** = we saw it and the repo records it. **not investigated** = we did not find the cause. **suggestion** = our opinion, not a measurement. We do not speak for Uniswap or for anyone's roadmap. Sepolia facts were re-read from chain on 2026-12-05 (`docs/sepolia-verification.md`); items 9-10 come from the MANAGED live demo of 2026-12-06.
 
 ## What worked well
 
@@ -27,6 +27,13 @@ Everything below comes from that work. Each item names where the evidence is. **
 
 A Sepolia account with an EIP-7702 delegation was refused after two in-flight transactions ("in-flight transaction limit reached for delegated accounts"); a long multi-transaction deployment script failed half way and we moved to a fresh account (`docs/evidence/m4-sepolia/2.1-FAILED-first-attempt.txt`).
 
+9. **A keeper's read and its transaction land in different blocks (observed on Sepolia, harmless).** In the MANAGED live demo the keeper decided "ENS is back to the active manifest" from a read that was one block ahead of the block its `poke` landed in: tx A1-6 (`0xfde7ed49…ce4c`, block 12281431) mined one block before the issuer's record (A1-7), so the poke emitted no event and only refreshed `lastSeen` (`docs/evidence/m7-live-demo/README.md`, row A1-6). The reproduction is a skipped known-issue test in `packages/keeper/test/loop.test.ts`; a fix needs block-hash pinning (EIP-1898) or a re-check after sending (`docs/test-map.md`, "Keeper: known issue"). The same class of bug, reads that span blocks, was found and fixed earlier in our fingerprint reader by pinning every read to one block (`docs/AI-USAGE-LOG.md`, read.ts review, finding 3). This is not a v4 bug, but every hook that is driven by an off-chain keeper reading external state has the same gap between "the state I read" and "the state my call executes against". *Suggestion:* a note in the hook docs on keeper patterns (pin the read block, make the on-chain function re-check and no-op, as ours does).
+10. **Forking Sepolia was the reliable way to test a hook end to end before spending real transactions (observed).** Before the live demo, the full LP setup, ENS publish, quarantine and LP exit ran on a local anvil fork of Sepolia against the real PoolManager and PositionManager (`docs/evidence/m7-live-demo/5c-fork-rehearsal-at-head.txt`). It found no problem in the live run's steps; for a local, non-fork chain see item 6 (PoolManager size).
+
+## StateView and other periphery lenses
+
+The LP exit agent reads the pool through v4-periphery `StateView` (`getSlot0`, `getLiquidity`) and turns that into minimum withdrawal amounts with the v4 SDK (`packages/lp-exit-agent/src/position.ts`, `src/amounts.ts`; `packages/lp-exit-agent/README.md` step 3). The Sepolia PositionManager, Permit2, StateView, PoolManager and PoolSwapTest addresses were copied from the Uniswap v4 deployments page (`docs/AI-USAGE-LOG.md`, the LP agent entry). For the independent re-check of the run we did not use `StateView`; we recomputed reserves from raw storage words (`docs/sepolia-verification.md`, "Reserves"). Friction with `StateView` itself: **owner to add** (nothing in the repo records a problem).
+
 ## What we did not test
 
-MANAGED mode and any ENS read or write, `poke` and `reopen` on a real chain, other networks, other hook callbacks, and the v4 router/Universal Router paths. Our feedback is limited to what the Sepolia run and the local suites exercised.
+The MANAGED mode with a real ENS text record, `poke`, `reopen` (tx A2-6) and the LP exit **did** run on Sepolia on 2026-12-06 (`docs/evidence/m7-live-demo/README.md`). Other networks, other hook callbacks, and the v4 router/Universal Router paths did not. Our feedback is limited to what the Sepolia runs and the local suites exercised.

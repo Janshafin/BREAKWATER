@@ -4,7 +4,7 @@ import "@fontsource/public-sans/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
 import { readAll, readTxReceipts, rpcConfigured, demoTxs } from "./chain.js";
-import { HOOK, TOKEN, RESOLVER, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
+import { HOOK, TOKEN, ENS_NAME, ETHERSCAN, SPEC, STATES, FIELDS, POOL_PROTECTED, POOL_HOOKLESS, HOOK_DEPLOY_TX } from "./config.js";
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const NA = (why) => `<span class="na" title="${esc(why || "not readable from the chain right now")}">unavailable</span>`;
@@ -64,7 +64,7 @@ function rpcPanel(d) {
 function snapshotLine(v) {
   if (!v.reachable) return `<p class="sub">Snapshot: ${NA()}</p>`;
   const b = v.d.block.value;
-  return `<p class="sub">Read at Sepolia block <a href="${ETHERSCAN}/block/${b.number}" target="_blank" rel="noreferrer">${b.number}</a> · ${when(b.timestamp)} · hook ${addrLink(HOOK)} · <button type="button" class="btn small" data-refresh>Refresh</button></p>`;
+  return `<p class="sub">Read at Sepolia block <a href="${ETHERSCAN}/block/${b.number}" target="_blank" rel="noreferrer">${b.number}</a> · ${when(b.timestamp)} · hook ${addrLink(v.d.hook?.address || HOOK)} ${v.d.hook?.source === "ens" ? CAP("from ENS record breakwater.hook") : CAP("configured fallback: ENS record breakwater.hook not set")} · <button type="button" class="btn small" data-refresh>Refresh</button></p>`;
 }
 
 // ---- Landing --------------------------------------------------------------------------------------------------------
@@ -72,6 +72,21 @@ const PROOF = [["HR-1", "Issuer announces the next manifest on ENS"], ["HR-2", "
   ["I2", "Unannounced minter grant (keeper stopped)"], ["I3b", "Protected swap reverts: ControlDrift"], ["I4", "Keeper quarantines the pool"], ["I6a", "Protected swap reverts: PoolQuarantined"],
   ["I6b", "Same trade on the hookless twin succeeds"], ["A2-3", "LP agent removes its liquidity: exit is never blocked"]];
 const TESTS = [["fingerprint", 463], ["mock-chain", 381], ["bw-cli", 203], ["keeper", 270], ["lp-exit-agent", 53]];
+// Agents block: the keeper and the LP exit agent, discovered from the issuer's own ENS name. Every value is resolved live.
+function agentsBlock(v) {
+  const intro = `<p>Anyone can discover and verify the agents’ addresses from the issuer’s own name: <span class="mono">${esc(ENS_NAME)}</span> names them as subnames, so you do not have to trust an address pasted in a README.</p>`;
+  if (!v.reachable) return `<section class="card" aria-labelledby="agents"><h2 id="agents">Agents</h2>${intro}<p>${NA(v.d?.block?.error)}</p></section>`;
+  const rows = (v.d.agents || []).map((a) => {
+    const t = (k) => { const r = a.text?.[k]; return r?.ok && r.value ? esc(r.value) : `<span class="sub">not set</span>`; };
+    const addr = !a.resolver?.ok ? NA(a.resolver?.error) : a.addr?.ok ? (a.addr.value ? addrLink(a.addr.value) : `<span class="sub">not set</span>`) : NA(a.addr?.error);
+    const hk = a.text?.["breakwater.hook"];
+    const serves = hk?.ok && hk.value ? (hk.value.toLowerCase() === (v.d.hook?.address || HOOK).toLowerCase() ? `${t("breakwater.hook")} <span class="ok">✓ this hook</span>` : `${t("breakwater.hook")} <span class="warn">other hook</span>`) : t("breakwater.hook");
+    const url = a.text?.url?.ok && /^https:\/\//.test(a.text.url.value) ? `<a href="${esc(a.text.url.value)}" target="_blank" rel="noreferrer">${esc(a.text.url.value)}</a>` : t("url");
+    return `<tr><td class="m" data-l="ENS name"><a href="https://sepolia.app.ens.domains/${esc(a.name)}" target="_blank" rel="noreferrer">${esc(a.name)}</a></td><td data-l="Address">${addr}</td><td data-l="Role">${t("breakwater.role")}</td><td data-l="Hook served">${serves}</td><td data-l="Repo">${url}</td></tr>`;
+  }).join("");
+  return `<section class="card" aria-labelledby="agents"><h2 id="agents">Agents</h2>${intro}${CAP("addr and text records (breakwater.role, breakwater.hook, url) resolved from Sepolia ENS at the block above; “not set” means the record does not exist on chain yet")}
+    <div class="table dense cards"><table><thead><tr><th>ENS name</th><th>Address</th><th>Role</th><th>Hook served</th><th>Repo</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
 function landing(v, tx) {
   const rows = tx ? Object.fromEntries(tx.rows.map((r) => [r.id, r])) : {};
   const strip = !v.reachable ? `<section class="strip err" role="alert"><div><span class="lab">Live status</span>${NA(v.d?.block?.error || "RPC not reachable")}</div><button class="btn small" data-refresh>Refresh</button></section>`
@@ -88,6 +103,7 @@ function landing(v, tx) {
     <p class="lede">Breakwater is a Uniswap v4 hook that watches a token’s control settings (admins, minters, bridge configuration) and compares them with a manifest the issuer announced on ENS. A change that was announced and waited out is allowed; an unannounced one pauses swaps, and liquidity providers can still withdraw.</p>
     <div class="row"><a class="btn primary" href="#/board">Open the board</a><a class="btn" href="#/pool">See the pool</a><a class="btn" href="#/replays">Watch the replay</a></div></section>
     ${strip}
+    ${agentsBlock(v)}
     <section aria-labelledby="how"><h2 id="how" style="margin-bottom:16px">How it works</h2><ol class="steps3">
       <li><h3>Publish the notice on ENS</h3><p>The issuer writes the next manifest to its ENS text record before touching the token.</p></li>
       <li><h3>Wait out the notice</h3><p>The hook sees the pending manifest and starts a notice window (T = ${SPEC.T} s in the demo, repo config).</p></li>
@@ -231,7 +247,7 @@ function pool(v) {
         ${st ? `<dl class="kv">${hashRow("Quarantined at", Number(st.quarantinedAt) ? when(st.quarantinedAt) : "—")}${hashRow("Last reopened", Number(st.reopenedAt) ? when(st.reopenedAt) : "never")}</dl>` : ""}</section>
       <section class="card"><h2>ENS manifest</h2><div class="mono" style="font-size:12px">breakwater.manifest · ${ENS_NAME}</div>
         <div class="code">${d?.ens?.ok ? esc(d.ens.value) : d?.ens ? `unavailable (${esc(d.ens.error)})` : "unavailable"}</div>${d?.ens?.ok ? `<div><button type="button" class="btn small" data-copy="${esc(d.ens.value)}">Copy record</button></div>` : ""}
-        <div class="sub">Resolver ${addrLink(RESOLVER)}</div><a class="btn" href="https://sepolia.app.ens.domains/${ENS_NAME}" target="_blank" rel="noreferrer">View in ENS app ↗</a></section>
+        <div class="sub">Resolver (found live via the ENS Universal Resolver) ${d?.resolver?.ok ? addrLink(d.resolver.value) : NA(d?.resolver?.error)}</div><a class="btn" href="https://sepolia.app.ens.domains/${ENS_NAME}" target="_blank" rel="noreferrer">View in ENS app ↗</a></section>
       ${agentLog(v)}${timeline(v)}
     </div></div>${snapshotLine(v)}`);
 }
@@ -285,8 +301,8 @@ function issuer(v) {
     ${field("Token address", `${esc(TOKEN)} ${CAP("repo deployments file")}`)}${field("OApp address", `none ${CAP("zero address in the repo spec")}`)}<div><button class="btn" data-step="2">Preview fingerprint</button></div>`;
   if (n === 2) body = `<p>Review the control-plane fields before publishing.</p><div class="table dense"><table><thead><tr><th>ID</th><th>Field</th><th>Label</th><th>Value</th></tr></thead><tbody>${FIELDS.map(([id, nm, l]) => `<tr><td class="m">${id}</td><td class="m">${nm}</td><td>${esc(l)}</td><td class="m">${id === "F2" ? (d?.minters?.ok ? `${d.minters.value.length} live minters` : NA(d?.minters?.error)) : NA("the hook exposes one swap hash, not per-field values")}</td></tr>`).join("")}</tbody></table></div>
     <dl class="kv"><dt>Active swap hash</dt><dd>${H(v.active)}</dd><dt>Live swap hash</dt><dd>${H(v.live)}</dd></dl>${off("Review ENS publication")}`;
-  if (n === 3) body = `<p>The issuer publishes the manifest as an ENS text record.</p><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${addrLink(RESOLVER)}</dd><dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl>${off("Publish to ENS")}`;
-  if (n === 4) body = `<p>The hook that guards the pool.</p><dl class="kv"><dt>Hook</dt><dd>${addrLink(HOOK)}</dd><dt>Mode</dt><dd>${v.reachable && d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d?.mode?.error)}</dd><dt>Deploy transaction</dt><dd>${txLink(HOOK_DEPLOY_TX)} ${CAP("repo deployments file")}</dd></dl>${off("Deploy hook")}`;
+  if (n === 3) body = `<p>The issuer publishes the manifest as an ENS text record.</p><dl class="kv"><dt>ENS name</dt><dd>${ENS_NAME}</dd><dt>Resolver</dt><dd>${(() => { const d2 = v.d; return d2?.resolver?.ok ? addrLink(d2.resolver.value) : NA(d2?.resolver?.error); })()}</dd><dt>breakwater.manifest</dt><dd>${d?.ens?.ok ? esc(d.ens.value) : NA(d?.ens?.error)}</dd></dl>${off("Publish to ENS")}`;
+  if (n === 4) body = `<p>The hook that guards the pool.</p><dl class="kv"><dt>Hook</dt><dd>${addrLink(v.d?.hook?.address || HOOK)} ${v.d?.hook?.source === "ens" ? CAP("from ENS record breakwater.hook") : CAP("configured fallback")}</dd><dt>Mode</dt><dd>${v.reachable && d.mode.ok ? (Number(d.mode.value) === 0 ? "MANAGED" : "SNAPSHOT") : NA(d?.mode?.error)}</dd><dt>Deploy transaction</dt><dd>${txLink(HOOK_DEPLOY_TX)} ${CAP("repo deployments file")}</dd></dl>${off("Deploy hook")}`;
   if (n === 5) body = `<p>The two pools of the demo: protected by the hook, and a hookless twin.</p><dl class="kv"><dt>Protected pool id</dt><dd>${POOL_PROTECTED}</dd><dt>Hookless pool id</dt><dd>${POOL_HOOKLESS}</dd></dl>${CAP("Pool ids from the repo deployments file")}${off("Create pool")}`;
   if (n === 6) body = `<p>Edit the fields, preview the window, and publish the announcement.</p>${field("Field", `<span class="na">disabled in this read-only build</span>`)}${field("Updated value", `<span class="na">disabled in this read-only build</span>`)}
     <div class="card soft"><strong>Window preview</strong><span class="pill">${mmss(SPEC.T)}</span><span class="mono">Closes at: unavailable · depends on the publish time. Window T = ${SPEC.T} s ${CAP("repo spec")}</span></div>

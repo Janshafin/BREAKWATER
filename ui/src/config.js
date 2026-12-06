@@ -1,12 +1,18 @@
 // Public addresses only (contracts/deployments/11155111-managed.json, contracts/config/gala-managed-sepolia.json).
 export const CHAIN_ID = 11155111;
+// Fallback only: used (and labelled "configured") until breakwater-demo.eth has a breakwater.hook record.
 export const HOOK = "0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880";
 export const TOKEN = "0x74831703B39D60d45cB3eB4b24132D4ACBB91448";
-export const RESOLVER = "0xC8Cc69230608844166767da2eF2a1525351f309F";
 export const ENS_NAME = "breakwater-demo.eth";
-export const ENS_LABELS = ["breakwater-demo", "eth"];
-export const ENS_NODE = "0x550c25c3f0d00a60a93416391f389189489874f5f42481685a39a1354c02ce67";
+// ENSv2 Universal Resolver on Sepolia (UpgradableUniversalResolverProxy, docs/evidence/g1/upstream/addresses.md).
+// The resolver of every name below, and every agent address, is found through it at read time.
+export const ENS_UNIVERSAL_RESOLVER = "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe";
+// Agent names are `<label>.breakwater-demo.eth`; their records are set by docs/evidence/m8-agent-names/PLAN.md.
+export const AGENT_LABELS = ["keeper", "lp-exit"];
+export const AGENT_TEXT_KEYS = ["breakwater.role", "breakwater.hook", "url"];
 export const MANIFEST_KEY = "breakwater.manifest";
+// Text record on ENS_NAME that names the hook; when set, the UI reads that hook and HOOK above is unused.
+export const HOOK_KEY = "breakwater.hook";
 export const POOL_PROTECTED = "0x631c8808905389d0cf93b4facd90234a450fff5ce497090156fd324ff03d8e8d";
 export const POOL_HOOKLESS = "0xc8bf4140ecf1bd52126041db8c72ea3d9962add432be3ac8580712e9927daeb8";
 export const ETHERSCAN = "https://sepolia.etherscan.io";
