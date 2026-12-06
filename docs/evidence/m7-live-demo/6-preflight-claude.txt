@@ -1,0 +1,14 @@
+# Runbook pre-flight (read-only, W-R), run by Claude Code on 2026-12-06 with the commands extracted verbatim from RUNBOOK.md rev 2.
+# KEEPER_PK and LP_PK unset; cast chain-id = 11155111; head block 12281076. Nothing was sent.
+st          → (0, 0x369f127c…f498a7, 0x64aa30b1…5c4dbf, 0, 0, 0, 0, 0, 0)       ACTIVE, nothing pending
+live        → 0x369f127c304d435a1537f64cf4701ad980b2961a0a6ead0a48b61d6137f498a7 = S1
+ENS         → ENS = M1
+hasRole(MINTER_ROLE, X) → false ; hasRole(MINTER_ROLE, Y) → false
+ownerOf(42992) → 0x593d3132cCC89E8b91B03bdd155c08186455Ca64 (LP) ; getPositionLiquidity(42992) → 2243777691081831
+hookless twin getLiquidity(0xc8bf…aeb8) → 440000000000000000
+swap simulation, protected → ok (5019409 raw mUSD out for 1 token) ; hookless → ok (5019409)
+nonces latest/pending: deployer 62/62, keeper 0/0, LP 5/5
+ETH: deployer 79521451099221147, keeper 10000000000000000, LP 9998559745854792
+gas price 674753 wei (~0.0007 gwei)
+clock → now 1796544036, state 0
+Result: every check passed; no STOP condition.

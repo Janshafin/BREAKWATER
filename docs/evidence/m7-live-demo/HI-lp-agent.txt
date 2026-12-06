@@ -1,0 +1,216 @@
+lp-exit-agent: LIVE as 0x593d3132cCC89E8b91B03bdd155c08186455Ca64, chain 11155111, hook 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880, position 42992, decrease
+{"ts":"1796547288","block":"12281316","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547300","block":"12281317","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547312","block":"12281318","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547324","block":"12281319","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547336","block":"12281320","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547348","block":"12281321","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547372","block":"12281322","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547384","block":"12281323","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547396","block":"12281324","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547408","block":"12281325","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547420","block":"12281326","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547432","block":"12281327","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547444","block":"12281328","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547456","block":"12281329","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547468","block":"12281330","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547480","block":"12281331","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547492","block":"12281332","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547504","block":"12281333","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547516","block":"12281334","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547528","block":"12281335","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547540","block":"12281336","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547552","block":"12281337","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547564","block":"12281338","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547576","block":"12281339","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547588","block":"12281340","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547600","block":"12281341","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547612","block":"12281342","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547624","block":"12281343","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547636","block":"12281344","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547648","block":"12281345","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547660","block":"12281346","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547672","block":"12281347","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547684","block":"12281348","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547696","block":"12281349","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547708","block":"12281350","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547732","block":"12281351","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547744","block":"12281352","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547756","block":"12281353","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547768","block":"12281354","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547780","block":"12281355","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547792","block":"12281356","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547804","block":"12281357","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547816","block":"12281358","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547828","block":"12281359","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547840","block":"12281360","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547852","block":"12281361","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547864","block":"12281362","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547876","block":"12281363","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547888","block":"12281364","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547900","block":"12281365","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547912","block":"12281366","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547924","block":"12281367","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547936","block":"12281368","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547948","block":"12281369","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547972","block":"12281370","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547984","block":"12281371","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796547996","block":"12281372","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548008","block":"12281373","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548020","block":"12281374","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548032","block":"12281375","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548044","block":"12281376","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548056","block":"12281377","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548068","block":"12281378","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548092","block":"12281379","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548104","block":"12281380","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548116","block":"12281381","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548128","block":"12281382","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548140","block":"12281383","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548152","block":"12281384","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548164","block":"12281385","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548176","block":"12281386","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548188","block":"12281387","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548200","block":"12281388","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548212","block":"12281389","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548224","block":"12281390","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548236","block":"12281391","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548248","block":"12281392","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548260","block":"12281393","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548284","block":"12281394","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548296","block":"12281395","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548308","block":"12281396","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548320","block":"12281397","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548332","block":"12281398","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548356","block":"12281399","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548368","block":"12281400","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548380","block":"12281401","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548392","block":"12281402","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548404","block":"12281403","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548416","block":"12281404","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548428","block":"12281405","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548440","block":"12281406","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548452","block":"12281407","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548464","block":"12281408","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548488","block":"12281409","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548500","block":"12281410","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548512","block":"12281411","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548524","block":"12281412","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548536","block":"12281413","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548548","block":"12281414","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548560","block":"12281415","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548572","block":"12281416","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548584","block":"12281417","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548596","block":"12281418","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548608","block":"12281419","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548620","block":"12281420","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548632","block":"12281421","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548656","block":"12281422","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548668","block":"12281423","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548680","block":"12281424","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548692","block":"12281425","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548704","block":"12281426","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548716","block":"12281427","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548728","block":"12281428","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548740","block":"12281429","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548752","block":"12281430","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548764","block":"12281431","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548800","block":"12281432","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548812","block":"12281433","state":"PENDING","action":"none","reason":"hook PENDING; policy keeps the position (exitOnPending off)","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548824","block":"12281434","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548848","block":"12281435","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548860","block":"12281436","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548872","block":"12281437","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548884","block":"12281438","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548896","block":"12281439","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548908","block":"12281440","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548920","block":"12281441","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548932","block":"12281442","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548944","block":"12281443","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548956","block":"12281444","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548968","block":"12281445","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548980","block":"12281446","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796548992","block":"12281447","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549004","block":"12281448","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549028","block":"12281449","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549040","block":"12281450","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549052","block":"12281451","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549064","block":"12281452","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549076","block":"12281453","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549100","block":"12281454","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549112","block":"12281455","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549124","block":"12281456","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549136","block":"12281457","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549148","block":"12281458","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549172","block":"12281459","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549184","block":"12281460","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549196","block":"12281461","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549208","block":"12281462","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549220","block":"12281463","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549232","block":"12281464","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549256","block":"12281465","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549268","block":"12281466","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549280","block":"12281467","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549292","block":"12281468","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549304","block":"12281469","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549316","block":"12281470","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549328","block":"12281471","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549340","block":"12281472","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549352","block":"12281473","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549364","block":"12281474","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549376","block":"12281475","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549388","block":"12281476","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549400","block":"12281477","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549412","block":"12281478","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549424","block":"12281479","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549448","block":"12281480","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549460","block":"12281481","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549472","block":"12281482","state":"QUARANTINED","action":"exit","reason":"mined in block 12281483: DECREASE_LIQUIDITY+TAKE_PAIR of position 42992 (liquidity 2243777691081831; expect 5034538326/999999999999999597100, min 5021998984/997496867162999764691); hook QUARANTINED: swaps and adds revert (L192, L202); remove liquidity","to":"0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4","calldata":"0xdd46508f0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000006b152db80000000000000000000000000000000000000000000000000000000000000240000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000002011100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000a7f00000000000000000000000000000000000000000000000000007f8b4343b5c67000000000000000000000000000000000000000000000000000000012b559f88000000000000000000000000000000000000000000000036130cc3b8479c36d300000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000001756ed12a203ff366f86729a4ac9e58b4af7d3fe00000000000000000000000074831703b39d60d45cb3eb4b24132d4acbb91448000000000000000000000000593d3132ccc89e8b91b03bdd155c08186455ca64","txHash":"0x85c4e7b2be6c3ea62e6575ac923563fadeb448c426f5863ec433b11c64884996"}
+{"ts":"1796549520","block":"12281483","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549532","block":"12281484","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549544","block":"12281485","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549556","block":"12281486","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549568","block":"12281487","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549580","block":"12281488","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549592","block":"12281489","state":"QUARANTINED","action":"none","reason":"nothing to remove (liquidity 0), hook QUARANTINED","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549604","block":"12281490","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549616","block":"12281491","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549628","block":"12281492","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549640","block":"12281493","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549652","block":"12281494","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549664","block":"12281495","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549676","block":"12281496","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549700","block":"12281497","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549736","block":"12281498","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549748","block":"12281499","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549760","block":"12281500","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549772","block":"12281501","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549784","block":"12281502","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549808","block":"12281503","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549820","block":"12281504","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549832","block":"12281505","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549844","block":"12281506","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549856","block":"12281507","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549868","block":"12281508","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549880","block":"12281509","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549892","block":"12281510","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549904","block":"12281511","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549916","block":"12281512","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549928","block":"12281513","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549940","block":"12281514","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549952","block":"12281515","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549964","block":"12281516","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549976","block":"12281517","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796549988","block":"12281518","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550000","block":"12281519","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550012","block":"12281520","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550024","block":"12281521","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550036","block":"12281522","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550048","block":"12281523","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550072","block":"12281524","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550084","block":"12281525","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550096","block":"12281526","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550108","block":"12281527","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550120","block":"12281528","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550132","block":"12281529","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}
+{"ts":"1796550144","block":"12281530","state":"ACTIVE","action":"none","reason":"nothing to remove (liquidity 0), hook ACTIVE","to":null,"calldata":null,"txHash":null}

@@ -1,0 +1,5 @@
+# Step 5a: lp-exit-agent dry-run (read-only), run by Claude Code on 2026-12-06. LP_PK and KEEPER_PK unset; cast chain-id = 11155111 first. Nothing was sent.
+# cd packages/lp-exit-agent; LP_RPC_URL=<SEPOLIA_RPC_URL, not printed> npm run -s agent -- --config config/sepolia-managed.json --token-id 42992 --once --dry-run
+lp-exit-agent: dry-run, chain 11155111, hook 0x43651Dd473bA23F77581CfD7B8164a1cFBAe2880, position 42992, decrease
+{"ts":"1796543352","block":"12281031","state":"ACTIVE","action":"none","reason":"hook ACTIVE: keep the position","to":null,"calldata":null,"txHash":null}
+exit 0
